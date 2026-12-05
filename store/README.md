@@ -239,19 +239,10 @@ files and settings". Measured since: the apps it starts run outside the package 
 (Out of date since §703: the gear has no Quit Karpo any more. Karpo ends with `karpo --quit` from Win+R, or with the
 taskbar menu's Quit Karpo where the person added that row; say whichever the submitted build has.)
 
-**Notes for certification, 1.0.3** (2026-12-05): the same, its last sentence "To quit, press Win+R and run: karpo
---quit. The Windows taskbar comes back.", and before it the answer to the review of 1.0.2 in short, with the link:
-
-> RESUBMISSION, policy 10.6.3 (unvirtualizedResources), review of 26 Nov 2026. 1.0.3 asks for much less than 1.0.2.
-> (1) Exact locations: 8 keys under HKCU and 2 folders, listed with the value and purpose of each in the document
-> below. (2) Under standard virtualization these writes stay in the package, so the Windows setting the user switched
-> does not change. App launching does NOT need the capability: we measured that programs Karpo starts run outside the
-> package; that part of our first justification was wrong and is withdrawn. (3) Windows 11: Flexible Virtualization,
-> only the listed keys and folders are excluded. Windows 10 has no per-location list, so the desktop6 elements are
-> the fallback there. (4) No HKLM writes, no system-directory changes, no other application's data. (5) Every write
-> but one follows a click on the toggle that names the setting; the Windows taskbar is shown again when Karpo quits
-> or is uninstalled; Karpo's two settings folders stay after an uninstall and hold no code.
-> Full answer: https://github.com/lometics/karpo/blob/master/docs/unvirtualized-resources.md
+**Notes for certification, 1.0.3** (2026-12-05), as saved in Partner Center › Supplemental info › Additional Testing
+Information (6,000 characters at most; Submission options only links there now): `store/certification-notes.txt`. How to
+try Karpo and to quit it, then the answer to the review of 1.0.2 point by point, with the link to
+`docs/unvirtualized-resources.md`.
 
 ## Words for customers
 
