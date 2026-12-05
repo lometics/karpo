@@ -43590,3 +43590,58 @@ The person: "Yes, fix them", of the two tests left red since §711 (`MenuRulesTe
 Nothing in config.json changes.
 
 Tests: the two named above, and WinSearchHomeTests.SearchInAndItsCountsSayWhatTheyHold; all of `Karpo.Tests` green.
+
+## §718 The Store refused `unvirtualizedResources`; Karpo 1.0.3 asks for a list, not for everything (2026-12-05)
+
+Karpo 1.0.2 failed certification on 2026-11-26 (policy 10.6.3): "Your request to use unvirtualizedResources has been
+reviewed and was denied based on the information provided." A new request was to say the exact HKCU keys and paths, what
+fails under MSIX virtualization "including why normal app launching requires this capability", the manifest and whether
+Windows 11's Flexible Virtualization was evaluated, that nothing is written to HKLM, system folders or other apps' data,
+and consent, restoring and what stays after an uninstall. The person, 2026-12-05: "Yes, resubmit".
+
+**Measured first**, with a packaged full-trust probe of its own (a console program registered from a folder, started by
+its alias as a real packaged process; Windows 11 26300), under three manifests:
+
+| Manifest | The packaged process's own writes | Programs it starts (ShellExecuteEx, CreateProcess; cmd from System32 and a copy elsewhere) |
+| --- | --- | --- |
+| nothing declared | stay in the package | no package identity; real registry, real `AppData` |
+| `desktop6:` both "disabled" (1.0.2's) | real | the same |
+| `desktop6:` and `virtualization:` exclusions | real under an excluded key or folder and what is under it, in the package everywhere else | the same |
+
+- **The apps Karpo starts never needed it.** §710's and the first justification's "every app the person starts from the
+  bar ... would be handed the same copies" is wrong: they run outside the package whatever the manifest says. §715's
+  "a program started by ShellExecuteEx from inside the package has no package identity" was right, and holds without
+  the capability too.
+- **Windows 11's list works as documented**: it takes precedence over the `desktop6:` elements beside it, a key covers
+  its subkeys, a folder its subfolders, and a `$` in a key's name (night light's) is taken as it is.
+
+**The manifest** (`package\AppxManifest.xml`) keeps the two `desktop6:` "disabled" for Windows 10, which knows only all
+or nothing, and adds for Windows 11 exactly what Karpo writes:
+
+- its two folders, `$(KnownFolder:RoamingAppData)\Karpo` and `$(KnownFolder:LocalAppData)\Karpo`;
+- eight keys under HKCU, each a Windows setting Karpo switches for Windows to read: `Control Panel\NotifyIconSettings`
+  (IsPromoted, Tray.cs), `...\Explorer\Advanced` (TaskbarLocation, TaskbarPosition.cs), `...\Themes\Personalize` (dark
+  mode), night light's CloudStore state key, `...\CurrentVersion\CDP` (nearby sharing), `Software\Microsoft\ColorFiltering`,
+  `...\Multimedia\Audio` (mono audio), `Software\Microsoft\GameBar` (game mode).
+
+The Run entry (`StartupRegistration`) is the one other registry write in the source and never runs in a package
+(`Dock.SyncStartup`). What the Store was told, point by point, is `docs\unvirtualized-resources.md`, which the
+submission links to; the words typed into Partner Center are in `store\README.md`.
+
+**The packaged 1.0.3 run on this PC** (registered from `artifacts\package\layout`, 45 s in place of the person's own,
+which was then started again by its logon task): the smoke check passes in the package; the dock and its guard have the
+package's identity; Windows' taskbar is hidden and comes back; `karpo.log` grew in the real `%LOCALAPPDATA%\Karpo` and
+the person's own layout was the one shown; the package's private copies of `AppData` held no file, and its private
+registry hive only what Windows' own libraries keep for any process (Internet Settings' ZoneMap and cache folders, CTF,
+MuiCache). **Not tried**: each toggle clicked in the package. The list is what the source writes and what the handlers
+were seen to write when §117 switched them; a Windows setting whose handler writes a key besides these would switch
+nothing in the Store's Karpo on Windows 11 until that key is added.
+
+**A trap met on the way**: the shell an agent's commands run in has a registry view of its own. A key deleted from it
+is gone from that view and still in the real registry, so "what reached the real registry" read from that shell was
+wrong until every read and every clean-up was done by a process started through WMI (`Invoke-CimMethod Win32_Process
+Create`), which sees the real one.
+
+Tests: PackagedStartupTests.ThePackageWritesOutsideItselfOnlyWhatKarpoWritesForWindows (the manifest's list is the keys
+the code names, and the two folders), NothingElseWritesThePersonsRegistry (the files that open a key of HKCU to write it
+are the ones the list was made from: a new one fails until its key is listed).

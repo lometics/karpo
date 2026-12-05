@@ -119,10 +119,71 @@ public sealed class PackagedStartupTests
         Assert.Contains($"<Application Id=\"{PackageIdentity.ApplicationId}\" Executable=\"{StartupRegistration.ExeName}\"", manifest);
         Assert.Contains("Name=\"NathanWalser.Karpo\"", manifest);
         Assert.Contains("Publisher=\"CN=C470EED8-37EC-4C04-9586-6B249062A51A\"", manifest);
-        // The real registry and files, and the capability that allows asking for them.
+        // The real registry and files where Windows 10 knows only all or nothing, and the capability that allows asking for them.
         Assert.Contains("<desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>", manifest);
         Assert.Contains("<desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>", manifest);
         Assert.Contains("<rescap:Capability Name=\"unvirtualizedResources\" />", manifest);
+    }
+
+    private static List<string> Listed(string manifest, string element) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(manifest, $"<virtualization:{element}>([^<]+)</virtualization:{element}>").Select(match => match.Groups[1].Value)];
+
+    /// <summary>
+    /// §718: on Windows 11 the package keeps out of its own copies exactly what Karpo writes for Windows and for the
+    /// person, and nothing else: its two folders, and the key of each Windows setting it switches. The Store granted the
+    /// capability for this list, so a key added here is a new thing to ask it for.
+    /// </summary>
+    [Fact]
+    public void ThePackageWritesOutsideItselfOnlyWhatKarpoWritesForWindows()
+    {
+        var manifest = RepoSource.Read("package", "AppxManifest.xml");
+
+        Assert.Equal([@"$(KnownFolder:RoamingAppData)\Karpo", @"$(KnownFolder:LocalAppData)\Karpo"], Listed(manifest, "ExcludedDirectory"));
+        string[] written =
+        [
+            // Tray.cs (its KeyName) and TaskbarPosition.cs (its Advanced), which keep theirs to themselves.
+            @"Control Panel\NotifyIconSettings",
+            @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+            Karpo.Dock.QuickSettings.Services.DarkMode.Key,
+            Karpo.Dock.QuickSettings.Services.RegistryNightLight.Key,
+            Karpo.Dock.QuickSettings.Services.NearbyModes.Key,
+            Karpo.Dock.QuickSettings.Services.SettingPlace.ColorFilters.Key,
+            Karpo.Dock.QuickSettings.Services.SettingPlace.MonoAudio.Key,
+            Karpo.Dock.QuickSettings.Services.SettingPlace.GameMode.Key,
+        ];
+        Assert.Equal(written.Select(key => @"HKEY_CURRENT_USER\" + key), Listed(manifest, "ExcludedKey"));
+        // The mode nearby sharing was last on in is a key under its own, which the one above covers.
+        Assert.StartsWith(Karpo.Dock.QuickSettings.Services.NearbyModes.Key + @"\", Karpo.Dock.QuickSettings.Services.NearbyModes.RememberedKey);
+    }
+
+    /// <summary>
+    /// §718: the files that open a key of the person's registry to write it are the ones the manifest's list was made
+    /// from. One more is a write that would stay inside the Store's package on Windows 11, switching nothing, until its
+    /// key is in the manifest (and in the test above) or it is known never to run in a package, as the Run entry's is.
+    /// </summary>
+    [Fact]
+    public void NothingElseWritesThePersonsRegistry()
+    {
+        var writes = new System.Text.RegularExpressions.Regex(@"\.CreateSubKey\(|\.OpenSubKey\([^)]*writable: true|RegSetValueEx|RegSetKeyValue|RegCreateKeyEx|SHSetValue");
+        var root = RepoSource.Root();
+        var writers = new[] { "Karpo.Core", "Karpo.Dock", "Karpo.Accounts" }
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, project), "*.cs", SearchOption.AllDirectories))
+            .Where(file => !file.Contains(@"\obj\", StringComparison.Ordinal) && !file.Contains(@"\bin\", StringComparison.Ordinal))
+            .Where(file => File.ReadLines(file).Any(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal) && writes.IsMatch(line)))
+            .Select(file => Path.GetRelativePath(root, file).Replace('\\', '/'))
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(
+        [
+            // The Run entry and its approval: a copy without a package alone (Dock.SyncStartup; a package has its startup task).
+            "Karpo.Core/StartupRegistration.cs",
+            "Karpo.Dock/QuickSettings/Services/Nearby.cs",
+            "Karpo.Dock/QuickSettings/Services/NightLight.cs",
+            // Dark mode's too: its store is this file's RegistrySetting.
+            "Karpo.Dock/QuickSettings/Services/SettingToggles.cs",
+            "Karpo.Dock/TaskbarPosition.cs",
+            "Karpo.Dock/Tray.cs",
+        ], writers);
     }
 
     /// <summary>Every language Karpo speaks is one the package declares, by its Store listing's tag: a listing in a language the package lacks is refused.</summary>

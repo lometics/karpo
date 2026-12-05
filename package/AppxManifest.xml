@@ -16,8 +16,9 @@
   xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap uap3 uap5 desktop desktop6 rescap">
+  IgnorableNamespaces="uap uap3 uap5 desktop desktop6 virtualization rescap">
 
   <Identity
     Name="NathanWalser.Karpo"
@@ -30,19 +31,45 @@
     <PublisherDisplayName>Nathan Walser</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
     <!--
-      Karpo sees the real registry and the real %APPDATA%, not a package's own copies of them (with the
-      unvirtualizedResources capability below). A taskbar cannot live behind those copies:
-        - what it writes for Windows must reach Windows: where Windows' taskbar is parked, which tray
-          icons show, night light, colour filters, nearby sharing (docs\widgets.md §710 lists them);
-        - every app the person starts from the bar is Karpo's child, and would be handed the same
-          copies: its own settings written where only Karpo's package sees them;
-        - "Open file location" opens Explorer at Karpo's settings file, which Explorer must be able to see.
-      So Karpo's files are where they always were (%APPDATA%\Karpo, %LOCALAPPDATA%\Karpo), a copy
-      installed from the Store reads the settings of one that was not, and they outlive an uninstall
-      as any desktop app's do.
+      What Karpo writes outside its package's own copies of the registry and of %APPDATA% (with the
+      unvirtualizedResources capability below; docs\widgets.md §718 has the list with what writes each
+      and why, and store\README.md the words the Store was given). Two kinds, nothing else:
+        - Karpo's own two folders, %APPDATA%\Karpo and %LOCALAPPDATA%\Karpo: where they always were,
+          so a copy from the Store reads the settings of one that was not, "Open file location" opens
+          Explorer at a file Explorer can see, and the person's settings outlive an uninstall;
+        - the Windows settings Karpo switches for Windows to read, each a key under HKCU that Windows'
+          own Settings writes: a write that stayed in the package would switch nothing.
+      On Windows 11 it is these and no more (the virtualization: elements, which take precedence
+      there). Windows 10 knows no such list, only all or nothing, so there the two desktop6 elements
+      turn the redirection off whole. The apps Karpo starts need neither: they run outside the package
+      (measured on Windows 11 26300, §718).
     -->
     <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
     <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\Karpo</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\Karpo</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
+    <virtualization:RegistryWriteVirtualization>
+      <virtualization:ExcludedKeys>
+        <!-- Which notification-area icons show: IsPromoted in each icon's own key (Tray.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Control Panel\NotifyIconSettings</virtualization:ExcludedKey>
+        <!-- The edge Windows' own taskbar stands on: TaskbarLocation (TaskbarPosition.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced</virtualization:ExcludedKey>
+        <!-- Dark mode: AppsUseLightTheme, SystemUsesLightTheme (DarkMode.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize</virtualization:ExcludedKey>
+        <!-- Night light on or off: Data (NightLight.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CloudStore\Store\DefaultAccount\Current\default$windows.data.bluelightreduction.bluelightreductionstate\windows.data.bluelightreduction.bluelightreductionstate</virtualization:ExcludedKey>
+        <!-- Nearby sharing: who may send, and where files go (Nearby.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP</virtualization:ExcludedKey>
+        <!-- Colour filters, mono audio, game mode: the switch each (SettingToggles.cs). -->
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\ColorFiltering</virtualization:ExcludedKey>
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\Multimedia\Audio</virtualization:ExcludedKey>
+        <virtualization:ExcludedKey>HKEY_CURRENT_USER\Software\Microsoft\GameBar</virtualization:ExcludedKey>
+      </virtualization:ExcludedKeys>
+    </virtualization:RegistryWriteVirtualization>
   </Properties>
 
   <Dependencies>
@@ -141,7 +168,7 @@
     <uap3:Capability Name="userNotificationListener" />
     <!-- A desktop app that is its own taskbar: an AppBar, other apps' windows and icons (store\README.md, "Submission options"). -->
     <rescap:Capability Name="runFullTrust" />
-    <!-- The two "disabled" above: the real registry and files (store\README.md, "Submission options"). -->
+    <!-- The exclusions above, and on Windows 10 the two "disabled" (store\README.md, "Submission options"). -->
     <rescap:Capability Name="unvirtualizedResources" />
     <DeviceCapability Name="location" />
     <DeviceCapability Name="radios" />

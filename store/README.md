@@ -125,7 +125,7 @@ any edge are left to the description.
    - Partner Center's identity (`package/AppxManifest.xml`): Package/Identity/Name, Publisher and PublisherDisplayName.
    - The languages it supports, all 40, by their listings' tags. A listing language must be one the package declares.
    - `runFullTrust`, and `windows.startupTask` in place of the Run entry and the logon task, which a packaged copy no longer makes (a scheduled task outlives an uninstall, policy 10.2.7).
-   - `unvirtualizedResources`, with the registry's and the files' redirection turned off: Karpo writes for Windows to read and starts every app the person clicks, neither of which works behind a package's own copies. A restricted capability the Store must grant (the words for it are under "Submission options").
+   - `unvirtualizedResources`, for what Karpo writes for Windows to read and for its own two folders, and nothing else: on Windows 11 a list of eight keys and two folders, on Windows 10 (which knows no list) the redirection turned off whole. A restricted capability the Store must grant; it refused 1.0.2's, which asked for everything (docs/widgets.md §718, the words under "Submission options", and `docs/unvirtualized-resources.md` for the reviewers).
    - The logos in `package/Images` (`node store/compose.mjs --package`, then copied there).
    - **Not tried in its package yet.** Before the first submission, with Developer Mode on: `Add-AppxPackage -Register artifacts\package\layout\AppxManifest.xml`, start it, start apps from it, turn Start with Windows off and on, end it from Task Manager (the guard starts it again), and uninstall it while it runs: Windows' taskbar must be back afterwards. An uninstall runs none of Karpo's code, so a taskbar left hidden would stay hidden.
 4. **The Karpo Pro add-on** exists (below): `karpo-pro`, Store ID `9NT4RFR5R3BN`, which is `StoreIds.ProAddOn` (`Karpo.Core/Licensing.cs`). It can be submitted only once the app is published, so publish the app first as "available but not discoverable, direct link only", buy Pro once to see the whole purchase work, and then make it public.
@@ -214,13 +214,17 @@ Both answers hold 500 characters at most; these are the ones handed in on 2026-1
 > While it runs it hides the Windows taskbar through documented APIs, because it stands in its place; the Windows
 > taskbar comes back when Karpo quits. It starts with Windows through windows.startupTask, which the user can turn off.
 
-**Restricted capability `unvirtualizedResources`, why it's needed:**
+**Restricted capability `unvirtualizedResources`, why it's needed** (1.0.3, handed in on 2026-12-05; the Store refused
+1.0.2's on 2026-11-26, policy 10.6.3, and asked for the five points `docs/unvirtualized-resources.md` answers):
 
-> Karpo replaces the Windows taskbar, so it must work with the user's real settings and apps, not a package's private
-> copies. It starts every app the user clicks, and those apps must see their own real files and settings. It writes a few
-> Windows settings for Windows to read: shown notification-area icons, night light, colour filters, nearby sharing, the
-> taskbar's place. Its settings file is one the user can open and back up. It writes nothing outside the current user's
-> profile and registry hive.
+> Karpo is a taskbar. On Windows 11 it uses Flexible Virtualization: only 8 HKCU keys for Windows settings the user
+> toggles (dark mode, night light, nearby sharing, color filters, mono audio, game mode, shown tray icons, taskbar
+> position) and its 2 own folders (AppData\Roaming\Karpo, AppData\Local\Karpo) are excluded.
+> Windows 10 has no list, so desktop6 is the fallback. No HKLM or system writes. All 5 points:
+> https://github.com/lometics/karpo/blob/master/docs/unvirtualized-resources.md
+
+What 1.0.2 said, which was refused: that Karpo "starts every app the user clicks, and those apps must see their own real
+files and settings". Measured since: the apps it starts run outside the package either way (§718). Don't say it again.
 
 **Notes for certification:**
 
@@ -234,6 +238,20 @@ Both answers hold 500 characters at most; these are the ones handed in on 2026-1
 
 (Out of date since §703: the gear has no Quit Karpo any more. Karpo ends with `karpo --quit` from Win+R, or with the
 taskbar menu's Quit Karpo where the person added that row; say whichever the submitted build has.)
+
+**Notes for certification, 1.0.3** (2026-12-05): the same, its last sentence "To quit, press Win+R and run: karpo
+--quit. The Windows taskbar comes back.", and before it the answer to the review of 1.0.2 in short, with the link:
+
+> RESUBMISSION, policy 10.6.3 (unvirtualizedResources), review of 26 Nov 2026. 1.0.3 asks for much less than 1.0.2.
+> (1) Exact locations: 8 keys under HKCU and 2 folders, listed with the value and purpose of each in the document
+> below. (2) Under standard virtualization these writes stay in the package, so the Windows setting the user switched
+> does not change. App launching does NOT need the capability: we measured that programs Karpo starts run outside the
+> package; that part of our first justification was wrong and is withdrawn. (3) Windows 11: Flexible Virtualization,
+> only the listed keys and folders are excluded. Windows 10 has no per-location list, so the desktop6 elements are
+> the fallback there. (4) No HKLM writes, no system-directory changes, no other application's data. (5) Every write
+> but one follows a click on the toggle that names the setting; the Windows taskbar is shown again when Karpo quits
+> or is uninstalled; Karpo's two settings folders stay after an uninstall and hold no code.
+> Full answer: https://github.com/lometics/karpo/blob/master/docs/unvirtualized-resources.md
 
 ## Words for customers
 
@@ -250,6 +268,11 @@ Pictures tried before any is chosen for the listing: `concepts.json` (each one's
 - **2026-11-22: Karpo 1.0.2 handed in for certification** (submission 1), from the GitHub release `v1.0.2`, with a
   listing in 39 languages, free in every market, "don't publish until I select Publish now". It has no Google sign-in
   (`docs\widgets.md` §716).
+- **2026-11-26: refused** (policy 10.6.3): the restricted capability `unvirtualizedResources` "was denied based on the
+  information provided". Everything else passed.
+- **2026-12-05: Karpo 1.0.3 handed in** in its place (the same submission, the package replaced), from the GitHub
+  release `v1.0.3`: Windows 11's list of eight keys and two folders instead of everything, and the five points the
+  review asked for answered (`docs/unvirtualized-resources.md`, docs/widgets.md §718).
 - **Karpo Pro** (`karpo-pro`, $4.99) is filled in and waits: Partner Center takes an add-on only once its app is
   published, and asks for the account's tax and payout details before anything is sold. Its listing is English only.
 - After certification: Publish now, then submit the add-on. A later version is a tag (`CONTRIBUTING.md`, "Releases").
