@@ -104,6 +104,12 @@ for folders.
 
 Karpo 1.0.2, the version reviewed, had only the two `desktop6` elements. 1.0.3 is the narrower request.
 
+Each setting was then switched and switched back by Karpo's own code inside a test package registered with these manifest settings
+(Windows 11, build 26300), while a process outside the package watched the real registry: dark mode, night light,
+nearby sharing, color filters, mono audio and game mode each changed the real value and changed it back, all eight
+listed keys took a real write, and nothing was left in the package's private hive. The list is sufficient, and
+nothing in it is unused.
+
 ## 4. What Karpo does not write
 
 - **No `HKEY_LOCAL_MACHINE` writes.** Karpo reads a few values there (whether Windows offers a setting, policies) and

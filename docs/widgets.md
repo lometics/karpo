@@ -43645,3 +43645,44 @@ Create`), which sees the real one.
 Tests: PackagedStartupTests.ThePackageWritesOutsideItselfOnlyWhatKarpoWritesForWindows (the manifest's list is the keys
 the code names, and the two folders), NothingElseWritesThePersonsRegistry (the files that open a key of HKCU to write it
 are the ones the list was made from: a new one fails until its key is listed).
+
+## §719 Every Windows setting Karpo switches, switched inside a package (2026-12-07)
+
+§718 left one thing untried: each toggle clicked in the package. The person: "Yes, test them".
+
+**How.** Not the dock's bar but its own switches: a console program that makes them as `Switches.cs` makes them
+(`DarkModeSwitch`, `SettingToggle` for game mode, mono audio and colour filters, `NightLightSwitch`, `EnergySaverSwitch`,
+`NearbySwitch`), clicks each (`Act`), waits, and clicks it back. It was registered as a package of its own from a folder,
+with the Store manifest's `Properties` and capabilities as they are (`package\AppxManifest.xml`, another identity, no
+startup task), and started by its alias. What reached the real registry was written down by a process WMI started, which
+polled the real values every 150 ms (§718's trap). Windows 11 26300.
+
+| In the package | Karpo's switch said | The real registry, from outside |
+| --- | --- | --- |
+| a value written into each of the eight listed keys, by the code's own constants, and taken out | 8 of 8 | seen in 8, then in none |
+| dark mode | flipped, restored | `AppsUseLightTheme`, `SystemUsesLightTheme` 0 → 1 → 0 |
+| game mode (Windows' handler) | flipped, restored | `AutoGameModeEnabled` 1 → 0 → 1 |
+| mono audio (handler) | flipped, restored | `AccessibilityMonoMixState` 0 → 1 → 0 |
+| colour filters (handler) | flipped, restored | `Active` 0 → 1 → 0 |
+| night light (handler) | flipped, restored | `Data` to its "on" form and back to "off" |
+| nearby sharing | flipped, restored | `NearShareChannelUserAuthzPolicy` 0 → 1 → 0 |
+| energy saver (handler) | see below | `GUID_ENERGY_SAVER_STATUS` 0 → 1 → 0 |
+
+So the list is enough for every setting Karpo switches: nothing a handler wrote stayed in the package (its private hive
+held its root key and nothing else, its private `AppData` no file). The night light's `Data` is a few bytes longer after
+the round trip than before, as it is after Windows' own switch: its times, and a field Windows adds once it was switched
+by hand. Every setting was read back at its first value at the end.
+
+**Energy saver's handler flips, whatever it is told.** `SystemSettings_BatterySaver_LandingPage_OverrideControl` told
+"on" five ways (on, on, off, off, on) changed the status five times: `ISettingItem.SetValue` on it is a click, not a
+value. Karpo only calls it to change the state it reads (`EnergySaverSwitch.Act`), so the switch is right as long as
+what it reads is; the `on` handed to `Switch` and on to `SettingHandler.Set` says nothing to Windows. It needs no key of
+the list: it is a power setting. The harness read it wrong at first, because energy saver's status comes to the dock's
+window (`EnergySaver.Follow`, GUID_ENERGY_SAVER_STATUS) and a console program has none, clicked it once more than it
+knew, and left it on for four minutes; a `PowerSettingRegisterNotification` callback outside told the truth. A PC without
+a battery says 0 in `SYSTEM_POWER_STATUS.SystemStatusFlag` throughout, and WinRT's `PowerManager.EnergySaverStatus`
+says Disabled.
+
+**Not tried**: the same on Windows 10, where the list is not read and the two `desktop6:` elements turn the redirection
+off whole (there is no Windows 10 here); a tray icon dragged in the packaged dock itself (its key is among the eight
+that took a real write).
