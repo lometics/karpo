@@ -43686,3 +43686,24 @@ says Disabled.
 **Not tried**: the same on Windows 10, where the list is not read and the two `desktop6:` elements turn the redirection
 off whole (there is no Windows 10 here); a tray icon dragged in the packaged dock itself (its key is among the eight
 that took a real write).
+
+## §720 Karpo is published in the Microsoft Store alone: no GitHub release (2026-12-07)
+
+The person: "karpo is published on github as well, this should not be done. remove the releases from github and from
+the pipeline."
+
+§710's pipeline kept each tag's package on a GitHub release (`v1.0.2`, `v1.0.3`), which the public repository
+showed every visitor under "Releases" as the place to get Karpo.
+
+- **The pipeline** (`.github\workflows\release.yml`): the "GitHub release" step is gone and the workflow's token only
+  reads (`contents: read`). The package is kept on the run as an artifact, as it already was for the `store` job to
+  take, now for 7 days instead of GitHub's 90: long enough to hand it to the Store by hand
+  (`gh run download <run> -n Karpo_X.Y.Z_x64`), not a place to get Karpo from. An artifact is offered to nobody on the
+  repository's pages; someone signed in to GitHub who opens the run can still download it in that week.
+- **The two releases** were deleted; their tags stay (a tag is what a release of Karpo is, and what the source of a
+  Store version is found by). Both packages are the ones the Store has (1.0.3 in certification).
+- **A tag still does everything else**: builds, runs the smoke check, packs, and submits to the Store where
+  `STORE_SUBMIT` says so. `CONTRIBUTING.md`, "Releases", says where the package is now.
+- Nothing links to a release: not the README, not karpo.app.
+
+No test: a workflow file and two deletions on GitHub. Checked by reading: `gh release list` is empty, the tags are there.

@@ -52,13 +52,15 @@ git push origin v1.0.1
 The tag starts `.github\workflows\release.yml`, which
 
 1. builds `Karpo.exe` for the Microsoft Store (native AOT) and runs its smoke check,
-2. packs `Karpo_1.0.1_x64.msix` (`scripts\package.ps1`) and keeps it on a GitHub release named for
-   the tag,
+2. packs `Karpo_1.0.1_x64.msix` (`scripts\package.ps1`) and keeps it on the run (Actions › the run ›
+   Artifacts) for a week,
 3. hands the package to the Microsoft Store as an update and submits it for certification, where the
-   repository is set up for that (below). Otherwise upload the `.msix` from the GitHub release in
-   Partner Center › Karpo › Packages, and submit.
+   repository is set up for that (below). Otherwise download the `.msix` from the run
+   (`gh run download <run> -n Karpo_1.0.1_x64`), upload it in Partner Center › Karpo › Packages, and
+   submit.
 
-Nothing is signed by us: the Store signs what it publishes.
+Nothing is signed by us: the Store signs what it publishes. And Karpo is published in the Microsoft
+Store alone: a tag makes **no GitHub release**, and none is made by hand.
 
 **Choosing the number.** The Store takes only a version higher than the one it has. Raise the third
 number for fixes, the second for something new, the first for a new major version (Karpo Pro's
@@ -88,7 +90,7 @@ live, they don't create one.
      Developer settings › Identifiers);
    - variable `STORE_SUBMIT` = `true`.
 
-Until then, and whenever `STORE_SUBMIT` is not `true`, a tag stops at the GitHub release.
+Until then, and whenever `STORE_SUBMIT` is not `true`, a tag stops at the package kept on its run.
 
 What the `store` job does (`msstore publish <the .msix> --appId 9MXKV2VWR2CP`, the Microsoft Store
 Developer CLI): it copies the last published submission, replaces its package with the tag's, commits
@@ -96,7 +98,7 @@ it for certification and ends when Partner Center has taken it. Certification go
 result comes by email and stands in Partner Center. Things to know:
 
 - **One submission at a time.** While one is in certification the job fails, and the tag's package
-  waits on its GitHub release: tag again with the next number once the Store is done, or upload that
+  waits on its run for a week: tag again with the next number once the Store is done, or upload that
   package by hand.
 - **A draft left open in Partner Center is deleted** by the job. And a submission the job made should
   not be edited in Partner Center before it is certified: the Store's tools can't touch it afterwards.
@@ -106,8 +108,8 @@ result comes by email and stands in Partner Center. Things to know:
 - The Store's tools update **free** apps only. Karpo is free; Karpo Pro is an add-on, which a tag does
   not touch.
 - Whether a personal (individual) Partner Center account offers "Microsoft Entra applications" at all
-  is not written down by Microsoft. Where it doesn't, the package from the GitHub release is uploaded
-  by hand, which is one drag.
+  is not written down by Microsoft. Where it doesn't, the package from the run is uploaded by hand,
+  which is one drag.
 
 What a tag does **not** change: the Store listing's words and pictures (`store\README.md`), the price
 and the age rating. Those are edited in Partner Center, and the next update carries them on.
