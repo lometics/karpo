@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "أعد الاتصال لمزامنة البريد",
   "core.accounts.page.signedIn": "لقد سجّلت الدخول.",
   "core.accounts.page.close": "يمكنك إغلاق علامة التبويب هذه والعودة إلى Karpo.",
+  "core.accounts.page.failed": "لم يكتمل تسجيل الدخول.",
+  "core.accounts.page.failedBody": "عد إلى Karpo لمعرفة السبب.",
   "core.accounts.unnamedCalendar": "التقويم",
   "core.accounts.defaultBook": "جهات الاتصال",
   "core.accounts.noName": "(بلا اسم)",

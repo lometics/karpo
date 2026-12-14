@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "เชื่อมต่ออีกครั้งเพื่อซิงค์จดหมาย",
   "core.accounts.page.signedIn": "คุณลงชื่อเข้าใช้แล้ว",
   "core.accounts.page.close": "คุณสามารถปิดแท็บนี้และกลับไปที่ Karpo ได้",
+  "core.accounts.page.failed": "การลงชื่อเข้าใช้ไม่เสร็จสมบูรณ์",
+  "core.accounts.page.failedBody": "กลับไปที่ Karpo เพื่อดูสาเหตุ",
   "core.accounts.unnamedCalendar": "ปฏิทิน",
   "core.accounts.defaultBook": "ผู้ติดต่อ",
   "core.accounts.noName": "(ไม่มีชื่อผู้ติดต่อ)",

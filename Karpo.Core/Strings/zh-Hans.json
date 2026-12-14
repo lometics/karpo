@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "重新连接以同步邮件",
   "core.accounts.page.signedIn": "你已登录。",
   "core.accounts.page.close": "你可以关闭此标签页并返回 Karpo。",
+  "core.accounts.page.failed": "登录未完成。",
+  "core.accounts.page.failedBody": "返回 Karpo 查看原因。",
   "core.accounts.unnamedCalendar": "日历",
   "core.accounts.defaultBook": "联系人",
   "core.accounts.noName": "（无名称）",

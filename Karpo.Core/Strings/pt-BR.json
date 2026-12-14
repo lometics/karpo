@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Reconectar para sincronizar emails",
   "core.accounts.page.signedIn": "Você entrou.",
   "core.accounts.page.close": "Você pode fechar esta guia e voltar ao Karpo.",
+  "core.accounts.page.failed": "A entrada não foi concluída.",
+  "core.accounts.page.failedBody": "Volte ao Karpo para ver o motivo.",
   "core.accounts.unnamedCalendar": "Calendário",
   "core.accounts.defaultBook": "Contatos",
   "core.accounts.noName": "(Sem nome)",

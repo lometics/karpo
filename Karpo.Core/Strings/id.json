@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Sambungkan ulang untuk menyinkronkan email",
   "core.accounts.page.signedIn": "Anda sudah masuk.",
   "core.accounts.page.close": "Anda dapat menutup tab ini dan kembali ke Karpo.",
+  "core.accounts.page.failed": "Proses masuk tidak selesai.",
+  "core.accounts.page.failedBody": "Kembali ke Karpo untuk melihat alasannya.",
   "core.accounts.unnamedCalendar": "Kalender",
   "core.accounts.defaultBook": "Kontak",
   "core.accounts.noName": "(Tanpa nama)",

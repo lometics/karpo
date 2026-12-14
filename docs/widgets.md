@@ -43707,3 +43707,20 @@ showed every visitor under "Releases" as the place to get Karpo.
 - Nothing links to a release: not the README, not karpo.app.
 
 No test: a workflow file and two deletions on GitHub. Checked by reading: `gh release list` is empty, the tags are there.
+
+## §721 The page a browser sign-in ends on (2026-12-14)
+
+The person: "the you are signed in page should look nicer. right now it is just the text basically."
+
+The page the loopback answers the browser with (`Loopback.Page`) was a heading and a line in the browser's default
+font. It is now `SignInPage.Html`: a card on a teal glow, Karpo's mark with a tick on it, KARPO, the heading and the
+line. One page, no script, nothing fetched (the mark is the logo's SVG inline); light or dark after the browser's
+scheme; right to left in Arabic, Urdu and Persian; the words HTML-encoded. Themia's page is the same card in amber.
+
+The page used to say "You are signed in." whatever came back. Now only a redirect with a `code` gets it; one with
+anything else (`error=access_denied`, a provider's error) gets the mark of warning, "The sign-in did not complete."
+and "Go back to Karpo to see why." (`core.accounts.page.failed`, `.failedBody`: Themia's forty translations of the
+same two lines, put in Karpo's formal register in German, Czech, Ukrainian, Romanian and Greek).
+
+Tests: `SignInPageTests` (the mark, the lines, the warning, right to left, encoding, nothing fetched). Looked at as
+headless Chrome renders in light, dark and Arabic.

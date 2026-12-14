@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "မေးလ် sync လုပ်ရန် ပြန်ချိတ်ပါ",
   "core.accounts.page.signedIn": "သင် ဝင်ရောက်ပြီးပါပြီ။",
   "core.accounts.page.close": "ဤ tab ကို ပိတ်ပြီး Karpo သို့ ပြန်သွားနိုင်ပါသည်။",
+  "core.accounts.page.failed": "ဝင်ရောက်မှု မပြီးဆုံးခဲ့ပါ။",
+  "core.accounts.page.failedBody": "အကြောင်းရင်းကို ကြည့်ရန် Karpo သို့ ပြန်သွားပါ။",
   "core.accounts.unnamedCalendar": "ပြက္ခဒိန်",
   "core.accounts.defaultBook": "အဆက်အသွယ်များ",
   "core.accounts.noName": "(အမည် မရှိ)",

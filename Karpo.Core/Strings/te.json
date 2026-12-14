@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "మెయిల్‌ను సింక్ చేయడానికి మళ్లీ కనెక్ట్ చేయండి",
   "core.accounts.page.signedIn": "మీరు సైన్ ఇన్ అయ్యారు.",
   "core.accounts.page.close": "మీరు ఈ ట్యాబ్‌ను మూసివేసి Karpoకి తిరిగి వెళ్లవచ్చు.",
+  "core.accounts.page.failed": "సైన్-ఇన్ పూర్తి కాలేదు.",
+  "core.accounts.page.failedBody": "ఎందుకో చూడటానికి Karpoకి తిరిగి వెళ్లండి.",
   "core.accounts.unnamedCalendar": "క్యాలెండర్",
   "core.accounts.defaultBook": "పరిచయాలు",
   "core.accounts.noName": "(పేరు లేదు)",

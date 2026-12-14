@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Sambung semula untuk menyegerakkan mel",
   "core.accounts.page.signedIn": "Anda telah didaftar masuk.",
   "core.accounts.page.close": "Anda boleh menutup tab ini dan kembali ke Karpo.",
+  "core.accounts.page.failed": "Daftar masuk tidak selesai.",
+  "core.accounts.page.failedBody": "Kembali ke Karpo untuk melihat sebabnya.",
   "core.accounts.unnamedCalendar": "Kalendar",
   "core.accounts.defaultBook": "Kenalan",
   "core.accounts.noName": "(Tiada nama)",

@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Postayı eşitlemek için yeniden bağlan",
   "core.accounts.page.signedIn": "Oturum açtınız.",
   "core.accounts.page.close": "Bu sekmeyi kapatıp Karpo'ya dönebilirsiniz.",
+  "core.accounts.page.failed": "Oturum açma tamamlanmadı.",
+  "core.accounts.page.failedBody": "Nedenini görmek için Karpo'ya dönün.",
   "core.accounts.unnamedCalendar": "Takvim",
   "core.accounts.defaultBook": "Kişiler",
   "core.accounts.noName": "(Ad yok)",

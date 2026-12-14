@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "ਮੇਲ ਸਿੰਕ ਕਰਨ ਲਈ ਮੁੜ ਕਨੈਕਟ ਕਰੋ",
   "core.accounts.page.signedIn": "ਤੁਸੀਂ ਸਾਈਨ ਇਨ ਹੋ।",
   "core.accounts.page.close": "ਤੁਸੀਂ ਇਹ ਟੈਬ ਬੰਦ ਕਰਕੇ Karpo 'ਤੇ ਵਾਪਸ ਜਾ ਸਕਦੇ ਹੋ।",
+  "core.accounts.page.failed": "ਸਾਈਨ ਇਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ।",
+  "core.accounts.page.failedBody": "ਕਾਰਨ ਦੇਖਣ ਲਈ Karpo ਉੱਤੇ ਵਾਪਸ ਜਾਓ।",
   "core.accounts.unnamedCalendar": "ਕੈਲੰਡਰ",
   "core.accounts.defaultBook": "ਸੰਪਰਕ",
   "core.accounts.noName": "(ਕੋਈ ਨਾਮ ਨਹੀਂ)",

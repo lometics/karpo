@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "다시 연결하여 메일 동기화",
   "core.accounts.page.signedIn": "로그인되었습니다.",
   "core.accounts.page.close": "이 탭을 닫고 Karpo로 돌아가도 됩니다.",
+  "core.accounts.page.failed": "로그인이 완료되지 않았습니다.",
+  "core.accounts.page.failedBody": "이유를 보려면 Karpo로 돌아가세요.",
   "core.accounts.unnamedCalendar": "달력",
   "core.accounts.defaultBook": "연락처",
   "core.accounts.noName": "(이름 없음)",

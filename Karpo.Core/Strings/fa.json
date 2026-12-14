@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "اتصال دوباره برای همگام‌سازی نامه‌ها",
   "core.accounts.page.signedIn": "وارد شده‌اید.",
   "core.accounts.page.close": "می‌توانید این زبانه را ببندید و به Karpo بازگردید.",
+  "core.accounts.page.failed": "ورود کامل نشد.",
+  "core.accounts.page.failedBody": "برای دیدن علت به Karpo برگردید.",
   "core.accounts.unnamedCalendar": "تقویم",
   "core.accounts.defaultBook": "مخاطبین",
   "core.accounts.noName": "(بدون نام)",

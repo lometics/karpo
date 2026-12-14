@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Kết nối lại để đồng bộ thư",
   "core.accounts.page.signedIn": "Bạn đã đăng nhập.",
   "core.accounts.page.close": "Bạn có thể đóng thẻ này và quay lại Karpo.",
+  "core.accounts.page.failed": "Đăng nhập chưa hoàn tất.",
+  "core.accounts.page.failedBody": "Quay lại Karpo để xem lý do.",
   "core.accounts.unnamedCalendar": "Lịch",
   "core.accounts.defaultBook": "Danh bạ",
   "core.accounts.noName": "(Không có tên)",

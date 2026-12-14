@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Połącz ponownie, aby synchronizować pocztę",
   "core.accounts.page.signedIn": "Zalogowano.",
   "core.accounts.page.close": "Możesz zamknąć tę kartę i wrócić do Karpo.",
+  "core.accounts.page.failed": "Logowanie nie zostało ukończone.",
+  "core.accounts.page.failedBody": "Wróć do Karpo, aby zobaczyć przyczynę.",
   "core.accounts.unnamedCalendar": "Kalendarz",
   "core.accounts.defaultBook": "Kontakty",
   "core.accounts.noName": "(Bez nazwy)",

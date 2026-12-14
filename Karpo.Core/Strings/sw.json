@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Unganisha upya ili kusawazisha barua",
   "core.accounts.page.signedIn": "Umeingia.",
   "core.accounts.page.close": "Unaweza kufunga kichupo hiki na kurudi kwenye Karpo.",
+  "core.accounts.page.failed": "Kuingia hakukukamilika.",
+  "core.accounts.page.failedBody": "Rudi kwenye Karpo ili kuona sababu.",
   "core.accounts.unnamedCalendar": "Kalenda",
   "core.accounts.defaultBook": "Anwani",
   "core.accounts.noName": "(Hakuna jina)",

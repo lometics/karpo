@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Znovu připojit a synchronizovat poštu",
   "core.accounts.page.signedIn": "Jste přihlášeni.",
   "core.accounts.page.close": "Tuto kartu můžete zavřít a vrátit se do Karpo.",
+  "core.accounts.page.failed": "Přihlášení se nedokončilo.",
+  "core.accounts.page.failedBody": "Důvod zjistíte po návratu do Karpo.",
   "core.accounts.unnamedCalendar": "Kalendář",
   "core.accounts.defaultBook": "Kontakty",
   "core.accounts.noName": "(Bez jména)",

@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "அஞ்சலை ஒத்திசைக்க மீண்டும் இணைக்கவும்",
   "core.accounts.page.signedIn": "நீங்கள் உள்நுழைந்துள்ளீர்கள்.",
   "core.accounts.page.close": "இந்தத் தாவலை மூடிவிட்டு Karpo-க்குத் திரும்பலாம்.",
+  "core.accounts.page.failed": "உள்நுழைவு நிறைவடையவில்லை.",
+  "core.accounts.page.failedBody": "காரணத்தைக் காண Karpo க்குத் திரும்பவும்.",
   "core.accounts.unnamedCalendar": "நாள்காட்டி",
   "core.accounts.defaultBook": "தொடர்புகள்",
   "core.accounts.noName": "(பெயர் இல்லை)",

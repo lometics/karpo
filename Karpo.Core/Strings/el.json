@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Επανασύνδεση για συγχρονισμό αλληλογραφίας",
   "core.accounts.page.signedIn": "Έχετε συνδεθεί.",
   "core.accounts.page.close": "Μπορείτε να κλείσετε αυτή την καρτέλα και να επιστρέψετε στο Karpo.",
+  "core.accounts.page.failed": "Η σύνδεση δεν ολοκληρώθηκε.",
+  "core.accounts.page.failedBody": "Επιστρέψτε στο Karpo για να δείτε γιατί.",
   "core.accounts.unnamedCalendar": "Ημερολόγιο",
   "core.accounts.defaultBook": "Επαφές",
   "core.accounts.noName": "(Χωρίς όνομα)",

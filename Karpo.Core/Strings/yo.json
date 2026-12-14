@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Tún so pọ̀ láti mú ímeèlì bá a mu",
   "core.accounts.page.signedIn": "Ẹ ti wọlé.",
   "core.accounts.page.close": "Ẹ lè pa táàbù yìí dé kí ẹ sì padà sí Karpo.",
+  "core.accounts.page.failed": "Ìwọlé kò parí.",
+  "core.accounts.page.failedBody": "Padà sí Karpo láti rí ìdí rẹ̀.",
   "core.accounts.unnamedCalendar": "Kàlẹ́ńdà",
   "core.accounts.defaultBook": "Àwọn olùbásọ̀rọ̀",
   "core.accounts.noName": "(Kò sí orúkọ)",

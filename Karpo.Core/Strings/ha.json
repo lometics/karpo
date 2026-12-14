@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Sake haɗawa don daidaita imel",
   "core.accounts.page.signedIn": "Ka shiga.",
   "core.accounts.page.close": "Za ka iya rufe wannan shafi ka koma Karpo.",
+  "core.accounts.page.failed": "Shigar bai kammala ba.",
+  "core.accounts.page.failedBody": "Koma Karpo don ganin dalili.",
   "core.accounts.unnamedCalendar": "Kalanda",
   "core.accounts.defaultBook": "Lambobin sadarwa",
   "core.accounts.noName": "(Babu suna)",

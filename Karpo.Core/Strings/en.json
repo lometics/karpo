@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Reconnect to sync mail",
   "core.accounts.page.signedIn": "You are signed in.",
   "core.accounts.page.close": "You can close this tab and go back to Karpo.",
+  "core.accounts.page.failed": "The sign-in did not complete.",
+  "core.accounts.page.failedBody": "Go back to Karpo to see why.",
   "core.accounts.unnamedCalendar": "Calendar",
   "core.accounts.defaultBook": "Contacts",
   "core.accounts.noName": "(No name)",

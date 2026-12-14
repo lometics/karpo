@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "মেইল সিঙ্ক করতে আবার সংযোগ করুন",
   "core.accounts.page.signedIn": "আপনি সাইন ইন করেছেন।",
   "core.accounts.page.close": "আপনি এই ট্যাব বন্ধ করে Karpo-তে ফিরে যেতে পারেন।",
+  "core.accounts.page.failed": "সাইন-ইন সম্পন্ন হয়নি।",
+  "core.accounts.page.failedBody": "কারণ জানতে Karpo-তে ফিরে যান।",
   "core.accounts.unnamedCalendar": "ক্যালেন্ডার",
   "core.accounts.defaultBook": "পরিচিতি",
   "core.accounts.noName": "(কোনো নাম নেই)",

@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Повторно підключитися для синхронізації пошти",
   "core.accounts.page.signedIn": "Ви ввійшли.",
   "core.accounts.page.close": "Можна закрити цю вкладку й повернутися до Karpo.",
+  "core.accounts.page.failed": "Вхід не завершено.",
+  "core.accounts.page.failedBody": "Поверніться до Karpo, щоб дізнатися причину.",
   "core.accounts.unnamedCalendar": "Календар",
   "core.accounts.defaultBook": "Контакти",
   "core.accounts.noName": "(Без імені)",

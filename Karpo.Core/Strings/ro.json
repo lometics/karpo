@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Reconectează-te pentru a sincroniza e-mailurile",
   "core.accounts.page.signedIn": "Sunteți conectat.",
   "core.accounts.page.close": "Puteți închide această filă și reveni la Karpo.",
+  "core.accounts.page.failed": "Conectarea nu s-a finalizat.",
+  "core.accounts.page.failedBody": "Reveniți la Karpo pentru a vedea motivul.",
   "core.accounts.unnamedCalendar": "Calendar",
   "core.accounts.defaultBook": "Contacte",
   "core.accounts.noName": "(Fără nume)",

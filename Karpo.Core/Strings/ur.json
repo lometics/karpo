@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "میل ہم آہنگ کرنے کے لیے دوبارہ مربوط کریں",
   "core.accounts.page.signedIn": "آپ سائن ان ہیں۔",
   "core.accounts.page.close": "آپ یہ ٹیب بند کر کے Karpo پر واپس جا سکتے ہیں۔",
+  "core.accounts.page.failed": "سائن ان مکمل نہیں ہوا۔",
+  "core.accounts.page.failedBody": "وجہ جاننے کے لیے Karpo پر واپس جائیں۔",
   "core.accounts.unnamedCalendar": "کیلنڈر",
   "core.accounts.defaultBook": "رابطے",
   "core.accounts.noName": "(کوئی نام نہیں)",

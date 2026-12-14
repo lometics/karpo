@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "ደብዳቤን ለማመሳሰል እንደገና ያገናኙ",
   "core.accounts.page.signedIn": "ገብተዋል።",
   "core.accounts.page.close": "ይህን ትር ዘግተው ወደ Karpo መመለስ ይችላሉ።",
+  "core.accounts.page.failed": "መግባቱ አልተጠናቀቀም።",
+  "core.accounts.page.failedBody": "ምክንያቱን ለማየት ወደ Karpo ይመለሱ።",
   "core.accounts.unnamedCalendar": "ቀን መቁጠሪያ",
   "core.accounts.defaultBook": "እውቂያዎች",
   "core.accounts.noName": "(ስም የለም)",

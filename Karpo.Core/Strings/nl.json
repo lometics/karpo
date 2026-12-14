@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Opnieuw verbinden om e-mail te synchroniseren",
   "core.accounts.page.signedIn": "Je bent aangemeld.",
   "core.accounts.page.close": "Je kunt dit tabblad sluiten en teruggaan naar Karpo.",
+  "core.accounts.page.failed": "De aanmelding is niet voltooid.",
+  "core.accounts.page.failedBody": "Ga terug naar Karpo om te zien waarom.",
   "core.accounts.unnamedCalendar": "Agenda",
   "core.accounts.defaultBook": "Contactpersonen",
   "core.accounts.noName": "(Geen naam)",

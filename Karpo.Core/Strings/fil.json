@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "Kumonekta ulit para i-sync ang mail",
   "core.accounts.page.signedIn": "Naka-sign in ka na.",
   "core.accounts.page.close": "Puwede mo nang isara ang tab na ito at bumalik sa Karpo.",
+  "core.accounts.page.failed": "Hindi natapos ang pag-sign in.",
+  "core.accounts.page.failedBody": "Bumalik sa Karpo para makita kung bakit.",
   "core.accounts.unnamedCalendar": "Kalendaryo",
   "core.accounts.defaultBook": "Mga contact",
   "core.accounts.noName": "(Walang pangalan)",

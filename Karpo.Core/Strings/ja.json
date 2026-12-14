@@ -1192,6 +1192,8 @@
   "core.accounts.reconnectMail": "再接続してメールを同期",
   "core.accounts.page.signedIn": "サインインしました。",
   "core.accounts.page.close": "このタブを閉じて Karpo に戻ってかまいません。",
+  "core.accounts.page.failed": "サインインが完了しませんでした。",
+  "core.accounts.page.failedBody": "理由を確認するには Karpo に戻ってください。",
   "core.accounts.unnamedCalendar": "カレンダー",
   "core.accounts.defaultBook": "連絡先",
   "core.accounts.noName": "(名前なし)",

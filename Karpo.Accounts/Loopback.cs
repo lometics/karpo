@@ -97,7 +97,7 @@ internal sealed class Loopback : IDisposable
             }
         }
         var query = Query(line.ToString());
-        var page = query.Count > 0 ? Page : "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"; // not-ui: HTTP
+        var page = query.Count > 0 ? Page(query.ContainsKey("code")) : "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"; // not-ui: HTTP
         await stream.WriteAsync(Encoding.UTF8.GetBytes(page), cancellation).ConfigureAwait(false);
         await stream.FlushAsync(cancellation).ConfigureAwait(false);
         return query;
@@ -128,14 +128,16 @@ internal sealed class Loopback : IDisposable
         return query;
     }
 
-    /// <summary>What the browser is left showing: no script, nothing fetched. In the language Karpo speaks.</summary>
-    private static string Page =>
+    /// <summary>
+    /// What the browser is left showing (§721): Karpo's mark with a tick when the provider sent a code, a mark of
+    /// warning when it sent anything else (a refusal, an error), in the language Karpo speaks. No script, nothing fetched.
+    /// </summary>
+    private static string Page(bool signedIn) =>
         "HTTP/1.1 200 OK\r\n" // not-ui: HTTP
         + "Content-Type: text/html; charset=utf-8\r\n" // not-ui: HTTP
         + "Connection: close\r\n" // not-ui: HTTP
         + "\r\n"
-        + $"<!doctype html><html lang=\"{Karpo.Core.Languages.Tag(Karpo.Core.Strings.Language)}\"><head><meta charset=\"utf-8\">"
-        + "<title>Karpo</title></head><body style=\"font-family:system-ui;"
-        + $"margin:4rem auto;max-width:28rem\"><h1>{WebUtility.HtmlEncode(S.CoreAccountsPageSignedIn)}</h1>"
-        + $"<p>{WebUtility.HtmlEncode(S.CoreAccountsPageClose)}</p></body></html>";
+        + SignInPage.Html(Karpo.Core.Languages.Tag(Karpo.Core.Strings.Language), Karpo.Core.Languages.RightToLeft,
+            signedIn ? S.CoreAccountsPageSignedIn : S.CoreAccountsPageFailed,
+            signedIn ? S.CoreAccountsPageClose : S.CoreAccountsPageFailedBody, signedIn);
 }
