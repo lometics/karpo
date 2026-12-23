@@ -1,8 +1,8 @@
 # The bar's keyboard: dead ends found by the keyboard audit (pending entries for docs\widgets.md)
 
 Entries for the end of `docs\widgets.md`, kept here until they are numbered. The code cites them as `§NEW-K1` to
-`§NEW-K8`. All of them are about the keyboard on a bar (Win+T, Win+B; `Dock.Keys.cs`, `Dock.AppList.cs`, §362
-item 7, §470).
+`§NEW-K7`. All of them are about the keyboard on a bar (Win+T, Win+B; `Dock.Keys.cs`, `Dock.AppList.cs`, §362
+item 7, §470). Two things they leave open are at the end.
 
 ## §NEW-K1 A region left without a stop hands the keyboard on; a bar left without any gives the keys back (2026-12-23)
 
@@ -170,5 +170,12 @@ No test of its own: the guards are one condition each, and where the keys go bac
 Notepad in front, Win+T, Win+Alt+Enter: edit mode, no ring on the app button; Esc, Esc: Notepad has the keys
 and types. In edit mode, Win+T: nothing.
 
-For the owner: Win+T in edit mode could instead put edit mode's focus on the first app button. Nothing is
-recorded for it, so it does nothing, which is the least it can do wrong.
+## Left open
+
+Nothing is recorded for either, so neither was changed:
+
+- **Enter on an app button of several windows whose list is already up** (the keys on it, Win+T) only puts the
+  list away, as the next click on such a button does (`TileClicked`); a second Enter opens it again. §362 item 1
+  decided what a click on such a button does; nothing says what Enter does while the keys hold the list up.
+- **Win+T and Win+B in edit mode** do nothing (§NEW-K7). They could instead put edit mode's focus on the first
+  app button or on the tray.
