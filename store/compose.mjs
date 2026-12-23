@@ -22,7 +22,7 @@ const out = join(repo, "artifacts", "store", "images");
 const work = join(repo, "artifacts", "store", "compose");
 const logo = pathToFileURL(join(repo, "assets", "logo", "karpo.svg")).href;
 
-// The listing's ten are one panorama (panorama.mjs, panoramaHtml). The concepts (concepts.json) each have a layout of
+// The listing's nine are one panorama (panorama.mjs, panoramaHtml). The concepts (concepts.json) each have a layout of
 // their own, and show this of their captures (3072 x 1728 px, the bar along the bottom):
 //   top    the words over the screenshot, which fills the page's width and runs off its bottom edge
 //   left   the words in a column on the left, the screenshot running off the page's right and bottom edges;

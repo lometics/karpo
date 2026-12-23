@@ -709,7 +709,7 @@ static partial class Program
 ///   close                every open flyout dismissed, and nothing until they are gone
 ///   wait MS              nothing for a while
 ///   wheel N              the wheel, N notches (negative: down)
-///   layout ID            the stage's layout switched in its config, as the settings app would
+///   layout ID            the stage's layout switched in its config, as the Layouts page would
 ///   edge SIDE            the stage's bar moved to an edge (bottom, top, left, right) in its config
 ///   palette ID [MODE]    the Appearance's palette worn ("paper", "harbor"; "karpo" for Karpo's own) in its config,
 ///                        in Windows' mode or in MODE (dark, light)
