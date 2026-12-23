@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} ਅਣਪੜ੍ਹੇ ਸੁਨੇਹੇ",
   "dock.mail.allRead": "ਸਾਰੇ ਪੜ੍ਹੇ ਗਏ",
   "dock.mail.unreadShort": "{count} ਅਣਪੜ੍ਹੇ",
+  "dock.mail.unread": "ਅਣਪੜ੍ਹਿਆ",
   "dock.mail.noAccount": "ਕੋਈ ਮੇਲ ਖਾਤਾ ਨਹੀਂ",
   "dock.mail.cannotRead": "ਮੇਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕਦੀ",
   "dock.contacts.search": "ਸੰਪਰਕ ਖੋਜੋ",

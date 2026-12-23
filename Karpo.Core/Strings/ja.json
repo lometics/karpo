@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "未読メッセージ {count:int} 件",
   "dock.mail.allRead": "すべて既読",
   "dock.mail.unreadShort": "未読 {count}",
+  "dock.mail.unread": "未読",
   "dock.mail.noAccount": "メール アカウントがありません",
   "dock.mail.cannotRead": "メールを読み取れません",
   "dock.contacts.search": "連絡先を検索",

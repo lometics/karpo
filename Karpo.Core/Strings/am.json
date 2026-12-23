@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} ያልተነበቡ መልዕክቶች",
   "dock.mail.allRead": "ሁሉም ተነብቧል",
   "dock.mail.unreadShort": "{count} ያልተነበቡ",
+  "dock.mail.unread": "ያልተነበበ",
   "dock.mail.noAccount": "የደብዳቤ መለያ የለም",
   "dock.mail.cannotRead": "ደብዳቤ ሊነበብ አይችልም",
   "dock.contacts.search": "እውቂያዎችን ፈልግ",

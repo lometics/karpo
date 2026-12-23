@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} پیام نخوانده",
   "dock.mail.allRead": "همه خوانده شده",
   "dock.mail.unreadShort": "{count} نخوانده",
+  "dock.mail.unread": "نخوانده",
   "dock.mail.noAccount": "حساب نامه‌ای نیست",
   "dock.mail.cannotRead": "خواندن نامه‌ها ممکن نیست",
   "dock.contacts.search": "جستجوی مخاطبین",

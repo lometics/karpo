@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "വായിക്കാത്ത {count:int} സന്ദേശങ്ങൾ",
   "dock.mail.allRead": "എല്ലാം വായിച്ചു",
   "dock.mail.unreadShort": "{count} വായിക്കാത്തവ",
+  "dock.mail.unread": "വായിക്കാത്തത്",
   "dock.mail.noAccount": "മെയിൽ അക്കൗണ്ടില്ല",
   "dock.mail.cannotRead": "മെയിൽ വായിക്കാനാവില്ല",
   "dock.contacts.search": "കോൺടാക്റ്റുകൾ തിരയുക",

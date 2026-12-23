@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int}টি অপঠিত বার্তা",
   "dock.mail.allRead": "সব পড়া হয়েছে",
   "dock.mail.unreadShort": "{count}টি অপঠিত",
+  "dock.mail.unread": "অপঠিত",
   "dock.mail.noAccount": "কোনো মেইল অ্যাকাউন্ট নেই",
   "dock.mail.cannotRead": "মেইল পড়া যাচ্ছে না",
   "dock.contacts.search": "পরিচিতি খুঁজুন",

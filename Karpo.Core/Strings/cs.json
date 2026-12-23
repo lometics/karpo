@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Nepřečtené zprávy: {count:int}",
   "dock.mail.allRead": "Vše přečteno",
   "dock.mail.unreadShort": "Nepřečtené: {count}",
+  "dock.mail.unread": "Nepřečtená",
   "dock.mail.noAccount": "Žádný poštovní účet",
   "dock.mail.cannotRead": "Poštu nelze přečíst",
   "dock.contacts.search": "Hledat kontakty",

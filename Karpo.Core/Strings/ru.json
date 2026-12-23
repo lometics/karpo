@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Непрочитанных писем: {count}",
   "dock.mail.allRead": "Все прочитано",
   "dock.mail.unreadShort": "Непрочитанных: {count}",
+  "dock.mail.unread": "Непрочитанное",
   "dock.mail.noAccount": "Нет учетной записи почты",
   "dock.mail.cannotRead": "Не удается прочитать почту",
   "dock.contacts.search": "Поиск контактов",

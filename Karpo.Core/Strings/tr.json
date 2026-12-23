@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} okunmamış ileti",
   "dock.mail.allRead": "Tümü okundu",
   "dock.mail.unreadShort": "{count} okunmamış",
+  "dock.mail.unread": "Okunmamış",
   "dock.mail.noAccount": "Posta hesabı yok",
   "dock.mail.cannotRead": "Posta okunamıyor",
   "dock.contacts.search": "Kişilerde ara",

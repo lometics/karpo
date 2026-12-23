@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} thư chưa đọc",
   "dock.mail.allRead": "Đã đọc hết",
   "dock.mail.unreadShort": "{count} chưa đọc",
+  "dock.mail.unread": "Chưa đọc",
   "dock.mail.noAccount": "Không có tài khoản thư",
   "dock.mail.cannotRead": "Không đọc được thư",
   "dock.contacts.search": "Tìm liên hệ",

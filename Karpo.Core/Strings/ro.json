@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Mesaje necitite: {count:int}",
   "dock.mail.allRead": "Toate citite",
   "dock.mail.unreadShort": "Necitite: {count}",
+  "dock.mail.unread": "Necitit",
   "dock.mail.noAccount": "Niciun cont de e-mail",
   "dock.mail.cannotRead": "E-mailul nu poate fi citit",
   "dock.contacts.search": "Căutare contacte",

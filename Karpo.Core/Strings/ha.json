@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Saƙonni {count:int} da ba a karanta ba",
   "dock.mail.allRead": "An karanta duka",
   "dock.mail.unreadShort": "{count} ba a karanta ba",
+  "dock.mail.unread": "Ba a karanta ba",
   "dock.mail.noAccount": "Babu asusun imel",
   "dock.mail.cannotRead": "Ba za a iya karanta imel ba",
   "dock.contacts.search": "Bincika lambobin sadarwa",

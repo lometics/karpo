@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count} ಓದದ ಸಂದೇಶಗಳು",
   "dock.mail.allRead": "ಎಲ್ಲವೂ ಓದಲಾಗಿದೆ",
   "dock.mail.unreadShort": "{count} ಓದದವು",
+  "dock.mail.unread": "ಓದದ್ದು",
   "dock.mail.noAccount": "ಮೇಲ್ ಖಾತೆ ಇಲ್ಲ",
   "dock.mail.cannotRead": "ಮೇಲ್ ಓದಲು ಆಗುತ್ತಿಲ್ಲ",
   "dock.contacts.search": "ಸಂಪರ್ಕಗಳನ್ನು ಹುಡುಕು",

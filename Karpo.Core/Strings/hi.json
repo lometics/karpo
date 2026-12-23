@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} अपठित संदेश",
   "dock.mail.allRead": "सभी पढ़े गए",
   "dock.mail.unreadShort": "{count} अपठित",
+  "dock.mail.unread": "अपठित",
   "dock.mail.noAccount": "कोई मेल खाता नहीं",
   "dock.mail.cannotRead": "मेल पढ़े नहीं जा सकते",
   "dock.contacts.search": "संपर्क खोजें",

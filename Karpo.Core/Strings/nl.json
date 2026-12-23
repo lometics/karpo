@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count} ongelezen berichten",
   "dock.mail.allRead": "Alles gelezen",
   "dock.mail.unreadShort": "{count} ongelezen",
+  "dock.mail.unread": "Ongelezen",
   "dock.mail.noAccount": "Geen e-mailaccount",
   "dock.mail.cannotRead": "E-mail kan niet worden gelezen",
   "dock.contacts.search": "Contacten zoeken",

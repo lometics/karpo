@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count} mensajes no leídos",
   "dock.mail.allRead": "Todo leído",
   "dock.mail.unreadShort": "{count} sin leer",
+  "dock.mail.unread": "No leído",
   "dock.mail.noAccount": "Sin cuenta de correo",
   "dock.mail.cannotRead": "No se puede leer el correo",
   "dock.contacts.search": "Buscar contactos",

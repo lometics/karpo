@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Ujumbe {count:int} ambao haujasomwa",
   "dock.mail.allRead": "Zote zimesomwa",
   "dock.mail.unreadShort": "{count} hazijasomwa",
+  "dock.mail.unread": "Haujasomwa",
   "dock.mail.noAccount": "Hakuna akaunti ya barua",
   "dock.mail.cannotRead": "Barua haziwezi kusomwa",
   "dock.contacts.search": "Tafuta anwani",

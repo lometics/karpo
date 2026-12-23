@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} μη αναγνωσμένα μηνύματα",
   "dock.mail.allRead": "Όλα αναγνωσμένα",
   "dock.mail.unreadShort": "{count} μη αναγν.",
+  "dock.mail.unread": "Μη αναγνωσμένο",
   "dock.mail.noAccount": "Χωρίς λογαριασμό αλληλογραφίας",
   "dock.mail.cannotRead": "Δεν είναι δυνατή η ανάγνωση της αλληλογραφίας",
   "dock.contacts.search": "Αναζήτηση επαφών",

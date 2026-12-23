@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} hindi pa nababasang mensahe",
   "dock.mail.allRead": "Nabasa lahat",
   "dock.mail.unreadShort": "{count} hindi pa nababasa",
+  "dock.mail.unread": "Hindi pa nababasa",
   "dock.mail.noAccount": "Walang mail account",
   "dock.mail.cannotRead": "Hindi mabasa ang mail",
   "dock.contacts.search": "Maghanap ng contact",

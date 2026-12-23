@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "ข้อความที่ยังไม่ได้อ่าน {count:int} ข้อความ",
   "dock.mail.allRead": "อ่านทั้งหมดแล้ว",
   "dock.mail.unreadShort": "ยังไม่ได้อ่าน {count}",
+  "dock.mail.unread": "ยังไม่ได้อ่าน",
   "dock.mail.noAccount": "ไม่มีบัญชีจดหมาย",
   "dock.mail.cannotRead": "อ่านจดหมายไม่ได้",
   "dock.contacts.search": "ค้นหาผู้ติดต่อ",

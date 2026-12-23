@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "Ìfiránṣẹ́ {count:int} tí a kò kà",
   "dock.mail.allRead": "A ti ka gbogbo rẹ̀",
   "dock.mail.unreadShort": "{count} tí a kò kà",
+  "dock.mail.unread": "A kò tíì kà",
   "dock.mail.noAccount": "Kò sí àkọọ́lẹ̀ ímeèlì",
   "dock.mail.cannotRead": "A kò lè ka ímeèlì",
   "dock.contacts.search": "Ṣàwárí àwọn olùbásọ̀rọ̀",

@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} نہ پڑھے گئے پیغامات",
   "dock.mail.allRead": "سب پڑھ لیے",
   "dock.mail.unreadShort": "{count} نہ پڑھے گئے",
+  "dock.mail.unread": "نہ پڑھا گیا",
   "dock.mail.noAccount": "کوئی میل اکاؤنٹ نہیں",
   "dock.mail.cannotRead": "میل پڑھی نہیں جا سکتی",
   "dock.contacts.search": "رابطے تلاش کریں",

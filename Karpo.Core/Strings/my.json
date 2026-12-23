@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "မဖတ်ရသေးသော စာ {count:int} စောင်",
   "dock.mail.allRead": "အားလုံး ဖတ်ပြီး",
   "dock.mail.unreadShort": "မဖတ်ရသေး {count}",
+  "dock.mail.unread": "မဖတ်ရသေး",
   "dock.mail.noAccount": "မေးလ် အကောင့် မရှိပါ",
   "dock.mail.cannotRead": "မေးလ်ကို မဖတ်နိုင်ပါ",
   "dock.contacts.search": "အဆက်အသွယ်များ ရှာရန်",

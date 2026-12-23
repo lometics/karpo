@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count} 封未读邮件",
   "dock.mail.allRead": "全部已读",
   "dock.mail.unreadShort": "{count} 封未读",
+  "dock.mail.unread": "未读",
   "dock.mail.noAccount": "没有邮件帐户",
   "dock.mail.cannotRead": "无法读取邮件",
   "dock.contacts.search": "搜索联系人",

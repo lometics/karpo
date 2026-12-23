@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "படிக்காத {count:int} செய்திகள்",
   "dock.mail.allRead": "அனைத்தும் படிக்கப்பட்டன",
   "dock.mail.unreadShort": "{count} படிக்காதவை",
+  "dock.mail.unread": "படிக்காதது",
   "dock.mail.noAccount": "அஞ்சல் கணக்கு இல்லை",
   "dock.mail.cannotRead": "அஞ்சலைப் படிக்க முடியவில்லை",
   "dock.contacts.search": "தொடர்புகளைத் தேடு",

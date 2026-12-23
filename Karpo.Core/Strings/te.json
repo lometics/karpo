@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} చదవని సందేశాలు",
   "dock.mail.allRead": "అన్నీ చదివారు",
   "dock.mail.unreadShort": "{count} చదవనివి",
+  "dock.mail.unread": "చదవనిది",
   "dock.mail.noAccount": "మెయిల్ ఖాతా లేదు",
   "dock.mail.cannotRead": "మెయిల్ చదవలేము",
   "dock.contacts.search": "పరిచయాలను శోధించు",

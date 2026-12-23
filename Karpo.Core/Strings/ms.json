@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "{count:int} mesej belum dibaca",
   "dock.mail.allRead": "Semua dibaca",
   "dock.mail.unreadShort": "{count} belum dibaca",
+  "dock.mail.unread": "Belum dibaca",
   "dock.mail.noAccount": "Tiada akaun mel",
   "dock.mail.cannotRead": "Mel tidak dapat dibaca",
   "dock.contacts.search": "Cari kenalan",

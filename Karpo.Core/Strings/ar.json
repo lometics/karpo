@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "الرسائل غير المقروءة: {count:int}",
   "dock.mail.allRead": "الكل مقروء",
   "dock.mail.unreadShort": "غير مقروء: {count}",
+  "dock.mail.unread": "غير مقروءة",
   "dock.mail.noAccount": "لا يوجد حساب بريد",
   "dock.mail.cannotRead": "تتعذّر قراءة البريد",
   "dock.contacts.search": "البحث في جهات الاتصال",

@@ -1939,6 +1939,7 @@
   "dock.mail.unreadCount.other": "읽지 않은 메시지 {count}개",
   "dock.mail.allRead": "모두 읽음",
   "dock.mail.unreadShort": "읽지 않음 {count}",
+  "dock.mail.unread": "읽지 않음",
   "dock.mail.noAccount": "메일 계정 없음",
   "dock.mail.cannotRead": "메일을 읽을 수 없음",
   "dock.contacts.search": "연락처 검색",
