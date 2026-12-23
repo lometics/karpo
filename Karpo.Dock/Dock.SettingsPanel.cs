@@ -119,6 +119,7 @@ public sealed unsafe partial class Dock
         {
             return;
         }
+        KeepPanelMix();
         panelMemory.Show(null);
         // §684: a choice tried on under the pointer comes off with the panel.
         if (tried is not null)
@@ -131,6 +132,24 @@ public sealed unsafe partial class Dock
         if (now)
         {
             PresentChrome();
+        }
+    }
+
+    /// <summary>
+    /// §NEW-K21: a colour being mixed in a page's inline picker is kept as its flyout closes or shows another page, as a menu's
+    /// is as the menu closes (§523, FlyoutClosed): the keys mix it with no button held, so its page can go while it is worn —
+    /// and a mix left worn was never saved, and stopped every choice after it from being tried on (Dock.TryOn.cs).
+    /// </summary>
+    private void KeepPanelMix()
+    {
+        if (mixing is { Where: ValueTuple<string, PanelPage> })
+        {
+            Report(() => MixDone(keep: true));
+        }
+        // Kept here, once: the edit bar tells of no keep of its own after it (as its window loses the keys, later).
+        foreach (var chrome in chromes.Values)
+        {
+            chrome.Deck.MixSettled();
         }
     }
 
@@ -240,6 +259,10 @@ public sealed unsafe partial class Dock
         if (page == PanelPage.AddLayout && panelMemory.Page != PanelPage.AddLayout)
         {
             presetMachine = null;
+        }
+        if (page != from || !string.Equals(panelOn, displayId, StringComparison.OrdinalIgnoreCase))
+        {
+            KeepPanelMix();
         }
         panelOn = displayId;
         panelMemory.Show(page);

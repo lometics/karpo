@@ -1662,6 +1662,41 @@ internal sealed partial class PanelLayout
         line.Row.Key == key || line.Row.Pairs.Any(pair => pair.Key == key) || (line.Row.Kind == PanelRowKind.Tabs && line.Row.Rows.Any(tab => tab.Key == key)));
 
     /// <summary>
+    /// §NEW-K23: what takes the keys from <paramref name="gone"/>, a control of a row of this layout that <paramref name="next"/>
+    /// no longer shows (removed by its own button, a layout deleted): the same control — its kind, its place among its row's —
+    /// of a row of its own list, the one after it first (it stands in its place now), then those before it; with none such left,
+    /// the head of what held it; else the nearest thing left on the page, after it or before. None where it was not shown.
+    /// </summary>
+    public PanelHit Heir(PanelLayout next, PanelHit gone)
+    {
+        var lines = Blocks.SelectMany(block => block.Lines).ToList();
+        var at = LineOf(gone.Key) is { } line ? lines.IndexOf(line) : -1;
+        if (at < 0)
+        {
+            return PanelHit.None;
+        }
+        static string ListOf(string key) => key.LastIndexOf('/') is >= 0 and var cut ? key[..cut] : "";
+        var own = lines[at].Row.Key;
+        // The lines still shown, as they stand now: those after it, the nearest first; then those before it, the nearest first.
+        var left = lines.Skip(at + 1).Concat(lines.Take(at).Reverse()).Select(each => next.LineOf(each.Row.Key)).OfType<PanelLine>().Distinct().ToList();
+        List<PanelHit> Of(PanelLine each) => [.. next.Controls(each).Select(control => control.Hit).Where(hit => !hit.IsNone)];
+        var beside = left.Where(each => ListOf(each.Row.Key) == ListOf(own)).Select(Of).ToList();
+        if (beside.Select(controls => controls.Find(hit => hit.Kind == gone.Kind && hit.Index == gone.Index)).FirstOrDefault(hit => !hit.IsNone) is { IsNone: false } same)
+        {
+            return same;
+        }
+        if (beside.Select(controls => controls.Find(hit => hit.Kind == gone.Kind)).FirstOrDefault(hit => !hit.IsNone) is { IsNone: false } alike)
+        {
+            return alike;
+        }
+        if (left.Where(each => own.StartsWith(each.Row.Key + "/", StringComparison.Ordinal)).MaxBy(each => each.Row.Key.Length) is { } holder && Of(holder) is [var head, ..])
+        {
+            return head;
+        }
+        return left.Select(Of).FirstOrDefault(controls => controls.Count > 0) is [var near, ..] ? near : PanelHit.None;
+    }
+
+    /// <summary>
     /// What the keys stop on, in order (§520 decision 11): §575 the bar's — its entries, the selection's, the errors, Add, Done,
     /// as they stand —, then the flyout's: the add list's search, the page's title buttons and each control in its order. Greyed
     /// ones too: they are in the tree, and say so. §592 of a tab strip its chosen tab alone (the arrows go along it).
@@ -1692,7 +1727,9 @@ internal sealed partial class PanelLayout
         }
         foreach (var line in Blocks.SelectMany(block => block.Lines))
         {
-            stops.AddRange(Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
+            // §NEW-K20: of a picker's body every cell, those scrolled out of its band too: the keys bring them into it.
+            stops.AddRange(line.Row is { Kind: PanelRowKind.PickerBody, Foot: false, Drags: false } ? PickerStops(line)
+                : Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
         }
         return stops;
     }
