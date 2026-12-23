@@ -1,9 +1,9 @@
-// What the dock last synced of each account, for the settings app's Accounts
+// What the dock last synced of each account, for the edit bar's Accounts
 // page: per account and per kind (calendars, contacts, mail), when it was read,
 // what went wrong, and each calendar, address book or inbox with how many it
 // holds — or that the person turned it off.
 //
-// The dock writes it, the settings app reads it; nothing else does. The stores
+// The dock's stores write it, its menus and the edit bar's errors read it; nothing else does. The stores
 // already hold all of it in memory after a read, so writing it is a few hundred
 // bytes, and reading it costs the page no account and no network: the counts
 // come from the local store, never from asking the server again. Each store puts

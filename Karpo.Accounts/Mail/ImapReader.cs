@@ -160,7 +160,7 @@ internal sealed class ImapReader(Account account) : IAccountReader
     }
 }
 
-/// <summary>Connecting and signing in, shared by the reader and the settings app's check.</summary>
+/// <summary>Connecting and signing in, shared by the reader and the check a mail server is added with (MailDiscovery.SignInAsync).</summary>
 public static class Imap
 {
     /// <summary>How long a connection may take to answer anything.</summary>

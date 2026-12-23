@@ -1,6 +1,6 @@
 // One account Karpo reads, as it is kept in accounts.json.
 //
-// An account is what a person added on the settings app's Accounts page: a
+// An account is what a person added on the edit bar's Accounts page: a
 // Microsoft account, a Google account, a mail server, or a calendar and contacts
 // server. What it can give follows from its kind (Account.Gives), never from a
 // list of switches: a Microsoft or Google account has all four, a mail server
