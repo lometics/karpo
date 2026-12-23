@@ -84,4 +84,20 @@ public sealed class BarKeysTests
         // No desktop either (a dock on a desktop of its own): nothing to hand them to.
         Assert.Equal(0, TheDock.KeysBackTo(0, [], 0, _ => true));
     }
+
+    // --- Another window in front (§NEW-K3) ------------------------------------------------------
+
+    /// <summary>
+    /// §NEW-K3: the keyboard leaves a bar once a window that is not Karpo's is in front — a jump list opened by
+    /// the keys and put away by a click on another app left the ring on the bar, which then never hid. One of
+    /// Karpo's own flyouts in front keeps it (it hands the keys back), and so does nothing in front at all,
+    /// between two windows.
+    /// </summary>
+    [Fact]
+    public void TheKeyboardLeavesTheBarForAnotherAppAndNotForKarposOwnWindows()
+    {
+        Assert.True(TheDock.KeysGone(front: 0x1234, ours: false));
+        Assert.False(TheDock.KeysGone(front: 0x1234, ours: true));
+        Assert.False(TheDock.KeysGone(front: 0, ours: false));
+    }
 }

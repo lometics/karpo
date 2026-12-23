@@ -285,6 +285,29 @@ public sealed unsafe partial class Dock
         }
     }
 
+    /// <summary>
+    /// keys: another window came to the front (FrontWatch). The bar hears of its own deactivation only
+    /// (<see cref="KeysDeactivated"/>), and not even that while the dock is busy — its own Enter bringing
+    /// an app forward —, and nothing at all when a flyout it handed the keys to is put away by another
+    /// app coming forward. So the keyboard leaves it here, whenever what is in front is not Karpo's: the
+    /// ring never stays on a bar that has no keys, which kept a bar that hides in sight (§NEW-K3).
+    /// </summary>
+    private void KeysFrontChanged()
+    {
+        var front = GetForegroundWindow();
+        if (keyed is { } on && KeysGone((nint)front, OursWindow(front)))
+        {
+            LeaveKeys(on.Window, giveBack: false);
+        }
+    }
+
+    /// <summary>
+    /// keys: whether the keys left Karpo for the window in <paramref name="front"/>: any that is not
+    /// <paramref name="ours"/> — the bar itself, or a flyout it opened, which hands them back. Nothing in
+    /// front (0, between two windows) says nothing yet (§NEW-K3).
+    /// </summary>
+    internal static bool KeysGone(nint front, bool ours) => front != 0 && !ours;
+
     /// <summary>keys: a key on the bar the keyboard is on (see the top of the file). True when it was the keyboard's.</summary>
     private bool KeysKey(DockWindow window, uint vk)
     {

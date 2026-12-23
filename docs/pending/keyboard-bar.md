@@ -47,3 +47,27 @@ So Esc on the bar always ends with the keys somewhere a person can see.
 Tests: `BarKeysTests.TheKeysGoBackToTheWindowThatHadThem`, `WithItsWindowGoneTheKeysGoToTheNextInLine`. By hand:
 Win+T from Notepad with another window open, Up, Delete, Esc: the other window is in front and typing reaches it;
 with nothing else open, the desktop has the keys (an arrow moves its selection).
+
+## §NEW-K3 The ring leaves a bar whose keys went to another app (2026-12-23)
+
+The keyboard audit: Win+T, the menu key on an app button (its jump list opens and has the keys), then a click on
+another app, or the Windows key. The jump list closed and the ring stayed on the bar, which no longer had the
+keys. A bar that hides by itself stayed in sight for good (a bar the keyboard is on is kept up, `KeptUp`), and the
+next Win+T counted as pressed "again" and went to the second button. The same after Enter on an app button, a
+click on a card of its window list, or Win+N while the ring was on the bar: each brings a window forward.
+
+The keyboard left a bar in one place only: the bar's own WM_ACTIVATE (`KeysDeactivated`). That misses two cases.
+A flyout the bar handed the keys to is one of Karpo's own windows, so the keyboard rightly stays (§470: the bar
+keeps the keys through Karpo's own windows), and when that flyout then loses them to another app the bar is told
+nothing: it was not active any more. And while the dock is handling a message of its own (`busy`), a message sent
+to a bar in the middle of it goes by unread: the bar's deactivation as its own Enter brings an app forward is one.
+
+Now the foreground watch (`FrontWatch`, EVENT_SYSTEM_FOREGROUND, which the full screen look already hears and
+which is kept for afterwards while the dock is busy) ends it too: when a window comes to the front that is not
+one of Karpo's own, the keyboard leaves the bar it was on (`Dock.KeysFrontChanged`, `KeysGone`), nothing handed
+back, since the keys are already where the person put them. One of Karpo's flyouts in front changes nothing, as
+before, and nothing in front (between two windows) is waited out.
+
+Tests: `BarKeysTests.TheKeyboardLeavesTheBarForAnotherAppAndNotForKarposOwnWindows`. By hand, a bar that hides
+by itself: Win+T, the menu key, click another window: the jump list and the ring go and the bar hides; Win+T,
+Enter on an app: the ring goes as the app comes forward; Win+T, the menu key, Esc: the ring is still on the button.

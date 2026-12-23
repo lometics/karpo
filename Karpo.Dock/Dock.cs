@@ -1339,6 +1339,8 @@ public sealed unsafe partial class Dock : IDisposable
                     if ((nuint)wParam == 0)
                     {
                         DesktopCameToFront();
+                        // keys: and the keyboard leaves a bar whose keys went to another app (Dock.Keys.cs, §NEW-K3).
+                        KeysFrontChanged();
                     }
                     break;
                 // §619: a window minimized or restored: the app buttons' active plate read again (Front).
