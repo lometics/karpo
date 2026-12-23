@@ -253,7 +253,7 @@ public sealed unsafe class FolderListWidthTests
         var battery = ListKind.Battery.New();
         battery.Id = "battery";
         island.Folder!.Put(clock, 0);
-        island.Folder.Put(battery, 1);
+        island.Folder!.Put(battery, 1);
         return island;
     }
 

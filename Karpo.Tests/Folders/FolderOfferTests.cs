@@ -45,7 +45,7 @@ public sealed unsafe class FolderOfferTests
     {
         var island = BarKind.FolderList.New();
         island.Id = "box";
-        island.Folder.Put(ListKind.AirplaneMode.New(), 0);
+        island.Folder!.Put(ListKind.AirplaneMode.New(), 0);
         return island;
     }
 
@@ -124,7 +124,7 @@ public sealed unsafe class FolderOfferTests
             list.Id = id;
             var line = kind.New();
             line.Id = lineId;
-            list.Folder.Put(line);
+            list.Folder!.Put(line);
             return list;
         }
     }

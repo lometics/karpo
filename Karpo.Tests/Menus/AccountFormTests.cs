@@ -144,7 +144,7 @@ public sealed class AccountFormTests
         var (forms, _) = Forms();
         forms.Mail.SetOwnServer(true);
         forms.Dav.SetOwnServer(true);
-        string?[] Hints(AccountForm form) => [.. OptionAccountRows.FormRows(form, forms).Where(row => row.Kind == OptionRowKind.Text).Select(row => row.Detail)];
+        List<string?> Hints(AccountForm form) => [.. OptionAccountRows.FormRows(form, forms).Where(row => row.Kind == OptionRowKind.Text).Select(row => row.Detail)];
 
         Assert.Equal(
             [null, S.SettingsAccountsImapPasswordDescription, S.SettingsAccountsImapServerDescription, null, S.SettingsAccountsUserDescription],

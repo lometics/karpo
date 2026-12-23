@@ -339,7 +339,7 @@ public sealed unsafe class FolderHiddenTests
             holder.Folder!.Put(tall);
             foreach (var kind in Lines(6))
             {
-                holder.Folder.Put(kind.New());
+                holder.Folder!.Put(kind.New());
             }
             _ = LineHeightRows.Resize(tall, LineHeight.Exactly(2));
             var config = new Config();

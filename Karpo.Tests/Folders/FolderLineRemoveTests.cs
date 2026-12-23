@@ -49,7 +49,7 @@ public sealed unsafe class FolderLineRemoveTests
         var other = ListKind.Battery.New();
         other.Id = "other";
         folder.Folder!.Put(line);
-        folder.Folder.Put(other);
+        folder.Folder!.Put(other);
         var config = new Config();
         config.Layouts.Clear();
         config.Layouts.Add(new TaskbarLayout { Id = "only", Name = "Default", Islands = [new BarItem { Id = "bar", Kind = BarKind.Search }, folder] });

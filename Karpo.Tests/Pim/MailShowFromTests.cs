@@ -130,10 +130,10 @@ public sealed class MailShowFromTests
 
         // The archive beside both inboxes; then Ann's inbox off: her archive and the work inbox, each row naming its folder.
         Assert.True(Picks(line, parts, "Archive", "Ann Smith"));
-        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Ann, "mail:AR"), Key(Work, SyncKeys.Inbox)], line.Sources);
+        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Ann, "mail:AR"), Key(Work, SyncKeys.Inbox)], line.Sources!);
         Assert.Equal(S.DockMenuShowFromSome(3, 7), ShowFrom(line, parts, []).Value!.Text);
         Assert.True(Picks(line, parts, "Inbox", "Ann Smith"));
-        Assert.Equal([Key(Ann, "mail:AR"), Key(Work, SyncKeys.Inbox)], line.Sources);
+        Assert.Equal([Key(Ann, "mail:AR"), Key(Work, SyncKeys.Inbox)], line.Sources!);
         var view = store.View(SourceFilter.Of(line));
         Assert.Equal([("At work", "Inbox"), ("In the archive", "Archive")], view.Messages.Select(message => (message.Subject, message.Folder)));
         Assert.Equal(2, view.Unread);
@@ -170,7 +170,7 @@ public sealed class MailShowFromTests
         // Receipts not synced: offered, off. Picked: its sync on in accounts.json, the line showing both inboxes and it.
         Assert.Contains($"Receipts off · {S.SettingsAccountsSyncOff}", Said(ShowFrom(line, Listed(), [])));
         Assert.True(Picks(line, Listed(), "Receipts", Work));
-        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Work, SyncKeys.Inbox), Key(Work, "mail:Receipts")], line.Sources);
+        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Work, SyncKeys.Inbox), Key(Work, "mail:Receipts")], line.Sources!);
         _ = AccountBook.Load(file, out var now);
         Assert.Equal(["mail:Receipts"], now.Single(account => account.Address == Work).On);
         Assert.Equal(["mail:AR"], now.Single(account => account.Address == Ann).On);

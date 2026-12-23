@@ -258,7 +258,7 @@ public sealed class WidgetSourcesTests
         // One turned off: the rest written, the row saying how many; on again: nothing written.
         var birthdays = row.Children!.Single(child => child.Text == "Birthdays");
         Assert.True(OptionMenu.Apply(line, OptionMenu.PickOf(picks, birthdays.Id)!, new OptionDevices { Parts = Calendars() }));
-        Assert.Equal([Key(Ann, SyncKeys.Calendar("home")), Key(Work, SyncKeys.Calendar("work")), "holidays|CH"], line.Sources);
+        Assert.Equal([Key(Ann, SyncKeys.Calendar("home")), Key(Work, SyncKeys.Calendar("work")), "holidays|CH"], line.Sources!);
         Assert.Equal(S.DockMenuShowFromSome(3, 4), ShowFrom(line, Calendars(), []).Value!.Text);
         picks.Clear();
         birthdays = ShowFrom(line, Calendars(), picks).Children!.Single(child => child.Text == "Birthdays");
@@ -286,18 +286,18 @@ public sealed class WidgetSourcesTests
 
         // The archive on beside the inbox; then the inbox off: the archive alone, named at the row's end.
         Assert.True(OptionMenu.Apply(line, OptionMenu.PickOf(picks, row.Children![1].Id)!, new OptionDevices { Parts = parts }));
-        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Ann, "mail:Archive")], line.Sources);
+        Assert.Equal([Key(Ann, SyncKeys.Inbox), Key(Ann, "mail:Archive")], line.Sources!);
         picks.Clear();
         row = ShowFrom(line, parts, picks);
         Assert.True(OptionMenu.Apply(line, OptionMenu.PickOf(picks, row.Children![0].Id)!, new OptionDevices { Parts = parts }));
-        Assert.Equal([Key(Ann, "mail:Archive")], line.Sources);
+        Assert.Equal([Key(Ann, "mail:Archive")], line.Sources!);
         Assert.Equal("Archive", ShowFrom(line, parts, []).Value!.Text);
 
         // The last one stays: a widget shows from something.
         picks.Clear();
         row = ShowFrom(line, parts, picks);
         Assert.False(OptionMenu.Apply(line, OptionMenu.PickOf(picks, row.Children![1].Id)!, new OptionDevices { Parts = parts }));
-        Assert.Equal([Key(Ann, "mail:Archive")], line.Sources);
+        Assert.Equal([Key(Ann, "mail:Archive")], line.Sources!);
     }
 
     [Fact]

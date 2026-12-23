@@ -172,7 +172,7 @@ public sealed unsafe class FolderDropSweepTests
     {
         var island = BarKind.FolderList.New();
         island.Id = "box";
-        island.Folder.Lists = [];
+        island.Folder!.Lists = [];
         var kinds = new Dictionary<char, ListKind> { ['a'] = ListKind.Clock, ['b'] = ListKind.Battery, ['c'] = ListKind.Timer, ['d'] = ListKind.Focus };
         var widths = new List<FolderListWidth>();
         foreach (var part in shape.Split('|'))

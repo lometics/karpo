@@ -30,7 +30,7 @@ public sealed class WidgetCopiesTests
         alarm.Alarm = new AlarmOptions { Time = "07:00", On = true, Name = "Wake" };
         var folder = Configs.FolderKind(FolderView.List).New();
         folder.Folder!.Put(timer);
-        folder.Folder.Put(alarm);
+        folder.Folder!.Put(alarm);
         var config = Configs.With(folder);
         config.Repair();
         return (config, folder, timer, alarm);

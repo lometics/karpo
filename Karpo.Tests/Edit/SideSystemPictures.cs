@@ -62,7 +62,7 @@ public sealed unsafe partial class SceneTreeTests
         var machine = new PresetMachine(HasBattery: true, FixedDrives: []);
         BarItem Preset(string id) => Presets.Folder(Presets.Find(id)!, machine);
         var three = BarKind.FolderList.New();
-        three.Folder.Faces = [FolderFace.Of(FolderFaces.WifiId), FolderFace.Of(FolderFaces.SoundId), FolderFace.Of(FolderFaces.BatteryId)];
+        three.Folder!.Faces = [FolderFace.Of(FolderFaces.WifiId), FolderFace.Of(FolderFaces.SoundId), FolderFace.Of(FolderFaces.BatteryId)];
         three.Normalize();
         var islands = new List<BarItem>();
         void Put(BarSection section, params BarItem[] items)

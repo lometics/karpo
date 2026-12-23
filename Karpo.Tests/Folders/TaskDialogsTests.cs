@@ -88,7 +88,7 @@ public sealed unsafe class TaskDialogsTests
     private static BarItem Sound()
     {
         var island = BarKind.FolderList.New();
-        island.Folder.Lists = [[]];
+        island.Folder!.Lists = [[]];
         foreach (var kind in new[] { ListKind.SoundVolume, ListKind.SoundOutput, ListKind.SoundInput, ListKind.Divider, ListKind.SoundMixer, ListKind.SpatialSound, ListKind.SoundSwitch, ListKind.MicrophoneSwitch })
         {
             island.Folder.Put(kind.New());

@@ -50,7 +50,7 @@ public sealed unsafe partial class SceneTreeTests
     {
         var island = BarKind.FolderList.New();
         island.Id = id;
-        island.Folder.Faces = [.. faces.Select(FolderFace.Of)];
+        island.Folder!.Faces = [.. faces.Select(FolderFace.Of)];
         island.Normalize();
         return island;
     }

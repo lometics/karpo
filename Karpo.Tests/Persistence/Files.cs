@@ -55,7 +55,7 @@ internal static class Files
     {
         var folder = BarKind.FolderList.New();
         folder.Id = id;
-        Karpo.Core.Folders.Add(folder.Kind, folder.Folder, Pin(member).AsCell());
+        Karpo.Core.Folders.Add(folder.Kind, folder.Folder!, Pin(member).AsCell());
         config.DefaultLayout.Islands.Add(folder);
     }
 

@@ -33,7 +33,7 @@ public sealed unsafe class MultiListPictures
     {
         var island = BarKind.FolderList.New();
         island.Id = $"lists{count}";
-        island.Folder.Lists = [];
+        island.Folder!.Lists = [];
         ListKind[][] lists =
         [
             [ListKind.Heading, ListKind.AirplaneMode, ListKind.Divider, ListKind.NightLight, ListKind.EnergySaver],

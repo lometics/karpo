@@ -381,7 +381,7 @@ public sealed class LookTests
             { "appearance": { "palettes": { "karpo": { "flyouts": { "patternColor": { "dark": "#FF0000" }, "outline": { "dark": "#00FF00" } }, "widgets": { "patternColor": { "dark": "teal" } } } } } }
             """);
         Assert.Null(odd.WornValues!.Flyouts!.PatternColor);
-        Assert.Null(odd.WornValues.Widgets);
+        Assert.Null(odd.WornValues!.Widgets);
     }
 
     /// <summary>
@@ -419,7 +419,7 @@ public sealed class LookTests
         Assert.True(colour.Set!(red));
         var written = Argb.Parse(config.WornValues!.Widgets!.PatternColor!.Dark)!.Value;
         Assert.Equal(colour.Color!.Value.A, written.A);
-        Assert.Null(config.WornValues.Widgets.PatternColor.Light);
+        Assert.Null(config.WornValues!.Widgets!.PatternColor!.Light);
         colour = Section(LookPart.Widgets).Single(row => row.Key == "s.patternColor");
         Assert.True(colour.SetColor!(written.At(0.5), true));
         Assert.Equal(written.At(0.5), Argb.Parse(config.WornValues!.Widgets!.PatternColor!.Dark));
@@ -489,12 +489,12 @@ public sealed class LookTests
         // The families each at the weight a pick comes to: Georgia has no Semibold, Bold the nearest.
         Assert.Equal(GeorgiaBold, Row("k.font").ChoiceFaces[Row("k.font").Choices.ToList().IndexOf("Georgia")]);
         Assert.True(Pick("k.font", "Sitka Text"));
-        Assert.Equal("Sitka Text/600", config.WornValues.Widgets.Font);
+        Assert.Equal("Sitka Text/600", config.WornValues!.Widgets!.Font);
         Assert.True(Pick("k.font", "Georgia"));
-        Assert.Equal("Georgia/700", config.WornValues.Widgets.Font);
+        Assert.Equal("Georgia/700", config.WornValues!.Widgets!.Font);
         Assert.Equal([S.SettingsAppearanceStylesWeightRegular, S.SettingsAppearanceStylesWeightBold], Row("k.weight").Choices);
         Assert.True(Pick("k.weight", S.SettingsAppearanceStylesWeightRegular));
-        Assert.Equal("Georgia/400", config.WornValues.Widgets.Font);
+        Assert.Equal("Georgia/400", config.WornValues!.Widgets!.Font);
         Assert.Equal("Georgia", Row("k.font").Choices[Row("k.font").Chosen]);
     }
 
@@ -551,7 +551,7 @@ public sealed class LookTests
         var config = Configs.Repaired("""
             { "appearance": { "palettes": { "karpo": { "widgets": { "font": "Nowhere Sans/650" }, "folderWidgets": { "font": "Georgia" } } } } }
             """);
-        Assert.Equal(("Nowhere Sans/650", "Georgia/400"), (config.WornValues!.Widgets!.Font, config.WornValues.FolderWidgets!.Font));
+        Assert.Equal(("Nowhere Sans/650", "Georgia/400"), (config.WornValues!.Widgets!.Font, config.WornValues!.FolderWidgets!.Font));
         var nowhere = new TextStyle("Nowhere Sans", 650);
         Assert.Equal(nowhere, Looks.Of(config, dark: true).Widgets.Type);
         var place = new OptionPlace(config, Dark: false) { Layout = config.DefaultLayout };

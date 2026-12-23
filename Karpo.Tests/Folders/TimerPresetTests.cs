@@ -94,8 +94,8 @@ public sealed unsafe class TimerPresetTests
         var second = ListKind.Timer.New();
         holder.Folder!.Put(ListKind.Focus.New());
         holder.Folder!.Put(second);
-        Assert.Same(first, FolderIsland.FaceLine(holder.Folder));
-        holder.Folder.Face = FolderFace.Of(FolderFaces.FocusId);
+        Assert.Same(first, FolderIsland.FaceLine(holder.Folder!));
+        holder.Folder!.Face = FolderFace.Of(FolderFaces.FocusId);
         Assert.Equal("focus", FolderIsland.FaceLine(holder.Folder)!.Kind);
         holder.Folder.Face = FolderFace.Of(FolderFaces.StopwatchId);
         Assert.Null(FolderIsland.FaceLine(holder.Folder));
