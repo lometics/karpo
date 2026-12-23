@@ -247,6 +247,25 @@ public sealed class AddTreeTests
     public void SparesFillTheLastRowOrStayAway(int held, int spares, int across, int shown) =>
         Assert.Equal(shown, AddTree.Filling(held, spares, across));
 
+    /// <summary>
+    /// §NEW-E4 (the add page's Battery and Quick settings both read as a pill): Quick settings' icon is a switch with its
+    /// thumb (ToggleRight) and the battery's a part-full battery (Battery6), whose outline and cap show at 16 px — not the
+    /// switch's bare track (ToggleFilled) and the full battery (Battery10) they were, a pill each. Nothing the add list
+    /// offers on either page wears one of those two.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void TheBatteryAndQuickSettingsAreToldApart(WidgetType page)
+    {
+        const string track = "\uEC11", full = "\uE83F";
+        Assert.Equal("\uF19F", AddTree.QuickSettings.Glyph);
+        Assert.Equal("\uE856", WidgetInfos.Battery.Glyph);
+        Assert.Equal(WidgetInfos.Battery.Glyph, Presets.All.Single(preset => preset.Id == Presets.BatteryId).Glyph);
+        var sections = AddTree.On(page);
+        Assert.All(sections.SelectMany(section => AddTree.Picks(section.Rows)), pick => Assert.True(pick.Glyph is not (track or full), pick.Key));
+        Assert.All(sections.SelectMany(section => Folders(section.Rows)), folder => Assert.True(folder.Shelf.Glyph is not (track or full), folder.Shelf.Id));
+    }
+
     /// <summary>Every folder has its name in every language, and a glyph where it is a row.</summary>
     [Fact]
     public void EveryFolderHasItsWords()

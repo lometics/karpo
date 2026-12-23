@@ -700,7 +700,7 @@ public static class WidgetInfos
     /// </summary>
     public static readonly WidgetInfo Toggles = new()
     {
-        Id = "toggles", Glyph = "",
+        Id = "toggles", Glyph = "\uF19F",
         Category = WidgetCategory.Network, Options = WidgetOptionsKind.Toggles, Settings = null,
     };
 
@@ -1064,7 +1064,7 @@ public static class WidgetInfos
 
     public static readonly WidgetInfo Battery = new()
     {
-        Id = "battery", Glyph = "\uE83F",
+        Id = "battery", Glyph = "\uE856",
         Category = WidgetCategory.System, Options = WidgetOptionsKind.None,
         Settings = WindowsPages.Power,
     };
@@ -1558,7 +1558,7 @@ public static class WidgetInfos
     /// <summary>windowsMenus: Windows' quick settings (Win+A).</summary>
     public static readonly WidgetInfo WindowsQuickSettings = new()
     {
-        Id = "windowsQuickSettings", Glyph = "\uEC11",
+        Id = "windowsQuickSettings", Glyph = "\uF19F",
         Category = WidgetCategory.WindowsMenus, Options = WidgetOptionsKind.None, Settings = null,
     };
 
