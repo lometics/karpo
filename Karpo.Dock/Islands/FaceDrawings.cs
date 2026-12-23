@@ -148,14 +148,14 @@ internal static unsafe class FaceDrawings
     internal const string Dot = " · ";
 
     /// <summary>One line of text centred across <paramref name="box"/> and along it, in tabular figures.</summary>
-    internal static void Line(ID2D1DeviceContext* dc, Gfx gfx, string text, float px, DXGI_RGBA color, D2D_RECT_F box, float lineHeight)
+    internal static void Line(ID2D1DeviceContext* dc, Gfx gfx, string text, float px, DXGI_RGBA color, D2D_RECT_F box, float lineHeight, Weight weight = Weight.Regular)
     {
         if (text.Length == 0)
         {
             return;
         }
         ID2D1SolidColorBrush* brush = null;
-        var line = TextLine.Lay(gfx, text, px, Weight.Regular, MathF.Max(1, box.right - box.left));
+        var line = TextLine.Lay(gfx, text, px, weight, MathF.Max(1, box.right - box.left));
         try
         {
             brush = Gfx.Brush(dc, color);
@@ -1684,14 +1684,14 @@ internal sealed unsafe class ClockFaceDrawing : IFaceDrawing
     /// The time's rows down a side bar for <paramref name="settings"/>: one size for all of them, the
     /// largest of the ladder (VerticalFit.Ladder) at which the widest of the morning's and the
     /// evening's parts fits the bar's room — a 12-hour clock's two markers differ — and how many.
-    /// The time-and-date face sets its time with these too.
+    /// The time-and-date face sets its time with these too, in its own <paramref name="weight"/> (§NEW-D3).
     /// </summary>
-    internal static (float Px, float Height, int Rows) SideTime(Gfx gfx, in ClockFaceSettings settings, in Fit fit)
+    internal static (float Px, float Height, int Rows) SideTime(Gfx gfx, in ClockFaceSettings settings, in Fit fit, Weight weight = Weight.Regular)
     {
         var day = new DateTime(2026, 12, 30);
         var evening = VerticalFit.Parts(Time(settings, day.AddHours(23).AddMinutes(59).AddSeconds(59)));
         var morning = VerticalFit.Parts(Time(settings, day.AddHours(11).AddMinutes(59).AddSeconds(59)));
-        var (px, height) = VerticalFit.AcrossAll(gfx, [.. evening, .. morning], VerticalFit.Room(fit), Weight.Regular, VerticalFit.Ladder(fit));
+        var (px, height) = VerticalFit.AcrossAll(gfx, [.. evening, .. morning], VerticalFit.Room(fit), weight, VerticalFit.Ladder(fit));
         return (px, height, Math.Max(evening.Length, morning.Length));
     }
 
