@@ -213,10 +213,51 @@ public sealed unsafe partial class Dock
         {
             ClosePreview(window);
         }
-        if (giveBack && back != HWND.NULL && IsWindow(back) && GetForegroundWindow() == window.Hwnd)
+        if (!giveBack || GetForegroundWindow() != window.Hwnd)
+        {
+            return;
+        }
+        // §NEW-K2: never the bar left in front without the keys, taking what is typed: where the window
+        // that had them can't have them back, the next one in line does (KeysBackTo).
+        var to = KeysBack(back);
+        if (to == back && to != HWND.NULL)
         {
             SetForegroundWindow(back);
         }
+        else if (to != HWND.NULL)
+        {
+            Apps.Activate(to);
+        }
+    }
+
+    /// <summary>keys: the window the keys go back to from a bar that had them from <paramref name="back"/> (<see cref="KeysBackTo"/>), as the windows are now.</summary>
+    private HWND KeysBack(HWND back) => (HWND)KeysBackTo(
+        (nint)back,
+        apps.All.Where(win => !win.Elsewhere).Select(win => win.Hwnd).OrderBy(apps.Recency).Select(hwnd => (nint)hwnd),
+        (nint)GetShellWindow(),
+        hwnd => IsWindow((HWND)hwnd) && IsWindowVisible((HWND)hwnd) && !IsIconic((HWND)hwnd));
+
+    /// <summary>
+    /// keys: the window Esc hands the keys to: the one that had them (<paramref name="back"/>, 0 where the
+    /// keys came from one of Karpo's own flyouts) while it <paramref name="takes"/> them — there, in sight
+    /// and not minimized; else, as Windows goes on to the next window when one closes or is minimized, the
+    /// app window used last that does (<paramref name="recent"/>, the most recent first); else the
+    /// <paramref name="desktop"/>. 0 where there is none of them (§NEW-K2).
+    /// </summary>
+    internal static nint KeysBackTo(nint back, IEnumerable<nint> recent, nint desktop, Func<nint, bool> takes)
+    {
+        if (back != 0 && takes(back))
+        {
+            return back;
+        }
+        foreach (var window in recent)
+        {
+            if (takes(window))
+            {
+                return window;
+            }
+        }
+        return desktop;
     }
 
     /// <summary>Whether <paramref name="hwnd"/> is one of this process's windows: a flyout, a menu, the rail.</summary>
@@ -369,6 +410,36 @@ public sealed unsafe partial class Dock
     /// <summary>keys: a click is being made by the keys (<see cref="KeyAct"/>): a folder it opens takes them.</summary>
     private bool keysOpening;
 
+    /// <summary>
+    /// keys: where the keyboard stands on a bar built again, having been on <paramref name="hit"/> of
+    /// <paramref name="region"/>: the same stop where it still is — an app button by its place, which is
+    /// the same app unless apps came or went —, else the nearest one of its region. A region left without
+    /// a stop (its last app closed) hands it to the first of <paramref name="regions"/> that has one, at
+    /// its first stop; null where the bar has no stop left at all, and the keyboard leaves it (§NEW-K1).
+    /// </summary>
+    internal static (Hit Stop, KeyRegion Region)? KeptStop(Hit hit, KeyRegion region, IReadOnlyList<KeyRegion> regions, Func<KeyRegion, IReadOnlyList<Hit>> stopsOf)
+    {
+        var stops = stopsOf(region);
+        if (stops.Count == 0)
+        {
+            foreach (var other in regions)
+            {
+                if (stopsOf(other) is { Count: > 0 } there)
+                {
+                    return (there[0], other);
+                }
+            }
+            return null;
+        }
+        if (stops.Contains(hit))
+        {
+            return (hit, region);
+        }
+        return (hit.Kind == HitKind.Tile
+            ? stops.Where(stop => stop.Kind == HitKind.Tile).OrderBy(stop => Math.Abs(stop.Index - hit.Index)).DefaultIfEmpty(stops[^1]).First()
+            : stops[^1], region);
+    }
+
     private sealed partial class DockWindow
     {
         // keys: where the keyboard is on this bar, and in which of its regions; null while it is not.
@@ -412,7 +483,7 @@ public sealed unsafe partial class Dock
         /// <summary>
         /// keys: the bar was built again: the keyboard stays on the same stop where it still is —
         /// an app button by its place, which is the same app unless apps came or went — and else on
-        /// the nearest one.
+        /// the nearest one, in the next region where its own has none left (<see cref="KeptStop"/>).
         /// </summary>
         private void KeepKeyFocus()
         {
@@ -420,20 +491,21 @@ public sealed unsafe partial class Dock
             {
                 return;
             }
-            var stops = Stops(KeyRegion);
-            if (stops.Count == 0)
+            // §NEW-K1: no stop left on the bar at all: the keys go back to the window that had them. The
+            // ring used to go alone, and the bar kept the keys and answered none of them.
+            if (KeptStop(hit, KeyRegion, Regions(), Stops) is not { } kept)
             {
-                keyHit = null;
-                scene.KeyFocus(null);
+                dock.LeaveKeys(this, giveBack: true);
                 return;
             }
-            if (!stops.Contains(hit))
-            {
-                keyHit = hit.Kind == HitKind.Tile
-                    ? stops.Where(stop => stop.Kind == HitKind.Tile).OrderBy(stop => Math.Abs(stop.Index - hit.Index)).DefaultIfEmpty(stops[^1]).First()
-                    : stops[^1];
-            }
+            keyHit = kept.Stop;
+            KeyRegion = kept.Region;
             scene.KeyFocus(keyHit);
+            // narrator: on another stop, which a screen reader says as it says a move (KeyFocus).
+            if (kept.Stop != hit)
+            {
+                Uia.FocusMoved(Hwnd);
+            }
         }
     }
 }
