@@ -170,6 +170,14 @@ public sealed class PreviewHover(IPreviewTimers timers)
     }
 
     /// <summary>
+    /// §NEW-I5: whether a list laid out again at its button's place along the bar is still its app's: one of the
+    /// windows it <paramref name="listed"/> is among those the button there lists <paramref name="now"/>. A button
+    /// that goes with its app's last window leaves its place to the next app's, and the list — kept by its place —
+    /// showed that app's windows under the pointer, the next click on a card's close button closing one of them.
+    /// </summary>
+    public static bool SameApp<T>(IReadOnlyCollection<T> listed, IEnumerable<T> now) => now.Any(listed.Contains);
+
+    /// <summary>
     /// Whether the list stays when its grace runs out: the pointer is in the list
     /// (<paramref name="insideList"/>) or back on the very button it lists
     /// (<paramref name="onItsButton"/>). Anything else lets it go.

@@ -6099,6 +6099,11 @@ public sealed unsafe partial class Dock : IDisposable
         if (index >= 0)
         {
             listed = owner.TileAt(index) is { } tile ? Listed(tile) : [];
+            // §NEW-I5: the button at its place is another app's now, its own gone with its last window: the list goes.
+            if (!PreviewHover.SameApp(previewWindows.ConvertAll(window => window.Hwnd), listed.Select(window => window.Hwnd)))
+            {
+                listed = [];
+            }
         }
         else if (previewItem is { } item)
         {
