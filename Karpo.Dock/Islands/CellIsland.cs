@@ -1001,6 +1001,15 @@ internal abstract unsafe class CellIsland : IIsland
     {
     }
 
+    /// <summary>
+    /// §NEW-I2 (§22, backlog 35): a press went down elsewhere in the folder — on another line, on its own room —: a
+    /// line with a control of its own that has the keys (a page's text box) lets them go, as a click away from a text
+    /// box does. Nothing by default.
+    /// </summary>
+    protected internal virtual void PressedElsewhere()
+    {
+    }
+
     /// <summary>The pointer moved while the card holds it.</summary>
     protected internal virtual void CardDrag(Vector2 point, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)
     {

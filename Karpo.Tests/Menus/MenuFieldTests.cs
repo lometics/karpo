@@ -178,6 +178,132 @@ public sealed unsafe class MenuFieldTests
         });
     }
 
+    /// <summary>A left click at <paramref name="at"/> (window px), as the pointer makes one: what its release said.</summary>
+    private static FlyoutEvent ClickAt(Flyout menu, POINT at)
+    {
+        var where = (nint)((at.y << 16) | (at.x & 0xFFFF));
+        _ = menu.Message(WM.WM_MOUSEMOVE, 0, where);
+        _ = menu.Message(WM.WM_LBUTTONDOWN, 1, where);
+        return menu.Message(WM.WM_LBUTTONUP, 0, where);
+    }
+
+    /// <summary>A point of the menu's panel under the field of row <paramref name="id"/> that is on no row: the level's own room.</summary>
+    private static POINT RoomUnder(Flyout menu, uint id)
+    {
+        var box = menu.FieldBoxCentre(id)!.Value;
+        var panel = menu.PanelOnScreen;
+        var end = new POINT { x = panel.right, y = panel.bottom };
+        _ = ScreenToClient(menu.Hwnd, &end);
+        for (var y = box.y + 8; y < end.y - 2; y += 4)
+        {
+            if (menu.IdAt(new POINT { x = box.x, y = y }) is null)
+            {
+                return new POINT { x = box.x, y = y };
+            }
+        }
+        Assert.Fail("the level has no room of its own under its field");
+        return default;
+    }
+
+    /// <summary>
+    /// §NEW-I2 (§22, backlog 35: "After clicking into a text field, clicking empty space doesn't take the focus or
+    /// selection away"): a press on the menu's own room takes the keys out of the field — no caret, no selection, the
+    /// level and the menu staying — and what is typed then goes nowhere until the box is clicked again; words typed
+    /// are kept, as on every other way out of a line. Red first: the field kept the keys and its selection.
+    /// </summary>
+    [UiFact]
+    public void APressOnTheMenusRoomTakesTheKeysOutOfTheField()
+    {
+        WindowShots.OnHiddenDesktop("menu-field-away", (gfx, instance) =>
+        {
+            using var menu = Show(gfx, instance, Labelled("Home"));
+            _ = menu.Click(2);
+            var field = menu.FieldOf(20)!;
+            Assert.Equal((20u, true, true), (menu.FieldKeys, field.Focused, field.Editing.HasSelection));
+            var room = RoomUnder(menu, 20);
+
+            Assert.Equal(default, ClickAt(menu, room));
+            Assert.Equal((1, 0u, true), (menu.InlineDepth, menu.FieldKeys, menu.IsOpen));
+            Assert.False(field.Focused, "the field still has the keys");
+            Assert.False(field.Editing.HasSelection, "its words are still selected");
+            Type(menu, "x");
+            Assert.Equal("Home", field.Text);
+            Assert.Empty(Pump(menu));
+            Assert.Null(menu.TakeFieldCommit(20));
+
+            // Clicked again it has them again, the caret where the click landed; words typed and left are kept.
+            Assert.Equal(default, ClickAt(menu, menu.FieldBoxCentre(20)!.Value));
+            Assert.Equal((20u, true), (menu.FieldKeys, field.Focused));
+            _ = Key(menu, VK.VK_END);
+            Type(menu, " office");
+            Assert.Equal(default, ClickAt(menu, room));
+            Assert.Equal((1, 0u), (menu.InlineDepth, menu.FieldKeys));
+            Assert.Equal(new FlyoutEvent(FlyoutEventKind.Adjust, 20), Assert.Single(Pump(menu)));
+            Assert.Equal(new FieldCommit(20, "Home office", null), menu.TakeFieldCommit(20));
+        });
+    }
+
+    /// <summary>
+    /// §NEW-I2: a click on another row takes the keys out of the field too, as the button comes up, and is still
+    /// that row's click (let go at the press, what the line kept showed the menu again and the click was lost).
+    /// </summary>
+    [UiFact]
+    public void AClickOnAnotherRowTakesTheKeysAndIsStillItsClick()
+    {
+        WindowShots.OnHiddenDesktop("menu-field-away-row", (gfx, instance) =>
+        {
+            FlyoutItem[] form =
+            [
+                new(1, "Remove"),
+                new(2, "Account", Children:
+                [
+                    new(20, "Name", Control: new FlyoutField("Home", "", 40)),
+                    new(21, "Server", Control: new FlyoutField("mail", "", 40)),
+                    new(22, "Shown", Checked: true, Stays: true),
+                ]),
+            ];
+            using var menu = Show(gfx, instance, form);
+            _ = menu.Click(2);
+            Assert.Equal(20u, menu.FieldKeys);
+            Type(menu, "Work");
+
+            Assert.Equal(new FlyoutEvent(FlyoutEventKind.Adjust, 22), menu.Click(22));
+            Assert.Equal(0u, menu.FieldKeys);
+            Assert.False(menu.FieldOf(20)!.Focused);
+            Assert.Equal(new FlyoutEvent(FlyoutEventKind.Adjust, 20), Assert.Single(Pump(menu)));
+            Assert.Equal(new FieldCommit(20, "Work", null), menu.TakeFieldCommit(20));
+
+            // From one field into the next: the keys are the next one's, nothing let go twice.
+            Assert.Equal(default, ClickAt(menu, menu.FieldBoxCentre(21)!.Value));
+            Assert.Equal((21u, true), (menu.FieldKeys, menu.FieldOf(21)!.Focused));
+        });
+    }
+
+    /// <summary>
+    /// §NEW-I2: a box without the keys shows no clear button, so a press at its end only puts the caret there; it
+    /// emptied the box (the button counted from the press that gave the box the keys). With the keys the button
+    /// shows, and a press on it empties the box.
+    /// </summary>
+    [UiFact]
+    public void APressWhereNoClearButtonShowsEmptiesNothing()
+    {
+        WindowShots.OnHiddenDesktop("menu-field-clear", (gfx, instance) =>
+        {
+            using var menu = Show(gfx, instance, Labelled("Home"));
+            _ = menu.Click(2);
+            var field = menu.FieldOf(20)!;
+            _ = ClickAt(menu, RoomUnder(menu, 20));
+            Assert.False(field.Clears);
+            var end = menu.FieldClearPoint(20)!.Value;
+
+            _ = ClickAt(menu, end);
+            Assert.Equal((20u, "Home", 4), (menu.FieldKeys, field.Text, field.Editing.Caret));
+            Assert.True(field.Clears);
+            _ = ClickAt(menu, end);
+            Assert.Equal("", field.Text);
+        });
+    }
+
     /// <summary>
     /// §246: Enter keeps what was typed — the menu says so (Adjust) and stays — and shuts the level, the
     /// keys back on its row, which says the setting as it is now once shown again; Enter with nothing

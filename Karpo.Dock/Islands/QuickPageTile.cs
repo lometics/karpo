@@ -572,6 +572,9 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         }
     }
 
+    /// <summary>§NEW-I2: a press elsewhere in the folder ends the editing, as one beside the controls does (<see cref="CardPress"/>).</summary>
+    protected internal override void PressedElsewhere() => OwnKeys(false);
+
     // --- The drawing -----------------------------------------------------------------------------
 
     protected internal override void PaintCard(ID2D1DeviceContext* dc, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)

@@ -136,6 +136,9 @@ public sealed unsafe partial class Flyout
     private long fieldClickAt;
     private POINT fieldClickPoint;
 
+    // §NEW-I2: a press went down off the field with the keys, on a row: the field lets them go as it comes up.
+    private bool fieldLeaving;
+
     /// <summary>menus: the field with the keys, by its row's id; 0 for none. For tests.</summary>
     internal uint FieldKeys => fieldKeys;
 
@@ -189,6 +192,18 @@ public sealed unsafe partial class Flyout
             return null;
         }
         return new POINT((int)MathF.Round(viewport.X + box.X + (box.W / 2)), (int)MathF.Round(viewport.Y + box.Y + (box.H / 2) - scroll));
+    }
+
+    /// <summary>menus, for tests: the middle of where the clear button of row <paramref name="id"/>'s field stands while it shows, in window px.</summary>
+    internal POINT? FieldClearPoint(uint id)
+    {
+        if (FieldBoxCentre(id) is not { } centre || !fieldStates.TryGetValue(id, out var state) || rows.FirstOrDefault(row => row.Item.Id == id) is not { } found || FieldBox(found) is not { } box)
+        {
+            return null;
+        }
+        var look = state.Look;
+        var along = MathF.Round(2 * look.Scale) + (((look.Search ? 1 : 0) + 0.5f) * MathF.Round(MenuTextField.ButtonDip * look.Scale));
+        return new POINT((int)MathF.Round(viewport.X + box.X + (look.Mirrored ? along : look.Size.X - along)), centre.y);
     }
 
     // --- Showing them ------------------------------------------------------------------------------
@@ -595,6 +610,7 @@ public sealed unsafe partial class Flyout
         fieldResults.Clear();
         fieldKeys = 0;
         fieldSelecting = false;
+        fieldLeaving = false;
         if (Hwnd != HWND.NULL)
         {
             _ = KillTimer(Hwnd, FieldBlinkTimer);
@@ -1112,6 +1128,9 @@ public sealed unsafe partial class Flyout
         }
         var id = rows[at].Item.Id;
         SetHot(at);
+        // §NEW-I2: its clear button is one only where it showed: a box without the keys shows none, and a press at
+        // its end, to put the caret there, emptied it.
+        var clears = state.Field.Clears;
         FocusField(id, selectAll: false);
         if (FieldBox(rows[at]) is not { } box || !box.Contains(x - viewport.X, y - viewport.Y + scroll))
         {
@@ -1119,7 +1138,7 @@ public sealed unsafe partial class Flyout
         }
         var inX = x - viewport.X - box.X;
         var inY = y - viewport.Y + scroll - box.Y;
-        if (state.Field.OnClear(state.Look, inX, inY))
+        if (clears && state.Field.OnClear(state.Look, inX, inY))
         {
             if (state.Field.Clear())
             {
@@ -1151,6 +1170,48 @@ public sealed unsafe partial class Flyout
         }
         CaretMoved(state);
         return true;
+    }
+
+    /// <summary>
+    /// §NEW-I2 (§22, "A click on nothing in particular ends the editing"; backlog 35): a press at row
+    /// <paramref name="index"/> (-1 for the menu's own room) that is not a field's, while a field has the keys. The
+    /// field lets them go — no caret, no selection, a line's words kept as on any other way out of it, a search's
+    /// rows staying (BlurField) —: at once on the menu's room; on a row as the button comes up
+    /// (<see cref="FieldLeft"/>), because what a line keeps shows the menu again, and a row shown again mid-press
+    /// loses its click. A colour mixed by hand takes the place of a hex typed and not kept (§523).
+    /// </summary>
+    private void FieldPressedAway(int index)
+    {
+        fieldLeaving = false;
+        if (fieldKeys == 0 || !fieldStates.TryGetValue(fieldKeys, out var state))
+        {
+            return;
+        }
+        if (index < 0 || rows[index].Item is { Enabled: true, Control: FlyoutMix })
+        {
+            if (index >= 0 && state.Control.Hex)
+            {
+                state.Field.Revert();
+            }
+            FieldLeft();
+            return;
+        }
+        fieldLeaving = true;
+    }
+
+    /// <summary>§NEW-I2: the field with the keys lets them go for a press elsewhere in the menu (<see cref="FieldPressedAway"/>).</summary>
+    private void FieldLeft()
+    {
+        fieldLeaving = false;
+        if (fieldKeys == 0)
+        {
+            return;
+        }
+        BlurField(closeSearch: false);
+        if (GetForegroundWindow() == Hwnd)
+        {
+            Uia.FocusMoved(Hwnd);
+        }
     }
 
     /// <summary>

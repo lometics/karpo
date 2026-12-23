@@ -1955,6 +1955,14 @@ public sealed unsafe partial class FolderFlyout : IDisposable
                 {
                     StopTyping(typer.Island);
                 }
+                // §NEW-I2: and a line whose own control has the keys (a page's text box) lets them go.
+                for (var line = 0; line < tiles.Count; line++)
+                {
+                    if (line != target && tiles[line].Island is CellIsland elsewhere)
+                    {
+                        elsewhere.PressedElsewhere();
+                    }
+                }
                 if (downOnPanel || target != NoTarget)
                 {
                     keyboard = false;

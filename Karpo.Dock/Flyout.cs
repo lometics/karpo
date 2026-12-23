@@ -986,6 +986,11 @@ public sealed unsafe partial class Flyout : IDisposable
                 {
                     return default;
                 }
+                // §NEW-I2: and one anywhere else in the menu takes them out of the field that has them.
+                if (msg == WM.WM_LBUTTONDOWN)
+                {
+                    FieldPressedAway(RowAt(X(lParam), Y(lParam)));
+                }
                 // menus, §523: a press on a colour's spectrum or slider holds it, the colour where it went (Flyout.Mixer.cs).
                 if (msg == WM.WM_LBUTTONDOWN && MixPress(X(lParam), Y(lParam)) is { } mixed)
                 {
@@ -1041,6 +1046,11 @@ public sealed unsafe partial class Flyout : IDisposable
             }
             case WM.WM_LBUTTONUP:
             {
+                // §NEW-I2: a press that went down off the field with the keys: it lets them go now (Flyout.Fields.cs).
+                if (fieldLeaving)
+                {
+                    FieldLeft();
+                }
                 // menus, §523: a colour's spectrum or slider let go: the colour kept (Flyout.Mixer.cs).
                 if (MixRelease() is { } kept)
                 {
@@ -1128,6 +1138,7 @@ public sealed unsafe partial class Flyout : IDisposable
                     ReorderCancel();
                     LetGo();
                     SetPressed(-1);
+                    fieldLeaving = false;
                     if (dragging && dragRow >= 0 && dragRow < rows.Count)
                     {
                         var was = rows[dragRow].Item.Id;

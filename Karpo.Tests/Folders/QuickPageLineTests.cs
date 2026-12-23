@@ -16,6 +16,7 @@ using Karpo.Dock;
 using Karpo.Dock.QuickSettings;
 using Karpo.Dock.QuickSettings.Controls;
 using Karpo.Dock.QuickSettings.Services;
+using Karpo.Tests.Edit;
 using Karpo.Tests.Islands;
 using TerraFX.Interop.DirectX;
 using TerraFX.Interop.Windows;
@@ -257,6 +258,73 @@ public sealed unsafe class QuickPageLineTests
         line.Click("Network security key");
         Assert.True(key.Focused);
     });
+
+    /// <summary>
+    /// §NEW-I2 (§22, backlog 35) in a real folder window: with a network's key being typed, a press on another line of
+    /// the folder ends the editing too — no caret, no keys —, as one beside the controls on its own line does. Red
+    /// first: the field kept the keys, and what was typed next went into it.
+    /// </summary>
+    [UiFact]
+    public void APressOnAnotherLineOfTheFolderEndsTheEditing()
+    {
+        WindowShots.OnHiddenDesktop("quick-line-away", (gfx, instance) =>
+        {
+            using var line = new Line(gfx, Presets.WifiId, new Samples(), scale: 1f);
+            line.Folder.Closed();
+            // The footer's buttons open nothing of this PC's.
+            ActionsTile.Opener = _ => { };
+            try
+            {
+                using var flyout = new FolderFlyout(gfx, instance, 0);
+                flyout.Show(gfx, line.Look, 1f, new POINT { x = 1600, y = 1040 }, new RECT { left = 0, top = 0, right = 1920, bottom = 1040 }, Edge.Bottom, line.Folder, FlyoutAlign.End);
+                var lines = line.Folder.Tiles.Select(tile => tile.Island).ToList();
+                var page = lines.IndexOf(line.Tile);
+                var footer = lines.FindIndex(island => island is ActionsTile);
+                Assert.True(page >= 0 && footer >= 0);
+                LPARAM Client(POINT screen)
+                {
+                    Assert.True(TerraFX.Interop.Windows.Windows.ScreenToClient(flyout.Hwnd, &screen));
+                    return (LPARAM)(nint)((screen.y << 16) | (screen.x & 0xFFFF));
+                }
+                void ClickOn(string name)
+                {
+                    var on = flyout.LineOnScreen(page);
+                    // Laid out as the folder lays it: where its controls stand now.
+                    _ = flyout.Message(WM.WM_MOUSEMOVE, 0, Client(new POINT { x = on.left + 2, y = on.top + 2 }));
+                    var widget = line.Tile.Placed.First(placed => placed.Name == name);
+                    var at = widget.Bounds;
+                    var (top, bottom) = widget is ListRow row ? (at.top + row.Over, at.bottom - row.Under - row.Below) : (at.top, at.bottom);
+                    var point = Client(new POINT { x = on.left + (int)((at.left + at.right) / 2), y = on.top + (int)((top + bottom) / 2) });
+                    _ = flyout.Message(WM.WM_MOUSEMOVE, 0, point);
+                    _ = flyout.Message(WM.WM_LBUTTONDOWN, 1, point);
+                    _ = flyout.Message(WM.WM_LBUTTONUP, 0, point);
+                    line.Pump();
+                    WindowShots.Settle();
+                }
+                ClickOn("FRITZ!Box 7590 KL");
+                ClickOn("Connect");
+                foreach (var typed in "carrots")
+                {
+                    _ = flyout.Message(WM.WM_CHAR, (WPARAM)(nuint)typed, 0);
+                }
+                var key = Assert.IsType<TextField>(line.Tile.Placed.First(placed => placed.Name == "Network security key"));
+                Assert.Equal(("carrots", true), (key.Text, key.Focused));
+
+                var foot = flyout.LineOnScreen(footer);
+                _ = flyout.Message(WM.WM_LBUTTONDOWN, 1, Client(new POINT { x = (foot.left + foot.right) / 2, y = (foot.top + foot.bottom) / 2 }));
+                Assert.False(key.Focused, "the key's field kept the keys under a press on another line");
+                Assert.Null(line.Tile.Focused);
+                // Let go off the folder: no line's click.
+                _ = flyout.Message(WM.WM_LBUTTONUP, 0, Client(new POINT { x = foot.left - 300, y = foot.top }));
+                _ = flyout.Message(WM.WM_CHAR, (WPARAM)(nuint)'x', 0);
+                Assert.Equal("carrots", key.Text);
+            }
+            finally
+            {
+                ActionsTile.Opener = null;
+            }
+        });
+    }
 
     /// <summary>The hidden network joins as Windows' own list joins it: Connect, its name, then its key.</summary>
     [UiFact]
