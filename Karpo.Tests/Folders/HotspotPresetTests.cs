@@ -17,6 +17,7 @@ using Karpo.Dock.QuickSettings.Controls;
 using Karpo.Dock.QuickSettings.Services;
 using Karpo.Tests.Islands;
 using TerraFX.Interop.DirectX;
+using TerraFX.Interop.Windows;
 using static Karpo.Tests.Folders.ListFormPictures;
 
 namespace Karpo.Tests.Folders;
@@ -185,6 +186,44 @@ public sealed unsafe class HotspotPresetTests
             folder.Closed();
             folder.Opened(gfx);
             Assert.Contains(HotspotText.Hidden(page.Password), Said(folder, style));
+        }
+        finally
+        {
+            Done(folder);
+        }
+    });
+
+    /// <summary>
+    /// §NEW-K42, §NEW-K44: the eye by the keys. It stands before Copy and is walked before it; pressed, "Show
+    /// password" becomes "Hide password", another control in its very box, and the keys are on that one, ringed
+    /// (before, they went nowhere and the next Down started over from the switch); pressed again, back.
+    /// </summary>
+    [UiFact]
+    public void TheEyeKeepsTheKeysAndIsWalkedBeforeCopy() => Offscreen.OnStaThread(gfx =>
+    {
+        var folder = Made(gfx, open: true, new SampleHotspot(), new SampleHotspot());
+        try
+        {
+            var style = Style(LookFor(dark: true));
+            var (tile, _, placed) = Laid(folder, style);
+            var eye = placed.ToList().FindIndex(widget => widget.Name == S.DockQuickHotspotShowPassword);
+            var copy = placed.ToList().FindIndex(widget => widget.Name == S.DockQuickHotspotCopyPassword);
+            Assert.True(eye >= 0 && eye < copy);
+            Assert.True(placed[eye].Bounds.right <= placed[copy].Bounds.left);
+            for (var steps = 0; tile.Focused?.Name != S.DockQuickHotspotShowPassword; steps++)
+            {
+                Assert.True(steps < 40 && tile.CardKey(VK.VK_DOWN, WidgetSurface.List), "the eye was never reached");
+            }
+            foreach (var becomes in new[] { S.DockQuickHotspotHidePassword, S.DockQuickHotspotShowPassword })
+            {
+                Assert.True(tile.CardKey(VK.VK_SPACE, WidgetSurface.List));
+                (tile, _, placed) = Laid(folder, style);
+                Assert.Equal(becomes, tile.Focused?.Name);
+                Assert.True(tile.Focused!.Focused && tile.Focused.FocusVisible);
+                Assert.Contains(tile.Focused!, placed);
+            }
+            Assert.True(tile.CardKey(VK.VK_DOWN, WidgetSurface.List));
+            Assert.Equal(S.DockQuickHotspotCopyPassword, tile.Focused?.Name);
         }
         finally
         {

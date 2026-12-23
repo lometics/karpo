@@ -461,6 +461,112 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
+    /// §NEW-K41: a line given less than its page, as a page in a folder's column is, scrolls its rows under its title.
+    /// A row the keys come to under the line's foot is scrolled into sight (before, the ring went on down out of
+    /// sight), once, so the wheel takes the rows where it likes afterwards. End and Home go to the last control and the
+    /// first, Page Down and Page Up a window of the line further; a key that is already there is the folder's.
+    /// </summary>
+    [UiFact]
+    public void TheKeysBringARowIntoSightAndGoToTheEnds() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples { Wifi = new SampleWifi { Many = 12 } });
+        var style = line.Style;
+        var rows = line.Placed.OfType<ListRow>().ToList();
+        Assert.Equal(12, rows.Count);
+        var pitch = rows[2].Bounds.top - rows[1].Bounds.top;
+        var title = line.Placed.OfType<Label>().First(label => label.Text == "Wi-Fi").Bounds.bottom;
+        // The title's row and three networks' worth under it.
+        var box = line.Box with { bottom = title + (3 * pitch) };
+        ListScrolled Laid() => line.Tile.Scrolled(box, style, WidgetSurface.List);
+        // In sight as the line is drawn next: under the title's row, over the line's foot.
+        bool Shows(Widget widget)
+        {
+            var laid = Laid();
+            return widget.Bounds.top - laid.Offset >= laid.Head - 0.5f && widget.Bounds.bottom - laid.Offset <= box.bottom + 0.5f;
+        }
+        Assert.True(Laid().Scrolls);
+        Assert.Equal(0, line.Tile.ListScroll);
+        Assert.False(Shows(rows[5]));
+
+        while (line.Tile.Focused != rows[5])
+        {
+            Assert.True(line.Key(VK.VK_DOWN), "the sixth network was never reached");
+            if (line.Tile.Focused is ListRow on)
+            {
+                Assert.True(Shows(on), $"{on.Name} has the keys out of sight");
+            }
+        }
+        Assert.True(line.Tile.ListScroll > 0);
+        line.Tile.ListScroll = 0;
+        Assert.Equal(0, Laid().Offset);
+
+        // Page Down and Up: three networks further, the window, and back; past what there is, the end.
+        while (line.Tile.Focused != rows[1])
+        {
+            Assert.True(line.Key(VK.VK_UP), "the second network was never reached");
+        }
+        Assert.True(line.Key(VK.VK_NEXT));
+        Assert.Same(rows[4], line.Tile.Focused);
+        Assert.True(Shows(rows[4]));
+        Assert.True(line.Key(VK.VK_PRIOR));
+        Assert.Same(rows[1], line.Tile.Focused);
+        Assert.True(Shows(rows[1]));
+        Assert.True(line.Key(VK.VK_PRIOR));
+        Assert.Equal("Refresh", line.Tile.Focused?.Name);
+        Assert.False(line.Key(VK.VK_PRIOR), "Page Up on the first control is the folder's");
+
+        // End and Home; pressed again where they already are, the folder's, the keys staying.
+        Assert.True(line.Key(VK.VK_END));
+        Assert.Same(rows[^1], line.Tile.Focused);
+        Assert.True(line.Tile.Focused!.FocusVisible);
+        Assert.True(Shows(rows[^1]));
+        Assert.False(line.Key(VK.VK_END), "End on the last control is the folder's");
+        Assert.False(line.Key(VK.VK_NEXT), "Page Down on the last control is the folder's");
+        Assert.Same(rows[^1], line.Tile.Focused);
+        Assert.True(line.Key(VK.VK_HOME));
+        Assert.Equal("Refresh", line.Tile.Focused?.Name);
+        Assert.False(line.Key(VK.VK_HOME), "Home on the first control is the folder's");
+    });
+
+    /// <summary>
+    /// §NEW-K42: the control the keys are on goes as it is pressed (Connect, once the network is joined and its card
+    /// closes): the keys stay in the page, on the network's row, ringed, and Down goes on from there. Before, they
+    /// went nowhere and the next Down started over from the title. A control the pointer pressed lets go as it did.
+    /// </summary>
+    [UiFact]
+    public void TheKeysStayInThePageWhenTheirControlGoes() => OnStaThread(gfx =>
+    {
+        var samples = new Samples();
+        using var line = new Line(gfx, Presets.WifiId, samples);
+        _ = line.Placed;
+        void DownTo(string name)
+        {
+            for (var steps = 0; line.Tile.Focused?.Name != name; steps++)
+            {
+                Assert.True(steps < 40 && line.Key(VK.VK_DOWN), $"{name} was never reached");
+            }
+        }
+        DownTo("Café Central Guest");
+        Assert.True(line.Key(VK.VK_RETURN));
+        DownTo("Connect");
+        Assert.True(line.Key(VK.VK_RETURN));
+        Assert.Contains(samples.Wifi.Read().Networks, network => network.Ssid == "Café Central Guest" && network.Connected);
+        Assert.Null(line.Find("Connect"));
+        var row = Assert.IsType<ListRow>(line.Find("Café Central Guest"));
+        Assert.Same(row, line.Tile.Focused);
+        Assert.True(row.Focused && row.FocusVisible);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.NotSame(row, line.Tile.Focused);
+        Assert.IsType<ListRow>(line.Tile.Focused);
+
+        // The pointer's press on a control that goes: nothing has the keys, as before.
+        line.Click("Café Central Guest");
+        line.Click("Disconnect");
+        Assert.Null(line.Find("Disconnect"));
+        Assert.Null(line.Tile.Focused);
+    });
+
+    /// <summary>
     /// §NEW-K44: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
     /// key's Next before its Cancel and a joined network's Properties before its Disconnect, so Down from the key's
     /// field reaches Next first, as Tab in a dialog of Windows reaches the default button before Cancel; where each
