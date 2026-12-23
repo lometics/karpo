@@ -183,6 +183,8 @@ internal sealed unsafe class MarketFaceDrawing : IFaceDrawing
             // A price three refreshes past due goes quiet: the figure in the secondary ink and no up or down
             // colour on the change.
             var colour = reading.Stale ? ink.Secondary : MarketChart.Moved(reading.Direction, context.Style.Look, ink);
+            // §NEW-E2: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
+            var (under, change) = MarketChart.Over(reading, context.Style.Look, colour, [ink.Text, ink.Secondary], GraphBackdrop.Grounds(context.Style.Look), context.Style.Look.Dark);
             var figure = reading.Stale ? ink.Secondary : ink.Text;
             var chart = full && reading.Ready && reading.Day.Count >= 2;
             var radius = GraphBackdrop.BarRadius(context.Style);
@@ -192,20 +194,20 @@ internal sealed unsafe class MarketFaceDrawing : IFaceDrawing
                 var top = TextLine.Round(box.top + ((height - block) / 2));
                 if (chart)
                 {
-                    MarketChart.Behind(dc, cell, reading, colour, MarketChart.Coloured(reading, context.Style.Look), down: true, [(top, top + block)], 2 * fit.Gap, radius);
+                    MarketChart.Behind(dc, cell, reading, colour, MarketChart.Coloured(reading, context.Style.Look), down: true, [(top, top + block)], 2 * fit.Gap, radius, under);
                 }
                 symbol.Draw(dc, brush, ink.Secondary, TextLine.Round(box.left + ((width - symbol.Width) / 2)), top);
                 price.Draw(dc, brush, figure, TextLine.Round(box.left + ((width - price.Width) / 2)), top + parts.SymbolHeight);
                 if (!moved.IsEmpty)
                 {
-                    moved.Draw(dc, brush, colour, TextLine.Round(box.left + ((width - moved.Width) / 2)), top + parts.SymbolHeight + parts.PriceHeight);
+                    moved.Draw(dc, brush, change, TextLine.Round(box.left + ((width - moved.Width) / 2)), top + parts.SymbolHeight + parts.PriceHeight);
                 }
                 return;
             }
             if (chart)
             {
                 // Across a bar the ticker's words are the whole button, so the chart is faded across all of it.
-                MarketChart.Behind(dc, cell, reading, colour, MarketChart.Coloured(reading, context.Style.Look), down: false, [(cell.left, cell.right)], 2 * fit.Gap, radius);
+                MarketChart.Behind(dc, cell, reading, colour, MarketChart.Coloured(reading, context.Style.Look), down: false, [(cell.left, cell.right)], 2 * fit.Gap, radius, under);
             }
             var row = symbol.Width + fit.Gap + price.Width + (moved.IsEmpty ? 0 : fit.Gap + moved.Width);
             var x = box.left + TextLine.Round(MathF.Max(0, (width - row) / 2));
@@ -214,7 +216,7 @@ internal sealed unsafe class MarketFaceDrawing : IFaceDrawing
             x += symbol.Width + fit.Gap;
             price.Draw(dc, brush, figure, x, line);
             x += price.Width + fit.Gap;
-            moved.Draw(dc, brush, colour, x, line);
+            moved.Draw(dc, brush, change, x, line);
         }
         finally
         {

@@ -15,6 +15,7 @@
 // card or a list's flyout, in either theme, and a band of any one colour is wrong on the others.
 // The words are drawn after it, at full strength, so nothing here touches them.
 
+using Karpo.Core;
 using Karpo.Dock.Native;
 using TerraFX.Interop.DirectX;
 
@@ -25,8 +26,135 @@ internal static unsafe class GraphBackdrop
     /// <summary>
     /// How much of the graph shows under the words: enough to read as the same graph running on,
     /// faint enough that a line crossing a figure is a tint behind it and not a stroke through it.
+    /// §NEW-E2: the most of it — less where the words would not read on it (<see cref="Under"/>).
     /// </summary>
     public const float UnderWords = 0.28f;
+
+    /// <summary>§NEW-E2: the steps <see cref="Under"/> gives way by.</summary>
+    private const float UnderStep = 0.02f;
+
+    /// <summary>§NEW-E2: the strengths between none and all of it a graph's pixel is weighed at: a line's edge, its fill.</summary>
+    internal const int Shades = 16;
+
+    /// <summary>§NEW-E2: what the words read at over the graph, at least: WCAG AA and what a pixel's rounding takes of it.</summary>
+    internal const double Reads = ToneRules.TextContrast + 0.05;
+
+    /// <summary>
+    /// §NEW-E2 (the green "+0.36%" on a share's green chart read at 3:1): how much of a graph in <paramref name="graph"/>'s
+    /// inks shows under words in <paramref name="words"/>' standing on <paramref name="grounds"/>: <see cref="UnderWords"/>
+    /// where every one of them still reads at <see cref="Reads"/> on the graph's strongest pixel there, else the most that
+    /// leaves them that — or what they read at on the ground bare, where that is less (§462's rule for a pattern: it gives
+    /// way, fainter, else none).
+    /// </summary>
+    internal static float Under(ReadOnlySpan<Argb> grounds, ReadOnlySpan<DXGI_RGBA> graph, ReadOnlySpan<DXGI_RGBA> words)
+    {
+        for (var under = UnderWords; under > UnderStep / 2; under -= UnderStep)
+        {
+            if (Least(grounds, graph, words, under) >= 0)
+            {
+                return under;
+            }
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// §NEW-E2: the least any of <paramref name="words"/> reads at over <paramref name="graph"/> shown at
+    /// <paramref name="under"/> on <paramref name="grounds"/>, past what it has to (<see cref="Reads"/>, or what it reads at
+    /// bare where that is less): negative where one does not.
+    /// </summary>
+    internal static double Least(ReadOnlySpan<Argb> grounds, ReadOnlySpan<DXGI_RGBA> graph, ReadOnlySpan<DXGI_RGBA> words, float under)
+    {
+        var least = double.MaxValue;
+        foreach (var ground in grounds)
+        {
+            foreach (var word in words)
+            {
+                var needed = Math.Min(Reads, ToneRules.Contrast(Seen(word, 1, ground), ground));
+                foreach (var ink in graph)
+                {
+                    for (var shade = 1; shade <= Shades; shade++)
+                    {
+                        var surface = Seen(ink, under * shade / Shades, ground);
+                        least = Math.Min(least, ToneRules.Contrast(Seen(word, 1, surface), surface) - needed);
+                    }
+                }
+            }
+        }
+        return least + 1e-9;
+    }
+
+    /// <summary>
+    /// §NEW-E2: <paramref name="ink"/> (a share's green or red) as words over <paramref name="graph"/> shown at
+    /// <paramref name="under"/> on <paramref name="grounds"/> read in it at <see cref="Reads"/>: as it is where it does, else
+    /// mixed towards white on a dark ground, black on a light one, the least that does (<see cref="ToneRules.Readable"/>).
+    /// </summary>
+    internal static DXGI_RGBA Readable(DXGI_RGBA ink, ReadOnlySpan<Argb> grounds, ReadOnlySpan<DXGI_RGBA> graph, float under, bool dark)
+    {
+        var surfaces = new Argb[grounds.Length * (1 + (graph.Length * Shades))];
+        var count = 0;
+        foreach (var ground in grounds)
+        {
+            surfaces[count++] = ground;
+            foreach (var behind in graph)
+            {
+                for (var shade = 1; shade <= Shades; shade++)
+                {
+                    surfaces[count++] = Seen(behind, under * shade / Shades, ground);
+                }
+            }
+        }
+        var read = ToneRules.Readable(Seen(ink with { a = 1 }, 1, default), surfaces, dark, Reads);
+        return new DXGI_RGBA(read.R / 255f, read.G / 255f, read.B / 255f, ink.a);
+    }
+
+    /// <summary>§NEW-E2: <paramref name="ink"/> at <paramref name="share"/> of its strength over the opaque <paramref name="under"/>, as a pixel has it.</summary>
+    internal static Argb Seen(DXGI_RGBA ink, float share, Argb under)
+    {
+        var alpha = Math.Clamp(ink.a * share, 0, 1);
+        static byte Of(float over, byte under, float alpha) => (byte)Math.Clamp(MathF.Round(under + (((over * 255) - under) * alpha), MidpointRounding.AwayFromZero), 0, 255);
+        return new Argb(255, Of(ink.r, under.R, alpha), Of(ink.g, under.G, alpha), Of(ink.b, under.B, alpha));
+    }
+
+    /// <summary>§NEW-E2: the grounds of the look last asked for (<see cref="Grounds(in Look)"/>): a graph is drawn every second, a look dressed once.</summary>
+    private sealed record Worn(Dressing Dressing, bool Mode, Argb[] Grounds);
+
+    private static Worn? worn;
+
+    /// <summary>
+    /// §NEW-E2: what a widget's words on a bar drawn in <paramref name="look"/> stand on (<see cref="ToneRules.PlateSurfaces"/>:
+    /// its card, the bar under a faint one or none); the system's window in high contrast.
+    /// </summary>
+    internal static Argb[] Grounds(in Look look)
+    {
+        if (look.HighContrast)
+        {
+            return [look.HcWindow.A > 0 ? new Argb(255, look.HcWindow.R, look.HcWindow.G, look.HcWindow.B) : ToneRules.WindowsBackground(look.Dark)];
+        }
+        var mode = look.Windows ?? look.Dark;
+        var last = worn;
+        if (last is null || last.Mode != mode || last.Dressing != look.Dressing)
+        {
+            worn = last = new Worn(look.Dressing, mode, ToneRules.PlateSurfaces(look.Dressing, mode));
+        }
+        return last.Grounds;
+    }
+
+    /// <summary>
+    /// §NEW-E2: what a list's line's words stand on in <paramref name="style"/>: the background its look gives a folder's
+    /// lines (<see cref="FolderFlyout.LineFill"/>; a see-through one over the panel's ground, which stands for the desktop's
+    /// blur), §462 under its pattern's ink too; else the panel's ground, and a card of it.
+    /// </summary>
+    internal static Argb[] Grounds(in TileStyle style)
+    {
+        static Argb Of(Windows.UI.Color color) => new(color.A, color.R, color.G, color.B);
+        var (theme, colors) = (style.Theme, style.Look.Colors);
+        var ground = Of(theme.Base) with { A = 255 };
+        Argb[] bare = !theme.HighContrast && colors.Card is { A: > 0 } && FolderFlyout.LineFill(theme, colors).Fill is { A: > 0 } fill
+            ? [ToneRules.Blend(Of(fill), ground)]
+            : theme.HighContrast ? [ground] : [ground, ToneRules.Blend(Of(theme.CardBackground), ground)];
+        return !theme.HighContrast && colors.CardPattern is { } drawn ? [.. bare, .. bare.Select(surface => ToneRules.Blend(drawn.Ink, surface))] : bare;
+    }
 
     /// <summary>
     /// The corner of the card a taskbar entry stands on (Layout.CardRadius: 6 DIP at the icon's
@@ -49,7 +177,8 @@ internal static unsafe class GraphBackdrop
     /// The graph across <paramref name="box"/>, drawn by <paramref name="draw"/>, faded where the
     /// words stand: each of <paramref name="words"/> is a stretch of the box — across it, or down
     /// it where <paramref name="down"/> — in px of the surface, over which the graph shows at
-    /// <see cref="UnderWords"/>, coming back to full <paramref name="soft"/> px past either end.
+    /// <paramref name="under"/> (<see cref="UnderWords"/>, §NEW-E2 less where the words ask it: <see cref="Under"/>),
+    /// coming back to full <paramref name="soft"/> px past either end.
     /// Clipped to the box, its corners rounded by <paramref name="radius"/>.
     /// </summary>
     public static void Paint(
@@ -59,7 +188,8 @@ internal static unsafe class GraphBackdrop
         bool down,
         ReadOnlySpan<(float From, float To)> words,
         float soft,
-        Action draw)
+        Action draw,
+        float under = UnderWords)
     {
         if (box.right - box.left < 1 || box.bottom - box.top < 1)
         {
@@ -73,7 +203,7 @@ internal static unsafe class GraphBackdrop
         var start = down ? box.top : box.left;
         var end = down ? box.bottom : box.right;
         Span<(float At, float Alpha)> stops = stackalloc (float, float)[2 + (words.Length * 4)];
-        var count = Stops(start, end, words, MathF.Max(1, soft), stops);
+        var count = Stops(start, end, words, MathF.Max(1, soft), stops, under);
 
         ID2D1Factory* factory = null;
         ID2D1RoundedRectangleGeometry* shape = null;
@@ -183,10 +313,10 @@ internal static unsafe class GraphBackdrop
     /// <summary>
     /// The fade's stops from <paramref name="start"/> to <paramref name="end"/>, in order, into
     /// <paramref name="into"/>; how many. Each stretch of words holds the graph at
-    /// <see cref="UnderWords"/>, ramping to full over <paramref name="soft"/> px either side of it,
+    /// <paramref name="under"/>, ramping to full over <paramref name="soft"/> px either side of it,
     /// and where two stretches' ramps meet the fainter of the two wins.
     /// </summary>
-    internal static int Stops(float start, float end, ReadOnlySpan<(float From, float To)> words, float soft, Span<(float At, float Alpha)> into)
+    internal static int Stops(float start, float end, ReadOnlySpan<(float From, float To)> words, float soft, Span<(float At, float Alpha)> into, float under = UnderWords)
     {
         Span<float> at = stackalloc float[2 + (words.Length * 4)];
         var count = 0;
@@ -209,19 +339,19 @@ internal static unsafe class GraphBackdrop
             {
                 continue;
             }
-            into[made++] = (place, Alpha(place, words, soft));
+            into[made++] = (place, Alpha(place, words, soft, under));
         }
         return made;
     }
 
-    /// <summary>How strongly the graph shows at <paramref name="place"/>: 1 clear of the words, <see cref="UnderWords"/> under them.</summary>
-    internal static float Alpha(float place, ReadOnlySpan<(float From, float To)> words, float soft)
+    /// <summary>How strongly the graph shows at <paramref name="place"/>: 1 clear of the words, <paramref name="under"/> under them.</summary>
+    internal static float Alpha(float place, ReadOnlySpan<(float From, float To)> words, float soft, float under = UnderWords)
     {
         var alpha = 1f;
         foreach (var (from, to) in words)
         {
             var away = place < from ? from - place : place > to ? place - to : 0;
-            var shown = UnderWords + ((1 - UnderWords) * Math.Clamp(away / soft, 0, 1));
+            var shown = under + ((1 - under) * Math.Clamp(away / soft, 0, 1));
             alpha = MathF.Min(alpha, shown);
         }
         return alpha;

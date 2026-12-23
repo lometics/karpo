@@ -39,13 +39,30 @@ internal static unsafe class MarketChart
     internal static bool Coloured(MarketReading reading, in Look look) => !reading.Stale && !look.HighContrast;
 
     /// <summary>
+    /// §NEW-E2 (the green "+0.36%" on its own green chart read at 3:1): a share's chart under its words, on
+    /// <paramref name="grounds"/> (<paramref name="dark"/> ones or light): how much of it shows under them — the most that
+    /// leaves <paramref name="words"/>' inks, the look's own, readable (<see cref="GraphBackdrop.Under"/>) — and the change's
+    /// ink there: <paramref name="moved"/> (<see cref="Moved"/>), its green or red made to read on the ground and on the
+    /// chart's strongest pixel under it (<see cref="GraphBackdrop.Readable"/>); the quiet ink as it is. The chart keeps
+    /// <paramref name="moved"/> itself.
+    /// </summary>
+    internal static (float Under, DXGI_RGBA Change) Over(MarketReading reading, in Look look, DXGI_RGBA moved, ReadOnlySpan<DXGI_RGBA> words, ReadOnlySpan<Argb> grounds, bool dark)
+    {
+        var coloured = Coloured(reading, look);
+        ReadOnlySpan<DXGI_RGBA> graph = coloured && reading.Chart == MarketChartStyle.Candles ? [Up, Down] : [moved];
+        var under = GraphBackdrop.Under(grounds, graph, words);
+        return (under, coloured && reading.Direction != 0 ? GraphBackdrop.Readable(moved, grounds, graph, under, dark) : moved);
+    }
+
+    /// <summary>
     /// The chart behind <paramref name="box"/>, edge to edge, faded where the <paramref name="words"/> stand
-    /// (Graphs\GraphBackdrop.cs): a line or an area in <paramref name="ink"/>; candles in the up and down
+    /// (Graphs\GraphBackdrop.cs; §NEW-E2 to <paramref name="under"/> there, <see cref="Over"/>): a line or an area in
+    /// <paramref name="ink"/>; candles in the up and down
     /// colours where <paramref name="coloured"/> (not stale, not high contrast), else all in <paramref name="ink"/>,
     /// those that closed up hollow.
     /// </summary>
-    internal static void Behind(ID2D1DeviceContext* dc, D2D_RECT_F box, MarketReading reading, DXGI_RGBA ink, bool coloured, bool down, ReadOnlySpan<(float From, float To)> words, float soft, float radius = 0) =>
-        GraphBackdrop.Paint(dc, box, radius, down, words, soft, () =>
+    internal static void Behind(ID2D1DeviceContext* dc, D2D_RECT_F box, MarketReading reading, DXGI_RGBA ink, bool coloured, bool down, ReadOnlySpan<(float From, float To)> words, float soft, float radius = 0, float under = GraphBackdrop.UnderWords) =>
+        GraphBackdrop.Paint(dc, box, radius, down, words, soft, under: under, draw: () =>
         {
             if (reading.Chart == MarketChartStyle.Candles)
             {
