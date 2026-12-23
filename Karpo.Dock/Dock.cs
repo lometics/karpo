@@ -127,6 +127,9 @@ public sealed unsafe partial class Dock : IDisposable
     /// </summary>
     private const uint MORPH_WATCH = 25;
 
+    /// <summary>§NEW-I3: the pointer has rested on a button of a bar for Windows' hover time: its tooltip comes (TipRest).</summary>
+    private const uint TIP = 26;
+
     /// <summary>§703: Windows' panels off the bars placed once they are still (ShellPopups.SettleMs).</summary>
     private const uint POPUPS_SETTLE = 92;
 
@@ -1472,6 +1475,7 @@ public sealed unsafe partial class Dock : IDisposable
                 case WM.WM_LBUTTONDOWN:
                 case WM.WM_MBUTTONDOWN:
                     window.Pointed(x, y);
+                    window.TipPressed();
                     // start: whether Windows' Start shows as the Start button goes down, and when that
                     // was — a Start the press itself sent away went after it — for its click.
                     var pressedAt = unchecked((uint)GetMessageTime());
@@ -1522,6 +1526,7 @@ public sealed unsafe partial class Dock : IDisposable
                         break;
                     }
                     window.Pointed(x, y);
+                    window.TipPressed();
                     if (PressedOn(window, window.HitAt(x, y), PressButton.Right, ScreenOf(window.Hwnd, lParam)))
                     {
                         break;
@@ -8939,6 +8944,8 @@ public sealed unsafe partial class Dock : IDisposable
             pressed = null;
             scene.Highlight(null, false);
             scene.Tooltip(dock.gfx, null, null);
+            Kill(TIP);
+            tipRest.Left();
             // And a tray icon's popup with it.
             dock.SendTrayHover(trayHover.Left());
             // preview: nothing waits to open, and a list up goes after the grace (PreviewHover).
@@ -9422,6 +9429,8 @@ public sealed unsafe partial class Dock : IDisposable
             if (OwnsOpenPreview || menu)
             {
                 tipPart = null;
+                Kill(TIP);
+                tipRest.Stop();
                 scene.Tooltip(d.gfx, null, null);
                 return;
             }
@@ -9569,16 +9578,59 @@ public sealed unsafe partial class Dock : IDisposable
         /// <summary>
         /// The tooltip for where the pointer is now, and which status icon it was for: the pointer
         /// going from one status icon of a folder's button to the next changes no hit, only this.
+        /// §NEW-I3: it comes once the pointer has rested there for Windows' hover time (§500), at once in place of one
+        /// that is up, and not for what was just pressed (<see cref="TipRest{T}"/>); it came the moment the pointer
+        /// crossed a button.
         /// </summary>
         private void ShowTooltip(Hit? hit)
         {
             var (text, part) = TooltipFor(hit);
             tipPart = part;
-            scene.Tooltip(dock.gfx, text, text is null ? null : hit, part);
+            // A demo's pointer rests from its start (Demo).
+            switch (tipRest.Over(TipOf(hit, text, part), scene.TipUp || dock.options.Demo.HasValue, Environment.TickCount64))
+            {
+                case TipAct.Show:
+                    Kill(TIP);
+                    scene.Tooltip(dock.gfx, text, hit, part);
+                    break;
+                case TipAct.Wait:
+                    Arm(TIP, HoverTimeMs);
+                    break;
+                case TipAct.Hide:
+                    Kill(TIP);
+                    scene.Tooltip(dock.gfx, null, null);
+                    break;
+            }
+        }
+
+        /// <summary>§NEW-I3: what a tooltip is of, for its rules: the item and the part of it under the pointer; null where it says nothing.</summary>
+        private static (Hit Hit, RectF? Part)? TipOf(Hit? hit, string? text, RectF? part) =>
+            text is null || hit is not { } over ? null : (over, part);
+
+        /// <summary>§NEW-I3: the wait is over (TIP): the tooltip of what the pointer still rests on, with nothing open over the bar.</summary>
+        private void TipRested()
+        {
+            var (text, part) = hovering && !Editing && !OwnsOpenPreview && !dock.FlyoutOpen ? TooltipFor(hovered) : (null, null);
+            if (tipRest.Rested(TipOf(hovered, text, part)))
+            {
+                tipPart = part;
+                scene.Tooltip(dock.gfx, text, hovered, part);
+            }
+        }
+
+        /// <summary>§NEW-I3: a button went down on the bar: its tooltip goes, as Windows' does, and none comes for what was pressed while the pointer stays on it.</summary>
+        public void TipPressed()
+        {
+            Kill(TIP);
+            tipRest.Pressed();
+            scene.Tooltip(dock.gfx, null, null);
         }
 
         /// <summary>§382: the status icon whose tooltip is up, in its cell's px; null for none or a whole item's.</summary>
         private RectF? tipPart;
+
+        // §NEW-I3: when the tooltip comes: what the wait is for and what a press sent away.
+        private readonly TipRest<(Hit Hit, RectF? Part)> tipRest = new();
 
         // --- Clicks ----------------------------------------------------------
 
@@ -10779,6 +10831,11 @@ public sealed unsafe partial class Dock : IDisposable
                     break;
                 case HOVER_WATCH:
                     HoverWatched();
+                    break;
+                // §NEW-I3: the pointer rested on a button for Windows' hover time.
+                case TIP:
+                    Kill(TIP);
+                    TipRested();
                     break;
                 // peek: the pointer rested on Show desktop (Dock.PeekTablet.cs).
                 case DESKTOP_PEEK:

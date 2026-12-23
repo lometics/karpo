@@ -2447,6 +2447,9 @@ public sealed partial class Scene : IDisposable
         placed(new RectF(left, top, MathF.Max(0f, right - left), MathF.Max(0f, bottom - top)));
     }
 
+    /// <summary>§NEW-I3: whether the tooltip is up: the next one's comes at once then (TipRest).</summary>
+    internal bool TipUp => tipShown;
+
     /// <summary>Tests only: where the tooltip stands, in the layout's px; null while none does.</summary>
     internal RectF? TipRect => tipShown ? new RectF(tip.Offset.X, tip.Offset.Y, tipSize.X, tipSize.Y) : null;
 

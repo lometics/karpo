@@ -1968,7 +1968,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
                     keyboard = false;
                     // keys: the pointer took over; the next key starts from the line, not a stop it left.
                     keyPart = null;
-                    HideTip();
+                    TipPressed();
                     pressed = target;
                     dragging = NoTarget;
                     moving = NoTarget;
