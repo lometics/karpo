@@ -181,6 +181,13 @@ public static class EditKeys
         act is EditKeyAct.Remove or EditKeyAct.Cut or EditKeyAct.Copy or EditKeyAct.Paste or EditKeyAct.SelectAll or EditKeyAct.Undo or EditKeyAct.Redo;
 
     /// <summary>
+    /// §NEW-K25: the acts that press the block with the keys — Space, Enter, the menu key and Shift+F10 —, which do nothing while a
+    /// widget follows the pointer (a copy pasted, one from the add list): that block is the one carried, and pressed it was
+    /// selected, or its folder or its menu opened, under the copy still carried. Enter does not place it — a click does (§7).
+    /// </summary>
+    public static bool WaitsWhileFollowing(EditKeyAct act) => act is EditKeyAct.Click or EditKeyAct.Open or EditKeyAct.Menu;
+
+    /// <summary>
     /// Escape's step, from the inside out (§520 decision 4): a widget carried (<paramref name="carrying"/>) goes back first;
     /// then the marching ants of what was copied (<paramref name="copied"/>) go; then the edit bar's search's words
     /// (<paramref name="searching"/>), then §575 its flyout (<paramref name="flyoutOpen"/>) closes; then one level out: a

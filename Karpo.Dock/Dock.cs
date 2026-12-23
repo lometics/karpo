@@ -4614,6 +4614,9 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 return true;
             case EditKeyAct.First or EditKeyAct.Last:
+                // §NEW-K24: the bar takes the keys from an edit bar's button, whose ring goes — one ring at a time (§471), and
+                // Enter presses the block it shows, not the button left behind.
+                ClearRailFocus();
                 window.FocusEnd(last: stroke.Act == EditKeyAct.Last);
                 return true;
             // edit: Delete, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Z and Ctrl+Y: the selection's acts (Dock.EditSelect.cs), on
@@ -4623,6 +4626,12 @@ public sealed unsafe partial class Dock : IDisposable
                 SelectionAct(act, window, editSelection.KeysOn(window.WalkedKey, window.FocusedKey));
                 return true;
             case EditKeyAct.Click or EditKeyAct.Open or EditKeyAct.Menu:
+                // §NEW-K25: nothing while a widget follows the pointer — the block with the keys is the one carried, and Enter
+                // does not place it, a click does (§7).
+                if (follow is not null && EditKeys.WaitsWhileFollowing(stroke.Act))
+                {
+                    return true;
+                }
                 // edit: an edit bar's button with the focus is pressed by the keys as by the pointer.
                 if (RailChosen())
                 {
@@ -10457,16 +10466,18 @@ public sealed unsafe partial class Dock : IDisposable
         }
 
         /// <summary>The block keyed <paramref name="key"/> is going: the focus moves to its neighbour.</summary>
-        public void Removed(string key)
+        public void Removed(string key) => Removed([key]);
+
+        /// <summary>
+        /// §NEW-K26: the blocks keyed <paramref name="keys"/> are going, together: the focus on one of them moves to the nearest
+        /// block that stays (<see cref="FocusAfter"/>) — told of them one at a time, it moved onto one going with it.
+        /// </summary>
+        public void Removed(IReadOnlyCollection<string> keys)
         {
-            if (focusKey != key)
+            if (focusKey is { } focused && keys.Contains(focused))
             {
-                return;
+                focusKey = FocusAfter([.. FocusOrder().Select(part => layout.Specs[part].Key)], focused, keys);
             }
-            var order = FocusOrder();
-            var at = order.IndexOf(layout.PartIndex(key));
-            var next = at < 0 || order.Count < 2 ? -1 : order[at + 1 < order.Count ? at + 1 : at - 1];
-            focusKey = next >= 0 ? layout.Specs[next].Key : null;
         }
 
         // --- Resizing --------------------------------------------------------

@@ -255,7 +255,10 @@ public sealed unsafe partial class Dock
         if (DeleteQuestionFor(config, keys) is { } question)
         {
             var editing = editor is not null;
-            if (!DeleteAsk.Ask(window.Hwnd, question) || disposed || editing && editor is null)
+            // §NEW-K27: asked from a folder standing open, over the folder (TaskDialogs: modal to the window it is asked over):
+            // answered, Windows hands the keys back to the window it stood over — the folder's lines, not the bar under it.
+            var over = from is { Flyout.IsOpen: true } ? from.Flyout.Hwnd : window.Hwnd;
+            if (!DeleteAsk.Ask(over, question) || disposed || editing && editor is null)
             {
                 return true;
             }
@@ -266,17 +269,54 @@ public sealed unsafe partial class Dock
         {
             return false;
         }
-        foreach (var each in removed)
+        // §NEW-K26: told of all of them at once: the keys go to a block that stays.
+        foreach (var surface in windows)
         {
-            foreach (var surface in windows)
-            {
-                surface.Removed(each);
-            }
+            surface.Removed(removed);
         }
         Apply(next);
         editSelection.Keep(each => config.FindIsland(Islands.OwnerOf(each), Islands.IdOf(each)) is not null);
         ShowSelection();
         return true;
+    }
+
+    /// <summary>
+    /// edit, §NEW-K26: where the keys go from the block keyed <paramref name="focus"/> as the blocks <paramref name="removed"/>
+    /// leave the bar, <paramref name="order"/> the keys' order along it: itself where it stays; else the nearest block that
+    /// stays — after it first, as one removed alone hands them on, then before it —; null where none stays, or it is not
+    /// among them.
+    /// </summary>
+    internal static string? FocusAfter(IReadOnlyList<string> order, string focus, IReadOnlyCollection<string> removed)
+    {
+        bool Goes(string key) => removed.Contains(key, StringComparer.OrdinalIgnoreCase);
+        var at = -1;
+        for (var index = 0; index < order.Count && at < 0; index++)
+        {
+            at = string.Equals(order[index], focus, StringComparison.OrdinalIgnoreCase) ? index : -1;
+        }
+        if (at < 0)
+        {
+            return null;
+        }
+        if (!Goes(focus))
+        {
+            return focus;
+        }
+        for (var index = at + 1; index < order.Count; index++)
+        {
+            if (!Goes(order[index]))
+            {
+                return order[index];
+            }
+        }
+        for (var index = at - 1; index >= 0; index--)
+        {
+            if (!Goes(order[index]))
+            {
+                return order[index];
+            }
+        }
+        return null;
     }
 
     /// <summary>
@@ -367,12 +407,10 @@ public sealed unsafe partial class Dock
         {
             return false;
         }
-        foreach (var each in removed)
+        // §NEW-K26: told of all of them at once: the keys go to a block that stays.
+        foreach (var surface in windows)
         {
-            foreach (var surface in windows)
-            {
-                surface.Removed(each);
-            }
+            surface.Removed(removed);
         }
         Apply(next);
         editSelection.Keep(each => config.FindIsland(Islands.OwnerOf(each), Islands.IdOf(each)) is not null);
