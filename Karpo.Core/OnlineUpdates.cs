@@ -31,7 +31,7 @@
 //
 // The dock sets the shared one from the config when it starts and whenever the config changes
 // (Dock.Apply), before the bars are arranged again, so the islands' ticks (IntervalMs) are read
-// afresh with it. The settings app only edits the number in the file.
+// afresh with it. The menu's row (KarpoMenu.Online.cs) only edits the number in the config.
 
 namespace Karpo.Core;
 

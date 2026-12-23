@@ -2,8 +2,8 @@
 // 2026-10-22: "when i right click in edit mode onto the taskbar all the appearance settings should
 // appear in the context menu. the same should be for the divider context menu"; docs\widgets.md §290).
 //
-// A bar's looks are spread over three pages of the settings app, each where Windows would put it: its
-// position is the display's (Displays), its type, size and how it shows its layout's (Layouts), its
+// A bar's looks were spread over three pages of the settings app (gone since §341), each where Windows would put it: its
+// position was the display's (Displays), its type, size and how it shows its layout's (Layouts), its
 // material, opacity and colours every bar's (Appearance). The menu has them all, for the bar it was
 // opened on, as OptionRows (Rows), and this is where what each offers is said once — the edges, the
 // types, the sizes, the ways of showing, the materials, their names — and where a change is written,
@@ -19,7 +19,7 @@
 // once and named as it is made, this one's name, icon and Delete (a Layouts page's card), and which
 // new displays get (the Displays page's last card); and Appearance's "Reset all" under the colours.
 // Made, copied, named, deleted and chosen here alone (Add, Duplicate, WriteName, WriteIcon,
-// WriteShown, WriteDefault): the settings app's model writes through them too.
+// WriteShown, WriteDefault): the settings app's model wrote through them too, until it went (§341).
 //
 // §334: the taskbar and the folders each have their own look (SurfaceLook), and one builder offers
 // either, Appearance(config, layout, surface, dark): the material and its opacity, its colours of one's own
@@ -310,7 +310,7 @@ public static class BarLooks
     /// <summary>The edges a display's bar is offered, in the order the pictures and the menu list them.</summary>
     public static readonly Edge[] Edges = [Edge.Bottom, Edge.Top, Edge.Left, Edge.Right];
 
-    /// <summary>The usual sizes of a bar, in DIPs: the thinnest that still reads, Windows' 48, and up (the settings app's choices; a size typed in the menu is offered them, §333).</summary>
+    /// <summary>The usual sizes of a bar, in DIPs: the thinnest that still reads, Windows' 48, and up (once the settings app's choices; a size typed in the menu is offered them, §333).</summary>
     public static readonly int[] Sizes = [32, 40, 48, 56, 64, 80];
 
     /// <summary>§333: how far the size steps in the menu, in DIPs: every usual size a step from the thinnest a bar may be.</summary>

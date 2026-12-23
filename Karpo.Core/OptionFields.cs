@@ -1039,7 +1039,7 @@ public static class OptionFields
 }
 
 /// <summary>
-/// The writes a widget's text settings make, one for the settings app's boxes (IslandOptions) and the
+/// The writes a widget's text settings make, once one for the settings app's boxes (IslandOptions, gone since §228) and the
 /// fields of its menu (<see cref="OptionFields"/>): each says whether anything changed.
 /// </summary>
 public static class OptionTexts

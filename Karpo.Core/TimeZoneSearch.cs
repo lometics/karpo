@@ -1,8 +1,8 @@
 // Finding a Windows time zone by what a person types: a city from its display
 // name ("tokyo"), part of its id ("pacific"), or its offset ("+9", "utc-5:30").
 //
-// In the core: the settings app's zone box and the zone field of a clock's menu on the bar
-// (docs\widgets.md §219) find alike.
+// In the core: the zone field of a clock's menu on the bar
+// (docs\widgets.md §219) finds by it, as the settings app's zone box did.
 
 using System.Globalization;
 using System.Text;

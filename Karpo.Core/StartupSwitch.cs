@@ -1,6 +1,6 @@
 // "Start with Windows" as a switch: whether it shows on, what it says about Windows' side, and what
-// turning it does — the settings app's General page's card (SettingsModel.Startup.cs) and the edit
-// bar's ⚙ › Start with Windows (KarpoMenu.Startup.cs, §337) alike.
+// turning it does — once the settings app's General page's card (gone since §341), now the edit
+// bar's ⚙ › Start with Windows (KarpoMenu.Startup.cs, §337).
 //
 // On is the setting on and Task Manager not having turned the entry off. Turning it on clears Task
 // Manager's "disabled", since the person asked for it; turning it off removes the entry at once, so that

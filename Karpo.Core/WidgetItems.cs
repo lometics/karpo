@@ -33,7 +33,7 @@ public abstract class WidgetItem
     /// <summary>
     /// 8 hex digits, unique within the island's list. Made up on first use when the
     /// file had none; <see cref="Config.Repair"/> notices that and has the file saved,
-    /// so the dock and the settings app don't each make up a different one.
+    /// so two readers of the file don't each make up a different one.
     /// </summary>
     [JsonPropertyOrder(0)]
     public string Id

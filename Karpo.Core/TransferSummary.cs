@@ -2,8 +2,8 @@
 // the settings that change, the pinned apps, files and folders this PC doesn't
 // have (kept all the same, and shown as broken), and the displays the file
 // knows that aren't connected here (their widgets come back when they are).
-// The settings app's import dialog says it, and the edit bar's ⚙ › Back up and
-// reset › Import settings in Windows' task dialog (Describe, §339).
+// The settings app's import dialog said it; the edit bar's ⚙ › Back up and
+// reset › Import settings says it in Windows' task dialog (Describe, §339).
 
 using System.Globalization;
 using System.Text.Json;
@@ -77,13 +77,13 @@ public static class TransferSummary
         }
     }
 
-    /// <summary>How many lines of a list the task dialog shows before "and N more", as the settings app's dialog shows.</summary>
+    /// <summary>How many lines of a list the task dialog shows before "and N more", as the settings app's dialog showed.</summary>
     public const int Shown = 12;
 
     /// <summary>
     /// <paramref name="preview"/> as Windows' task dialog says it (§339): what changes as its content, a
     /// line each (or that nothing does); what this PC lacks, which displays aren't here and what is good
-    /// to know as its details, each under its heading, as the settings app's dialog lists them. A list
+    /// to know as its details, each under its heading, as the settings app's dialog listed them. A list
     /// of more than <see cref="Shown"/> ends in "and N more".
     /// </summary>
     public static (string Content, string Details) Describe(ImportPreview preview)
@@ -111,7 +111,7 @@ public static class TransferSummary
 
     /// <summary>
     /// The settings that differ between <paramref name="current"/> and <paramref name="imported"/>, as
-    /// the settings app names them: values with before and after, lists and objects as changed, and
+    /// the edit bar's pages name them: values with before and after, lists and objects as changed, and
     /// how many pins there are. Keys the model gains later are listed too, by their name in the file.
     /// </summary>
     public static IReadOnlyList<string> Changes(Config current, Config imported)
@@ -175,8 +175,8 @@ public static class TransferSummary
     }
 
     /// <summary>
-    /// What the settings app calls a setting, by its key in the file: the card's own header, so the
-    /// summary says what the page says. A key this version has no card for is shown as the file
+    /// What the edit bar's pages call a setting, by its key in the file: the row's own title, so the
+    /// summary says what the page says. A key this version has no row for is shown as the file
     /// writes it, a name rather than words.
     /// </summary>
     public static string Title(string key) => key switch

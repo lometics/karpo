@@ -1,6 +1,6 @@
-// config.json on disk: the one way both apps read and write it.
+// config.json on disk: the one way every Karpo process reads and writes it.
 //
-// The dock and the settings app each save the whole file, often, and a person
+// The dock saves the whole file, often, a Karpo.exe run with a switch (--reset-settings) saves it too, and a person
 // may edit it by hand at the same time. So that none of them loses what another
 // wrote, and a crash never leaves half a file:
 //
@@ -73,7 +73,7 @@ public sealed partial class Config
     /// <summary>A temporary file older than this belongs to no save in progress.</summary>
     private static readonly TimeSpan Stale = TimeSpan.FromMinutes(1);
 
-    /// <summary>What <see cref="Load"/> had to do to read the file, for the settings app to say; null when it read as it was.</summary>
+    /// <summary>What <see cref="Load"/> had to do to read the file, for the edit bar's errors to say; null when it read as it was.</summary>
     [JsonIgnore]
     public string? Recovery { get; private set; }
 
@@ -102,8 +102,8 @@ public sealed partial class Config
 
     /// <summary>
     /// Set on the config <see cref="Reload"/> hands out when every change between the file the
-    /// config before it knew and the file now was a save of Karpo's own (the dock or the settings
-    /// app, <see cref="Save"/>) — an edit the person made through Karpo. Not for a hand edit, an
+    /// config before it knew and the file now was a save of Karpo's own (this dock's or another
+    /// Karpo process's, <see cref="Save"/>) — an edit the person made through Karpo. Not for a hand edit, an
     /// import, a file deleted or put back, a recovery, or a config that stood in (<see cref="StandsIn"/>).
     /// </summary>
     [JsonIgnore]

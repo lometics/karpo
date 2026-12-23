@@ -13,7 +13,7 @@
 // went through (the person's News folder had seven).
 //
 // Everything here is shared by the dock (a "+" of an open folder, a line carried in it), the
-// settings app and Config.Repair, which makes any file's folders keep the rule (Tidy).
+// menus and Config.Repair, which makes any file's folders keep the rule (Tidy).
 
 using System.Text.Json.Serialization;
 
@@ -392,7 +392,7 @@ public sealed class FolderCell
     public CellItem Island { get; set; } = new();
 }
 
-/// <summary>What a folder allows, and the edits the dock and the settings app make to it.</summary>
+/// <summary>What a folder allows, and the edits the dock and its menus make to it.</summary>
 public static class Folders
 {
     /// <summary>
@@ -909,7 +909,7 @@ public static class Folders
         return added is null ? null : Path(holder.Id, island.Id);
     }
 
-    /// <summary>"&lt;folder id&gt;/&lt;widget id&gt;": how <see cref="Find"/> and the settings app's links name a widget in a folder.</summary>
+    /// <summary>"&lt;folder id&gt;/&lt;widget id&gt;": how <see cref="Find"/> and the dock's island keys name a widget in a folder.</summary>
     public static string Path(string folderId, string widgetId) => $"{folderId}/{widgetId}";
 
     /// <summary>

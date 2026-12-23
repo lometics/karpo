@@ -427,7 +427,7 @@ public static class WidgetInfos
 
     /// <summary>
     /// pim: the contacts' line of a list: a search box over the people in the person's accounts,
-    /// which Karpo reads itself (the settings app's Accounts page); Enter or a click copies one's
+    /// which Karpo reads itself (the edit bar's Accounts page); Enter or a click copies one's
     /// address. It was a taskbar entry too, a glyph whose click opened the list in a flyout of its
     /// own, until that became the contacts preset (2026-10-11), a folder wearing the glyph and
     /// holding this line; a line has no flyout height.

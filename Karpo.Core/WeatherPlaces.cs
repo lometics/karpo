@@ -74,8 +74,8 @@ public static class WeatherPlaces
 
     /// <summary>
     /// <paramref name="label"/> at <paramref name="latitude"/>, <paramref name="longitude"/> chosen for
-    /// <paramref name="weather"/> — a line's or a face's —, as the settings app's place box and a
-    /// weather menu's place field set it (docs\widgets.md §219): its words as found, and where it is
+    /// <paramref name="weather"/> — a line's or a face's —, as the settings app's place box did and a
+    /// weather menu's place field sets it (docs\widgets.md §219): its words as found, and where it is
     /// to four decimals, some eleven metres.
     /// </summary>
     public static void Choose(WeatherOptions weather, string label, double latitude, double longitude)

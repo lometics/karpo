@@ -5,7 +5,7 @@
 // One more calendar beside the accounts' (Karpo.Dock\Calendar\HolidayCalendar.cs): every calendar widget
 // shows every calendar, so the holidays are not a widget's setting but the person's, in the config
 // (Config.Holidays), turned on and coloured on the Accounts page beside the accounts' calendars and in a
-// calendar's menu. What is here is the part both apps and the tests share: the setting, reading the
+// calendar's menu. What is here is the part the dock, the menus and the tests share: the setting, reading the
 // service's answer, and which of its holidays are shown.
 //
 // **The service.** https://date.nager.at/api/v3/PublicHolidays/{year}/{country}: no key, a year of one

@@ -5,7 +5,7 @@
 // order, where a new bar's pins go (before the open apps), not Windows' taskbar's read again.
 // Nothing else in config.json changes. The file as it was is copied to
 // config.before-renew-<id>.json beside it first; then it goes through the same load and save as
-// both apps (ConfigFile.cs), so a running dock merges it in on its next reload.
+// the dock's (ConfigFile.cs), so a running dock merges it in on its next reload.
 
 namespace Karpo.Core;
 
@@ -64,7 +64,7 @@ public static class LayoutRenewal
     }
 
     /// <summary>
-    /// Karpo.exe --renew-layout: loads config.json as both apps do, and when it has the layout
+    /// Karpo.exe --renew-layout: loads config.json as the dock does, and when it has the layout
     /// <paramref name="layoutId"/>, copies the file to <see cref="BackupPath"/>, renews the layout (<see cref="Renew"/>) and saves, merged with whatever
     /// else wrote the file. Throws <see cref="KeyNotFoundException"/> for a layout the file doesn't
     /// have, with nothing written, and <see cref="IOException"/> when the file can't be written.

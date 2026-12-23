@@ -1,6 +1,6 @@
 // What the licence says (docs\widgets.md §138, §339): the licence's name and why it is what it is, how
-// much of the free version is in use, and how a purchase ended — the settings app's License page's
-// words, and the edit bar's ⚙ › Karpo Pro's (KarpoMenu.Pro.cs). The rules are Licensing.cs'
+// much of the free version is in use, and how a purchase ended — once the settings app's License page's
+// words, now the edit bar's ⚙ › Karpo Pro's (KarpoMenu.Pro.cs). The rules are Licensing.cs'
 // (LicenseRules, LicenseCount, LicenseGate); this is their words. §545: and the settings panel's side-list footer, how much
 // is placed against the limits (Footer): the free version a meter for each, Pro (or a developer build) what there is.
 

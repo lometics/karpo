@@ -8,7 +8,7 @@
 // that was pressed (Karpo.Dock\AddList.cs).
 //
 // The recipe is **data**, declared once here, and the one act that turns it into widgets is here
-// too, so the dock's add list and the settings app — if it ever offers them — cannot make two
+// too, so the dock's add list and anything else that ever offers them cannot make two
 // different things of one preset. A preset is never stored: what is stored is what it makes, an
 // ordinary folder of ordinary widgets, so no file shape changes.
 //

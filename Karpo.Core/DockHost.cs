@@ -24,7 +24,7 @@ public static class DockHost
     /// </summary>
     public enum QuitBy : uint
     {
-        /// <summary>The settings app's Quit Karpo.</summary>
+        /// <summary>The settings app's Quit Karpo, until that app went (§341): the dock still answers it, and nothing of Karpo's posts it.</summary>
         Settings = 0x4B510001,
 
         /// <summary><c>Karpo.exe --quit</c>.</summary>

@@ -1,8 +1,8 @@
 // rss: proving that an address is a feed before the RSS widget is given it, as the stock's symbol
 // is proved against the price service (Symbols.cs) and the weather's place is found (Places.cs).
 //
-// The address is read once, through the reader the bar uses (Feeds.cs) — by the settings app's
-// address box and by the address field of the widget's menu on the bar (docs\widgets.md §219) — so
+// The address is read once, through the reader the bar uses (Feeds.cs) — once by the settings app's
+// address box, now by the address field of the widget's menu on the bar (docs\widgets.md §219) — so
 // an address the card accepts is one the widget can read, and one it refuses is refused with words
 // now rather than by a widget that says "can't be read" for ever.
 // The request is the bar's: a plain GET, Karpo's user agent, no cookies, a timeout, a cap on the

@@ -1,8 +1,8 @@
 // Everything a person can change, in %APPDATA%\Karpo\config.json.
 //
 // The file is meant to be readable and hand-editable: the dock watches the
-// folder and applies an edit as soon as it is saved, and the settings app
-// writes the same file, so there is one source of truth.
+// folder and applies an edit as soon as it is saved, and the edit bar's menus
+// write the same file, so there is one source of truth.
 //
 // Every entry on a taskbar is an Island the person placed: Start, the apps,
 // the folders and the widgets alike. An island stands at its place in one of its
@@ -630,15 +630,15 @@ public sealed class CalendarOptions
     /// download itself, before calendars came from accounts.
     /// </summary>
     /// <remarks>
-    /// <b>Nothing in Karpo reads this.</b> The one place that touches it is the widget's settings
-    /// page, which reads it only to say it is there and to put it on the clipboard; no widget, no
+    /// <b>Nothing in Karpo reads this.</b> The one place that touched it was the widget's settings
+    /// page, now gone, which read it only to say it is there and to put it on the clipboard; no widget, no
     /// store and no view asks for it, and <c>Repair</c> does not rewrite it. If you came here
     /// wondering why a live-looking property has no reader, that is why.
     /// <para>
     /// It is kept, and written back out, because it is often a secret address a person cannot get
     /// again, and a Karpo that quietly dropped it from their file would be taking it from them.
-    /// The settings card says it is no longer read, offers to copy it and has a button that
-    /// clears it. <b>Only the person clears
+    /// The settings card that said it is no longer read, offered to copy it and had a button that
+    /// cleared it is gone, and no menu shows it now. <b>Only the person clears
     /// it.</b> There is no migration and nothing to migrate: no value moves, and a file that has
     /// been through this build is the same file it was.
     /// </para>
@@ -1380,11 +1380,11 @@ public sealed partial class Config
 
     /// <summary>
     /// Machine-local state that is not a setting: caches, the days screen time counted
-    /// (screentime.json, screentime-history.json), and the taskbar's state before Karpo changed it.
+    /// (screentime.json, screentime-history.json), and the accounts, the licence and the log.
     /// </summary>
     public static string LocalFolder => Isolated is { } folder ? Path.Combine(folder, "local") : Path.Combine(Local, "Karpo");
 
-    // Load, Save and Reload, and how two apps share the file: ConfigFile.cs.
+    // Load, Save and Reload, and how two writers share the file: ConfigFile.cs.
 
     /// <summary>
     /// A file's text as it reads, before <see cref="Repair"/>. Throws <see cref="JsonException"/> for
@@ -1401,9 +1401,9 @@ public sealed partial class Config
     /// kinds this build knows, each island's own options, every layout's widgets in its places and in
     /// their order, every display showing a layout that exists. True when it changed something the
     /// file should get back — it dropped something, or made up an id the file lacked — so that
-    /// <see cref="Load"/> saves once and the dock and the settings app read the same islands with the
+    /// <see cref="Load"/> saves once and every Karpo that reads the file reads the same islands with the
     /// same ids. Values it only clamps, and options it only fills in, don't count: they come out the
-    /// same in both apps.
+    /// same in each.
     /// </summary>
     public bool Repair()
     {
@@ -1491,7 +1491,7 @@ public sealed partial class Config
             }
         }
         // Then the folders' widgets, whose ids are unique among the list's too:
-        // the settings app finds a widget in a folder by "<folder id>/<its id>",
+        // Folders.Find finds a widget in a folder by "<folder id>/<its id>",
         // and the dock keys it "<owner>/<folder id>/<its id>".
         foreach (var island in list)
         {

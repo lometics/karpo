@@ -53,7 +53,7 @@ public static partial class Strings
     /// <summary>
     /// Makes <paramref name="language"/> the one S reads; English for one there is no table for.
     /// True when that changed what S says. Everything already drawn keeps its words until it is
-    /// drawn again: the dock rebuilds its bars, the settings window its pages.
+    /// drawn again: the dock rebuilds its bars.
     /// </summary>
     public static bool Use(string? language)
     {
