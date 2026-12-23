@@ -226,7 +226,6 @@ public sealed unsafe partial class Dock : IDisposable
     /// <summary>pins: the pin whose target is gone mended or removed.</summary>
     private const uint CMD_LOCATE = 15;
     private const uint CMD_JUMP = 100;
-    private const uint CMD_MEMBER = 1000;
     private const uint CMD_TRAY = 2000;
     /// <summary>app buttons: one per button behind "…", by its place among the bar's tiles.</summary>
     private const uint CMD_APP_OVERFLOW = 2500;
@@ -241,9 +240,6 @@ public sealed unsafe partial class Dock : IDisposable
     private const string GlyphTaskView = "\uE7C4";
     private const string GlyphClock = "\uE823";
     private const string GlyphEdit = "\uE70F";
-    // Segoe Fluent Icons: CaretSolidUp and CaretSolidDown, which Windows' own "move" rows use.
-    private const string GlyphUp = "\uEDDB";
-    private const string GlyphDown = "\uEDDC";
     // Edit mode's: Copy (a widget's Delete is Dock.Menus.cs's).
     private static readonly string GlyphCopy = char.ConvertFromUtf32(0xE8C8);
     // menus: AppIconDefault and Document for a tray icon or a jump list line
