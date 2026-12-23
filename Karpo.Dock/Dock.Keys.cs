@@ -420,10 +420,11 @@ public sealed unsafe partial class Dock
                     TileClicked(window, hit.Index, tile, middle: false);
                 }
                 break;
-            case HitKind.AppOverflow:
+            // §NEW-K6: the menu key on "…" and on the chevron is their right click too (below), not their list again.
+            case HitKind.AppOverflow when !menu:
                 AppOverflowFlyout(window);
                 break;
-            case HitKind.TrayOverflow:
+            case HitKind.TrayOverflow when !menu:
                 OverflowFlyout(window, hit);
                 break;
             case HitKind.Tray when tray is not null && TrayIconAt(window, hit) is { } icon:
@@ -432,11 +433,13 @@ public sealed unsafe partial class Dock
                 break;
             // keys: everything else along the bar, as the pointer: its right click's menu, or its click,
             // and a folder that click opens opens with the keys in it (ShowFolder, keysOpening).
-            case HitKind.Start or HitKind.Search or HitKind.TaskView or HitKind.WindowsButton or HitKind.Island or HitKind.ShowDesktop:
+            case HitKind.Start or HitKind.Search or HitKind.TaskView or HitKind.WindowsButton or HitKind.Island or HitKind.ShowDesktop
+                or HitKind.AppOverflow or HitKind.TrayOverflow:
                 if (menu)
                 {
+                    // §NEW-K6: at the stop the keys are on; it opened wherever the pointer happened to be.
                     var rect = window.Layout.ItemRect(hit);
-                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f));
+                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f), keys: true);
                     break;
                 }
                 keysOpening = true;

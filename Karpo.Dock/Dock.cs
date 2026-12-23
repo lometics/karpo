@@ -3822,8 +3822,10 @@ public sealed unsafe partial class Dock : IDisposable
     /// (<see cref="PlaceOf"/>) — and a widget's right click is its own actions alone (§253), never
     /// the bar's: nothing that copies, removes or restyles it, which are edit mode's. In edit mode a
     /// widget's right click is its click's (<see cref="EditRightClick"/>, §214), the room's the bar's looks (§290).
+    /// Asked by the <paramref name="keys"/> (the menu key on a stop, Dock.Keys.cs), a widget's menu hangs from the
+    /// stop they are on, as Start's and an app's do: the pointer may be anywhere (§NEW-K6).
     /// </summary>
-    private void Context(DockWindow window, Hit? hit, float x, float y)
+    private void Context(DockWindow window, Hit? hit, float x, float y, bool keys = false)
     {
         lastWindow = window;
         if (Arranging(window))
@@ -3833,6 +3835,7 @@ public sealed unsafe partial class Dock : IDisposable
         }
         var kind = hit?.Kind ?? HitKind.Panel;
         var index = hit?.Index ?? 0;
+        POINT At() => keys && hit is { } stop ? window.Anchor(stop) : window.PointerAnchor();
         switch (kind)
         {
             // The Start button's menu is Windows' quick links (Win+X), drawn by
@@ -3871,7 +3874,7 @@ public sealed unsafe partial class Dock : IDisposable
                 new Pending(Topic.WidgetOwn, window) { Hit = hit, Target = ownPlaced.Key, Cell = owned.Index },
                 [.. ownRows],
                 FlyoutLayout.List,
-                window.PointerAnchor());
+                At());
             return;
         }
         // Every other widget shows its own menu: an island's cells, and the taskbar's own buttons
@@ -3882,13 +3885,13 @@ public sealed unsafe partial class Dock : IDisposable
         {
             if (hit is { } on && window.Layout.PartOf(on) is var part and >= 0)
             {
-                OptionsFlyout(window, part, window.PointerAnchor(), on);
+                OptionsFlyout(window, part, At(), on);
             }
             return;
         }
         // The bar itself: the room between and around the widgets and the sections, and the grip band
         // (Dock.Menus.cs). This is the one menu "Edit" appears in, and its rows are fixed (Dock.BarMenu.cs).
-        ShowBarMenu(window, hit, window.PointerAnchor());
+        ShowBarMenu(window, hit, At());
     }
 
     // --- Edit mode --------------------------------------------------------

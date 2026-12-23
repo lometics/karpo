@@ -118,3 +118,26 @@ The keyboard audit, with the keys on a window's card (Win+T, the arrow into the 
 Tests: `BarKeysTests.HomeAndEndAreTheFirstAndTheLastCard`, `ShiftF10IsTheMenuKey`; the arrows' cases stay in
 `AppButtonRulesTests.AnArrowMovesInTheListByTheBarsEdge`. By hand: three windows of one app, Win+T, Up, End: the
 last card is lit; Home: the first; Shift+F10: Restore, Move, Size, … Close of that window.
+
+## §NEW-K6 The menu key opens a widget's menu at the widget, and on "…" and the tray's chevron it is their right click (2026-12-23)
+
+The keyboard audit: Win+T, Tab to the widgets, the menu key on the clock. Its menu opened wherever the mouse
+pointer happened to be along the bar — at the other end of it, with the pointer there — and not at the clock the
+ring was on. Start's menu and an app's jump list opened at their own buttons.
+
+`Dock.Context`, the right click, hung a widget's menu (its own rows, `IWidgetMenu`; its menu at rest,
+`OptionsFlyout`) from the pointer's place along the bar (`DockWindow.PointerAnchor`), which is right for a right
+click and wrong for the keys: the point `KeyAct` handed it, the stop's middle, was never read. `Context` now
+takes `keys`, and asked by them hangs the menu from the stop itself (`DockWindow.Anchor(hit)`, the middle of its
+inner side), as Start's and an app's are. The pointer's right click is as it was.
+
+**"…" and the tray's chevron.** The menu key on either opened its list, as Enter does. §470 has the menu key as
+"the right click (`Dock.Context`) on any stop", and their right click is their widget's menu (the app buttons',
+the tray's). The menu key opens that now, at the stop; Enter and Space open the list as before.
+
+No test: which point a menu is handed is wiring between `KeyAct` and `Context`. By hand: the pointer at the far
+left of a bar, Win+T, Tab to the widgets on the right, the menu key: the menu stands over the widget with the
+ring; Win+B, the menu key on the chevron: the tray's menu, Enter: the hidden icons.
+
+For the screen reader's lane: UI Automation's "Menu" act calls `Context` the same way (`Dock.Uia.cs`, `ActFor`)
+and still opens a widget's menu at the pointer; it wants `keys: true` there.
