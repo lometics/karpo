@@ -318,7 +318,10 @@ public sealed class StringsGenerator : IIncrementalGenerator
             Summary(code, other.Entry.Text, other.Entry.Key.Substring(0, other.Entry.Key.Length - ".other".Length) + ".one/.other");
             var arguments = string.Join(", ", other.Places.Select(place => "@" + place.Name));
             var oneArguments = string.Join(", ", one.Places.Select(place => "@" + place.Name));
-            code.Append("    public static string ").Append(name).Append('(').Append(Parameters(other.Places)).Append(") => global::Karpo.Core.Strings.IsOne(@count) ? ")
+            // §NEW-L4: a ".one" that does not say its count ("Its process ends…") is worded for exactly one thing, so it is
+            // not said for the 21 a Russian or Ukrainian count ends in one with, nor for French's nought.
+            var exactly = one.Places.Any(place => place.Name == "count") ? "" : " && @count == 1";
+            code.Append("    public static string ").Append(name).Append('(').Append(Parameters(other.Places)).Append(") => global::Karpo.Core.Strings.IsOne(@count)").Append(exactly).Append(" ? ")
                 .Append(one.Name).Append(one.Places.Count == 0 ? "" : "(" + oneArguments + ")")
                 .Append(" : ").Append(other.Name).Append('(').Append(arguments).AppendLine(");");
         }

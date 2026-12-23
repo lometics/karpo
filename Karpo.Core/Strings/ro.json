@@ -2131,7 +2131,7 @@
   "dock.sports.tip.finishedToday": "Încheiat azi",
   "dock.sports.tip.finishedYesterday": "Încheiat ieri",
   "dock.sports.tip.finishedDaysAgo.one": "Încheiat acum {count:int} zi",
-  "dock.sports.tip.finishedDaysAgo.other": "Încheiat acum {count:int} zile",
+  "dock.sports.tip.finishedDaysAgo.other": "Încheiat acum câteva zile ({count:int})",
   "dock.sports.tip.startsToday": "Începe azi la {time}",
   "dock.sports.tip.startsTomorrow": "Începe mâine la {time}",
   "dock.sports.tip.startsOn": "Începe {day} la {time}",
