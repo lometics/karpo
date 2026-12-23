@@ -354,13 +354,6 @@ public sealed unsafe partial class SceneTreeTests
         return new POINT { x = (int)(rect.X + layout.CardRadius + 3), y = (int)(rect.Y + (rect.Height / 2)) };
     }
 
-    /// <summary>On a card's top edge, half way along: its outline.</summary>
-    private static POINT OnCardEdge(Layout layout, int part)
-    {
-        var rect = layout.CardRect(part);
-        return new POINT { x = (int)(rect.X + (rect.Width / 2)), y = (int)MathF.Floor(rect.Y + (layout.Stroke / 2)) };
-    }
-
     /// <summary>The scene of <paramref name="layout"/> in <paramref name="look"/>, <paramref name="then"/> done on it, shot to <paramref name="file"/>, its pixels read by <paramref name="check"/> (window px, opaque).</summary>
     private static void ShootLooks(Gfx gfx, Layout layout, Content content, Look look, string file, Action<Scene> then, Action<Func<POINT, Argb>> check, EditView? edit = null)
     {

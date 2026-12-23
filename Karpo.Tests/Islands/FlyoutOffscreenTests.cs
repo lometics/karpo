@@ -676,43 +676,6 @@ public sealed unsafe partial class FlyoutOffscreenTests
 
     private static List<Exception> Failures => failures ??= [];
 
-    /// <summary>The pointer over every part of the window, clicks, the wheel and the keys, as a person would send them.</summary>
-    private static void Exercise(HWND window)
-    {
-        // Over its box (§355: the window spans the display), in client px.
-        var extent = Karpo.Tests.Edit.WindowShots.Extent(window);
-        var corner = Karpo.Tests.Edit.WindowShots.Client(window, 0, 0);
-        var bounds = new RECT { left = corner.x, top = corner.y, right = corner.x + extent.right - extent.left, bottom = corner.y + extent.bottom - extent.top };
-        for (var y = bounds.top; y < bounds.bottom; y += 23)
-        {
-            for (var x = bounds.left; x < bounds.right; x += 31)
-            {
-                Send(window, WM.WM_MOUSEMOVE, 0, Point(x, y));
-            }
-        }
-        Send(window, WM.WM_MOUSELEAVE, 0, 0);
-        // Clicks in the middle third, where the days and the cards are; one may close the popup.
-        for (var y = bounds.top + ((bounds.bottom - bounds.top) / 3); y < bounds.top + ((bounds.bottom - bounds.top) * 2 / 3) && IsWindowVisible(window); y += 37)
-        {
-            var x = (bounds.left + bounds.right) / 2;
-            Send(window, WM.WM_MOUSEMOVE, 0, Point(x, y));
-            Send(window, WM.WM_LBUTTONDOWN, 1, Point(x, y));
-            Send(window, WM.WM_LBUTTONUP, 0, Point(x, y));
-        }
-        RECT screen;
-        screen = WindowShots.Extent(window);
-        foreach (var delta in new[] { 120, -120, -240, 360 })
-        {
-            Send(window, WM.WM_MOUSEWHEEL, (nuint)(uint)(delta << 16), Point(screen.left + 50, screen.top + 50));
-        }
-        foreach (var key in new[] { VK.VK_LEFT, VK.VK_RIGHT, VK.VK_UP, VK.VK_DOWN, VK.VK_PRIOR, VK.VK_NEXT, VK.VK_HOME, VK.VK_END })
-        {
-            Send(window, WM.WM_KEYDOWN, (nuint)key, 0);
-        }
-        Pump();
-        Assert.Empty(Failures);
-    }
-
     private static void Send(HWND window, uint msg, nuint wParam, nint lParam)
     {
         if (IsWindow(window))

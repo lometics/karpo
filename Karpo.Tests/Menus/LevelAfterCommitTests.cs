@@ -133,16 +133,6 @@ public sealed unsafe class LevelAfterCommitTests
             }
         }
 
-        /// <summary>Edit mode, as a second start asks for it: §520 the edit bar's settings panel open on the Karpo page.</summary>
-        internal void EnterEditMode()
-        {
-            Wait(() => File.Exists(Path.Combine(dock.Folder, "stage-map.json")), "the dock never mapped its bars");
-            Pump(1500);
-            Assert.True(Host() is { } host && PostMessageW(host, SecondStart.Message, 0, 0), "no dock host");
-            Pump(1500);
-            Wait(() => Deck("Nav:") is not null, "the settings panel did not open");
-        }
-
         /// <summary>Whether the dock still runs.</summary>
         internal bool Running => dock.Running;
 

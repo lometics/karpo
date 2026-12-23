@@ -20,9 +20,6 @@ namespace Karpo.Tests.Edit;
 
 public sealed unsafe partial class SceneTreeTests
 {
-    /// <summary>The folder whose face's own look the bar's table sets: the clock's (s5).</summary>
-    private const int FacePart = 4;
-
     /// <summary>The red a pattern colour is set to: its ink shows red where the pattern is.</summary>
     private const string PatternRed = "#CCFF1744";
 
@@ -206,14 +203,7 @@ public sealed unsafe partial class SceneTreeTests
     /// <summary>The open folder's lines the lines' table reads, by index into its lines: four switches and a battery.</summary>
     private static readonly ListKind[] PatternLines = [ListKind.NightLight, ListKind.AirplaneMode, ListKind.EnergySaver, ListKind.Battery];
 
-    /// <summary>The line whose own look the lines' table sets.</summary>
-    private const int OwnLine = 1;
-
     private static readonly int[] EveryLine = [.. Enumerable.Range(0, PatternLines.Length)];
-
-    /// <summary>The folder of the lines' table, its lines <see cref="PatternLines"/>.</summary>
-    private static BarItem PatternFolder(Config config) => config.DefaultLayout.Islands.Single(item => item.Id == "lines");
-
 
     private static readonly PatternSetting[] LinePatterns =
     [
