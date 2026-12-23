@@ -481,6 +481,43 @@ public sealed unsafe class QuickPagesTests
         });
     }
 
+    /// <summary>
+    /// §NEW-K43: the keys on a page's own head. The head took the first Left or Right for itself and did nothing
+    /// with it but ring itself, inside the folder's ring round it, so the arrow had to be pressed twice. Now every
+    /// arrow is the folder's from the first press, and Enter and Space go back as before (§421).
+    /// </summary>
+    [UiFact]
+    public void APagesHeadLeavesTheArrowsToTheFolder()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            QuickSwitches.Source = which => new SampleSwitch(which.ToString(), on: true, switches: true);
+            try
+            {
+                var holder = Presets.Folder(Presets.Find(Presets.QuickPanelId)!, Laptop);
+                using var folder = new FolderIsland($"{Owner}/{holder.Id}-head-keys", holder, gfx, new Config());
+                folder.Opened(gfx);
+                foreach (var back in new[] { VK.VK_RETURN, VK.VK_SPACE })
+                {
+                    Assert.True(folder.OpenPageOf(folder.Tiles[LineOf(folder, "accessibility")].Island.Key));
+                    var heading = Assert.IsType<PageHeadTile>(folder.Tiles[0].Island);
+                    foreach (var arrow in new[] { VK.VK_LEFT, VK.VK_RIGHT, VK.VK_LEFT, VK.VK_UP, VK.VK_DOWN })
+                    {
+                        Assert.False(heading.KeyOn(arrow, WidgetSurface.List), $"the head took the arrow {arrow}");
+                    }
+                    Assert.True(folder.Paged);
+                    Assert.True(heading.KeyOn(back, WidgetSurface.List));
+                    _ = ((IIsland)folder).Refresh(gfx);
+                    Assert.False(folder.Paged);
+                }
+            }
+            finally
+            {
+                QuickSwitches.Source = null;
+            }
+        });
+    }
+
     /// <summary>The volume's ">" opens the sound page; its own line on that page has none.</summary>
     [UiFact]
     public void TheVolumesChevronOpensTheSoundPage()

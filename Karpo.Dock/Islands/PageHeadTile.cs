@@ -28,7 +28,6 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
     private readonly BackHead head;
     private string text = "";
     private bool hot;
-    private bool keyed;
     private RowPress press;
 
     public PageHeadTile(string key, WidgetItem island, Gfx gfx, Config config)
@@ -106,8 +105,6 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
         var context = new QuickContext { Gfx = Gfx, Theme = QuickTheme.For(style.Theme), Scale = style.Scale, TextScale = style.TextScale };
         head.Hot = hot;
         head.Pressed = press.On(BackTarget);
-        head.Focused = keyed;
-        head.FocusVisible = keyed;
         TilePaint.Placed(dc, box.left, box.top, 1, () => head.Paint(dc, context));
         TilePaint.Line(dc, Gfx, text, px, Weight.Semibold, style.Theme.Text, title.left, title.top, TilePaint.Width(title));
     }
@@ -127,11 +124,6 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
     {
         var over = point is { } at && CardTarget(at, box, style, surface) == BackTarget;
         var changed = press.Over(over ? BackTarget : 0);
-        if (point is not null && keyed)
-        {
-            keyed = false;
-            changed = true;
-        }
         if (over != hot || changed)
         {
             hot = over;
@@ -150,18 +142,15 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
     /// <summary>The way back lights itself, its plate a list row's; the folder does not light the line.</summary>
     protected internal override bool LightsItsRows => true;
 
-    /// <summary>Enter or Space with the keys on the line goes back.</summary>
+    /// <summary>
+    /// Enter or Space with the keys on the line goes back (§421). Every other key is the folder's, whose ring round
+    /// the head is the one ring (§471): the head took the first Left or Right for a ring of its own (§NEW-K43).
+    /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         if (key is VK.VK_RETURN or VK.VK_SPACE)
         {
             Back?.Invoke();
-            return true;
-        }
-        if (!keyed && key is VK.VK_LEFT or VK.VK_RIGHT)
-        {
-            keyed = true;
-            Redraw(Gfx);
             return true;
         }
         return false;
@@ -172,7 +161,7 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
         base.Visible(shown);
         if (!shown)
         {
-            hot = keyed = false;
+            hot = false;
             press.Up();
         }
     }
