@@ -16,7 +16,6 @@
 //
 // Moved from the settings app (§338): the dock's menus show the same (OptionAccountRows' parts, Menu).
 
-using System.Globalization;
 using Karpo.Core;
 
 namespace Karpo.Accounts;
@@ -348,13 +347,14 @@ public static class AccountSyncRows
     internal static string When(DateTime updatedUtc, DateTime now)
     {
         var at = DateTime.SpecifyKind(updatedUtc, DateTimeKind.Utc).ToLocalTime();
-        var time = at.ToString("t", CultureInfo.CurrentCulture);
+        // §NEW-L2: as the region writes them; .NET's culture is the invariant one here, English months for everybody.
+        var time = RegionFormats.ShortTime(at);
         return at.Date == now.Date
             ? S.SettingsAccountsSyncAtToday(time)
-            : S.SettingsAccountsSyncAtEarlier(day: at.ToString("M", CultureInfo.CurrentCulture), time: time);
+            : S.SettingsAccountsSyncAtEarlier(day: RegionFormats.MonthDay(at), time: time);
     }
 
-    private static string Month(DateTime utc) => utc.ToString("Y", CultureInfo.CurrentCulture);
+    private static string Month(DateTime utc) => RegionFormats.YearMonth(utc);
 
     /// <summary>A row's words: off, not read yet, or how many it holds ("1234 messages · 12 unread", "56 events", "312 contacts").</summary>
     private static string Detail(AccountData kind, SyncItem? item, bool on, bool told)

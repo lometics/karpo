@@ -556,7 +556,7 @@ internal sealed record MarketReading
             {
                 0 => Nls.ShortDayName(now.DayOfWeek),
                 1 => Nls.MonthDay(DateOnly.FromDateTime(now)),
-                2 => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedMonthName(now.Month),
+                2 => Nls.ShortMonthName(now.Month),
                 _ => now.Year.ToString(CultureInfo.InvariantCulture),
             };
             ticks.Add((index, label));

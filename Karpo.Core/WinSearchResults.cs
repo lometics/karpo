@@ -480,8 +480,11 @@ public static class WinSearchRank
         ask.Empty || url is null || ask.Filter is not (null or WinSearchCategory.Web) ? null
         : new WinSearchHit(WinSearchCategory.Web, WinSearchWords.SearchTheWeb(ask.Text), url, null, "\uE774") { Score = 1 };
 
-    /// <summary>A file's size as File Explorer says it ("12.3 MB"), in the language's own figures.</summary>
-    public static string SizeText(long bytes)
+    /// <summary>
+    /// A file's size as File Explorer says it ("12.3 MB"), with the region's decimal sign ("12,3 MB"; §NEW-L2: .NET's own
+    /// is the invariant culture's point here), or <paramref name="point"/> (a test's).
+    /// </summary>
+    public static string SizeText(long bytes, string? point = null)
     {
         string[] units = ["B", "KB", "MB", "GB", "TB"];
         double value = bytes;
@@ -491,6 +494,7 @@ public static class WinSearchRank
             value /= 1024;
             unit++;
         }
-        return (unit == 0 ? value.ToString("0", CultureInfo.CurrentCulture) : value.ToString(value < 10 ? "0.#" : "0", CultureInfo.CurrentCulture)) + " " + units[unit];
+        var figure = value.ToString(unit == 0 || value >= 10 ? "0" : "0.#", CultureInfo.InvariantCulture);
+        return figure.Replace(".", point ?? NumberMarks.Region().Decimal, StringComparison.Ordinal) + " " + units[unit];
     }
 }

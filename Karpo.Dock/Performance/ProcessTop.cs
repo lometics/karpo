@@ -120,12 +120,16 @@ internal static class ProcessTop
     public static string StemOf(string image) =>
         image.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && image.Length > 4 ? image[..^4] : image;
 
-    /// <summary>"12.3%": a share to a tenth of a percent, as Task Manager's CPU column.</summary>
-    public static string Percent(float share) =>
-        (Shown(share) / 10.0).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + "%";
+    /// <summary>
+    /// "12.3%": a share to a tenth of a percent, as Task Manager's CPU column, with the region's decimal sign ("12,3%";
+    /// §NEW-L2: .NET's own is the invariant culture's point here), or <paramref name="point"/> (a test's).
+    /// </summary>
+    public static string Percent(float share, string? point = null) =>
+        (Shown(share) / 10.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)
+            .Replace(".", point ?? Panels.Nls.DecimalSeparator(), StringComparison.Ordinal) + "%";
 
     /// <summary>What every figure is measured as: the widest one, so the column never moves.</summary>
-    public static string PercentRoom => (100.0).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + "%";
+    public static string PercentRoom => Percent(1);
 }
 
 /// <summary>Windows' processes, read without a handle; and ended, which takes one each.</summary>

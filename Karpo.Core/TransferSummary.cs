@@ -5,7 +5,6 @@
 // The settings app's import dialog said it; the edit bar's ⚙ › Back up and
 // reset › Import settings says it in Windows' task dialog (Describe, §339).
 
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -39,7 +38,7 @@ public static class TransferSummary
         {
             // The date as the region writes it, as Windows' own dialogs do.
             notes.Add(file.Exported is { } when
-                ? S.SettingsAboutImportExportedFromOn(computer: computer, date: when.LocalDateTime.ToString("g", CultureInfo.CurrentCulture))
+                ? S.SettingsAboutImportExportedFromOn(computer: computer, date: RegionFormats.ShortDateAndTime(when.LocalDateTime))
                 : S.SettingsAboutImportExportedFrom(computer));
         }
         notes.Add(S.SettingsAboutImportStartupStays(S.SettingsGeneralStartupHeader));

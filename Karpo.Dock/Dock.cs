@@ -4390,6 +4390,8 @@ public sealed unsafe partial class Dock : IDisposable
             Shares = OptionFields.SharesInUse(config),
             // §655: a row's way to a page of Windows' Settings (Windows search's Searching Windows), through the one launcher.
             Open = static address => _ = Launch.Open(address),
+            // §NEW-L2: an alarm's days start on the day Karpo's weeks do.
+            FirstDay = Panels.Nls.FirstDayOfWeek(),
             // §304: what the person's widgets hold in each field of text, which the same field offers.
             Words = WordsInUse.Of(config),
             // tray: where each icon shows, a row per live icon (OptionTray, Dock.Tray.cs).

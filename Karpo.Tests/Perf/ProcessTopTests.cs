@@ -3,7 +3,6 @@
 // app's processes together, the System Idle Process left out, the busiest first and level ones in a
 // steady order; and one real look at this PC, which reads every process without a handle.
 
-using System.Globalization;
 using Karpo.Dock.Performance;
 
 namespace Karpo.Tests.Perf;
@@ -30,8 +29,8 @@ public sealed class ProcessTopTests
         Assert.Equal(["busy.exe", "quiet.exe"], ranked.Select(group => group.Key));
         Assert.Equal(0.5f, ranked[0].Share, 4);
         Assert.Equal(0.01f, ranked[1].Share, 4);
-        Assert.Equal("50.0%", Invariant(() => ProcessTop.Percent(ranked[0].Share)));
-        Assert.Equal("1.0%", Invariant(() => ProcessTop.Percent(ranked[1].Share)));
+        Assert.Equal("50.0%", ProcessTop.Percent(ranked[0].Share, "."));
+        Assert.Equal("1.0%", ProcessTop.Percent(ranked[1].Share, "."));
     }
 
     /// <summary>
@@ -112,10 +111,22 @@ public sealed class ProcessTopTests
     [Fact]
     public void TheFigureIsATenthOfAPercent()
     {
-        Assert.Equal("0.0%", Invariant(() => ProcessTop.Percent(0)));
-        Assert.Equal("0.1%", Invariant(() => ProcessTop.Percent(0.0006f)));
-        Assert.Equal("100.0%", Invariant(() => ProcessTop.Percent(1.2f)));
-        Assert.Equal("100.0%", Invariant(() => ProcessTop.PercentRoom));
+        Assert.Equal("0.0%", ProcessTop.Percent(0, "."));
+        Assert.Equal("0.1%", ProcessTop.Percent(0.0006f, "."));
+        Assert.Equal("100.0%", ProcessTop.Percent(1.2f, "."));
+        Assert.Equal(ProcessTop.Percent(1), ProcessTop.PercentRoom);
+    }
+
+    /// <summary>
+    /// §NEW-L2: the tenth is set off by the region's decimal sign. It was .NET's "current culture", which is the invariant
+    /// one in the dock: a point for a German and a French region too.
+    /// </summary>
+    [Fact]
+    public void TheTenthIsSetOffByTheRegionsDecimalSign()
+    {
+        Assert.Equal("12,3%", ProcessTop.Percent(0.123f, ","));
+        Assert.Equal("100٫0%", ProcessTop.Percent(1, "٫"));
+        Assert.EndsWith(Karpo.Dock.Panels.Nls.DecimalSeparator() + "0%", ProcessTop.PercentRoom, StringComparison.Ordinal);
     }
 
     /// <summary>A name with nothing else to go on is the image without ".exe"; the kernel's are as they are.</summary>
@@ -179,19 +190,5 @@ public sealed class ProcessTopTests
         Assert.NotNull(path);
         Assert.Equal(Path.GetFileName(Environment.ProcessPath), Path.GetFileName(path), ignoreCase: true);
         Assert.True(File.Exists(path), path);
-    }
-
-    private static string Invariant(Func<string> said)
-    {
-        var was = CultureInfo.CurrentCulture;
-        try
-        {
-            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-            return said();
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = was;
-        }
     }
 }

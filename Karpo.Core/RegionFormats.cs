@@ -24,6 +24,10 @@ public static unsafe class RegionFormats
     private const uint LOCALE_IFIRSTDAYOFWEEK = 0x0000100C;
     private const uint LOCALE_IMEASURE = 0x0000000D;
     private const uint LOCALE_SDECIMAL = 0x0000000E;
+    private const uint LOCALE_SDAYNAME1 = 0x0000002A;
+    private const uint DATE_YEARMONTH = 0x00000008;
+    private const uint DATE_MONTHDAY = 0x00000080;
+    private const uint TIME_NOSECONDS = 0x00000002;
 
     /// <summary>
     /// The date patterns the region itself offers, in Windows' own order and without repeats;
@@ -143,6 +147,50 @@ public static unsafe class RegionFormats
         // The region's decimals cut off: a count has none.
         var decimals = GetLocaleInfoEx(null, LOCALE_SDECIMAL, point, 8);
         return decimals > 1 && written.LastIndexOf(new string(point, 0, decimals - 1), StringComparison.Ordinal) is var at and > 0 ? written[..at] : written;
+    }
+
+    /// <summary>
+    /// §NEW-L2: the full name of <paramref name="day"/> as the region writes it ("Mittwoch"); English's where Windows tells
+    /// nothing. .NET's own names are the invariant culture's here, which is English for everybody.
+    /// <paramref name="region"/> is a test's ("de-DE"); null for this PC's.
+    /// </summary>
+    public static string DayName(DayOfWeek day, string? region = null)
+    {
+        char* text = stackalloc char[128];
+        int length;
+        fixed (char* named = region)
+        {
+            // LOCALE_SDAYNAME1 is Monday; Sunday is the seventh.
+            length = GetLocaleInfoEx(named, LOCALE_SDAYNAME1 + (uint)(((int)day + 6) % 7), text, 128);
+        }
+        return length > 1 ? new string(text, 0, length - 1) : day.ToString();
+    }
+
+    /// <summary>§NEW-L2: the time of day as the region writes it, without its seconds ("14:05", "2:05 PM").</summary>
+    public static string ShortTime(DateTime at)
+    {
+        var when = Stamp(at);
+        char* text = stackalloc char[64];
+        var length = GetTimeFormatEx(null, TIME_NOSECONDS, &when, null, text, 64);
+        return length > 1 ? new string(text, 0, length - 1) : at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>§NEW-L2: a day without its year as the region writes it ("10. Oktober", "October 10").</summary>
+    public static string MonthDay(DateTime day) => Followed(day, DATE_MONTHDAY) ?? day.ToString("M", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>§NEW-L2: a month of a year as the region writes it ("Oktober 2026").</summary>
+    public static string YearMonth(DateTime day) => Followed(day, DATE_YEARMONTH) ?? day.ToString("Y", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>§NEW-L2: a day and its time as the region writes them short ("10.10.2026 14:05"), as Windows' own dialogs do.</summary>
+    public static string ShortDateAndTime(DateTime at) =>
+        (FollowedDate(at, @long: false) ?? at.ToString("d", System.Globalization.CultureInfo.InvariantCulture)) + " " + ShortTime(at);
+
+    private static string? Followed(DateTime day, uint flags)
+    {
+        var at = Stamp(day);
+        char* text = stackalloc char[128];
+        var length = GetDateFormatEx(null, flags, &at, null, text, 128, null);
+        return length > 1 ? new string(text, 0, length - 1) : null;
     }
 
     /// <summary>The same for the time.</summary>

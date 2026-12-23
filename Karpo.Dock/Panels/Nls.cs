@@ -28,6 +28,7 @@ internal static unsafe class Nls
     private const uint LOCALE_STIMEFORMAT = 0x00001003;
     private const uint LOCALE_SMONTHDAY = 0x00000078;
     private const uint LOCALE_SMONTHNAME1 = 0x00000038;
+    private const uint LOCALE_SABBREVMONTHNAME1 = 0x00000044;
     private const uint LOCALE_SSHORTESTDAYNAME1 = 0x00000060;
     private const uint LOCALE_SABBREVDAYNAME1 = 0x00000031;
     private const uint LOCALE_SDAYNAME1 = 0x0000002A;
@@ -42,6 +43,7 @@ internal static unsafe class Nls
     private const uint TIME_NOSECONDS = 0x00000002;
     private const uint CAL_GREGORIAN = 1;
     private const uint CAL_SMONTHNAME1 = 0x00000015;
+    private const uint CAL_SABBREVMONTHNAME1 = 0x00000022;
 
     // The formats somebody set in Karpo's settings. Per thread so a test can set one without
     // reaching another test drawing beside it; the dock's own answer, which every widget reads, is
@@ -145,6 +147,14 @@ internal static unsafe class Nls
         int index = Math.Clamp(month, 1, 12) - 1;
         return (Gregorian ? Info(LOCALE_SMONTHNAME1 + (uint)index) : Calendar(CAL_SMONTHNAME1 + (uint)index))
             ?? new DateOnly(2000, index + 1, 1).ToString("MMMM");
+    }
+
+    /// <summary>§NEW-L2: the abbreviated name of <paramref name="month"/> (1–12) ("Sep", "sept.", "9月"), under a chart's axis.</summary>
+    public static string ShortMonthName(int month)
+    {
+        int index = Math.Clamp(month, 1, 12) - 1;
+        return (Gregorian ? Info(LOCALE_SABBREVMONTHNAME1 + (uint)index) : Calendar(CAL_SABBREVMONTHNAME1 + (uint)index))
+            ?? new DateOnly(2000, index + 1, 1).ToString("MMM");
     }
 
     /// <summary>"Wednesday, 17 September": the region's long date without its year, and with the weekday.</summary>

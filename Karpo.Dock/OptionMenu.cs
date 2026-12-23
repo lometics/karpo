@@ -773,8 +773,8 @@ internal static class OptionMenu
         {
             var days = run.Select(row => (Day: (DayOfWeek)int.Parse(row.Key[OptionRows.AlarmDay.Length..], System.Globalization.CultureInfo.InvariantCulture), row.On)).ToList();
             var mask = days.Where(day => day.On).Aggregate(0, (all, day) => all | AlarmDays.Bit(day.Day));
-            var names = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat;
-            return new FlyoutValue(mask == 0 ? S.DockEditRepeatNever : AlarmWords.Days(mask, days[0].Day, names.GetAbbreviatedDayName));
+            // §NEW-L2: the region's short names, as the alarm's own line says them (AlarmTile).
+            return new FlyoutValue(mask == 0 ? S.DockEditRepeatNever : AlarmWords.Days(mask, days[0].Day, Panels.Nls.ShortDayName));
         }
         return new FlyoutValue(S.DockEditShownCount(run.Count(row => row.On)));
     }
