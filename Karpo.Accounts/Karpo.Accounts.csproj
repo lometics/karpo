@@ -7,7 +7,7 @@
     is a read but the tasks': a task ticked, added, renamed or deleted
     (Microsoft\MicrosoftTodo.cs, Google\GoogleTasks.cs).
 
-    No UI types (no WinRT, no WinUI), so both apps can reference it, and it is
+    No UI types (no WinRT, no WinUI), so the dock and the tests can reference it, and it is
     native-AOT clean: JSON goes through JsonNode or a generated context, never
     the reflecting serializer.
   -->
