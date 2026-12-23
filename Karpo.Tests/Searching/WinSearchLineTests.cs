@@ -33,12 +33,11 @@ internal sealed class WinSearchFakes
     {
         public readonly List<string> Asked = [];
         public IReadOnlyList<WinSearchRow> Rows = [];
-        public string? Problem;
 
         public WinSearchIndexAnswer Query(string sql, CancellationToken cancel)
         {
             Asked.Add(sql);
-            return new WinSearchIndexAnswer(Rows, Problem);
+            return new WinSearchIndexAnswer(Rows, null);
         }
     }
 
