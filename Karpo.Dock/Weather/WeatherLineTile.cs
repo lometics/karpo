@@ -301,6 +301,8 @@ internal abstract unsafe class WeatherLineTile : CellIsland, IRefreshable
             }
             return target != 0;
         }
+        // §NEW-K33: a strip walked by Left and Right stands the other way round where the line is mirrored.
+        key = Mirror.Key(key);
         var (back, on) = WalkKeys;
         if (key != back && key != on)
         {

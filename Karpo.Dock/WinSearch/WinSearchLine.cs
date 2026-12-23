@@ -685,7 +685,8 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
             case VK.VK_RIGHT or VK.VK_LEFT when control && box.Text.Length > 0:
             {
                 var step = Array.IndexOf(Steps, chip);
-                var back = key == VK.VK_LEFT || (key == VK.VK_TAB && shift);
+                // §NEW-K33: the chips stand the other way round where the line is mirrored.
+                var back = Mirror.Key(key) == VK.VK_LEFT || (key == VK.VK_TAB && shift);
                 Choose(Steps[(step + (back ? Steps.Length - 1 : 1)) % Steps.Length]);
                 return true;
             }

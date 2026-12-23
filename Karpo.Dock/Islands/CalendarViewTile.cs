@@ -282,9 +282,11 @@ internal sealed unsafe class CalendarViewTile : CalendarLineTile, IListContent, 
     /// The arrows move the day picked as the flyout's keys did (a day), Page Up and Down a day or a year, Home back
     /// to today; in the day and week views up and down scroll the hours an hour, and let go at their ends. In the
     /// year the arrows are the folder's, which walk its days: Page Up and Down still turn the year, Home goes to today.
+    /// §NEW-K33: Left and Right are the day on that side as the line shows, the other way round where it is mirrored.
     /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
+        key = Mirror.Key(key);
         if (view == CalendarView.Year && FocusNav.WayOf(key) is not null)
         {
             return false;

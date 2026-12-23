@@ -68,3 +68,26 @@ by the pointer has its keys on no line, while the search's box takes the caret a
 
 Tests: `FolderKeysTests.SearchOpenedByThePointerOpensItsBestMatchOnEnter` (a fake index; typed "pa" as `WM_CHAR`,
 Enter as `WM_KEYDOWN`; the folder forwards the line's click and the best match is what the dock would open).
+
+## §NEW-K33 A line's own Left and Right go the way the line shows (2026-12-23)
+
+In Arabic, Urdu and Persian a folder's line is painted mirrored (§36, Mirror.cs): the month's days, a week's, the
+weather's hours and days and the search's chips run from the right. The folder's own arrows already follow that
+(`KeyAtRest`: a line's stops and a slider's steps go the other way across; a level's way back is §268's "Left (Right
+in a mirrored menu)"), and so do the folder contents' grid (§498) and the Start's apps. The lines that walk their own
+keys did not: in the month Right went to the day drawn at the left, in the weather's hours Right from the
+line's edge came onto the hour at the far right and then ran leftwards, and Ctrl+Right stepped the search to the chip
+at its left.
+
+- **One helper** (`Mirror.Key`): Left for Right and Right for Left where the line is mirrored, every other key as it
+  is. A line that walks across asks it once, as its key comes in: the month (`MonthTile.CardKey`), the day and week
+  views (`CalendarViewTile.CardKey`), the weather's strips (`WeatherLineTile.CardKey`: the hours' graph and list, the
+  days in columns and their graph), and the search's chips (`WinSearchLine.CardKey`; Ctrl+Tab is the chip after in
+  every language).
+- **Not swapped once for all in the folder** (`FolderFlyout.Key`): a text box's Left and Right are the caret's, in the
+  text and not across the line, and the lines that already answer for themselves would have been turned twice.
+- Up, Down, Page Up, Page Down and Home are what they were.
+
+Tests: `MirroredKeysTests`, each line asked in English and in Arabic: the month (Right is the day after, in Arabic the
+day before; Down the week under in both), the day and week views, the four weather strips (what Right reads in English,
+Left reads in Arabic; Right comes on at the last), the days down a list (Up and Down in both), the chips.

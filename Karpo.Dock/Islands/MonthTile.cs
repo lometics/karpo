@@ -369,10 +369,12 @@ internal sealed unsafe class MonthTile : CellIsland, IListContent, ILinePieces, 
     /// <summary>
     /// The arrows move the day by a day or a week, Page Up and Down by a month, Home to today. Up and Down stay in
     /// the month shown: from its first week and its last they let go, and the folder's keys go on, to the arrows
-    /// above, the line below (§471); Left and Right go on into the months either side.
+    /// above, the line below (§471); Left and Right go on into the months either side — to the day on that side as the
+    /// month shows, so the other way round where it is mirrored (§NEW-K33).
     /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
+        key = Mirror.Key(key);
         var day = Picked;
         if (key is VK.VK_UP or VK.VK_DOWN && day.AddDays(key == VK.VK_UP ? -7 : 7) is var week && Shown is var shown
             && (week.Year != shown.Year || week.Month != shown.Month))
