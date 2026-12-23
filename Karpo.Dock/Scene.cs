@@ -547,7 +547,6 @@ public sealed partial class Scene : IDisposable
     private const float TooltipPadXDip = 9;
     private const float TooltipPadYDip = 6;
     private const float GripLineDip = 2;
-    private const float CardInsetDip = 2;
     private const float MinRadiusDip = 2;
 
     private const float PressedScale = Motion.PressedScale;

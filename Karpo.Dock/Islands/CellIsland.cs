@@ -1724,56 +1724,6 @@ internal readonly struct Fit
 }
 
 /// <summary>
-/// What a widget shows at the width someone chose for it.
-///
-/// A kind whose content has more than one shape — the screen time's full
-/// "8h 88m" and its short "1h", the weather with and without the condition's
-/// words — picks the fullest shape that fits the room the chosen width gives
-/// it. The choice is made from the **settings** alone: the chosen width and
-/// the cell's size, never the value the widget happens to be showing, so the
-/// content's shape is as steady as the widget's size is (see CellPair and the
-/// rule in Layout's header). At the automatic size there is no width to fit,
-/// and the content decides instead: the fullest shape wins and the widget is
-/// measured for it.
-/// </summary>
-internal static class CellRoom
-{
-    /// <summary>
-    /// The room a widget's content has along the dock at the width someone
-    /// chose, or null at the automatic size, where the content sets the width
-    /// rather than the other way round.
-    /// </summary>
-    public static float? Of(in IslandStyle style, in Fit fit) =>
-        style.Width >= WidgetItem.MinWidth ? MathF.Max(0f, style.Width * style.Cell - 2 * fit.Edge) : null;
-
-    /// <summary>
-    /// The fullest of <paramref name="shapes"/> — shortest first, each the
-    /// length that shape needs — that fits the room the width gives: the last
-    /// at the automatic size, and the shortest where not even that fits, since
-    /// a widget shows what it can rather than nothing.
-    /// </summary>
-    public static int Fullest(in IslandStyle style, in Fit fit, ReadOnlySpan<float> shapes)
-    {
-        if (shapes.Length == 0)
-        {
-            return 0;
-        }
-        if (Of(style, fit) is not { } room)
-        {
-            return shapes.Length - 1;
-        }
-        for (var index = shapes.Length - 1; index > 0; index--)
-        {
-            if (shapes[index] <= room)
-            {
-                return index;
-            }
-        }
-        return 0;
-    }
-}
-
-/// <summary>
 /// How long a glyph and a short value are along the dock, side by side or the glyph over the value.
 /// <para>
 /// <b>Across a horizontal bar they are side by side, always</b>: a taskbar entry is one row of
