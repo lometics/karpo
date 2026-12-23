@@ -141,3 +141,34 @@ ring; Win+B, the menu key on the chevron: the tray's menu, Enter: the hidden ico
 
 For the screen reader's lane: UI Automation's "Menu" act calls `Context` the same way (`Dock.Uia.cs`, `ActFor`)
 and still opens a widget's menu at the pointer; it wants `keys: true` there.
+
+## §NEW-K7 Edit mode ends the bar's keys and never begins them (2026-12-23)
+
+The keyboard audit, two ways into the same muddle:
+
+- **Win+T or Win+B in edit mode.** A ring came onto an app button or the tray beside edit mode's own focus, and
+  no key moved it: a bar being arranged hands its keys to edit mode (`Dock.EditKey`) before the bar's own are
+  asked. It stayed until edit mode ended.
+- **Win+T, then Win+Alt+Enter** (the taskbar's settings, §520). Edit mode began with the ring still on the
+  button. And it took the window in front as the one to go back to, which was the bar itself, the keys being on
+  it: Esc out of edit mode then left the bar in front, no ring on it, no window with the keys, and typing went
+  nowhere.
+
+Now:
+
+- The bar's keys never begin on a bar being arranged (`Dock.EnterKeys`, and `EnterKeysAt`, the screen reader's
+  way in): Win+T and Win+B do nothing in edit mode, whose keys are its own (§470: Tab, the arrows, F6).
+- Edit mode beginning ends them (`Dock.KeysToEdit`, from `BeginEdit`): the ring goes, a list they held with it,
+  nothing handed back, as edit mode takes the keys next. Where their bar was in front, edit mode goes back, as
+  it ends, to the window the keys would have gone back to (`KeysBack`, §NEW-K2: the one that had them, else the
+  next in line), not to the bar.
+- Beside it, the keys going from one display's bar to another's (Win+T with the pointer on the other display)
+  put away the list they held on the first, as leaving a bar does: it stayed up over a bar without the ring.
+
+No test of its own: the guards are one condition each, and where the keys go back to is `KeysBackTo`'s
+(`BarKeysTests.TheKeysGoBackToTheWindowThatHadThem`, `WithItsWindowGoneTheKeysGoToTheNextInLine`). By hand:
+Notepad in front, Win+T, Win+Alt+Enter: edit mode, no ring on the app button; Esc, Esc: Notepad has the keys
+and types. In edit mode, Win+T: nothing.
+
+For the owner: Win+T in edit mode could instead put edit mode's focus on the first app button. Nothing is
+recorded for it, so it does nothing, which is the least it can do wrong.

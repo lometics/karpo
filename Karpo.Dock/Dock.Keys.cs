@@ -27,7 +27,8 @@
 // (Dock.AppList.cs).
 //
 // It ends when anything else takes the keys — an app brought forward, a click elsewhere — and not
-// when one of Karpo's own flyouts does (a jump list opened from it), which hands them back.
+// when one of Karpo's own flyouts does (a jump list opened from it), which hands them back. Edit mode
+// ends it too and never begins it: a bar being arranged has edit mode's keys (Dock.EditKey, §NEW-K7).
 
 using Karpo.Core;
 using TerraFX.Interop.Windows;
@@ -157,7 +158,8 @@ public sealed unsafe partial class Dock
     private void EnterKeys(DockWindow window, KeyRegion region, int step)
     {
         var stops = window.Stops(region);
-        if (stops.Count == 0)
+        // §NEW-K7: never on a bar being arranged, whose keys are edit mode's: a second ring no key moved.
+        if (stops.Count == 0 || Arranging(window))
         {
             return;
         }
@@ -168,6 +170,11 @@ public sealed unsafe partial class Dock
         if (keyed is { } other && other.Window != window)
         {
             other.Window.KeyFocus(null, region);
+            // app clicks: and a list the keys held on that bar goes with them, as in LeaveKeys.
+            if (previewOwner == other.Window && previewHeld)
+            {
+                ClosePreview(other.Window);
+            }
         }
         var had = GetForegroundWindow();
         var giveBack = keyed?.Return ?? HWND.NULL;
@@ -193,7 +200,7 @@ public sealed unsafe partial class Dock
     /// </summary>
     private void EnterKeysAt(DockWindow window, Hit hit)
     {
-        if (KeyStops.RegionOf(hit) is not { } region || !window.Stops(region).Contains(hit))
+        if (KeyStops.RegionOf(hit) is not { } region || !window.Stops(region).Contains(hit) || Arranging(window))
         {
             return;
         }
@@ -261,6 +268,24 @@ public sealed unsafe partial class Dock
             }
         }
         return desktop;
+    }
+
+    /// <summary>
+    /// keys: edit mode begins (<see cref="BeginEdit"/>): the keyboard leaves the bar it was on — a bar being
+    /// arranged has edit mode's keys and its focus, and the ring stayed beside it —, nothing handed back, as
+    /// edit mode takes the keys next. The window edit mode goes back to as it ends: the one the keys would
+    /// have gone back to (<see cref="KeysBack"/>), where their bar is in front; null otherwise, and edit mode
+    /// keeps the window it finds in front (§NEW-K7).
+    /// </summary>
+    private HWND KeysToEdit()
+    {
+        if (keyed is not { } on)
+        {
+            return HWND.NULL;
+        }
+        var back = GetForegroundWindow() == on.Window.Hwnd ? KeysBack(on.Return) : HWND.NULL;
+        LeaveKeys(on.Window, giveBack: false);
+        return back;
     }
 
     /// <summary>Whether <paramref name="hwnd"/> is one of this process's windows: a flyout, a menu, the rail.</summary>

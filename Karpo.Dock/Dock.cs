@@ -3933,6 +3933,8 @@ public sealed unsafe partial class Dock : IDisposable
         }
         EndEdit(rebuild: false);
         CloseFlyout();
+        // keys: the keyboard leaves a bar it was on (Win+T, then Win+Alt+Enter): edit mode's keys are its own (§NEW-K7).
+        var keysFrom = KeysToEdit();
         ClosePreview(window);
         editor = window;
         editSelection.Clear();
@@ -3949,6 +3951,12 @@ public sealed unsafe partial class Dock : IDisposable
         ForgetBackupSaid();
         // §490: Windows' menus close as edit mode comes in, before its chrome shows — one thing open at a time.
         editReturn = Config.IsIsolated ? GetForegroundWindow() : WindowsPanels.ForEditMode(WindowsPanels.Instance, GetForegroundWindow());
+        // keys: begun from a bar that had the keys, the bar itself is in front: edit mode goes back to the
+        // window the keys came from, or it would end with the bar in front and nothing on it (§NEW-K7).
+        if (keysFrom != HWND.NULL)
+        {
+            editReturn = keysFrom;
+        }
         // appbar: edit mode shows every bar, a full screen app in front or not (BarKeeper.Look).
         keeper.Look(windows, editing: true);
         // places: edit mode is every display's at once (the person, 2026-10-07), where the bars stand
