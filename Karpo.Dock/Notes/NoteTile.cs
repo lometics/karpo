@@ -896,7 +896,8 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            case 'A' when control:
+            // §NEW-K40: these too are Ctrl without Alt: AltGr+A types ą on a Polish keyboard, AltGr+C ć, AltGr+Z ż.
+            case 'A' when control && !alt:
                 editor.SelectAll();
                 break;
             // The toolbar's keys, as Word's and GitHub's are; never with Alt, which with Ctrl is AltGr typing € or @.
@@ -930,20 +931,20 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_OEM_PERIOD when control && shift && !alt:
                 _ = editor.Format(NoteFormat.Quote);
                 break;
-            case 'C' when control:
+            case 'C' when control && !alt:
                 Copy();
                 break;
-            case 'X' when control:
+            case 'X' when control && !alt:
                 Cut();
                 break;
-            case 'V' when control:
+            case 'V' when control && !alt:
                 Paste();
                 break;
-            case 'Z' when control && shift:
-            case 'Y' when control:
+            case 'Z' when control && shift && !alt:
+            case 'Y' when control && !alt:
                 _ = editor.Redo();
                 break;
-            case 'Z' when control:
+            case 'Z' when control && !alt:
                 _ = editor.Undo();
                 break;
             case VK.VK_SPACE:

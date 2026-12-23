@@ -115,6 +115,9 @@ internal sealed unsafe class TextField : Widget
     {
         var shift = (mods & Mods.Shift) != 0;
         var control = (mods & Mods.Control) != 0;
+        // §NEW-K40: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
+        // on A, ć on C), which comes as a character after this key. Read here, so every host of a field is covered.
+        var chord = control && !KeyState.Down(VK.VK_MENU);
         var changed = false;
         switch (key)
         {
@@ -145,16 +148,16 @@ internal sealed unsafe class TextField : Widget
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            case 'A' when control:
+            case 'A' when chord:
                 editing.SelectAll();
                 break;
-            case 'C' when control:
+            case 'C' when chord:
                 Copy();
                 break;
-            case 'X' when control:
+            case 'X' when chord:
                 changed = Cut();
                 break;
-            case 'V' when control:
+            case 'V' when chord:
                 changed = Paste();
                 break;
             case VK.VK_RETURN:

@@ -433,6 +433,62 @@ public sealed unsafe class NotebookLinesTests
             folder.Dispose();
         }));
 
+    /// <summary>
+    /// §NEW-K40: AltGr is Ctrl+Alt to Windows, and a Polish keyboard types ą, ć, ź and ż with AltGr+A, C, X and Z:
+    /// none is the note's shortcut. Before, AltGr+A selected the whole note, so its ą replaced it, and AltGr+Z took
+    /// the last words back. Nothing is selected here where a copy or a cut could reach the clipboard, and Ctrl+V,
+    /// which shares the rule, is left out: failing, it would read this PC's clipboard.
+    /// </summary>
+    [UiFact]
+    public void AltGrLettersTypeInANote() =>
+        OnStaThread(gfx => WithBook(book =>
+        {
+            var id = book.AddNote("Scratch", Monday);
+            book.SetBody(id, "Krak", Monday);
+            var look = LookFor(dark: true);
+            var style = Style(look);
+            var folder = Folder(gfx, Line(ListKind.Note));
+            var note = (NoteTile)folder.Tiles[0].Island;
+            var box = Box(Plan(folder, look, 1).Plan, 0);
+            Drawn(note, box, style);
+            Assert.True(note.KeyOn(VK.VK_RETURN, WidgetSurface.List));
+            Assert.True(note.Typing);
+            Type(note, "ów");
+            Assert.Equal("Kraków", note.Editor.Text);
+            var held = new HashSet<int> { VK.VK_CONTROL, VK.VK_MENU };
+            KeyState.Held = held.Contains;
+            try
+            {
+                // The key is not the note's; the letter it types comes after it and goes in at the caret.
+                Assert.False(note.KeyOn('A', WidgetSurface.List));
+                Assert.False(note.Editor.HasSelection);
+                Type(note, "ą");
+                Assert.Equal("Krakówą", note.Editor.Text);
+                foreach (var key in new[] { 'Z', 'Y', 'C', 'X' })
+                {
+                    Assert.False(note.KeyOn(key, WidgetSurface.List));
+                    Assert.Equal("Krakówą", note.Editor.Text);
+                }
+                held.Add(VK.VK_SHIFT);
+                Assert.False(note.KeyOn('Z', WidgetSurface.List));
+                Assert.False(note.KeyOn('X', WidgetSurface.List));
+                Assert.Equal("Krakówą", note.Editor.Text);
+                // Ctrl alone is still the shortcut.
+                held.Remove(VK.VK_SHIFT);
+                held.Remove(VK.VK_MENU);
+                Assert.True(note.KeyOn('Z', WidgetSurface.List));
+                Assert.NotEqual("Krakówą", note.Editor.Text);
+                Assert.True(note.KeyOn('A', WidgetSurface.List));
+                Assert.Equal(note.Editor.Text, note.Editor.SelectedText);
+            }
+            finally
+            {
+                KeyState.Held = null;
+            }
+            folder.Closed();
+            folder.Dispose();
+        }));
+
     [UiFact]
     public void ALinkOpensAndATasksBoxTicksTheNote() =>
         OnStaThread(gfx =>

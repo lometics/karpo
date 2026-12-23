@@ -122,6 +122,9 @@ internal sealed unsafe class InlineEditor
     {
         changed = false;
         var keepGoal = false;
+        // §NEW-K40: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
+        // on A), which comes as a character after this key. Read here: no caller passes Alt.
+        var chord = control && !KeyState.Down(VK.VK_MENU);
         switch (key)
         {
             case VK.VK_LEFT:
@@ -158,16 +161,16 @@ internal sealed unsafe class InlineEditor
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            case 'A' when control:
+            case 'A' when chord:
                 editing.SelectAll();
                 break;
-            case 'C' when control:
+            case 'C' when chord:
                 Copy();
                 break;
-            case 'X' when control:
+            case 'X' when chord:
                 changed = Cut();
                 break;
-            case 'V' when control:
+            case 'V' when chord:
                 changed = Paste();
                 break;
             case VK.VK_RETURN when MultiLine:
