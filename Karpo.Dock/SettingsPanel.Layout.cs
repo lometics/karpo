@@ -756,7 +756,8 @@ internal sealed partial class PanelLayout
                 y += foot && !first ? MathF.Max(gap, P(PanelMetrics.Gap)) : gap;
                 first = false;
                 // §599: a row that only acts at the end of the page's lines, where a card's controls end.
-                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(run, left, w, y);
+                // §NEW-E3: of the tiles' spares (Popular's) as many as fill their last row.
+                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(Filled(run, Across(run, w)), left, w, y);
                 foreach (var (each, rect) in laid)
                 {
                     rows[each.Key] = each;
@@ -848,16 +849,42 @@ internal sealed partial class PanelLayout
     public List<(PanelRow Row, RectF Rect)> Tiles(IReadOnlyList<PanelRow> run, float x, float w, float y)
     {
         var tight = P(PanelMetrics.Tight);
-        // §628: tiles that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their
-        // words (PictureOf).
         var pictured = run.Any(row => row.Picture is not null);
-        var columns = Math.Max(1, (int)MathF.Floor((w + tight) / (P(pictured ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast) + tight)));
+        var columns = Across(run, w);
         var each = MathF.Floor((w - ((columns - 1) * tight)) / columns);
         var over = pictured ? P(PanelMetrics.Gap) + PictureTall(each - (2 * P(PanelMetrics.Gap))) : 0;
         RectF At(int at, float tall) => new(x + (at % columns * (each + tight)), y + (at / columns * (tall + tight)), each, tall);
         var tall = over + run.Select((row, at) => row.Second is null ? P(PanelMetrics.Tile)
             : MathF.Max(P(PanelMetrics.TileTwoLines), P(PanelMetrics.Gap) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, At(at, 0), Inner: false, Tile: true)) + P(PanelMetrics.Gap))).DefaultIfEmpty(0).Max();
         return [.. run.Select((row, at) => (row, At(at, tall)))];
+    }
+
+    /// <summary>
+    /// §578, §593: how many of <paramref name="run"/>'s tiles stand side by side across <paramref name="w"/> px. §628: tiles
+    /// that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their words
+    /// (PictureOf).
+    /// </summary>
+    internal int Across(IReadOnlyList<PanelRow> run, float w)
+    {
+        var tight = P(PanelMetrics.Tight);
+        var least = P(run.Any(row => row.Picture is not null) ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast);
+        return Math.Max(1, (int)MathF.Floor((w + tight) / (least + tight)));
+    }
+
+    /// <summary>
+    /// §NEW-E3: <paramref name="run"/> as its tiles stand <paramref name="across"/> to a row: of its spares
+    /// (<see cref="FlyoutItem.Spare"/>, Popular's) the first that fill its last row (<see cref="AddTree.Filling"/>), the
+    /// rest of them not there; a run with none as it is.
+    /// </summary>
+    internal static IReadOnlyList<PanelRow> Filled(IReadOnlyList<PanelRow> run, int across)
+    {
+        var spares = run.Count(row => row.Item.Spare);
+        if (spares == 0)
+        {
+            return run;
+        }
+        var kept = AddTree.Filling(run.Count - spares, spares, across);
+        return [.. run.Where(row => !row.Item.Spare || kept-- > 0)];
     }
 
     /// <summary>

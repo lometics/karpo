@@ -136,8 +136,8 @@ public static class AddList
 
         FlyoutItem Made(AddRow row) => row switch
         {
-            AddPick { Entry: { } entry } pick => Row(entry, ids[pick.Key], turns) with { Words = pick.Again ? null : CatalogueSearch.WordsOf(entry), Badge = BadgeOf(pick) },
-            AddPick { Preset: { } preset } pick => new FlyoutItem(ids[pick.Key], preset.Title, new FlyoutIcon.Glyph(preset.Glyph), Words: pick.Again ? null : Presets.WordsOf(preset)) { Badge = BadgeOf(pick) },
+            AddPick { Entry: { } entry } pick => Row(entry, ids[pick.Key], turns) with { Words = pick.Again ? null : CatalogueSearch.WordsOf(entry), Badge = BadgeOf(pick), Spare = pick.Spare },
+            AddPick { Preset: { } preset } pick => new FlyoutItem(ids[pick.Key], preset.Title, new FlyoutIcon.Glyph(preset.Glyph), Words: pick.Again ? null : Presets.WordsOf(preset)) { Badge = BadgeOf(pick), Spare = pick.Spare },
             AddFolder folder => new FlyoutItem(folders++, folder.Shelf.Title, new FlyoutIcon.Glyph(folder.Shelf.Glyph), Children: [.. folder.Rows.Select(Item)], Words: [.. folder.Shelf.EnglishWords]),
             _ => new FlyoutItem(0, "", Separator: true),
         };
