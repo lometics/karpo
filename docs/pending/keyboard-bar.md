@@ -93,7 +93,8 @@ with every repeat is a key stuck, not a wish").
 - **Delete on a list's last window** puts the keys back on the button before it asks the window to close
   (`Dock.LastListed`; a tab's card counts as the window it is in). Where the button goes with its window, the
   button that takes its place has the keys and shows its list, as any button the keys come onto does, and they
-  are not in its cards.
+  are not in its cards. (Where it was the bar's last button the keys go to the one before it, §NEW-K1, whose list
+  is not put up until an arrow comes onto it: a build of the bar moves the ring and opens nothing.)
 
 Not the bar's to stop: a key held as a folder or a menu opens repeats into that folder or menu, which has the keys
 by then.
