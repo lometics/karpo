@@ -322,9 +322,6 @@ public static class BarLooks
     /// <summary>The ways a bar shows, in the order they are offered.</summary>
     public static readonly EdgeMode[] Shows = [EdgeMode.Reserve, EdgeMode.Float, EdgeMode.Hover];
 
-    /// <summary>The settings app's sizes for a bar <paramref name="own"/> DIPs thick: the usual ones, and its own in its place where it is another (a drag on its edge).</summary>
-    public static int[] SizesWith(int own) => Sizes.Contains(own) ? Sizes : [.. Sizes.Append(own).Order()];
-
     /// <summary>A size in words: "48 px".</summary>
     public static string SizeName(int size) => S.SettingsLayoutsSizeValue(size);
 

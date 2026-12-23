@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "A kò lè gbé {widget} láti inú fódà sórí ọ̀pá iṣẹ́. A kò ṣe àtìlẹ́yìn fún gbígbé àwọn wíjẹ́ẹ̀tì láàárín ọ̀pá iṣẹ́ àti àwọn fódà.",
   "core.partners.cantGo.list": "A kò lè gbé {widget} láti orí ọ̀pá iṣẹ́ sínú fódà. A kò ṣe àtìlẹ́yìn fún gbígbé àwọn wíjẹ́ẹ̀tì láàárín ọ̀pá iṣẹ́ àti àwọn fódà.",
 
-  "core.folder.notInView.list": "A kò lè fi {widget} hàn nínú fódà",
 
   "core.webSearch.custom": "Àdáni",
   "core.webSearch.badScheme": "Àdírẹ́sì náà gbọ́dọ̀ bẹ̀rẹ̀ pẹ̀lú https:// tàbí http://.",

@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} kan niet van een map naar de taakbalk worden verplaatst. Widgets verplaatsen tussen de taakbalk en mappen wordt niet ondersteund.",
   "core.partners.cantGo.list": "{widget} kan niet van de taakbalk naar een map worden verplaatst. Widgets verplaatsen tussen de taakbalk en mappen wordt niet ondersteund.",
 
-  "core.folder.notInView.list": "{widget} kan niet in een map worden weergegeven",
 
   "core.webSearch.custom": "Aangepast",
   "core.webSearch.badScheme": "Het adres moet beginnen met https:// of http://.",

@@ -64,8 +64,4 @@ public static class FeedCheck
         }
         return Feeds.Parse(buffer.ToArray(), response.RequestMessage?.RequestUri ?? new Uri(address));
     }
-
-    /// <summary>The exceptions a check is allowed to fail with because it could not ask; anything else is a bug worth seeing.</summary>
-    public static bool Unreachable(Exception error) =>
-        error is HttpRequestException or TaskCanceledException or OperationCanceledException;
 }

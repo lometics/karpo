@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} can't be moved from a folder onto the taskbar. Moving widgets between the taskbar and folders isn't supported.",
   "core.partners.cantGo.list": "{widget} can't be moved from the taskbar into a folder. Moving widgets between the taskbar and folders isn't supported.",
 
-  "core.folder.notInView.list": "{widget} can't be shown in a folder",
 
   "core.webSearch.custom": "Custom",
   "core.webSearch.badScheme": "The address has to start with https:// or http://.",

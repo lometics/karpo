@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} haiwezi kuhamishwa kutoka folda kwenda upau wa kazi. Kuhamisha wijeti kati ya upau wa kazi na folda hakutumiki.",
   "core.partners.cantGo.list": "{widget} haiwezi kuhamishwa kutoka upau wa kazi kwenda folda. Kuhamisha wijeti kati ya upau wa kazi na folda hakutumiki.",
 
-  "core.folder.notInView.list": "{widget} haiwezi kuonyeshwa katika folda",
 
   "core.webSearch.custom": "Maalum",
   "core.webSearch.badScheme": "Anwani lazima ianze na https:// au http://.",

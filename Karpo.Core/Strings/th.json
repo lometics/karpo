@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "ไม่สามารถย้าย {widget} จากโฟลเดอร์ไปยังแถบงานได้ ไม่รองรับการย้ายวิดเจ็ตระหว่างแถบงานและโฟลเดอร์",
   "core.partners.cantGo.list": "ไม่สามารถย้าย {widget} จากแถบงานไปยังโฟลเดอร์ได้ ไม่รองรับการย้ายวิดเจ็ตระหว่างแถบงานและโฟลเดอร์",
 
-  "core.folder.notInView.list": "ไม่สามารถแสดง {widget} ในโฟลเดอร์ได้",
 
   "core.webSearch.custom": "กำหนดเอง",
   "core.webSearch.badScheme": "ที่อยู่ต้องขึ้นต้นด้วย https:// หรือ http://",

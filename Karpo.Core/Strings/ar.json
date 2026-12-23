@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "لا يمكن نقل {widget} من مجلد إلى شريط المهام. نقل الأدوات بين شريط المهام والمجلدات غير مدعوم.",
   "core.partners.cantGo.list": "لا يمكن نقل {widget} من شريط المهام إلى مجلد. نقل الأدوات بين شريط المهام والمجلدات غير مدعوم.",
 
-  "core.folder.notInView.list": "لا يمكن إظهار {widget} في مجلد",
 
   "core.webSearch.custom": "مخصص",
   "core.webSearch.badScheme": "يجب أن يبدأ العنوان بـ https:// أو http://.",

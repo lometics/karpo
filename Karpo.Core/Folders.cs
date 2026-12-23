@@ -402,15 +402,6 @@ public static class Folders
     public static FolderView View(BarKind kind) => BarEntries.Find(kind)?.Opens ?? FolderView.List;
 
     /// <summary>
-    /// Why a widget whose word is <paramref name="kind"/> cannot be added to a folder of
-    /// <paramref name="folderKind"/>; empty when it can. One reason: a list has no line of it
-    /// (<see cref="Holds"/>). The catalogue greys the entry and puts this on hover, so "not here"
-    /// and "not at all" are told apart, and a refused add says something rather than nothing.
-    /// </summary>
-    public static string WhyNotAdded(BarKind folderKind, string kind) =>
-        Holds(View(folderKind), kind) ? "" : S.CoreFolderNotInViewList(WidgetInfos.Find(kind)?.Title ?? kind);
-
-    /// <summary>
     /// Whether a widget of <paramref name="kind"/> may go into a folder of
     /// <paramref name="folderKind"/>: one its view's registry has (<see cref="ListWidgets"/>, asked
     /// through <see cref="Holds"/>), as often as you like. A folder has no limit.

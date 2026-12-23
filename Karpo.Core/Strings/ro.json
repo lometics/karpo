@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} nu poate fi mutat dintr-un folder pe bara de activități. Mutarea widgeturilor între bara de activități și foldere nu este acceptată.",
   "core.partners.cantGo.list": "{widget} nu poate fi mutat de pe bara de activități într-un folder. Mutarea widgeturilor între bara de activități și foldere nu este acceptată.",
 
-  "core.folder.notInView.list": "{widget} nu poate fi afișat într-un folder",
 
   "core.webSearch.custom": "Personalizat",
   "core.webSearch.badScheme": "Adresa trebuie să înceapă cu https:// sau http://.",

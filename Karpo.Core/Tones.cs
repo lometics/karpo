@@ -452,32 +452,3 @@ public sealed class ColorListConverter : JsonConverter<List<string>?>
         writer.WriteEndArray();
     }
 }
-
-/// <summary>
-/// A colour's text as the file has it; a number, a switch, a list or anything else where a colour's
-/// text belongs reads as Inherited, rather than making the whole file unreadable.
-/// </summary>
-public sealed class ColorTextConverter : JsonConverter<string?>
-{
-    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType == JsonTokenType.String)
-        {
-            return reader.GetString();
-        }
-        reader.Skip();
-        return null;
-    }
-
-    public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
-    {
-        if (value is null)
-        {
-            writer.WriteNullValue();
-        }
-        else
-        {
-            writer.WriteStringValue(value);
-        }
-    }
-}

@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} 无法从文件夹移到任务栏。不支持在任务栏和文件夹之间移动小组件。",
   "core.partners.cantGo.list": "{widget} 无法从任务栏移入文件夹。不支持在任务栏和文件夹之间移动小组件。",
 
-  "core.folder.notInView.list": "{widget} 无法在文件夹中显示",
 
   "core.webSearch.custom": "自定义",
   "core.webSearch.badScheme": "地址必须以 https:// 或 http:// 开头。",

@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} کو فولڈر سے ٹاسک بار پر منتقل نہیں کیا جا سکتا۔ ٹاسک بار اور فولڈرز کے درمیان ویجیٹس منتقل کرنا ممکن نہیں۔",
   "core.partners.cantGo.list": "{widget} کو ٹاسک بار سے فولڈر میں منتقل نہیں کیا جا سکتا۔ ٹاسک بار اور فولڈرز کے درمیان ویجیٹس منتقل کرنا ممکن نہیں۔",
 
-  "core.folder.notInView.list": "{widget} فولڈر میں نہیں دکھایا جا سکتا",
 
   "core.webSearch.custom": "حسبِ ضرورت",
   "core.webSearch.badScheme": "پتہ https:// یا http:// سے شروع ہونا چاہیے۔",

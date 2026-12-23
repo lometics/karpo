@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} ከአቃፊ ወደ የተግባር አሞሌው ሊዛወር አይችልም። ዊጀቶችን በተግባር አሞሌውና በአቃፊዎች መካከል ማዛወር አይደገፍም።",
   "core.partners.cantGo.list": "{widget} ከተግባር አሞሌው ወደ አቃፊ ሊዛወር አይችልም። ዊጀቶችን በተግባር አሞሌውና በአቃፊዎች መካከል ማዛወር አይደገፍም።",
 
-  "core.folder.notInView.list": "{widget} በአቃፊ ውስጥ ሊታይ አይችልም",
 
   "core.webSearch.custom": "ብጁ",
   "core.webSearch.badScheme": "አድራሻው በhttps:// ወይም http:// መጀመር አለበት።",

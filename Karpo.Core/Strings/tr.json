@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} bir klasörden görev çubuğuna taşınamaz. Pencere öğelerini görev çubuğu ile klasörler arasında taşıma desteklenmiyor.",
   "core.partners.cantGo.list": "{widget} görev çubuğundan bir klasöre taşınamaz. Pencere öğelerini görev çubuğu ile klasörler arasında taşıma desteklenmiyor.",
 
-  "core.folder.notInView.list": "{widget} bir klasörde gösterilemez",
 
   "core.webSearch.custom": "Özel",
   "core.webSearch.badScheme": "Adres https:// veya http:// ile başlamalıdır.",

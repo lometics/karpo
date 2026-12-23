@@ -150,10 +150,6 @@ public static partial class Languages
         }),
     ];
 
-    /// <summary>The language <paramref name="index"/> of <see cref="Choices"/> stands for, as Config.Language holds it; null for Windows default or past the list.</summary>
-    public static string? ChosenAt(string? chosen, int index) =>
-        Choices(chosen) is var codes && index > 0 && index < codes.Count ? codes[index] : null;
-
     private static Known? Find(string language)
     {
         foreach (var known in All)
@@ -406,33 +402,6 @@ public static partial class Languages
     }
 
     /// <summary>
-    /// Asks Windows to give this process's own resources — WinUI's words in the settings app — in
-    /// <paramref name="language"/>; null leaves Windows' choice. The settings app calls it before
-    /// its first window and again when the language changes.
-    /// </summary>
-    public static unsafe void SetPreferred(string? language)
-    {
-        try
-        {
-            if (language is null)
-            {
-                SetProcessPreferredUILanguages(MUI_LANGUAGE_NAME, null, null);
-                return;
-            }
-            // A list of names, each ended by a nought, the whole ended by another.
-            var list = Tag(language) + "\0\0";
-            fixed (char* chars = list)
-            {
-                uint set = 0;
-                SetProcessPreferredUILanguages(MUI_LANGUAGE_NAME, chars, &set);
-            }
-        }
-        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
-        {
-        }
-    }
-
-    /// <summary>
     /// The language config.json at <paramref name="path"/> chose, read without loading the config:
     /// the settings app needs it before WinUI starts, and loading the config is the model's to do
     /// once (it repairs and reports what it finds). Null for none, and for a file that doesn't read.
@@ -460,8 +429,4 @@ public static partial class Languages
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static unsafe partial bool GetUserPreferredUILanguages(uint flags, uint* count, char* buffer, uint* length);
-
-    [LibraryImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static unsafe partial bool SetProcessPreferredUILanguages(uint flags, char* languages, uint* count);
 }

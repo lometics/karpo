@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "Không thể chuyển {widget} từ thư mục lên thanh tác vụ. Không hỗ trợ chuyển tiện ích giữa thanh tác vụ và thư mục.",
   "core.partners.cantGo.list": "Không thể chuyển {widget} từ thanh tác vụ vào thư mục. Không hỗ trợ chuyển tiện ích giữa thanh tác vụ và thư mục.",
 
-  "core.folder.notInView.list": "Không thể hiện {widget} trong thư mục",
 
   "core.webSearch.custom": "Tùy chỉnh",
   "core.webSearch.badScheme": "Địa chỉ phải bắt đầu bằng https:// hoặc http://.",

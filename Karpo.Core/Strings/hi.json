@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} को फ़ोल्डर से टास्कबार पर नहीं ले जाया जा सकता। टास्कबार और फ़ोल्डर के बीच विजेट ले जाना समर्थित नहीं है।",
   "core.partners.cantGo.list": "{widget} को टास्कबार से फ़ोल्डर में नहीं ले जाया जा सकता। टास्कबार और फ़ोल्डर के बीच विजेट ले जाना समर्थित नहीं है।",
 
-  "core.folder.notInView.list": "{widget} फ़ोल्डर में नहीं दिखाया जा सकता",
 
   "core.webSearch.custom": "कस्टम",
   "core.webSearch.badScheme": "पता https:// या http:// से शुरू होना चाहिए।",

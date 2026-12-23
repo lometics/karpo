@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "Hindi maililipat ang {widget} mula sa folder papunta sa taskbar. Hindi suportado ang paglilipat ng mga widget sa pagitan ng taskbar at mga folder.",
   "core.partners.cantGo.list": "Hindi maililipat ang {widget} mula sa taskbar papunta sa folder. Hindi suportado ang paglilipat ng mga widget sa pagitan ng taskbar at mga folder.",
 
-  "core.folder.notInView.list": "Hindi maipapakita ang {widget} sa folder",
 
   "core.webSearch.custom": "Custom",
   "core.webSearch.badScheme": "Kailangang magsimula ang address sa https:// o http://.",

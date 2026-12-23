@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} no se puede mover de una carpeta a la barra de tareas. No se admite mover widgets entre la barra de tareas y las carpetas.",
   "core.partners.cantGo.list": "{widget} no se puede mover de la barra de tareas a una carpeta. No se admite mover widgets entre la barra de tareas y las carpetas.",
 
-  "core.folder.notInView.list": "{widget} no se puede mostrar en una carpeta",
 
   "core.webSearch.custom": "Personalizado",
   "core.webSearch.badScheme": "La dirección debe empezar por https:// o http://.",

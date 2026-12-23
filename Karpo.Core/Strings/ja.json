@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} はフォルダーからタスク バーに移動できません。タスク バーとフォルダー間のウィジェットの移動はサポートされていません。",
   "core.partners.cantGo.list": "{widget} はタスク バーからフォルダーに移動できません。タスク バーとフォルダー間のウィジェットの移動はサポートされていません。",
 
-  "core.folder.notInView.list": "{widget} はフォルダーに表示できません",
 
   "core.webSearch.custom": "カスタム",
   "core.webSearch.badScheme": "アドレスは https:// または http:// で始まる必要があります。",

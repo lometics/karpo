@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} फोल्डरमधून टास्कबारवर हलवता येत नाही. टास्कबार आणि फोल्डरमध्ये विजेट हलवणे समर्थित नाही.",
   "core.partners.cantGo.list": "{widget} टास्कबारवरून फोल्डरमध्ये हलवता येत नाही. टास्कबार आणि फोल्डरमध्ये विजेट हलवणे समर्थित नाही.",
 
-  "core.folder.notInView.list": "{widget} फोल्डरमध्ये दाखवता येत नाही",
 
   "core.webSearch.custom": "सानुकूल",
   "core.webSearch.badScheme": "पत्ता https:// किंवा http:// ने सुरू व्हायला हवा.",

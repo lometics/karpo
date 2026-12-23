@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} ne peut pas être déplacé d’un dossier vers la barre des tâches. Le déplacement de widgets entre la barre des tâches et les dossiers n’est pas pris en charge.",
   "core.partners.cantGo.list": "{widget} ne peut pas être déplacé de la barre des tâches vers un dossier. Le déplacement de widgets entre la barre des tâches et les dossiers n’est pas pris en charge.",
 
-  "core.folder.notInView.list": "{widget} ne peut pas s’afficher dans un dossier",
 
   "core.webSearch.custom": "Personnalisé",
   "core.webSearch.badScheme": "L’adresse doit commencer par https:// ou http://.",

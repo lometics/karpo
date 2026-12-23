@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget}은(는) 폴더에서 작업 표시줄로 옮길 수 없습니다. 작업 표시줄과 폴더 간 위젯 이동은 지원되지 않습니다.",
   "core.partners.cantGo.list": "{widget}은(는) 작업 표시줄에서 폴더로 옮길 수 없습니다. 작업 표시줄과 폴더 간 위젯 이동은 지원되지 않습니다.",
 
-  "core.folder.notInView.list": "{widget}은(는) 폴더에 표시할 수 없습니다",
 
   "core.webSearch.custom": "사용자 지정",
   "core.webSearch.badScheme": "주소는 https:// 또는 http://로 시작해야 합니다.",

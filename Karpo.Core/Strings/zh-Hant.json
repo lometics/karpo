@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} 無法從資料夾移到工作列。不支援在工作列和資料夾之間移動小工具。",
   "core.partners.cantGo.list": "{widget} 無法從工作列移入資料夾。不支援在工作列和資料夾之間移動小工具。",
 
-  "core.folder.notInView.list": "{widget} 無法在資料夾中顯示",
 
   "core.webSearch.custom": "自訂",
   "core.webSearch.badScheme": "位址必須以 https:// 或 http:// 開頭。",

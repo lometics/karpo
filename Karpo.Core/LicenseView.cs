@@ -65,8 +65,4 @@ public static class LicenseView
         PurchaseOutcome.NotConfigured => S.SettingsLicenseNotOnSale,
         _ => S.SettingsLicenseStoreMissing,
     };
-
-    /// <summary>Whether a purchase's end is good news (or none at all) rather than a failure to say as one.</summary>
-    public static bool WentWell(PurchaseOutcome outcome) =>
-        outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned or PurchaseOutcome.Cancelled;
 }

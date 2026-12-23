@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "Ba za a iya matsar da {widget} daga babban fayil zuwa sandar ɗawainiya ba. Ba a tallafa wa matsar da widget tsakanin sandar ɗawainiya da manyan fayiloli ba.",
   "core.partners.cantGo.list": "Ba za a iya matsar da {widget} daga sandar ɗawainiya zuwa babban fayil ba. Ba a tallafa wa matsar da widget tsakanin sandar ɗawainiya da manyan fayiloli ba.",
 
-  "core.folder.notInView.list": "Ba za a iya nuna {widget} a babban fayil ba",
 
   "core.webSearch.custom": "Na musamman",
   "core.webSearch.badScheme": "Dole adireshin ya fara da https:// ko http://.",

@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} ফোল্ডার থেকে টাস্কবারে সরানো যায় না। টাস্কবার ও ফোল্ডারের মধ্যে উইজেট সরানো সমর্থিত নয়।",
   "core.partners.cantGo.list": "{widget} টাস্কবার থেকে ফোল্ডারে সরানো যায় না। টাস্কবার ও ফোল্ডারের মধ্যে উইজেট সরানো সমর্থিত নয়।",
 
-  "core.folder.notInView.list": "{widget} ফোল্ডারে দেখানো যায় না",
 
   "core.webSearch.custom": "কাস্টম",
   "core.webSearch.badScheme": "ঠিকানাটি https:// বা http:// দিয়ে শুরু হতে হবে।",

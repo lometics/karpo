@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} ને ફોલ્ડરમાંથી ટાસ્કબાર પર ખસેડી શકાતું નથી. ટાસ્કબાર અને ફોલ્ડર વચ્ચે વિજેટ ખસેડવાનું સમર્થિત નથી.",
   "core.partners.cantGo.list": "{widget} ને ટાસ્કબાર પરથી ફોલ્ડરમાં ખસેડી શકાતું નથી. ટાસ્કબાર અને ફોલ્ડર વચ્ચે વિજેટ ખસેડવાનું સમર્થિત નથી.",
 
-  "core.folder.notInView.list": "{widget} ફોલ્ડરમાં બતાવી શકાતું નથી",
 
   "core.webSearch.custom": "કસ્ટમ",
   "core.webSearch.badScheme": "સરનામું https:// કે http:// થી શરૂ થવું જોઈએ.",

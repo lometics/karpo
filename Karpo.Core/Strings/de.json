@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} kann nicht aus einem Ordner auf die Taskleiste verschoben werden. Widgets lassen sich nicht zwischen Taskleiste und Ordnern verschieben.",
   "core.partners.cantGo.list": "{widget} kann nicht von der Taskleiste in einen Ordner verschoben werden. Widgets lassen sich nicht zwischen Taskleiste und Ordnern verschieben.",
 
-  "core.folder.notInView.list": "{widget} kann nicht in einem Ordner angezeigt werden",
 
   "core.webSearch.custom": "Benutzerdefiniert",
   "core.webSearch.badScheme": "Die Adresse muss mit https:// oder http:// beginnen.",

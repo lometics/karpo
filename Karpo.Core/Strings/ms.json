@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} tidak boleh dialihkan dari folder ke bar tugas. Mengalihkan widget antara bar tugas dan folder tidak disokong.",
   "core.partners.cantGo.list": "{widget} tidak boleh dialihkan dari bar tugas ke dalam folder. Mengalihkan widget antara bar tugas dan folder tidak disokong.",
 
-  "core.folder.notInView.list": "{widget} tidak boleh ditunjukkan dalam folder",
 
   "core.webSearch.custom": "Tersuai",
   "core.webSearch.badScheme": "Alamat mesti bermula dengan https:// atau http://.",

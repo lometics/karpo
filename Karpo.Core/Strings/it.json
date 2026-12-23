@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} non può essere spostato da una cartella alla barra delle applicazioni. Spostare widget tra la barra e le cartelle non è supportato.",
   "core.partners.cantGo.list": "{widget} non può essere spostato dalla barra delle applicazioni in una cartella. Spostare widget tra la barra e le cartelle non è supportato.",
 
-  "core.folder.notInView.list": "{widget} non può essere mostrato in una cartella",
 
   "core.webSearch.custom": "Personalizzato",
   "core.webSearch.badScheme": "L’indirizzo deve iniziare con https:// o http://.",

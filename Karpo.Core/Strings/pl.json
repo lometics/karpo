@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "Nie można przenieść {widget} z folderu na pasek zadań. Przenoszenie widżetów między paskiem zadań a folderami nie jest obsługiwane.",
   "core.partners.cantGo.list": "Nie można przenieść {widget} z paska zadań do folderu. Przenoszenie widżetów między paskiem zadań a folderami nie jest obsługiwane.",
 
-  "core.folder.notInView.list": "Nie można pokazać {widget} w folderze",
 
   "core.webSearch.custom": "Niestandardowa",
   "core.webSearch.badScheme": "Adres musi zaczynać się od https:// lub http://.",

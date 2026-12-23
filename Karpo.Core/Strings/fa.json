@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} را نمی‌توان از پوشه به نوار وظیفه برد. جابه‌جایی ابزارک‌ها میان نوار وظیفه و پوشه‌ها پشتیبانی نمی‌شود.",
   "core.partners.cantGo.list": "{widget} را نمی‌توان از نوار وظیفه به پوشه برد. جابه‌جایی ابزارک‌ها میان نوار وظیفه و پوشه‌ها پشتیبانی نمی‌شود.",
 
-  "core.folder.notInView.list": "{widget} را نمی‌توان در پوشه نشان داد",
 
   "core.webSearch.custom": "سفارشی",
   "core.webSearch.badScheme": "نشانی باید با https:// یا http:// شروع شود.",

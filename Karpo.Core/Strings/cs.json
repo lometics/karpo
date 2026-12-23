@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} nelze přesunout ze složky na hlavní panel. Přesouvání widgetů mezi hlavním panelem a složkami není podporováno.",
   "core.partners.cantGo.list": "{widget} nelze přesunout z hlavního panelu do složky. Přesouvání widgetů mezi hlavním panelem a složkami není podporováno.",
 
-  "core.folder.notInView.list": "{widget} nelze zobrazit ve složce",
 
   "core.webSearch.custom": "Vlastní",
   "core.webSearch.badScheme": "Adresa musí začínat https:// nebo http://.",

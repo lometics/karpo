@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} não pode ser movido de uma pasta para a barra de tarefas. Não é possível mover widgets entre a barra de tarefas e as pastas.",
   "core.partners.cantGo.list": "{widget} não pode ser movido da barra de tarefas para uma pasta. Não é possível mover widgets entre a barra de tarefas e as pastas.",
 
-  "core.folder.notInView.list": "{widget} não pode ser mostrado em uma pasta",
 
   "core.webSearch.custom": "Personalizado",
   "core.webSearch.badScheme": "O endereço precisa começar com https:// ou http://.",

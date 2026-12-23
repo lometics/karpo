@@ -1107,7 +1107,6 @@
   "core.partners.cantGo.bar": "{widget} tidak dapat dipindahkan dari folder ke bilah tugas. Memindahkan widget antara bilah tugas dan folder tidak didukung.",
   "core.partners.cantGo.list": "{widget} tidak dapat dipindahkan dari bilah tugas ke folder. Memindahkan widget antara bilah tugas dan folder tidak didukung.",
 
-  "core.folder.notInView.list": "{widget} tidak dapat ditampilkan di folder",
 
   "core.webSearch.custom": "Kustom",
   "core.webSearch.badScheme": "Alamat harus diawali dengan https:// atau http://.",
