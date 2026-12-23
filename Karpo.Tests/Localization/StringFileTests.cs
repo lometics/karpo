@@ -76,6 +76,72 @@ public sealed class StringFileTests
         }
     }
 
+    /// <summary>§NEW-L5: nothing a translator's tool leaves behind: two spaces, three dots for "…", a control or an unseen character, the replacement mark of a text that lost its encoding.</summary>
+    [Fact]
+    public void NoTextHasDoubledSpacesThreeDotsOrUnseenCharacters()
+    {
+        foreach (var language in StringFiles.Codes)
+        {
+            foreach (var (key, text) in StringFiles.Read(language))
+            {
+                Assert.False(text.Contains("  ", StringComparison.Ordinal), $"{language}.json \"{key}\" has two spaces: \"{text}\"");
+                Assert.False(text.Contains("...", StringComparison.Ordinal), $"{language}.json \"{key}\" writes \"...\" for \"…\": \"{text}\"");
+                Assert.False(
+                    text.Any(letter => letter is '\uFFFD' or '\uFEFF' or '\u200B' || (char.IsControl(letter) && letter != '\n')),
+                    $"{language}.json \"{key}\" has a character nobody sees: \"{text}\"");
+            }
+        }
+    }
+
+    /// <summary>§NEW-L5: a text that ends in "…" in English (it is under way, or it opens more) ends so in every language, and no other does.</summary>
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void ATranslationEndsInAnEllipsisWhereEnglishDoes(string language)
+    {
+        var english = StringFiles.Map("en");
+        var wrong = StringFiles.Read(language)
+            .Where(pair => english.TryGetValue(pair.Key, out var text) && text.EndsWith('…') != pair.Value.EndsWith('…'))
+            .Select(pair => $"\"{pair.Key}\": \"{pair.Value}\" (en: \"{english[pair.Key]}\")");
+        Assert.True(!wrong.Any(), $"{language}.json:\n{string.Join("\n", wrong)}");
+    }
+
+    /// <summary>
+    /// §NEW-L5: "before → after" points the way the language reads: an arrow is not turned by the text's direction, so
+    /// Arabic, Persian and Urdu write "←" where English writes "→" (Urdu had kept English's), and the rest keep it.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void AnArrowPointsTheWayTheLanguageReads(string language)
+    {
+        var english = StringFiles.Map("en");
+        var (ours, theirs) = Languages.IsRightToLeft(language) ? ('←', '→') : ('→', '←');
+        var wrong = StringFiles.Read(language)
+            .Where(pair => english.TryGetValue(pair.Key, out var text) && text.Contains('→') && (!pair.Value.Contains(ours) || pair.Value.Contains(theirs)))
+            .Select(pair => $"\"{pair.Key}\": \"{pair.Value}\"");
+        Assert.True(!wrong.Any(), $"{language}.json:\n{string.Join("\n", wrong)}");
+    }
+
+    /// <summary>
+    /// §NEW-L5: a shortcut named in a sentence is written with the caps the language's own keys have ("Strg+H",
+    /// "Mayús", "Maj"): the words of dock.keys.*, which a menu's shortcuts are written with.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void AShortcutIsWrittenWithTheLanguagesOwnKeyCaps(string language)
+    {
+        var english = StringFiles.Map("en");
+        var ours = StringFiles.Map(language);
+        var wrong = new List<string>();
+        foreach (var cap in new[] { "ctrl", "shift" })
+        {
+            var (theirs, mine) = (english["dock.keys." + cap] + "+", ours["dock.keys." + cap] + "+");
+            wrong.AddRange(english
+                .Where(pair => pair.Value.Contains(theirs, StringComparison.Ordinal) && !ours[pair.Key].Contains(mine, StringComparison.Ordinal))
+                .Select(pair => $"\"{pair.Key}\": \"{ours[pair.Key]}\" has no \"{mine}\""));
+        }
+        Assert.True(wrong.Count == 0, $"{language}.json:\n{string.Join("\n", wrong)}");
+    }
+
     [Fact]
     public void EveryKeyHasOneOfTheFourPrefixes()
     {

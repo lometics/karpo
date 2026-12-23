@@ -3063,7 +3063,7 @@
   "widget.todo.important": "مهم",
   "widget.todo.dueOn": "الاستحقاق: {day}",
   "widget.todo.deleteTitle": "هل تريد حذف هذه المهمة؟",
-  "widget.todo.deleteText": "سيتم حذف „{task}“ من {service} على جميع أجهزتك.",
+  "widget.todo.deleteText": "سيتم حذف «{task}» من {service} على جميع أجهزتك.",
   "widget.todo.deleteRemoteListBody": "تُحذف «{name}» وكل مهامها من {service} على جميع أجهزتك.",
   "widget.todo.accountGone": "لم يعد حساب هذه القائمة موجودًا",
   "widget.todo.listOff": "هذه القائمة غير متزامنة",

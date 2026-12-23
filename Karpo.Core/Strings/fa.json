@@ -1729,7 +1729,7 @@
   "dock.quick.wifi.userEmpty": "نام کاربری خود را وارد کنید.",
   "dock.quick.wifi.passwordEmpty": "گذرواژهٔ خود را وارد کنید.",
   "dock.quick.wifi.wrongSignIn": "آن نام کاربری یا گذرواژه کار نکرد. آن‌ها را بررسی کنید و دوباره امتحان کنید.",
-  "dock.quick.wifi.wepKey": "کلید WEP پنج یا 13 نویسه، یا 10 یا 26 رقم شانزده‌شانزدهی دارد.",
+  "dock.quick.wifi.wepKey": "کلید WEP 5 یا 13 نویسه، یا 10 یا 26 رقم شانزده‌شانزدهی دارد.",
   "dock.quick.wifi.keyLength": "کلید امنیتی 8 تا 63 نویسه دارد.",
   "dock.quick.wifi.keyCharacters": "کلید امنیتی فقط می‌تواند حروف، ارقام و نمادهای صفحه‌کلید انگلیسی داشته باشد.",
   "dock.quick.wifi.connectedSecured": "متصل، امن",

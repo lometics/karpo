@@ -1804,7 +1804,7 @@
   "dock.air.aqi": "AQI {value}",
   "dock.air.now": "지금",
   "dock.air.loading": "대기질을 가져오는 중…",
-  "dock.air.unreadable": "대기질을 읽을 수 없습니다.",
+  "dock.air.unreadable": "대기질을 읽을 수 없습니다",
   "dock.air.tipIndex": "{index}: {value}, {level}",
   "dock.air.european.good": "좋음",
   "dock.air.european.fair": "보통",
