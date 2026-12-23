@@ -9650,22 +9650,25 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 return;
             }
+            // §NEW-I4: only the left button drags — the bar's edge, a slider's thumb, a widget along the bar —; the wheel's
+            // is its click alone (a new window, a mute). Held and jiggled on a widget it turned edit mode on and left the
+            // widget on the pointer, its release edit mode's to ignore; on a slider's track it set the level.
             // §534: a locked bar's grip drags nothing at rest; it is still the bar's, for its menu (Dock.BarMove.cs).
-            if (hit is { Kind: HitKind.ResizeGrip } && Arranges)
+            if (!middle && hit is { Kind: HitKind.ResizeGrip } && Arranges)
             {
                 BeginResize();
                 return;
             }
             // quick: a press on the volume slider grabs its thumb and takes the pointer (Dock.Quick.cs).
-            if (SliderPressed(hit, x, y))
+            if (!middle && SliderPressed(hit, x, y))
             {
                 return;
             }
-            // pins: a press on a pin or a folder may become a drag along the bar (Dock.Pins.cs); §663 not on a locked bar.
-            PinPressed(hit, x, y);
-            // §534: one on the bar's own room, unlocked, may become the bar carried to another edge (Dock.BarMove.cs).
             if (!middle)
             {
+                // pins: a press on a pin or a folder may become a drag along the bar (Dock.Pins.cs); §663 not on a locked bar.
+                PinPressed(hit, x, y);
+                // §534: one on the bar's own room, unlocked, may become the bar carried to another edge (Dock.BarMove.cs).
                 BarMovePressed(hit, x, y);
             }
             pressed = hit;
@@ -10544,6 +10547,8 @@ public sealed unsafe partial class Dock : IDisposable
                 CancelPinDrag();
                 // tray: so does a tray icon (Dock.Tray.cs).
                 CancelTrayDrag();
+                // §NEW-I4: and what was pressed springs back: its release will not come.
+                scene.Press(Lit(pressed), false);
                 pressed = null;
                 scene.Highlight(null, false);
             }
