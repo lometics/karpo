@@ -460,6 +460,44 @@ public sealed unsafe class QuickPageLineTests
         Assert.Null(line.Tile.Focused);
     });
 
+    /// <summary>
+    /// §NEW-K44: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
+    /// key's Next before its Cancel and a joined network's Properties before its Disconnect, so Down from the key's
+    /// field reaches Next first, as Tab in a dialog of Windows reaches the default button before Cancel; where each
+    /// stands is as it was (Cancel at the far end).
+    /// </summary>
+    [UiFact]
+    public void TheKeysWalkARowOfControlsAsItIsRead() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        int At(string name) => line.Placed.ToList().FindIndex(widget => widget.Name == name);
+        void Reads(string first, string then)
+        {
+            Assert.True(At(first) >= 0 && At(first) < At(then), $"{first} is not walked before {then}");
+            Assert.True(line.Find(first)!.Bounds.right <= line.Find(then)!.Bounds.left, $"{first} does not stand before {then}");
+        }
+        Reads("Refresh", "Wi-Fi");
+        line.Click("Rabbit Hole");
+        Reads("Properties", "Disconnect");
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        line.Type("carrots!");
+        Reads("Next", "Cancel");
+        Assert.IsType<TextField>(line.Tile.Focused);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Next", line.Tile.Focused?.Name);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Cancel", line.Tile.Focused?.Name);
+
+        // Bluetooth's too: a device's buttons as they stand.
+        using var bluetooth = new Line(gfx, Presets.BluetoothId, new Samples());
+        bluetooth.Click("WH-1000XM5");
+        var remove = bluetooth.Placed.ToList().FindIndex(widget => widget.Name == "Remove device");
+        var disconnect = bluetooth.Placed.ToList().FindIndex(widget => widget.Name == "Disconnect");
+        Assert.True(remove >= 0 && remove < disconnect);
+        Assert.True(bluetooth.Placed[remove].Bounds.right <= bluetooth.Placed[disconnect].Bounds.left);
+    });
+
     // --- The cables -----------------------------------------------------------------------------------
 
     /// <summary>

@@ -336,7 +336,7 @@ internal sealed class PageLayout
 
     /// <summary>
     /// The title row: the title 20 DIP in, and <paramref name="trailing"/> (a switch, a button) at the right,
-    /// right to left, each with its own width.
+    /// right to left, each with its own width. The keys walk them as they are read, the leftmost first (§NEW-K44).
     /// </summary>
     public void Title(Label title, params (Widget Widget, float Width)[] trailing)
     {
@@ -356,11 +356,13 @@ internal sealed class PageLayout
             header.Add(back);
             left = arrow.right + Context.D(4);
         }
+        var first = header.Count;
         foreach (var (widget, width) in trailing)
         {
             var box = MathF.Min(height, Context.D(40));
             widget.Bounds = new D2D_RECT_F(right - width, PopupPaint.Round((height - box) / 2), right, PopupPaint.Round((height - box) / 2) + box);
-            header.Add(widget);
+            // Each stands before the one placed to its right.
+            header.Insert(first, widget);
             right -= width + Context.D(8);
         }
         title.Bounds = new D2D_RECT_F(left, 0, MathF.Max(left + 1, right - Context.D(8)), height);
@@ -614,18 +616,22 @@ internal sealed class PageLayout
     /// <summary>
     /// Buttons at the right end of a line at the body's cursor, right to left in the order given
     /// (Cancel first puts it rightmost, with the default one before it, as Windows' dialogs have them);
-    /// the cursor moves under them.
+    /// the cursor moves under them. The keys walk them as they are read, the default one before Cancel,
+    /// as Windows' dialogs have that too (§NEW-K44): placed first, Cancel came first under Tab and Down.
     /// </summary>
     public void Buttons(float right, params Button[] buttons)
     {
         var height = Context.T(32);
         var gap = Context.D(8);
         var x = right;
+        var first = body.Count;
         foreach (var button in buttons)
         {
             var width = MathF.Max(button.NaturalWidth(Context), Context.D(96));
             x -= width;
-            Put(button, PopupPaint.Rect(x, Y, width, height));
+            // Each stands before the one placed to its right.
+            button.Bounds = PopupPaint.Rect(x, Y, width, height);
+            body.Insert(first, button);
             x -= gap;
         }
         Y += height;

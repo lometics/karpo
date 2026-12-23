@@ -204,6 +204,40 @@ public sealed unsafe partial class QuickFlyoutOffscreenTests
     }
 
     /// <summary>
+    /// §NEW-K44: Tab from the name reaches Save, then Cancel, as they are read and as Windows' dialogs go from the
+    /// field to the default button. Before, the buttons were walked as they were placed, from the right: Tab and
+    /// then Enter cancelled. Where they stand is as it was, Cancel at the far end.
+    /// </summary>
+    [UiFact]
+    public void RenameTabsToSaveBeforeCancel()
+    {
+        OnHiddenDesktop((gfx, instance) =>
+        {
+            var samples = new Samples();
+            using var flyout = new QuickFlyout(gfx, instance, 0, samples.Sources, ClassName);
+            Target = message => flyout.Message(message.Msg, message.WParam, message.LParam);
+            Show(flyout, gfx, LookFor(true), 1f, QuickKind.RenameDesktop);
+            var panel = flyout.Panel!;
+            var save = panel.Find("Save")!;
+            var cancel = panel.Find("Cancel")!;
+            Assert.True(save.Bounds.right <= cancel.Bounds.left);
+            Assert.True(panel.Find("Desktop name")!.Focused);
+            Key(flyout, VK.VK_TAB);
+            Assert.True(save.Focused, "Tab from the name is not on Save");
+            Key(flyout, VK.VK_TAB);
+            Assert.True(cancel.Focused, "Tab from Save is not on Cancel");
+            Key(flyout, VK.VK_UP);
+            Assert.True(save.Focused, "Up from Cancel is not on Save");
+            // Enter there saves the name as it stands, not cancels.
+            Key(flyout, VK.VK_RETURN);
+            Assert.False(flyout.IsOpen);
+            Assert.Equal("Work", samples.Desktops.Name);
+            Target = null;
+            Assert.Empty(Failures);
+        });
+    }
+
+    /// <summary>
     /// The flake behind the test above: it once typed "Home offiX". Shift held on the person's keyboard
     /// reached the panel's keys, the test's Left became Shift+Left, and the "X" replaced the selected
     /// "c". Shift is held here as Windows reports it to this thread — its own key table, which no
