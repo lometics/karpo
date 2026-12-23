@@ -143,7 +143,7 @@ public sealed class MeetingTests
     }
 
     [Fact]
-    public void AnAccountsMeetingIsReadInTheZoneTheCalendarIsShownIn()
+    public async Task AnAccountsMeetingIsReadInTheZoneTheCalendarIsShownIn()
     {
         // Graph's 08:00 UTC is 17:00 in Tokyo; at 16:56 there it is four minutes away.
         var utc = new DateTime(2026, 10, 16, 8, 0, 0, DateTimeKind.Utc);
@@ -152,7 +152,7 @@ public sealed class MeetingTests
             [new Occurrence("Standup", null, false, false, utc, utc.AddMinutes(15), Teams)], []));
         var store = new CalendarStore(new AccountCalendars(new AccountSet([reader]), () => utc));
         store.Open();
-        store.Idle().GetAwaiter().GetResult();
+        await store.Idle();
         var now = new DateTime(2026, 10, 16, 16, 56, 0);
 
         var meeting = Assert.Single(Meetings.Ahead(store, now, 1, Tokyo));

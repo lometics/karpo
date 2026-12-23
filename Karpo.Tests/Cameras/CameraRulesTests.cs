@@ -199,7 +199,7 @@ public sealed class CameraRulesTests
     }
 
     [Fact]
-    public void TheFieldOffersTheOtherCamerasThenPublicOnesAndKeepsAnAddressTyped()
+    public async Task TheFieldOffersTheOtherCamerasThenPublicOnesAndKeepsAnAddressTyped()
     {
         var other = ListKind.Camera.New();
         other.Camera = new CameraOptions { Url = "http://garden.local/video.mjpg", Name = "Garden" };
@@ -214,9 +214,9 @@ public sealed class CameraRulesTests
         Assert.Equal(KnownCameras.All.Count + 1, offered.Count);
         Assert.All(KnownCameras.All, known => Assert.Contains(offered, found => (string?)found.Value == known.Url));
         // Typed: an address its own row first; words find a camera by its name or place.
-        var typed = finder.FindAsync("cam.example.com/live.m3u8", default).Result;
+        var typed = await finder.FindAsync("cam.example.com/live.m3u8", default);
         Assert.Equal("https://cam.example.com/live.m3u8", typed[0].Value);
-        Assert.Contains(finder.FindAsync("pizol", default).Result, found => found.Title == "Pizol");
+        Assert.Contains(await finder.FindAsync("pizol", default), found => found.Title == "Pizol");
         Assert.Equal("https://cam.example.com/x.jpg", finder.Typed("cam.example.com/x.jpg")!.Value.Found!.Value);
         Assert.Equal(S.CoreCameraUrlNotAddress, finder.Typed("not an address")!.Value.Said);
         // The one it shows is ticked.
