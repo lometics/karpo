@@ -14,7 +14,8 @@ through a short-lived branch and a pull request, and a release is a tag on `mast
    ```
 
 2. **Make the change**, with its tests and its words:
-   - `dotnet build Karpo.slnx -c Release` and `dotnet test Karpo.Tests` (README, "Build and run").
+   - `dotnet build Karpo.slnx -c Release` and `dotnet test Karpo.Tests` (`docs\development.md`,
+     "Build and run").
      Tests go with logic that has edges and with every real bug that is fixed; plain wiring needs
      none.
    - Every text a person reads is a key in `Karpo.Core\Strings\en.json` **and in every other
@@ -145,7 +146,8 @@ menu. Once Google has verified Karpo:
 
 | | |
 | --- | --- |
-| `README.md` | what Karpo is, how to build and run it |
+| `README.md` | what Karpo is |
+| `docs\development.md` | how to build and run it, where things live |
 | `docs\widgets.md` | every decision, numbered: why Karpo does what it does |
 | `store\README.md` | the Microsoft Store: the listing, the pictures, the submission's answers |
 | `package\` | the Store package's manifest and logos |

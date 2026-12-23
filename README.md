@@ -12,7 +12,7 @@ working sit right beside your apps, and every one of them opens with a click.
 - **More than a hundred widgets**: weather, music, live graphs for your PC, clocks, timers, stocks, feeds, files
 - **Folders** that open as your own little dashboard, and **layouts** for work, the evening and focus
 - **Every screen, any edge**: bottom, top, left or right, each with its own layout
-- **Yours to arrange**: right-click, Edit, and drag things where you want them, right on the taskbar
+- **Yours to arrange**: right-click, Taskbar settings, and drag things where you want them, right on the taskbar
 - **Private**: no ads, no tracking, no account; it only reads your mail and calendar, and your data stays on your PC
 - **Light**: there a fraction of a second after it starts, and easy on memory and battery
 

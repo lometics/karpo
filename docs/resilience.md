@@ -148,7 +148,7 @@ long.
 dotnet build Karpo.Resilience -c Release
 $h = "Karpo.Resilience\bin\Release\net10.0-windows10.0.26100.0\win-x64\Karpo.Resilience.exe"
 & $h probe                      # Karpo now, and whether it holds against itself
-& $h run all                    # every scenario but sleep and hibernate (about 5 minutes)
+& $h run all                    # every scenario but sleep, hibernate and start-placement (about 5 minutes)
 & $h run sleep hibernate        # the machine goes away for 1–2 minutes each
 & $h run start-placement        # Windows' Start opened on the person's screen (widgets.md §666); --keys adds the Windows key and Ctrl+Esc
 & $h run unplug-second scale-second --cycles 4   # repeated: a leak shows as a climb

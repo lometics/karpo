@@ -83,7 +83,7 @@ In the dock, `Karpo.Dock\Pim\` holds the stores and the widgets:
 `AccountCalendars`, `ContactStore`, `MailStore`, and the islands and flyouts;
 `CalendarMirror` keeps each CalDAV calendar whole on disk, and
 `Karpo.Dock\Calendar\EventIndex.cs` holds its objects parsed, by the span each can have events in.
-The edit bar's ⚙ Settings › **Accounts** (and each widget's own Accounts level) adds and removes
+The edit bar's **Accounts** (and each widget's own Accounts level) adds and removes
 accounts, shows what is synced of each and turns parts of one off (below, "What is synced";
 widgets.md §324, §338).
 
@@ -96,7 +96,7 @@ config carried to another PC must not carry them.
 The dock changes it: its menus add and remove accounts, and it
 writes a refresh token back whenever Microsoft (or, should it, Google) hands out a new one.
 Every change is a patch on the file as it stands, under a named mutex, written
-through a temporary file — so two apps never undo each other. A file that does
+through a temporary file — so two writers never undo each other. A file that does
 not read is no accounts, and is kept aside as `accounts.json.broken-<time>`
 before anything writes over it.
 
@@ -258,7 +258,7 @@ hand edit costing nothing, a pick alone drawn not read); `Pim\PartColourStoreTes
 the account's and the palette's, drawn without a read; several inboxes and books marked, one not);
 `Accounts\AccountSyncRowsTests.cs` (every row's colour and Automatic, worked out across the accounts as the
 dock does). Pictures: `Pim\PartColourPictures` (`part-colour-<mail|events|contacts>-lines-<dark|light>-<100|150>.png`); the
-menus: `settings-account-<dark|light>-150.png` (Menus\AccountFormTests).
+menus: `settings-account-dark-150.png` (Menus\AccountFormTests).
 
 ## Microsoft
 
@@ -276,7 +276,7 @@ and all Karpo needs is two form posts — the sign-in Microsoft's and Google's s
 (`OAuthClient.cs`, §687). The browser is the system's; the proof
 is PKCE, because a desktop app cannot keep a secret. Microsoft hands out a new
 refresh token with every refresh and the old one stays valid until it expires,
-so whichever app refreshed last writes its token back and neither loses the
+so whichever writer refreshed last writes its token back and none loses the
 account. A refused refresh is "sign in again", said on the widget's panel.
 
 Graph's `calendarView` expands a series into occurrences with their exceptions
@@ -304,7 +304,7 @@ google directly and give the application consent to access their data."* (2026-1
 - **The secret** is not in the source (widgets.md §713): a build is given it, and one that was not offers no Google
   account, as below.
 
-While the id is empty, or the build has no secret, no Google account is offered: Settings › Accounts' "Add a Google account" is greyed with "This Karpo has no Google
+While the id is empty, or the build has no secret, no Google account is offered: the Accounts page's "Add a Google account" is greyed with "This Karpo has no Google
 app registration to sign in with yet", as Microsoft's is without its registration, and a sign-in is refused before the
 browser opens. **The secret is no secret.** Google's token endpoint wants a Desktop client's secret beside its id, and
 Google says itself that a desktop app is a public client that cannot keep one: it ships in every copy of Karpo, and the
@@ -429,7 +429,7 @@ whether To Do took it or not — unlike a task's change it is not queued. A list
 refresh that asks for more than was consented — so the reads' refresh keeps asking for exactly the reads
 (`ReadScopes`) and their token is held as before, and the tasks have a token of their own
 (`TasksTokenAsync`, `TaskScopes`: `offline_access Tasks.ReadWrite`). Where that one is refused but the reads'
-still comes, the sign-in is good and the consent is missing: `TasksConsentException`. Mail, calendars and
+still comes, the sign-in is good and the consent is missing: `ConsentException`. Mail, calendars and
 contacts never notice. The Accounts page then says "Not synced: Karpo needs your permission for Microsoft To
 Do" under the account's **Tasks** heading, with the accent button **Reconnect to sync tasks**, and a line set
 to that account's list is "Reconnect to sync tasks" / "Set up in Settings", which opens the page. Reconnect
@@ -602,7 +602,7 @@ of UTC. A midnight is the day it says; anything else is turned back into the zon
 from the accounts should always be synced even if someone does not have the contacts widget placed"*
 (2026-10-29). Everything an account gives — calendars, mail, contacts, To Do's tasks — is synced from
 the dock's start for as long as it runs: the accounts (accounts.json) decide, not the config
-(`Karpo.Dock\Pim\PimSync.cs`, called once from `Dock.Create`, never on an isolated run). So a widget
+(`Karpo.Dock\Pim\PimSync.cs`, called once from `Dock.Open`, never on an isolated run). So a widget
 placed later, a folder opened, or a start without a connection has the events, the messages and the
 people at once. Each kind has one store, and the store is the one sync of every account for it: no
 widget and no config source starts a sync of its own (`SourceKinds` gives the accounts' widgets no
@@ -738,6 +738,5 @@ that want accounts give a store an `AccountSet` of fake readers
 ## The feed that went
 
 A calendar widget once carried an iCalendar address that Karpo downloaded
-itself. It is still in the settings file and still never read: the widget's
-settings page says so, offers to copy it and has a button that clears it, which
-only the person presses (`CalendarOptions.FeedUrl`).
+itself. It is still in the settings file and still never read: no menu shows
+it, and only a hand edit of the file clears it (`CalendarOptions.FeedUrl`).
