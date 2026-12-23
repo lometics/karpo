@@ -78,6 +78,9 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
     private bool modeHeld;
     private bool modeInside;
 
+    // §NEW-I1: what the wheel has turned short of a notch.
+    private int wheelRest;
+
     // A drag: the display the widget was on when it took hold, where it took hold of the thumb, and
     // the level it last asked, which the bar draws until it lets go.
     private nint? held;
@@ -353,12 +356,12 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
         {
             return false;
         }
-        var notches = delta / 120;
-        if (notches == 0)
+        // §NEW-I1: a touchpad's small turns add up to a notch, none is one by itself.
+        var notches = SliderMath.Notches(delta, ref wheelRest);
+        if (notches != 0)
         {
-            notches = delta > 0 ? 1 : -1;
+            Ask(screen, level + (notches * 2));
         }
-        Ask(screen, level + (notches * 2));
         return true;
     }
 

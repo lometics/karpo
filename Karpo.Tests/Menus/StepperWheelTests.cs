@@ -44,6 +44,38 @@ public sealed unsafe class StepperWheelTests
         Assert.Equal(after, turned);
     }
 
+    /// <summary>
+    /// §NEW-I1: a touchpad's small turns scroll a menu by as little, and add up: a notch's worth of them is a notch's
+    /// way (48 px), at every scale. Each was rounded to no px at all, and a slow scroll moved nothing.
+    /// </summary>
+    [Theory]
+    [InlineData(48f, 1, 120, 48f)]
+    [InlineData(48f, 2, 60, 48f)]
+    [InlineData(60f, 1, 120, 60f)]
+    [InlineData(72f, 3, 40, 72f)]
+    [InlineData(48f, 120, 1, 48f)]
+    public void SmallTurnsOfTheWheelScrollAMenu(float step, int delta, int turns, float scrolled)
+    {
+        var (scroll, owed) = (0f, 0f);
+        for (var turn = 0; turn < turns; turn++)
+        {
+            var next = Flyout.WheelScroll(scroll, ref owed, -delta, step, 1000);
+            Assert.True(next >= scroll, "a turn down scrolled up");
+            Assert.Equal(MathF.Round(next), next);
+            scroll = next;
+        }
+        Assert.Equal(scrolled, scroll);
+        // Back the same way ends where it began, and neither end is passed.
+        for (var turn = 0; turn < turns; turn++)
+        {
+            scroll = Flyout.WheelScroll(scroll, ref owed, delta, step, 1000);
+        }
+        Assert.Equal(0f, scroll);
+        Assert.Equal(0f, Flyout.WheelScroll(0, ref owed, 120, step, 1000));
+        Assert.Equal(30f, Flyout.WheelScroll(0, ref owed, -360, step, 30));
+        Assert.Equal(0f, owed);
+    }
+
     private static LineHeightChoice Choice(int cells) => new(ListKind.Calendar, LineHeight.Exactly(cells), true, LineHeight.Fewest, 40);
 
     /// <summary>The line's height rows as a menu of their own (as StepperSlotTests' Height), at <paramref name="cells"/> of a fixed height.</summary>

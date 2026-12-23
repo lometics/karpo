@@ -288,6 +288,31 @@ public sealed class SliderMathTests
         Assert.Equal(100, SliderMath.Wheel(99, 360, ref rest, 2, 0, 100));
         Assert.Equal(0, SliderMath.Wheel(1, -120, ref rest, 2, 0, 100));
     }
+
+    /// <summary>
+    /// §NEW-I1: a touchpad's turns are a few units each. They add up to a notch — twelve tens are one, not twelve —
+    /// what is over a notch is kept for the next, and a turn back takes it away again.
+    /// </summary>
+    [Fact]
+    public void SmallTurnsOfTheWheelAddUpToANotch()
+    {
+        var rest = 0;
+        var notches = 0;
+        for (var turn = 0; turn < 12; turn++)
+        {
+            notches += SliderMath.Notches(10, ref rest);
+        }
+        Assert.Equal(1, notches);
+        Assert.Equal(0, rest);
+
+        Assert.Equal(1, SliderMath.Notches(180, ref rest));
+        Assert.Equal(60, rest);
+        Assert.Equal(1, SliderMath.Notches(60, ref rest));
+        Assert.Equal(0, SliderMath.Notches(-30, ref rest));
+        Assert.Equal(0, SliderMath.Notches(30, ref rest));
+        Assert.Equal(-3, SliderMath.Notches(-360, ref rest));
+        Assert.Equal(0, rest);
+    }
 }
 
 public sealed class WifiProfileTests

@@ -406,6 +406,8 @@ public sealed unsafe partial class Flyout : IDisposable
     private bool mirrored;
     private float scroll;
     private float wheelStep;
+    // §NEW-I1: what the wheel has turned short of a whole px.
+    private float wheelOwed;
     // Room kept above or below a row scrolled into view by the keys.
     private float nudge;
 
@@ -1145,7 +1147,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 {
                     return wheeled;
                 }
-                ScrollTo(scroll - delta / 120f * wheelStep);
+                ScrollTo(WheelScroll(scroll, ref wheelOwed, delta, wheelStep, contentHeight - viewport.H));
                 if (over)
                 {
                     Moved(at.x, at.y);
@@ -3305,6 +3307,20 @@ public sealed unsafe partial class Flyout : IDisposable
         }
         // menus: a swatch's ring (Flyout.Pickers.cs).
         row.Lit?.Invoke(on);
+    }
+
+    /// <summary>
+    /// §NEW-I1: where a wheel's turn of <paramref name="delta"/> scrolls to from <paramref name="scroll"/> (whole px, from
+    /// 0 to <paramref name="most"/>), a notch <paramref name="step"/> px: what the rounding leaves short of a px is kept
+    /// in <paramref name="owed"/> for the next turn. A touchpad's turns of a unit or two were under half a px each and
+    /// rounded away every time: a slow scroll moved nothing.
+    /// </summary>
+    internal static float WheelScroll(float scroll, ref float owed, int delta, float step, float most)
+    {
+        var asked = Math.Clamp(scroll + owed - (delta / 120f * step), 0, MathF.Max(0, most));
+        var next = MathF.Round(asked);
+        owed = asked - next;
+        return next;
     }
 
     private void ScrollTo(float value)
