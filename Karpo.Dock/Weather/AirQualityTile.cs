@@ -165,7 +165,7 @@ internal sealed unsafe class AirQualityTile : CellIsland, IRefreshable, IListCon
     }
 
     /// <summary>§590: which of the air's four this line is.</summary>
-    private ListKind Part => Settings is CellItem { List: { } kind } ? kind : ListKind.AirQuality;
+    private new ListKind Part => Settings is CellItem { List: { } kind } ? kind : ListKind.AirQuality;
 
     private bool Compact => LineSizes.Of(Settings) == LineSize.Compact;
 
