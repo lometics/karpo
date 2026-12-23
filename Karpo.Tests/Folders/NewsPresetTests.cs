@@ -279,7 +279,7 @@ public sealed unsafe class NewsPresetTests
             folder.Closed();
 
             folder.Opened(gfx);
-            Assert.Empty(line.LinePieces(box, style).Where(piece => piece.Name.StartsWith("new ", StringComparison.Ordinal)));
+            Assert.DoesNotContain(line.LinePieces(box, style), piece => piece.Name.StartsWith("new ", StringComparison.Ordinal));
             folder.Closed();
         });
     }

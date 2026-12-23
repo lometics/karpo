@@ -190,7 +190,7 @@ public sealed unsafe class TimerPresetTests
                 Assert.Equal(6, line.Countdown!.Minutes);
                 TheDock.RunAct(acts.Single(row => row.Act == WidgetAct.StartPause), folder.FaceWidget, Never);
                 Assert.Equal(CountdownPhase.Running, store.Of(line.Id).Phase);
-                Assert.Equal(1, store.Keys.Count);
+                Assert.Single(store.Keys);
                 Assert.Equal("06:00", CountdownFaceDrawing.Read(FolderFaces.TimerId, line, folder.Countdowns, Frozen, TimeSpan.Zero).Text);
 
                 // Paused from the line: the face says so, in the quieter ink.

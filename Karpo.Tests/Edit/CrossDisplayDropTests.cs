@@ -144,7 +144,7 @@ public sealed class CrossDisplayDropTests
 
         Assert.Equal(["night", "tray", "energy", "start"], Ids(config.IslandsFor("B")));
         Assert.Equal(4, config.Layouts[0].Islands.Count);
-        Assert.Empty(config.Layouts[1].Islands.Where(island => island.Id == "start"));
+        Assert.DoesNotContain(config.Layouts[1].Islands, island => island.Id == "start");
     }
 
     /// <summary>On its own display it is the move it always was; nothing changes where nothing moves.</summary>

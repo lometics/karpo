@@ -516,7 +516,7 @@ public sealed partial class BarLooksTests
         Assert.Equal(BarLooks.TypeName(LayoutType.Taskbar), BarLooks.Kind(config, bar));
         Assert.True(Size(config, bar, 64));
         Assert.Equal((64, Config.DefaultHeight), (work.Size, home.Size));
-        Assert.Equal(config.EdgeOfScreen(Display), Edge.Bottom);
+        Assert.Equal(Edge.Bottom, config.EdgeOfScreen(Display));
 
         var repo = RepoSource.Root();
         var looks = File.ReadAllText(Path.Combine(repo, "Karpo.Dock", "Dock.BarLooks.cs"));

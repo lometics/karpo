@@ -238,7 +238,7 @@ public sealed unsafe class FolderBackdropTests(ITestOutputHelper output)
             var bar = probe.Read("stage-map.json", wait: true);
             var face = bar.First(spot => spot.Key.EndsWith("/" + Folder, StringComparison.Ordinal));
             output.WriteLine($"face {face}; faded {faded}");
-            Assert.Empty(Backdrops(probe).Where(spot => spot.Index > 0));
+            Assert.DoesNotContain(Backdrops(probe), spot => spot.Index > 0);
 
             // Opened at rest: over both displays, in its colour, the folder and the bars over it.
             probe.Click(face.Center);

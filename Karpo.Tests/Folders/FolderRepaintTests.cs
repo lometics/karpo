@@ -64,7 +64,7 @@ public sealed unsafe class FolderRepaintTests
                 // Every line shows (the work area is tall enough for all of them), so a panel
                 // more or less is never the news: one card, no divider (2026-10-11).
                 Assert.Empty(flyout.Plan!.Hidden);
-                Assert.Equal(1, flyout.PiecesShown!.Count);
+                Assert.Single(flyout.PiecesShown!);
                 body(flyout, folder);
                 flyout.Hide();
             }
