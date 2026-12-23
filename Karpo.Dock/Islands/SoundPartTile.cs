@@ -190,8 +190,20 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
     /// <summary>What the last layout placed, in the card's own px; the pointer reads this.</summary>
     private readonly List<Widget> placed = [];
 
-    /// <summary>tests: what the last layout placed, a control's target its place one up (<see cref="CardTarget"/>).</summary>
+    /// <summary>tests: what the last layout placed, a control's target its place one up (<see cref="CardTarget"/>) on a line laid out afresh.</summary>
     internal IReadOnlyList<Widget> LinePlaced => placed;
+
+    // keys: a control's target is its own for as long as it is placed, never its place: an app that starts or closes
+    // shifts the places under the keys, and the number they are on would be another app's slider (§NEW-K30). Given in
+    // the order placed, so a line laid out afresh numbers its controls by their place, one up.
+    private readonly Dictionary<Widget, int> targets = new(ReferenceEqualityComparer.Instance);
+    private int targetsGiven;
+
+    /// <summary>The target of <paramref name="control"/> as last laid out (<see cref="CardTarget"/>); 0 where it is not placed.</summary>
+    internal int TargetOf(Widget control) => placed.Contains(control) && targets.TryGetValue(control, out var target) ? target : 0;
+
+    /// <summary>The control placed that <paramref name="target"/> names; null for none.</summary>
+    private Widget? ControlOf(int target) => target > 0 ? placed.FirstOrDefault(control => targets.GetValueOrDefault(control) == target) : null;
 
     private Widget? hot;
     private Widget? held;
@@ -732,6 +744,21 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         {
             hot = null;
         }
+        // §NEW-K30: a control newly placed is given the next target; one gone gives its own up.
+        foreach (var control in placed)
+        {
+            if (!targets.ContainsKey(control))
+            {
+                targets[control] = ++targetsGiven;
+            }
+        }
+        if (targets.Count > placed.Count)
+        {
+            foreach (var gone in targets.Keys.Where(control => !placed.Contains(control)).ToList())
+            {
+                _ = targets.Remove(gone);
+            }
+        }
     }
 
     /// <summary>A caption where the line has nothing to list or to set, at <paramref name="top"/>.</summary>
@@ -1107,7 +1134,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
     private static Vector2 Own(Vector2 point, D2D_RECT_F box) => new(point.X - box.left, point.Y - box.top);
 
     /// <summary>
-    /// A click lands on a control of the card's own: its index in the layout, one up. A slider is one too, though
+    /// A click lands on a control of the card's own: its target (<see cref="TargetOf"/>). A slider is one too, though
     /// the pointer drags it (CardPress) rather than clicks it: so it is a stop the folder's keys step (CardStep).
     /// The volume's line with its ">" answers its page's target anywhere else (§605, <see cref="PageBeside"/>).
     /// </summary>
@@ -1116,8 +1143,8 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         Follow();
         _ = Lay(box, style);
         var under = Under(Own(point, box));
-        return PageBeside(under) ? placed.IndexOf(pageButton) + 1
-            : under is { } control && Acts(control) ? placed.IndexOf(control) + 1 : 0;
+        return PageBeside(under) ? TargetOf(pageButton)
+            : under is { } control && Acts(control) ? TargetOf(control) : 0;
     }
 
     /// <summary>keys: the page's stop is its ">", though the line's room answers it too (§605).</summary>
@@ -1125,7 +1152,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
     {
         Follow();
         _ = Lay(box, style);
-        if (!PageShown || target != placed.IndexOf(pageButton) + 1 || target <= 0)
+        if (!PageShown || target != TargetOf(pageButton) || target <= 0)
         {
             return null;
         }
@@ -1157,7 +1184,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
     protected internal override bool CardStep(int target, int steps, nint screen)
     {
         // The controls as last laid out, which the target numbers: the slider steps from the level it shows.
-        if (target <= 0 || target > placed.Count || placed[target - 1] is not Slider { Enabled: true } slider)
+        if (ControlOf(target) is not Slider { Enabled: true } slider)
         {
             return false;
         }
@@ -1179,10 +1206,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         if (picker)
         {
             choicesAsked = index == 0;
-            if (index > 0 && index <= placed.Count)
-            {
-                placed[index - 1].Clicked?.Invoke();
-            }
+            ControlOf(index)?.Clicked?.Invoke();
             var asked = choicesAsked;
             choicesAsked = false;
             return asked && Choices.Count > 0 ? new IslandAction(View: IslandView.Choices) : default;
@@ -1191,10 +1215,10 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         {
             _ = Wake();
         }
-        if (index > 0 && index <= placed.Count)
+        if (ControlOf(index) is { } clicked)
         {
             pageAsked = false;
-            placed[index - 1].Clicked?.Invoke();
+            clicked.Clicked?.Invoke();
             _ = Wake();
             if (pageAsked)
             {

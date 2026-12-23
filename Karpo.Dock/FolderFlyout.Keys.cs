@@ -31,6 +31,9 @@ public sealed unsafe partial class FolderFlyout
     // carries it to another line; none while they are on the line whole.
     private (string Line, FocusPart Part)? keyPart;
 
+    // §NEW-K31: the stop the keys were on as a page opened (FolderChanged): theirs again on the way back.
+    private (string Line, FocusPart Part)? pageKeys;
+
     /// <summary>keys: the stop of the focused line the keys are on; null where they are on the line whole.</summary>
     private FocusPart? KeyPart =>
         keyPart is { } held && focused >= 0 && focused < tiles.Count && string.Equals(tiles[focused].Island.Key, held.Line, StringComparison.OrdinalIgnoreCase)
@@ -193,6 +196,38 @@ public sealed unsafe partial class FolderFlyout
         }
     }
 
+    /// <summary>
+    /// keys: the folder changed (FolderChanged) and the stop the keys are on may have moved or gone (§NEW-K30). It is
+    /// found again by its target, and the ring stands where it stands now (a row pinned, an item come over it); gone —
+    /// an item deleted, a notification dismissed, "Clear all" — the keys are on the stop now nearest where it stood,
+    /// or on the line whole where it has none left, so the arrows walk on from there.
+    /// </summary>
+    private void KeysFoundAgain()
+    {
+        if (editing || KeyPart is not { } on)
+        {
+            return;
+        }
+        var stops = StopsOf(focused);
+        var at = stops.FindIndex(stop => stop.Target == on.Target);
+        if (at >= 0 && stops[at].Box is var box && box.left == on.Box.left && box.top == on.Box.top && box.right == on.Box.right && box.bottom == on.Box.bottom)
+        {
+            return;
+        }
+        var gone = at < 0;
+        if (gone && stops.Count > 0)
+        {
+            var from = Centre(on.Box);
+            at = Enumerable.Range(0, stops.Count).MinBy(index => System.Numerics.Vector2.DistanceSquared(Centre(stops[index].Box), from));
+        }
+        KeysTo(focused, at >= 0 ? stops[at] : null);
+        ShowStates();
+        if (gone)
+        {
+            UiaFocusMoved();
+        }
+    }
+
     /// <summary>Tests: the keys onto stop <paramref name="target"/> of line <paramref name="index"/> (0: its own, or the line whole), in use.</summary>
     internal void KeysOnStop(int index, int target)
     {
@@ -208,6 +243,14 @@ public sealed unsafe partial class FolderFlyout
     {
         var stops = StopsOf(index);
         KeysTo(index, stops.Count == 0 ? null : stops[first ? 0 : ^1]);
+    }
+
+    /// <summary>keys: the keys onto line <paramref name="index"/>'s own: its own stop (target 0) where it has stops beside it, else the line whole.</summary>
+    private void KeysOnOwn(int index)
+    {
+        var stops = StopsOf(index);
+        var own = stops.FindIndex(stop => stop.Target == 0);
+        KeysTo(index, own >= 0 ? stops[own] : null);
     }
 
     /// <summary>
@@ -285,13 +328,15 @@ public sealed unsafe partial class FolderFlyout
                     break;
                 }
                 var stops = StopsOf(line);
-                if (part is null && stops.Count > 0)
+                var at = part is { } on ? stops.FindIndex(stop => stop.Target == on.Target) : -1;
+                if (at < 0 && stops.Count > 0)
                 {
-                    // On a line whole that has stops (the pointer left the keys there): into them.
+                    // On a line whole that has stops (the pointer left the keys there), or on a stop it has no more
+                    // (§NEW-K30): into them.
                     KeysOnto(line, first: way is FocusWay.Down or FocusWay.Right);
                     break;
                 }
-                if (part is { } on && stops.FindIndex(stop => stop.Target == on.Target) is var at and >= 0
+                if (at >= 0
                     && FocusNav.Toward([.. stops.Select(stop => LineFocus.Rect(stop.Box))], at, inLine) is var next and >= 0)
                 {
                     KeysTo(line, stops[next]);

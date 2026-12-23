@@ -1571,7 +1571,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         wheel = 0;
         hot = pressed = focused = NoTarget;
         keyboard = false;
-        keyPart = null;
+        keyPart = pageKeys = null;
         island.Opened(gfx);
         // A folder opens with every line's items at their start, as a Windows list does — but where it
         // opens where it was left (§357), its page first, as the lines laid out are the page's.
@@ -5546,6 +5546,14 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             return false;
         }
+        // §NEW-K32: the line typing has the keys, wherever they were — Karpo's search opened by the pointer is typed in at
+        // once, the keys on no line: a key it leaves is the folder's on that line (Enter its click, Tab the line after it).
+        if (Typer() is { } typer && typer.Index != focused)
+        {
+            KeysOnOwn(typer.Index);
+            ShowStates();
+            UiaFocusMoved();
+        }
         var widget = Typer()?.Island ?? (msg == WM.WM_CHAR ? FocusedWidget() : null);
         if (widget is null)
         {
@@ -5742,12 +5750,22 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             // §489: a page opened in a column (+1) or closed (−1): its lines come in by the one motion's swap.
             var paged = !editing && !string.Equals(pageOf, island.PageOf, StringComparison.Ordinal) ? (island.PageOf is null ? -1 : 1) : 0;
             var shownBefore = paged == 0 ? null : tiles.Select(tile => tile.Island.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (paged > 0)
+            {
+                // §NEW-K31: the stop a page is opened from, the keys' again on the way back.
+                pageKeys = keyPart;
+            }
             pageOf = island.PageOf;
             tiles = island.Tiles;
             TellArranged(Dressed);
             if (IndexOf(focusedWidget) is var refocused and >= 0)
             {
                 focused = refocused;
+            }
+            else if (paged > 0)
+            {
+                // §NEW-K31: a page opened: its lines are other lines, and the number the keys were on names none of them.
+                focused = NoTarget;
             }
             moving = IndexOf(carried);
             dragging = IndexOf(draggedOut);
@@ -5783,6 +5801,27 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             {
                 Settle(before);
             }
+            // §NEW-K31: a page opened by the keys has them on its first line, its first stop, as a folder they open has;
+            // back from it, they are on the stop it was opened from.
+            if (paged > 0 && focused == NoTarget && keyboard && Order() is { Count: > 0 } lines)
+            {
+                KeysOnto(lines[0], first: true);
+                ShowStates();
+                UiaFocusMoved();
+            }
+            else if (paged < 0 && keyboard && pageKeys is { } opened && focused >= 0 && focused < tiles.Count
+                && string.Equals(tiles[focused].Island.Key, opened.Line, StringComparison.OrdinalIgnoreCase)
+                && StopsOf(focused).FindIndex(stop => stop.Target == opened.Part.Target) is var from and >= 0)
+            {
+                KeysTo(focused, StopsOf(focused)[from]);
+                ShowStates();
+                UiaFocusMoved();
+            }
+            if (paged < 0)
+            {
+                pageKeys = null;
+            }
+            KeysFoundAgain();
             // desktops: a line that started a slide is drawn on the quick tick from now on.
             ArmQuick();
             return;
@@ -5792,6 +5831,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         // something laid the folder out again.
         tiles = island.Tiles;
         Draw();
+        KeysFoundAgain();
         ArmQuick();
     }
 
