@@ -113,7 +113,7 @@ internal sealed partial class GoogleReader
         folders.AddRange(labels
             .Where(label => Web.Str(label["type"]) == "user" && Web.Str(label["id"]) is { Length: > 0 })
             .Select(label => new MailFolder(Web.Str(label["id"])!, Nested(Web.Str(label["name"]) is { Length: > 0 } name ? name : Web.Str(label["id"])!)))
-            .OrderBy(folder => folder.Name, StringComparer.CurrentCultureIgnoreCase)
+            .OrderBy(folder => folder.Name, Karpo.Core.NameOrder.Here)
             .Take(MostFolders - folders.Count));
         return folders;
     }

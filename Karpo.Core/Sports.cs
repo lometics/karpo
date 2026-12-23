@@ -587,7 +587,7 @@ public static class SportsAnswers
                 }
             }
         }
-        found.Sort((one, other) => string.Compare(one.Name, other.Name, StringComparison.CurrentCultureIgnoreCase));
+        found.Sort((one, other) => NameOrder.Here.Compare(one.Name, other.Name));
         return found;
     }
 

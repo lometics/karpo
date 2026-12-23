@@ -78,7 +78,7 @@ public static partial class HolidayPlaces
 
     /// <summary>The countries by their names in <paramref name="language"/> (Karpo's where none is given), as a list offers them.</summary>
     public static IReadOnlyList<(string Code, string Name)> ByName(string? language = null) =>
-        [.. Countries.Select(code => (code, Name(code, language))).OrderBy(pair => pair.Item2, StringComparer.CurrentCultureIgnoreCase)];
+        [.. Countries.Select(code => (code, Name(code, language))).OrderBy(pair => pair.Item2, NameOrder.In(language))];
 
     private static readonly Dictionary<string, IReadOnlyList<HolidayRegion>> ByCountry = new(StringComparer.Ordinal)
     {

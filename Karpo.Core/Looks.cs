@@ -173,7 +173,7 @@ public static class InstalledFonts
             .DistinctBy(font => font.Family, StringComparer.OrdinalIgnoreCase)
             .Select(font => font with { Weights = [.. font.Weights.Where(weight => weight is >= 1 and <= 999).Distinct().Order()] })
             .Where(font => font.Weights.Count > 0)
-            .OrderBy(font => font.Family, StringComparer.CurrentCultureIgnoreCase)];
+            .OrderBy(font => font.Family, NameOrder.Here)];
 }
 
 /// <summary>
@@ -192,7 +192,7 @@ public static class TextStyles
         if (!families.Contains(own.Family, StringComparer.OrdinalIgnoreCase))
         {
             families.Add(own.Family);
-            families.Sort(StringComparer.CurrentCultureIgnoreCase);
+            families.Sort(NameOrder.Here);
         }
         return families;
     }

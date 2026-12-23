@@ -73,21 +73,34 @@ public static class CatalogueSearch
 
     /// <summary>
     /// <paramref name="text"/> as the search compares it: small letters, the accents off the Latin
-    /// letters that carry them, "ß", "æ" and "œ" spelt out, and combining marks dropped.
+    /// letters that carry them, "ß", "æ" and "œ" spelt out, and combining marks dropped. §NEW-L6: and what
+    /// the other scripts' own searches take as one letter: Turkish's dotted capital "İ" is "i", Greek's
+    /// final "ς" is "σ", Russian's "ё" is "е", and Arabic script loses its vowel marks and its stretch
+    /// (tatweel), with every alef a plain one.
     /// </summary>
     public static string Fold(string text)
     {
         var folded = new System.Text.StringBuilder(text.Length);
         foreach (var c in text)
         {
-            var small = char.ToLowerInvariant(c);
-            // Combining Diacritical Marks: an accent typed after its letter.
-            if (small is >= '̀' and <= 'ͯ')
+            // .NET's invariant casing leaves "İ" as it is, so "istanbul" never found "İstanbul".
+            var small = c == 'İ' ? 'i' : char.ToLowerInvariant(c);
+            // Combining Diacritical Marks: an accent typed after its letter. Arabic's vowel marks and tatweel.
+            if (small is (>= '̀' and <= 'ͯ') or (>= '\u064B' and <= '\u0652') or '\u0670' or '\u0640')
             {
                 continue;
             }
             switch (small)
             {
+                case 'ς':
+                    folded.Append('σ');
+                    continue;
+                case 'ё':
+                    folded.Append('е');
+                    continue;
+                case 'أ' or 'إ' or 'آ' or 'ٱ':
+                    folded.Append('ا');
+                    continue;
                 case 'ß':
                     folded.Append("ss");
                     continue;
@@ -124,7 +137,15 @@ public static class CatalogueSearch
         ('u', "ùúûüũūŭůűųưǔǖǘǚǜȕȗụủứừửữự"),
         ('w', "ŵẁẃẅ"),
         ('y', "ýÿŷȳỳỵỷỹ"),
-        ('z', "źżž"));
+        ('z', "źżž"),
+        // §NEW-L6: Greek's accent (tonos) and diaeresis, which a Greek search does not ask for.
+        ('α', "ά"),
+        ('ε', "έ"),
+        ('η', "ή"),
+        ('ι', "ίϊΐ"),
+        ('ο', "ό"),
+        ('υ', "ύϋΰ"),
+        ('ω', "ώ"));
 
     private static Dictionary<char, char> Table(params (char Plain, string Marked)[] letters)
     {

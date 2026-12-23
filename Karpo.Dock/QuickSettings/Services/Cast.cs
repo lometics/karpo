@@ -99,7 +99,7 @@ internal static class CastDisplays
         {
             rows.Add(new CastDisplay("connected:" + name, name, true));
         }
-        return [.. rows.OrderByDescending(row => row.Connected).ThenBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase)];
+        return [.. rows.OrderByDescending(row => row.Connected).ThenBy(row => row.Name, NameOrder.Here)];
     }
 }
 

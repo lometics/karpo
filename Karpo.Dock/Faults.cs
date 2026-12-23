@@ -106,7 +106,7 @@ internal sealed class Faults
             All = [.. held.Values
                 .OrderByDescending(fault => fault.SinceUtc)
                 .ThenBy(fault => fault.Kind)
-                .ThenBy(fault => fault.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(fault => fault.Name, NameOrder.Here)
                 .ThenBy(fault => fault.Key, StringComparer.Ordinal)
                 .DistinctBy(fault => (fault.Kind, fault.Of, fault.Message))];
             Version++;

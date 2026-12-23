@@ -373,7 +373,7 @@ public static class WinSearchRank
             .GroupBy(hit => hit.Category + "\n" + hit.Key, StringComparer.OrdinalIgnoreCase)
             .Select(same => same.MaxBy(hit => hit.Score)!)
             .OrderByDescending(hit => hit.Score)
-            .ThenBy(hit => hit.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(hit => hit.Name, NameOrder.Here)
             .ToList();
         var counts = kept.GroupBy(hit => hit.Category).ToDictionary(group => group.Key, group => group.Count());
         var best = kept.FirstOrDefault(hit => hit.Category != WinSearchCategory.Web) ?? kept.FirstOrDefault();
