@@ -22,8 +22,9 @@
 //
 // A button with windows shows their list while the keys are on it, as Windows' does for Win+T: the
 // arrow away from the bar goes into the cards, the arrows along it walk them, the one towards the bar
-// comes back; Enter is a card's click, Delete closes its window, the menu key opens its window's menu,
-// and Esc puts the list away first (Dock.AppList.cs).
+// comes back; Home and End are the first and the last card; Enter is a card's click, Delete closes its
+// window, the menu key or Shift+F10 opens its window's menu, and Esc puts the list away first
+// (Dock.AppList.cs).
 //
 // It ends when anything else takes the keys — an app brought forward, a click elsewhere — and not
 // when one of Karpo's own flyouts does (a jump list opened from it), which hands them back.
@@ -316,7 +317,10 @@ public sealed unsafe partial class Dock
     /// stuck, not a wish, as in edit mode (EditKeys.cs). The arrows, Tab, Home and End step on (§NEW-K4).
     /// </summary>
     internal static bool ActsOnce(uint vk, bool shift) =>
-        vk is VK.VK_RETURN or VK.VK_SPACE or VK.VK_DELETE or VK.VK_ESCAPE or VK.VK_APPS || (vk == VK.VK_F10 && shift);
+        vk is VK.VK_RETURN or VK.VK_SPACE or VK.VK_DELETE or VK.VK_ESCAPE || MenuKey(vk, shift);
+
+    /// <summary>keys: whether <paramref name="vk"/> asks for a menu: the menu key, or F10 with Shift held — one key, on a stop and on a window's card alike (§470, §NEW-K5).</summary>
+    internal static bool MenuKey(uint vk, bool shift) => vk == VK.VK_APPS || (vk == VK.VK_F10 && shift);
 
     /// <summary>
     /// keys: a key on the bar the keyboard is on (see the top of the file), held down already

@@ -101,3 +101,20 @@ by then.
 Tests: `BarKeysTests.AKeyHeldDownActsOnce`, `TheKeysThatMoveStepOnWhileHeld`, `TheBarsHeldKeysAreEditModes`,
 `ClosingAListsLastWindowIsKnown`. By hand: three Notepads, Win+T, Up, Delete held: one closes; let go and press
 again for the next.
+
+## §NEW-K5 In a window list, Shift+F10 opens the window's menu and Home and End are the first and the last card (2026-12-23)
+
+The keyboard audit, with the keys on a window's card (Win+T, the arrow into the list):
+
+- **Shift+F10** opened the app's jump list. The menu key beside it opened the window's own menu, as §362 item 7
+  says ("the menu key opens its window's menu"), and §470 has the two as one key ("Menu key, Shift+F10"). The
+  list's keys (`Dock.ListKey`) knew the menu key alone, so Shift+F10 fell through to the button under the list.
+  Both ask through one rule now (`Dock.MenuKey`), on a card as on a stop.
+- **Home and End** went to the bar's first and last button and the list closed. In the cards they are the cards'
+  now: the first and the last (`ListMove.First`, `Last`, from `Dock.ListStep`), as §470 has Home and End for the
+  thing the keys are in ("the first, the last stop of the region or the line"). On the button they are the
+  bar's, as before.
+
+Tests: `BarKeysTests.HomeAndEndAreTheFirstAndTheLastCard`, `ShiftF10IsTheMenuKey`; the arrows' cases stay in
+`AppButtonRulesTests.AnArrowMovesInTheListByTheBarsEdge`. By hand: three windows of one app, Win+T, Up, End: the
+last card is lit; Home: the first; Shift+F10: Restore, Move, Size, … Close of that window.

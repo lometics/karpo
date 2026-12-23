@@ -159,4 +159,38 @@ public sealed class BarKeysTests
         Assert.True(TheDock.LastListed([7, 7, 7], closing: 7));
         Assert.False(TheDock.LastListed([7, 8], closing: 7));
     }
+
+    // --- The keys in a window list (§NEW-K5) ----------------------------------------------------
+
+    /// <summary>
+    /// §NEW-K5: in a window list Home and End are the first and the last card, whichever edge the bar is at —
+    /// they went to the bar's first and last button, and the list closed.
+    /// </summary>
+    [Theory]
+    [InlineData(Edge.Bottom)]
+    [InlineData(Edge.Top)]
+    [InlineData(Edge.Left)]
+    [InlineData(Edge.Right)]
+    public void HomeAndEndAreTheFirstAndTheLastCard(Edge edge)
+    {
+        Assert.Equal(TheDock.ListMove.First, TheDock.ListStep(edge, VK.VK_HOME));
+        Assert.Equal(TheDock.ListMove.Last, TheDock.ListStep(edge, VK.VK_END));
+        // No other key became a move.
+        Assert.Equal(TheDock.ListMove.None, TheDock.ListStep(edge, VK.VK_TAB));
+        Assert.Equal(TheDock.ListMove.None, TheDock.ListStep(edge, VK.VK_PRIOR));
+    }
+
+    /// <summary>
+    /// §NEW-K5: Shift+F10 is the menu key, on a card as on a stop: on a card it opened the app's jump list,
+    /// where the menu key opens the window's menu. F10 alone is neither.
+    /// </summary>
+    [Fact]
+    public void ShiftF10IsTheMenuKey()
+    {
+        Assert.True(TheDock.MenuKey(VK.VK_APPS, shift: false));
+        Assert.True(TheDock.MenuKey(VK.VK_APPS, shift: true));
+        Assert.True(TheDock.MenuKey(VK.VK_F10, shift: true));
+        Assert.False(TheDock.MenuKey(VK.VK_F10, shift: false));
+        Assert.False(TheDock.MenuKey(VK.VK_RETURN, shift: true));
+    }
 }

@@ -202,9 +202,9 @@ public sealed unsafe partial class Dock
     /// <summary>
     /// keys: key <paramref name="vk"/> while the keyboard is on button <paramref name="hit"/> of
     /// <paramref name="window"/> and its list is up: the arrow away from the bar goes into the cards,
-    /// the arrows along the bar walk them, the one towards the bar comes back to the button; Enter
-    /// is a card's click, Delete closes its window, the menu key opens its window's menu. True when the
-    /// key was the list's.
+    /// the arrows along the bar walk them, the one towards the bar comes back to the button; Home and
+    /// End are the first and the last card; Enter is a card's click, Delete closes its window, the menu
+    /// key or Shift+F10 opens its window's menu (§NEW-K5). True when the key was the list's.
     /// </summary>
     private bool ListKey(DockWindow window, Hit hit, uint vk)
     {
@@ -239,6 +239,11 @@ public sealed unsafe partial class Dock
                 return true;
             case ListMove.Into:
                 return true;
+            // §NEW-K5: in the cards Home and End are the cards'; they went to the bar's first and last button.
+            case ListMove.First or ListMove.Last:
+                previewKeyCard = step == ListMove.First ? 0 : list.Cards - 1;
+                list.Select(previewKeyCard);
+                return true;
         }
         if (list.CardWindow(previewKeyCard) is not { } card)
         {
@@ -262,7 +267,8 @@ public sealed unsafe partial class Dock
                 Apps.Close(closing);
                 return true;
             }
-            case VK.VK_APPS:
+            // §NEW-K5: Shift+F10 as the menu key; it fell through to the button and opened the app's jump list.
+            case VK.VK_APPS or VK.VK_F10 when MenuKey(vk, KeyState.Down(VK.VK_SHIFT)):
                 CardMenu(window, card, window.Anchor(hit));
                 return true;
         }
@@ -275,7 +281,7 @@ public sealed unsafe partial class Dock
     /// </summary>
     internal static bool LastListed(IReadOnlyList<nint> cards, nint closing) => cards.All(window => window == closing);
 
-    /// <summary>keys: what an arrow does in a list over a bar at <paramref name="edge"/>.</summary>
+    /// <summary>keys: what an arrow, Home or End does in a list over a bar at <paramref name="edge"/>.</summary>
     public enum ListMove
     {
         None,
@@ -291,15 +297,23 @@ public sealed unsafe partial class Dock
 
         /// <summary>Along the bar, on: the card after.</summary>
         On,
+
+        /// <summary>Home: the first card (§NEW-K5).</summary>
+        First,
+
+        /// <summary>End: the last card (§NEW-K5).</summary>
+        Last,
     }
 
-    /// <summary>keys: the move arrow <paramref name="vk"/> makes in a list over a bar at <paramref name="edge"/>; None for any other key.</summary>
+    /// <summary>keys: the move arrow, Home or End <paramref name="vk"/> makes in a list over a bar at <paramref name="edge"/>; None for any other key.</summary>
     internal static ListMove ListStep(Edge edge, uint vk) => (edge, vk) switch
     {
         (Edge.Bottom, VK.VK_UP) or (Edge.Top, VK.VK_DOWN) or (Edge.Left, VK.VK_RIGHT) or (Edge.Right, VK.VK_LEFT) => ListMove.Into,
         (Edge.Bottom, VK.VK_DOWN) or (Edge.Top, VK.VK_UP) or (Edge.Left, VK.VK_LEFT) or (Edge.Right, VK.VK_RIGHT) => ListMove.Out,
         (Edge.Bottom or Edge.Top, VK.VK_LEFT) or (Edge.Left or Edge.Right, VK.VK_UP) => ListMove.Back,
         (Edge.Bottom or Edge.Top, VK.VK_RIGHT) or (Edge.Left or Edge.Right, VK.VK_DOWN) => ListMove.On,
+        (_, VK.VK_HOME) => ListMove.First,
+        (_, VK.VK_END) => ListMove.Last,
         _ => ListMove.None,
     };
 
