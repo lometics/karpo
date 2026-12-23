@@ -326,6 +326,28 @@ public sealed unsafe class QuickPageLineTests
         });
     }
 
+    /// <summary>
+    /// §NEW-I6: a greyed button takes its press and does nothing with it, as in the panel. Red first: the press went
+    /// through "Next", greyed until a key is typed, to the network's row under it, which shut its card.
+    /// </summary>
+    [UiFact]
+    public void APressOnAGreyedButtonIsNotTheRowsUnderIt() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        Assert.False(line.Find("Next")!.Enabled);
+        line.Click("Next");
+        Assert.NotNull(line.Find("Network security key"));
+        Assert.NotNull(line.Find("Next"));
+
+        // Typed in, the same press is its click.
+        line.Click("Network security key");
+        line.Type("carrots!");
+        line.Click("Next");
+        Assert.Null(line.Find("Network security key"));
+    });
+
     /// <summary>The hidden network joins as Windows' own list joins it: Connect, its name, then its key.</summary>
     [UiFact]
     public void TheHiddenNetworkJoinsByItsName() => OnStaThread(gfx =>

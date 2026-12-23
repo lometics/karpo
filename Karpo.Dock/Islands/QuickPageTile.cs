@@ -611,15 +611,19 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
 
     // --- The pointer -----------------------------------------------------------------------------
 
-    /// <summary>The control under <paramref name="point"/> that answers a pointer, or null.</summary>
+    /// <summary>
+    /// The control under <paramref name="point"/> that answers a pointer, or null. §NEW-I6: a greyed one on top takes
+    /// the pointer and answers nothing, as in the panel (QuickPanel.Topmost): the press went through it to the row
+    /// under it, and a click on an opened network's greyed "Next" shut its card.
+    /// </summary>
     private Widget? Under(Vector2 point)
     {
         for (var index = placed.Count - 1; index >= 0; index--)
         {
             var widget = placed[index];
-            if (Shown(widget) && widget.Enabled && widget.HitTestVisible && widget.Contains(Local(widget, point)))
+            if (Shown(widget) && widget.HitTestVisible && widget.Contains(Local(widget, point)))
             {
-                return widget;
+                return widget.Enabled ? widget : null;
             }
         }
         return null;
