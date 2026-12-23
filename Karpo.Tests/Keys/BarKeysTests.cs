@@ -1,8 +1,10 @@
 // The keyboard on a bar (Karpo.Dock\Dock.Keys.cs, Dock.AppList.cs), where it could be lost or stuck
-// (docs\pending\keyboard-bar.md, §NEW-K1 on): where it stands once its bar was built again. All of it
-// rules the dock asks: nothing is hooked or pressed here, and no bar is made.
+// (docs\pending\keyboard-bar.md, §NEW-K1 on): where it stands once its bar was built again, where the
+// keys go back to, when they are gone, and what a key held down does. All of it rules the dock asks:
+// nothing is hooked or pressed here, and no bar is made.
 
 using Karpo.Dock;
+using TerraFX.Interop.Windows;
 using TheDock = Karpo.Dock.Dock;
 
 namespace Karpo.Tests.Keys;
@@ -99,5 +101,62 @@ public sealed class BarKeysTests
         Assert.True(TheDock.KeysGone(front: 0x1234, ours: false));
         Assert.False(TheDock.KeysGone(front: 0x1234, ours: true));
         Assert.False(TheDock.KeysGone(front: 0, ours: false));
+    }
+
+    // --- A key held down (§NEW-K4) --------------------------------------------------------------
+
+    /// <summary>
+    /// §NEW-K4: a key held down acts once on the bar where its act closes, opens or leaves — Delete held on a
+    /// card closed window after window, Esc held left the list and the bar in one go —, as in edit mode.
+    /// </summary>
+    [Theory]
+    [InlineData(VK.VK_DELETE, false)]
+    [InlineData(VK.VK_RETURN, false)]
+    [InlineData(VK.VK_SPACE, false)]
+    [InlineData(VK.VK_ESCAPE, false)]
+    [InlineData(VK.VK_APPS, false)]
+    [InlineData(VK.VK_F10, true)]
+    public void AKeyHeldDownActsOnce(uint vk, bool shift) => Assert.True(TheDock.ActsOnce(vk, shift));
+
+    /// <summary>§NEW-K4: the arrows, Tab, Home and End step on while held, as Windows' own do; F10 alone is no key of the bar's.</summary>
+    [Theory]
+    [InlineData(VK.VK_LEFT, false)]
+    [InlineData(VK.VK_RIGHT, true)]
+    [InlineData(VK.VK_UP, false)]
+    [InlineData(VK.VK_DOWN, false)]
+    [InlineData(VK.VK_TAB, false)]
+    [InlineData(VK.VK_TAB, true)]
+    [InlineData(VK.VK_HOME, false)]
+    [InlineData(VK.VK_END, false)]
+    [InlineData(VK.VK_F10, false)]
+    public void TheKeysThatMoveStepOnWhileHeld(uint vk, bool shift) => Assert.False(TheDock.ActsOnce(vk, shift));
+
+    /// <summary>
+    /// The bar's rule and edit mode's agree on the keys both hear: what acts once here makes nothing of a repeat
+    /// there. But for Esc, which acts once here and steps a level out with every repeat there (EditKeys.Of).
+    /// </summary>
+    [Theory]
+    [InlineData(VK.VK_DELETE, false)]
+    [InlineData(VK.VK_RETURN, false)]
+    [InlineData(VK.VK_SPACE, false)]
+    [InlineData(VK.VK_APPS, false)]
+    [InlineData(VK.VK_F10, true)]
+    [InlineData(VK.VK_LEFT, false)]
+    [InlineData(VK.VK_TAB, false)]
+    [InlineData(VK.VK_HOME, false)]
+    [InlineData(VK.VK_END, false)]
+    public void TheBarsHeldKeysAreEditModes(uint vk, bool shift) =>
+        Assert.Equal(TheDock.ActsOnce(vk, shift), EditKeys.Of((int)vk, control: false, shift, repeat: true).Act == EditKeyAct.None);
+
+    /// <summary>
+    /// §NEW-K4: Delete on a list's last window puts the keys back on the button first — a tab's card counts as
+    /// the window it is in —, so they are never in the cards of the app whose button takes its place.
+    /// </summary>
+    [Fact]
+    public void ClosingAListsLastWindowIsKnown()
+    {
+        Assert.True(TheDock.LastListed([7], closing: 7));
+        Assert.True(TheDock.LastListed([7, 7, 7], closing: 7));
+        Assert.False(TheDock.LastListed([7, 8], closing: 7));
     }
 }

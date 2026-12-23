@@ -71,3 +71,33 @@ before, and nothing in front (between two windows) is waited out.
 Tests: `BarKeysTests.TheKeyboardLeavesTheBarForAnotherAppAndNotForKarposOwnWindows`. By hand, a bar that hides
 by itself: Win+T, the menu key, click another window: the jump list and the ring go and the bar hides; Win+T,
 Enter on an app: the ring goes as the app comes forward; Win+T, the menu key, Esc: the ring is still on the button.
+
+## §NEW-K4 A key held down acts once on the bar, but for the keys that move (2026-12-23)
+
+The keyboard audit: Win+T, the arrow onto a window's card, Delete held a moment too long. Window after window
+closed, and when the last one of an app nothing pins went, its button with it, the keys were found on the first
+card of the app that took its place — and the next repeat closed that app's window too. Esc held put the list
+away and left the bar in one go; Space held on a switch flipped it back and forth; Enter held on a button of
+several windows put its list up and away again.
+
+The bar's keys never read whether a key was a repeat (bit 30 of WM_KEYDOWN's lParam), which edit mode's have
+read since its keymap was written (`EditKeys.cs`: "a press that removes, copies, pastes, opens or selects again
+with every repeat is a key stuck, not a wish").
+
+- **The rule** (`Dock.ActsOnce`): Enter, Space, Delete, Esc, the menu key and Shift+F10 act once a press; their
+  repeats are taken and do nothing. The arrows, Tab, Home and End step on while held, as Windows' own do.
+  Edit mode's rule for the same keys, but for Esc: there it steps a level out with every repeat, here one press
+  is one level — the list away, or the bar left — because the level after the bar is another app's window.
+  The same holds for a key still down as the keys come back to the bar: Enter held on a jump list's row, or Esc
+  on a flyout the bar opened, no longer acts on the button behind it.
+- **Delete on a list's last window** puts the keys back on the button before it asks the window to close
+  (`Dock.LastListed`; a tab's card counts as the window it is in). Where the button goes with its window, the
+  button that takes its place has the keys and shows its list, as any button the keys come onto does, and they
+  are not in its cards.
+
+Not the bar's to stop: a key held as a folder or a menu opens repeats into that folder or menu, which has the keys
+by then.
+
+Tests: `BarKeysTests.AKeyHeldDownActsOnce`, `TheKeysThatMoveStepOnWhileHeld`, `TheBarsHeldKeysAreEditModes`,
+`ClosingAListsLastWindowIsKnown`. By hand: three Notepads, Win+T, Up, Delete held: one closes; let go and press
+again for the next.

@@ -250,14 +250,30 @@ public sealed unsafe partial class Dock
                 CardClicked(window, card);
                 return true;
             case VK.VK_DELETE:
-                Apps.Close(TabsWindow(card));
+            {
+                var closing = TabsWindow(card);
+                // §NEW-K4: the list's last window: the keys go back to the button first. A button nothing
+                // pins goes with it, and they were found in the cards of the app that took its place.
+                if (LastListed([.. Enumerable.Range(0, list.Cards).Select(each => list.CardWindow(each) is { } shown ? (nint)TabsWindow(shown) : 0)], (nint)closing))
+                {
+                    previewKeyCard = -1;
+                    list.Select(-1);
+                }
+                Apps.Close(closing);
                 return true;
+            }
             case VK.VK_APPS:
                 CardMenu(window, card, window.Anchor(hit));
                 return true;
         }
         return false;
     }
+
+    /// <summary>
+    /// keys: whether closing <paramref name="closing"/> leaves a list of <paramref name="cards"/> (each card's
+    /// window, a tab's the window it is in) with nothing to show: it is the window of every card (§NEW-K4).
+    /// </summary>
+    internal static bool LastListed(IReadOnlyList<nint> cards, nint closing) => cards.All(window => window == closing);
 
     /// <summary>keys: what an arrow does in a list over a bar at <paramref name="edge"/>.</summary>
     public enum ListMove

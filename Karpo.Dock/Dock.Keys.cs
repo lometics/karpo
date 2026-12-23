@@ -18,6 +18,8 @@
 //   Alt+Shift+arrows        the pinned button moved a place along the bar (Dock.AppList.cs)
 //   Win+Alt+Enter           the taskbar's settings: edit mode, the settings panel's Taskbar page (§520)
 //
+// A key held down acts once, but for the arrows, Tab, Home and End, which step on (ActsOnce, §NEW-K4).
+//
 // A button with windows shows their list while the keys are on it, as Windows' does for Win+T: the
 // arrow away from the bar goes into the cards, the arrows along it walk them, the one towards the bar
 // comes back; Enter is a card's click, Delete closes its window, the menu key opens its window's menu,
@@ -308,8 +310,19 @@ public sealed unsafe partial class Dock
     /// </summary>
     internal static bool KeysGone(nint front, bool ours) => front != 0 && !ours;
 
-    /// <summary>keys: a key on the bar the keyboard is on (see the top of the file). True when it was the keyboard's.</summary>
-    private bool KeysKey(DockWindow window, uint vk)
+    /// <summary>
+    /// keys: whether key <paramref name="vk"/> held down acts once on a bar: Enter, Space, Delete, Esc, the
+    /// menu key and Shift+F10 — a press that closes, opens or leaves again with every repeat is a key
+    /// stuck, not a wish, as in edit mode (EditKeys.cs). The arrows, Tab, Home and End step on (§NEW-K4).
+    /// </summary>
+    internal static bool ActsOnce(uint vk, bool shift) =>
+        vk is VK.VK_RETURN or VK.VK_SPACE or VK.VK_DELETE or VK.VK_ESCAPE or VK.VK_APPS || (vk == VK.VK_F10 && shift);
+
+    /// <summary>
+    /// keys: a key on the bar the keyboard is on (see the top of the file), held down already
+    /// (<paramref name="repeat"/>) or new. True when it was the keyboard's.
+    /// </summary>
+    private bool KeysKey(DockWindow window, uint vk, bool repeat)
     {
         if (keyed is not { } on || on.Window != window || window.KeyHit is not { } hit)
         {
@@ -320,6 +333,11 @@ public sealed unsafe partial class Dock
         var at = stops.IndexOf(hit);
         var shift = KeyState.Down(VK.VK_SHIFT);
         var alt = KeyState.Down(VK.VK_MENU);
+        // §NEW-K4: taken, and nothing done: Delete held on a card closed window after window.
+        if (repeat && ActsOnce(vk, shift))
+        {
+            return true;
+        }
         // app clicks: Alt+Shift+arrow moves the button the keys are on, Win+Alt+Enter opens the
         // taskbar's settings, as on Windows 11's taskbar; the arrows, Enter and Delete go into an
         // open list (Dock.AppList.cs).

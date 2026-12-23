@@ -1571,8 +1571,8 @@ public sealed unsafe partial class Dock : IDisposable
                     {
                         return (LRESULT)0;
                     }
-                    // keys: and of a bar the keyboard is on (Win+T, Win+B; Dock.Keys.cs).
-                    if (!Arranging(window) && KeysKey(window, (uint)(nuint)wParam))
+                    // keys: and of a bar the keyboard is on (Win+T, Win+B; Dock.Keys.cs), a repeat told apart too (§NEW-K4).
+                    if (!Arranging(window) && KeysKey(window, (uint)(nuint)wParam, ((nint)lParam & (1 << 30)) != 0))
                     {
                         return (LRESULT)0;
                     }
