@@ -753,9 +753,22 @@ public sealed unsafe partial class Flyout
         {
             return null;
         }
+        // §NEW-K13: Page Up and Page Down are no key of a line of text: over rows it filters or finds they are the rows', a
+        // window's worth on, as Up and Down go on to them.
+        if (key is VK.VK_PRIOR or VK.VK_NEXT && (state.Control.Filters || state.Search is not null))
+        {
+            Leave(fieldKeys, state, down: key == VK.VK_NEXT, paged: true);
+            return default(FlyoutEvent);
+        }
         var window = Hwnd;
         // §NEW-K18: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
         var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU), () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
+        // §NEW-K19: Tab past the last row and Shift+Tab past the first go round, as from a row (Press); Up and Down stop there.
+        if (key == VK.VK_TAB && did is FieldKey.Up or FieldKey.Down)
+        {
+            Leave(fieldKeys, state, down: did == FieldKey.Down, round: true);
+            return default(FlyoutEvent);
+        }
         FieldDid(state, did);
         return default(FlyoutEvent);
     }
@@ -910,15 +923,23 @@ public sealed unsafe partial class Flyout
         Kept(id, state, null);
     }
 
-    /// <summary>Up or Down out of a field: to the row over or under it — a search's first result — which takes the keys.</summary>
-    private void Leave(uint id, FieldState state, bool down)
+    /// <summary>
+    /// Up or Down out of a field: to the row over or under it — a search's first result — which takes the keys.
+    /// §NEW-K13: <paramref name="paged"/>, a window's worth of rows on (Page Up, Page Down). §NEW-K19: <paramref name="round"/>,
+    /// from the last row on to the first and back (Tab, Shift+Tab).
+    /// </summary>
+    private void Leave(uint id, FieldState state, bool down, bool paged = false, bool round = false)
     {
         var at = rows.FindIndex(row => row.Item.Id == id);
         if (at < 0)
         {
             return;
         }
-        var to = Nearest(at, down);
+        var to = paged ? Paged(at, down) : Nearest(at, down);
+        if (to == at && round)
+        {
+            to = Step(at, down ? +1 : -1, wrap: true);
+        }
         if (to == at)
         {
             return;
