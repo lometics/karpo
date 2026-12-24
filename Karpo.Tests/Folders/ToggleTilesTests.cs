@@ -1,8 +1,9 @@
 // §68: the toggles row is icons only ("Icon-only row … No details/arrow: pure on/off"), so what tells a toggle that is on
 // from one that is off is its fill alone — Windows' own tile: the accent behind the glyph while it is on, a control's fill
-// and hairline while it is off — and what names it is its tooltip, which is what a screen reader calls it too (§471).
+// and hairline while it is off — and what names it is its tooltip (§471). To a screen reader each is a switch called by
+// its name, on or off, its tooltip its help (§785).
 // Held here for every palette, dark and light, Windows' own look and high contrast: the two fills told apart at 3:1 (WCAG
-// 1.4.11, what is not text), the glyph on each at 3:1; every toggle's tooltip and name its name and where it stands.
+// 1.4.11, what is not text), the glyph on each at 3:1; every toggle's tooltip its name and where it stands.
 // The pictures need Direct2D (KARPO_UI_TESTS=1): toggle-looks-<dark|light>-<100|150>.png to KARPO_PNG_DIR, and
 // toggle-contrast.txt, what each look reads at.
 
@@ -72,7 +73,8 @@ public sealed unsafe class ToggleTilesTests
 
     /// <summary>
     /// §68, §471: icons only, so every toggle's tooltip is its name and where it stands ("Wi-Fi: on", "Airplane mode: off",
-    /// one this PC has not as much), and that is what a screen reader calls its button.
+    /// one this PC has not as much). §785: a screen reader is told a switch by its name, on or off, one this PC has not
+    /// greyed, and that tooltip as its help.
     /// </summary>
     [UiFact]
     public void EveryToggleSaysItsNameAndWhereItStands()
@@ -102,11 +104,15 @@ public sealed unsafe class ToggleTilesTests
                 var buttons = row.LinePieces(box, style);
                 Assert.Equal(said, buttons.Select(button => row.CardTip(ListFormCases.Centre(button.Box), box, style, WidgetSurface.List)?.Text));
 
-                // The screen reader: each button's name.
+                // The screen reader (§785): each button is a switch by its name, on or off, its tooltip its help.
                 flyout.Show(gfx, look, 1f, new POINT { x = 1700, y = 1500 }, new RECT { right = 2400, bottom = 1500 }, Edge.Bottom, folder, FlyoutAlign.End);
                 var line = flyout.UiaTreeNow().Root.Children[0];
-                Assert.Equal(said, line.Children.Select(stop => stop.Name));
+                Assert.Equal(all.Select(toggle => Toggles.Find(toggle)!.Name), line.Children.Select(stop => stop.Name));
+                Assert.Equal(said, line.Children.Select(stop => stop.Help));
                 Assert.All(line.Children, stop => Assert.Equal(UiaRole.Button, stop.Role));
+                Assert.All(line.Children, stop => Assert.Equal(UiaPattern.Toggle, stop.Pattern));
+                Assert.Equal(all.Select(toggle => (bool?)Lit.Contains(toggle)), line.Children.Select(stop => stop.On));
+                Assert.Equal(all.Select(toggle => toggle != Toggle.EnergySaver), line.Children.Select(stop => stop.Enabled));
             }
             finally
             {
