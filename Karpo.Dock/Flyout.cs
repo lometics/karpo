@@ -865,7 +865,15 @@ public sealed unsafe partial class Flyout : IDisposable
             return Heard(msg, wParam, lParam);
         }
         using var typeface = gfx.Wearing(look.MenuTypeface);
-        return Heard(msg, wParam, lParam);
+        // §NEW-I2: a press off the field with the keys is let go: its click first, then the field lets them go
+        // (Flyout.Fields.cs). Read before the click: letting the mouse go says the capture changed, which forgets it.
+        var leaving = msg == WM.WM_LBUTTONUP ? fieldLeaving : 0;
+        var heard = Heard(msg, wParam, lParam);
+        if (leaving != 0)
+        {
+            FieldLeftAfter(leaving);
+        }
+        return heard;
     }
 
     /// <summary><see cref="Message"/>, in its look's font.</summary>
@@ -1046,11 +1054,6 @@ public sealed unsafe partial class Flyout : IDisposable
             }
             case WM.WM_LBUTTONUP:
             {
-                // §NEW-I2: a press that went down off the field with the keys: it lets them go now (Flyout.Fields.cs).
-                if (fieldLeaving)
-                {
-                    FieldLeft();
-                }
                 // menus, §523: a colour's spectrum or slider let go: the colour kept (Flyout.Mixer.cs).
                 if (MixRelease() is { } kept)
                 {
@@ -1138,7 +1141,7 @@ public sealed unsafe partial class Flyout : IDisposable
                     ReorderCancel();
                     LetGo();
                     SetPressed(-1);
-                    fieldLeaving = false;
+                    fieldLeaving = 0;
                     if (dragging && dragRow >= 0 && dragRow < rows.Count)
                     {
                         var was = rows[dragRow].Item.Id;

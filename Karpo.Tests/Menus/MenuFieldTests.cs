@@ -187,40 +187,46 @@ public sealed unsafe class MenuFieldTests
         return menu.Message(WM.WM_LBUTTONUP, 0, where);
     }
 
-    /// <summary>A point of the menu's panel under the field of row <paramref name="id"/> that is on no row: the level's own room.</summary>
-    private static POINT RoomUnder(Flyout menu, uint id)
+    /// <summary>A line of text's level with a heading under its field, which is no row's: the menu's own room.</summary>
+    private static FlyoutItem[] Headed(string text) =>
+    [
+        new(1, "Remove", Keys: MenuChord.Delete),
+        new(2, "Label", Value: new FlyoutValue(text), Children:
+        [
+            new(20, "Label", Control: new FlyoutField(text, "Tokyo, Home, …", 40)),
+            new(0, "More", Header: true),
+            new(21, "Shown", Checked: true, Stays: true),
+        ]),
+        new(3, "Settings"),
+    ];
+
+    /// <summary>A point on no row between rows <paramref name="above"/> and <paramref name="below"/> (window px): the heading there, the menu's own room.</summary>
+    private static POINT RoomBetween(Flyout menu, uint above, uint below)
     {
-        var box = menu.FieldBoxCentre(id)!.Value;
-        var panel = menu.PanelOnScreen;
-        var end = new POINT { x = panel.right, y = panel.bottom };
-        _ = ScreenToClient(menu.Hwnd, &end);
-        for (var y = box.y + 8; y < end.y - 2; y += 4)
-        {
-            if (menu.IdAt(new POINT { x = box.x, y = y }) is null)
-            {
-                return new POINT { x = box.x, y = y };
-            }
-        }
-        Assert.Fail("the level has no room of its own under its field");
-        return default;
+        var from = menu.RowMiddle(above)!.Value;
+        var to = menu.RowMiddle(below)!.Value;
+        var free = Enumerable.Range(from.y, Math.Max(0, to.y - from.y)).Where(y => menu.IdAt(new POINT { x = from.x, y = y }) is null).ToList();
+        Assert.True(free.Count > 0, "the level has no room of its own between the two rows");
+        return new POINT { x = from.x, y = free[free.Count / 2] };
     }
 
     /// <summary>
     /// §NEW-I2 (§22, backlog 35: "After clicking into a text field, clicking empty space doesn't take the focus or
-    /// selection away"): a press on the menu's own room takes the keys out of the field — no caret, no selection, the
-    /// level and the menu staying — and what is typed then goes nowhere until the box is clicked again; words typed
-    /// are kept, as on every other way out of a line. Red first: the field kept the keys and its selection.
+    /// selection away"): a press on the menu's own room (a heading) takes the keys out of the field — no caret, no
+    /// selection, the level and the menu staying — and what is typed then goes nowhere until the box is clicked
+    /// again; words typed are kept, as on every other way out of a line. Red first: the field kept the keys and its
+    /// selection.
     /// </summary>
     [UiFact]
     public void APressOnTheMenusRoomTakesTheKeysOutOfTheField()
     {
         WindowShots.OnHiddenDesktop("menu-field-away", (gfx, instance) =>
         {
-            using var menu = Show(gfx, instance, Labelled("Home"));
+            using var menu = Show(gfx, instance, Headed("Home"));
             _ = menu.Click(2);
             var field = menu.FieldOf(20)!;
             Assert.Equal((20u, true, true), (menu.FieldKeys, field.Focused, field.Editing.HasSelection));
-            var room = RoomUnder(menu, 20);
+            var room = RoomBetween(menu, 20, 21);
 
             Assert.Equal(default, ClickAt(menu, room));
             Assert.Equal((1, 0u, true), (menu.InlineDepth, menu.FieldKeys, menu.IsOpen));
@@ -244,8 +250,8 @@ public sealed unsafe class MenuFieldTests
     }
 
     /// <summary>
-    /// §NEW-I2: a click on another row takes the keys out of the field too, as the button comes up, and is still
-    /// that row's click (let go at the press, what the line kept showed the menu again and the click was lost).
+    /// §NEW-I2: a click on another row takes the keys out of the field too, once it has been that row's click (let
+    /// go at the press, what the line kept showed the menu again and the click was lost).
     /// </summary>
     [UiFact]
     public void AClickOnAnotherRowTakesTheKeysAndIsStillItsClick()
@@ -289,10 +295,10 @@ public sealed unsafe class MenuFieldTests
     {
         WindowShots.OnHiddenDesktop("menu-field-clear", (gfx, instance) =>
         {
-            using var menu = Show(gfx, instance, Labelled("Home"));
+            using var menu = Show(gfx, instance, Headed("Home"));
             _ = menu.Click(2);
             var field = menu.FieldOf(20)!;
-            _ = ClickAt(menu, RoomUnder(menu, 20));
+            _ = ClickAt(menu, RoomBetween(menu, 20, 21));
             Assert.False(field.Clears);
             var end = menu.FieldClearPoint(20)!.Value;
 

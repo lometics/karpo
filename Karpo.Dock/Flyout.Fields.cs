@@ -136,8 +136,9 @@ public sealed unsafe partial class Flyout
     private long fieldClickAt;
     private POINT fieldClickPoint;
 
-    // §NEW-I2: a press went down off the field with the keys, on a row: the field lets them go as it comes up.
-    private bool fieldLeaving;
+    // §NEW-I2: the field with the keys that a press went down off (its row's id; 0: none): it lets them go once the
+    // button is up and its click done.
+    private uint fieldLeaving;
 
     /// <summary>menus: the field with the keys, by its row's id; 0 for none. For tests.</summary>
     internal uint FieldKeys => fieldKeys;
@@ -610,7 +611,7 @@ public sealed unsafe partial class Flyout
         fieldResults.Clear();
         fieldKeys = 0;
         fieldSelecting = false;
-        fieldLeaving = false;
+        fieldLeaving = 0;
         if (Hwnd != HWND.NULL)
         {
             _ = KillTimer(Hwnd, FieldBlinkTimer);
@@ -1127,6 +1128,7 @@ public sealed unsafe partial class Flyout
             return false;
         }
         var id = rows[at].Item.Id;
+        fieldLeaving = 0;
         SetHot(at);
         // §NEW-I2: its clear button is one only where it showed: a box without the keys shows none, and a press at
         // its end, to put the caret there, emptied it.
@@ -1174,40 +1176,59 @@ public sealed unsafe partial class Flyout
 
     /// <summary>
     /// §NEW-I2 (§22, "A click on nothing in particular ends the editing"; backlog 35): a press at row
-    /// <paramref name="index"/> (-1 for the menu's own room) that is not a field's, while a field has the keys. The
-    /// field lets them go — no caret, no selection, a line's words kept as on any other way out of it, a search's
-    /// rows staying (BlurField) —: at once on the menu's room; on a row as the button comes up
-    /// (<see cref="FieldLeft"/>), because what a line keeps shows the menu again, and a row shown again mid-press
-    /// loses its click. A colour mixed by hand takes the place of a hex typed and not kept (§523).
+    /// <paramref name="index"/> (-1 for the menu's own room: a heading, a rule) that is not a field's, while a field
+    /// has the keys. The field lets them go (<see cref="FieldLeft"/>): at once where nothing moves for it; else once
+    /// the button is up and the press has been its row's click (<see cref="FieldLeftAfter"/>) — a click that shuts the
+    /// level or the menu leaves the field as it always did, and rows that go with the field's suggestions, or a menu
+    /// shown again for what a line kept, never move under a press. A colour mixed by hand takes the place of a hex
+    /// typed and not kept (§523).
     /// </summary>
     private void FieldPressedAway(int index)
     {
-        fieldLeaving = false;
+        fieldLeaving = 0;
         if (fieldKeys == 0 || !fieldStates.TryGetValue(fieldKeys, out var state))
         {
             return;
         }
-        if (index < 0 || rows[index].Item is { Enabled: true, Control: FlyoutMix })
+        var mixed = index >= 0 && rows[index].Item is { Enabled: true, Control: FlyoutMix };
+        if (mixed && state.Control.Hex)
         {
-            if (index >= 0 && state.Control.Hex)
-            {
-                state.Field.Revert();
-            }
+            state.Field.Revert();
+        }
+        if (mixed || (index < 0 && !(Line(state.Control) && state.Search is { Open: true })))
+        {
             FieldLeft();
             return;
         }
-        fieldLeaving = true;
+        fieldLeaving = fieldKeys;
     }
 
-    /// <summary>§NEW-I2: the field with the keys lets them go for a press elsewhere in the menu (<see cref="FieldPressedAway"/>).</summary>
+    /// <summary>
+    /// §NEW-I2: the button is up and its click done: field <paramref name="id"/>, which a press went down off, lets
+    /// the keys go where it still has them (not one a level the click opened gave them to).
+    /// </summary>
+    private void FieldLeftAfter(uint id)
+    {
+        fieldLeaving = 0;
+        if (IsOpen && fieldKeys == id)
+        {
+            FieldLeft();
+        }
+    }
+
+    /// <summary>
+    /// §NEW-I2: the field with the keys lets them go for a press elsewhere in the menu: no caret, no selection. A
+    /// line's words are kept and its suggestions go, as on any other way out of it (§332); a search keeps its words
+    /// and its rows, a filter goes on filtering — a key typed over their rows goes back into them (FieldChar).
+    /// </summary>
     private void FieldLeft()
     {
-        fieldLeaving = false;
-        if (fieldKeys == 0)
+        fieldLeaving = 0;
+        if (fieldKeys == 0 || !fieldStates.TryGetValue(fieldKeys, out var state))
         {
             return;
         }
-        BlurField(closeSearch: false);
+        BlurField(closeSearch: Line(state.Control));
         if (GetForegroundWindow() == Hwnd)
         {
             Uia.FocusMoved(Hwnd);
