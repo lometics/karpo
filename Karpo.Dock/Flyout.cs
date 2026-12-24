@@ -308,7 +308,8 @@ internal readonly record struct MenuRowLook(uint Id, Flyout.Area Plate, Flyout.A
 /// <param name="At">For the drags: where the pointer is, in screen px.</param>
 /// <param name="To">menus: for <see cref="FlyoutEventKind.Reorder"/>, the row's new place among its own.</param>
 /// <param name="Color">menus, §523: for <see cref="FlyoutEventKind.Mix"/> and its kin, the colour.</param>
-public readonly record struct FlyoutEvent(FlyoutEventKind Kind, uint Id = 0, POINT At = default, int To = 0, Karpo.Core.Argb Color = default);
+/// <param name="ByKeys">§NEW-K11: for <see cref="FlyoutEventKind.Context"/>, the Menu key or Shift+F10 asked, no right click: what it opens stands by the item, not at the pointer.</param>
+public readonly record struct FlyoutEvent(FlyoutEventKind Kind, uint Id = 0, POINT At = default, int To = 0, Karpo.Core.Argb Color = default, bool ByKeys = false);
 
 public sealed unsafe partial class Flyout : IDisposable
 {
@@ -746,11 +747,14 @@ public sealed unsafe partial class Flyout : IDisposable
         {
             placement = placement with { GapDip = StripGapDip };
         }
-        // menus: a new showing starts on the menu's own rows (§268), nothing lit (§356), nothing picked (§392).
+        // menus: a new showing starts on the menu's own rows (§268), nothing lit (§356), nothing picked (§392), no letters typed (§521).
         levels.Clear();
         fitWidth = 0;
         pickedOne = false;
         choseOne = false;
+        jumping = ("", 0);
+        // §NEW-K10: a Space still down from opening the menu is no text for a field of it.
+        spaceActed = KeyState.Down(VK.VK_SPACE);
         pointerScreen = null;
         fresh = true;
         try
@@ -809,14 +813,29 @@ public sealed unsafe partial class Flyout : IDisposable
         layout == FlyoutLayout.List && items.Any(item => item.Control is FlyoutField { Filters: true })
         && items.All(item => item.Separator || item.Header || item.Control is FlyoutField { Filters: true } || (item.Control is null && !IsTile(item)));
 
+    /// <summary>§521: whether this showing is a control's list, which a letter typed jumps in (<see cref="Jump"/>).</summary>
+    private bool JumpsByLetters => host.Placement.Control is not null && shownWith is { } combo && ComboList(combo.Layout, combo.Items);
+
+    /// <summary>§521: whether letters are being typed into the list now: the last came within the moment they run together in.</summary>
+    private bool Jumping => jumping.Typed is { Length: > 0 } && Environment.TickCount64 - jumping.At < JumpMs;
+
+    /// <summary>§521: how long after a letter the next still runs on with it, in ms.</summary>
+    private const int JumpMs = 1000;
+
+    /// <summary>
+    /// §NEW-K10: the Space that is down was the menu's — it opened, flipped or picked what the keys were on, no field having
+    /// them —, so the character Windows makes of it is dropped (<see cref="Heard"/>).
+    /// </summary>
+    private bool spaceActed;
+
     private FlyoutEvent Jump(char c)
     {
-        if (char.IsControl(c) || char.IsWhiteSpace(c) && jumping.Typed.Length == 0)
+        if (char.IsControl(c) || char.IsWhiteSpace(c) && !Jumping)
         {
             return default;
         }
         var now = Environment.TickCount64;
-        var typed = now - jumping.At < 1000 && jumping.Typed.Length > 0 && !(jumping.Typed.Length == 1 && jumping.Typed[0] == c) ? jumping.Typed + c : c.ToString();
+        var typed = now - jumping.At < JumpMs && jumping.Typed.Length > 0 && !(jumping.Typed.Length == 1 && jumping.Typed[0] == c) ? jumping.Typed + c : c.ToString();
         jumping = (typed, now);
         var from = typed.Length > 1 ? Math.Max(0, hot) : hot + 1;
         for (var step = 0; step < rows.Count; step++)
@@ -903,15 +922,48 @@ public sealed unsafe partial class Flyout : IDisposable
         {
             return fielded;
         }
+        // Bit 30 of a key's lParam: it was down already, the repeat of a key held down.
+        var held = msg is WM.WM_KEYDOWN or WM.WM_SYSKEYDOWN && ((nint)lParam & (1 << 30)) != 0;
+        // §NEW-K11: the Menu key and Shift+F10 (a system key) are a right click on the row the keys are on (§470).
+        if (msg is WM.WM_KEYDOWN or WM.WM_SYSKEYDOWN && !held && ContextKey((int)(nuint)wParam) is { } asked)
+        {
+            return asked;
+        }
         // The keys first: Escape closes an open submenu before the menu.
         if (msg == WM.WM_KEYDOWN)
         {
-            return IsOpen && parent is null ? Key((int)(nuint)wParam) : default;
+            if (!IsOpen || parent is not null)
+            {
+                return default;
+            }
+            var key = (int)(nuint)wParam;
+            // §NEW-K10: a Space among the letters typed into a control's list is one of them (Jump), not the pick of the lit row.
+            if (key == VK.VK_SPACE && JumpsByLetters && Jumping)
+            {
+                spaceActed = false;
+                return default;
+            }
+            // §NEW-K10: Space pressed where no field has the keys is the menu's key, for as long as it is held.
+            if (!held)
+            {
+                spaceActed = key == VK.VK_SPACE && fieldKeys == 0;
+            }
+            return Key(key, held);
+        }
+        if (msg == WM.WM_KEYUP && (int)(nuint)wParam == VK.VK_SPACE)
+        {
+            spaceActed = false;
         }
         // menus: what is typed goes into a field (Flyout.Fields.cs), or a control's list jumps to the row it starts.
         if (msg == WM.WM_CHAR)
         {
-            return IsOpen && parent is null ? FieldChar((char)(nuint)wParam) ?? (host.Placement.Control is not null && shownWith is { } combo && ComboList(combo.Layout, combo.Items) ? Jump((char)(nuint)wParam) : default) : default;
+            // §NEW-K10: the character that follows a Space the menu acted on (TranslateMessage) is no text: the field the Space
+            // gave the keys, or the filter over the row it flipped or picked, is not typed in.
+            if (!IsOpen || parent is not null || ((char)(nuint)wParam == ' ' && spaceActed))
+            {
+                return default;
+            }
+            return FieldChar((char)(nuint)wParam) ?? (JumpsByLetters ? Jump((char)(nuint)wParam) : default);
         }
         if (msg == WM_KARPO_FLYOUT_ADJUST)
         {
@@ -2616,13 +2668,33 @@ public sealed unsafe partial class Flyout : IDisposable
         return new Plate { Visual = visual, Shape = shape, Fill = fill };
     }
 
-    private FlyoutEvent Key(int key)
+    /// <summary>
+    /// §NEW-K16: whether <paramref name="key"/> held down goes on acting where no field has the keys: the keys that move, and a
+    /// stepper's, which steps on. A switch (AM/PM) is flipped once.
+    /// </summary>
+    private bool Repeats(int key) => key switch
+    {
+        VK.VK_UP or VK.VK_DOWN or VK.VK_TAB or VK.VK_HOME or VK.VK_END or VK.VK_PRIOR or VK.VK_NEXT => true,
+        VK.VK_LEFT or VK.VK_RIGHT or VK.VK_ADD or VK.VK_SUBTRACT or VK.VK_OEM_PLUS or VK.VK_OEM_MINUS =>
+            !(hot >= 0 && hot < rows.Count && rows[hot].Item.Control is FlyoutControl.Stepper { Switch: true }),
+        _ => false,
+    };
+
+    /// <summary>A key down; <paramref name="held"/>, the repeat of one held down.</summary>
+    private FlyoutEvent Key(int key, bool held = false)
     {
         // The Windows key closes the whole menu, submenus and all, and leaves the
         // foreground to Start (or whatever the shortcut opens), as Windows' menus do.
         if (LightDismiss.ClosesOnKey(key) && !LightDismiss.RestoresFocus(key))
         {
             return Dismiss(restore: false);
+        }
+        // §NEW-K16: a key held down acts once, but for the keys that move and what is typed into a field (as EditKeys.cs has
+        // it for the bar): Enter, Space, Delete or Escape again with every repeat is a key stuck. Enter not in a field
+        // either: the one that opened a field's level would keep its words and shut it again.
+        if (held && (key == VK.VK_RETURN || (fieldKeys == 0 && !Repeats(key))))
+        {
+            return default;
         }
         // menus: a text or a search field has the keys (Flyout.Fields.cs).
         if (FieldKeyDown(key) is { } typed)
@@ -2757,6 +2829,23 @@ public sealed unsafe partial class Flyout : IDisposable
                     ? (true, rows[row].Item.Id, false)
                     : default;
         }
+    }
+
+    /// <summary>
+    /// §NEW-K11: the Menu key or Shift+F10 where right clicks count (<see cref="ContextClicks"/>): what a right click on the
+    /// row the keys are on says (<see cref="FlyoutEventKind.Context"/>), the flyout closed. Null for any other key or flyout,
+    /// or no such row.
+    /// </summary>
+    private FlyoutEvent? ContextKey(int key)
+    {
+        if (!(key == VK.VK_APPS || (key == VK.VK_F10 && KeyState.Down(VK.VK_SHIFT)))
+            || !IsOpen || !ContextClicks || parent is not null || hot < 0 || hot >= rows.Count || rows[hot].Item.Children is not null)
+        {
+            return null;
+        }
+        var id = rows[hot].Item.Id;
+        Close(restore: false);
+        return new FlyoutEvent(FlyoutEventKind.Context, id, ByKeys: true);
     }
 
     /// <summary>menus: the row whose shortcut (<see cref="FlyoutItem.Keys"/>) <paramref name="key"/> is, with Ctrl and Alt as they are; null for none.</summary>

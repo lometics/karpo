@@ -5168,7 +5168,7 @@ public sealed unsafe partial class Dock : IDisposable
                 pending = null;
                 if (what is not null)
                 {
-                    Report(() => ContextChosen(what, happened.Id));
+                    Report(() => ContextChosen(what, happened.Id, happened.ByKeys));
                     FlyoutClosed(what);
                 }
                 break;
@@ -5228,9 +5228,10 @@ public sealed unsafe partial class Dock : IDisposable
     /// <summary>
     /// An item right-clicked in a flyout. A hidden tray icon gets all a right click on the bar
     /// sends, button down, up and the menu request, while the dock still holds the foreground its
-    /// flyout had, so the app may bring its menu to the front.
+    /// flyout had, so the app may bring its menu to the front. §NEW-K11: asked by the Menu key or Shift+F10
+    /// (<paramref name="keys"/>), what opens stands by the item, as from the bar's own keys (Dock.Keys.cs), not at the pointer.
     /// </summary>
-    private void ContextChosen(Pending what, uint id)
+    private void ContextChosen(Pending what, uint id, bool keys = false)
     {
         // app buttons: a button behind "…" right-clicked is its jump list, by "…".
         if (what.Topic == Topic.AppOverflow)
@@ -5251,7 +5252,7 @@ public sealed unsafe partial class Dock : IDisposable
                     new Pending(Topic.WidgetOwn, from) { Hit = what.Hit, Target = what.Target, Cell = cell },
                     [.. rows],
                     FlyoutLayout.List,
-                    from.PointerAnchor());
+                    keys && what.Hit is { } arrow ? from.Anchor(arrow) : from.PointerAnchor());
             }
             return;
         }
@@ -5263,6 +5264,11 @@ public sealed unsafe partial class Dock : IDisposable
         if (what.Owner is { } owner)
         {
             PublishTrayRects(owner, what.Hit);
+        }
+        if (keys)
+        {
+            tray.Key(what.Hidden[(int)(id - CMD_TRAY)], menu: true, what.Owner?.Hwnd ?? HWND.NULL);
+            return;
         }
         tray.Click(what.Hidden[(int)(id - CMD_TRAY)], right: true, doubleClick: false, Cursor());
     }
@@ -5508,7 +5514,9 @@ public sealed unsafe partial class Dock : IDisposable
                     {
                         PublishTrayRects(owner, what.Hit);
                     }
-                    tray.Click(what.Hidden[(int)(id - CMD_TRAY)], false, false, Cursor());
+                    // §NEW-K11: the keys' pick alone (the pointer's is a Release, OverflowPointer): the keyboard's select, at the
+                    // icon's place, as Enter on an icon on the bar sends it (Dock.Keys.cs), not a click wherever the pointer is.
+                    tray.Key(what.Hidden[(int)(id - CMD_TRAY)], menu: false, what.Owner?.Hwnd ?? HWND.NULL);
                 }
                 return;
             // The Start button's quick links.
