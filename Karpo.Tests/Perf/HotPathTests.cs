@@ -68,6 +68,43 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
+    /// §NEW-P3: a face's own description is looked up by its id every time anything asks what the face is
+    /// (<see cref="FolderFace.Info"/>) — several times a face at every reading and drawing. It walked the list of every
+    /// face, a closure, a delegate and an enumerator made for the walk; now it is one look in a table, and makes nothing.
+    /// </summary>
+    [Fact]
+    public void AFaceIsFoundByItsIdAndNothingIsMadeForIt()
+    {
+        foreach (var face in FolderFaces.All)
+        {
+            Assert.Same(face, FolderFaces.Find(face.Id));
+            Assert.Same(face, FolderFaces.Of(face.Id));
+        }
+        Assert.Equal(FolderFaces.All.Count, FolderFaces.All.Select(face => face.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Null(FolderFaces.Find(null));
+        Assert.Null(FolderFaces.Find(""));
+        Assert.Null(FolderFaces.Find("no such face"));
+        // An id is its own spelling: no other case finds it.
+        Assert.Null(FolderFaces.Find(FolderFaces.Clock.Id.ToUpperInvariant()));
+        Assert.Same(FolderFaces.Icon, FolderFaces.Of("no such face"));
+        Assert.Same(FolderFaces.Icon, FolderFaces.Of(null));
+
+        string[] ids = [.. FolderFaces.All.Select(face => face.Id)];
+        var found = 0;
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var round = 0; round < 100; round++)
+        {
+            foreach (var id in ids)
+            {
+                found += FolderFaces.Find(id) is null ? 0 : 1;
+            }
+        }
+        var made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(100 * ids.Length, found);
+        Assert.True(made < 1024, $"{made} bytes made by {found} lookups");
+    }
+
+    /// <summary>
     /// §NEW-P2: whether the Snipping Tool is installed is asked at every drawing of a bar that has its button, and
     /// answered from the names of the packages, read at most every few seconds. Every name was cut into its parts again
     /// for every asking; now a family's answer is worked out once for each reading. Reads the names of this person's

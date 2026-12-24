@@ -908,9 +908,22 @@ public static class FolderFaces
     public static WidgetInfo? LineOf(FaceInfo face) =>
         face == Timer ? WidgetInfos.Timer : face == Focus ? WidgetInfos.Focus : face == Stopwatch ? WidgetInfos.Stopwatch : null;
 
+    /// <summary>§NEW-P3: every face by its id, the first of an id as <see cref="All"/> lists them: a face asks for its own at every reading and drawing (<see cref="FolderFace.Info"/>).</summary>
+    private static readonly Dictionary<string, FaceInfo> ById = Indexed();
+
+    private static Dictionary<string, FaceInfo> Indexed()
+    {
+        var found = new Dictionary<string, FaceInfo>(All.Count, StringComparer.Ordinal);
+        foreach (var face in All)
+        {
+            found.TryAdd(face.Id, face);
+        }
+        return found;
+    }
+
     /// <summary>The face <paramref name="id"/>, or null for one this build does not know.</summary>
     public static FaceInfo? Find(string? id) =>
-        All.FirstOrDefault(face => string.Equals(face.Id, id, StringComparison.Ordinal));
+        id is not null && ById.TryGetValue(id, out var face) ? face : null;
 
     /// <summary>The face <paramref name="id"/>, or <see cref="Icon"/> for one this build does not know.</summary>
     public static FaceInfo Of(string? id) => Find(id) ?? Icon;
