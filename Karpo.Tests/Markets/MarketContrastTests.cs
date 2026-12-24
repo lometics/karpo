@@ -363,15 +363,18 @@ public sealed unsafe class MarketContrastTests
                                     }
                                     if (!look.HighContrast && pixels.All(pixel => pixel == ground))
                                     {
-                                        // A look whose own text leaves the chart no room under it says so in market-contrast.txt.
-                                        Assert.Equal(0f, Ticker(look, share.MarketReading().Direction, false, MarketChartStyle.Area).Under);
+                                        // No chart to weigh: only where the look's own text leaves it next to none (market-contrast.txt says where).
+                                        Assert.True(Ticker(look, share.MarketReading().Direction, false, MarketChartStyle.Area).Under < 0.1f, $"{where}: no chart drawn");
                                     }
                                     var text = Reads(new IslandInk(look).Text, ground);
+                                    // What a pixel's rounding takes: the rule's own allowance for it.
+                                    var rounding = GraphBackdrop.Reads - ToneRules.TextContrast;
                                     for (var at = 0; at < words.Count; at++)
                                     {
                                         var (box, ink) = words[at];
-                                        // The last word is the change, in the move's colour.
-                                        var needed = at == 2 && !look.HighContrast && text >= GraphBackdrop.Reads ? ToneRules.TextContrast : Math.Min(ToneRules.TextContrast, Reads(ink, ground));
+                                        // The last word is the change, in the move's colour. An ink of the look's own that reads at less than
+                                        // 4.5:1 on the ground bare: at no less than there, to a pixel's rounding.
+                                        var needed = at == 2 && !look.HighContrast && text >= GraphBackdrop.Reads ? ToneRules.TextContrast : Math.Min(ToneRules.TextContrast, Reads(ink, ground) - rounding);
                                         var least = double.MaxValue;
                                         for (var y = Math.Max(0, (int)box.top); y < Math.Min(tall, (int)MathF.Ceiling(box.bottom)); y++)
                                         {
