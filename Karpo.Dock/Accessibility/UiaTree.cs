@@ -98,7 +98,10 @@ public sealed record UiaNode(int Id, string Name, UiaRole Role, RECT Bounds)
     /// <summary>For a slider.</summary>
     public UiaRange? Range { get; init; }
 
-    /// <summary>§523: for words that are its value (<see cref="UiaPattern.Value"/>), they.</summary>
+    /// <summary>
+    /// §523: for words that are its value (<see cref="UiaPattern.Value"/>), they. §NEW-U2: beside another pattern, what it
+    /// stands at, read and never set (a dropdown's choice).
+    /// </summary>
     public string? Value { get; init; }
 
     public bool Enabled { get; init; } = true;
@@ -120,6 +123,12 @@ public sealed record UiaNode(int Id, string Name, UiaRole Role, RECT Bounds)
 
     /// <summary>§552: a heading's level (HeadingLevel, 1 to 9: a screen reader's way from one section to the next); 0 for none.</summary>
     public int Heading { get; init; }
+
+    /// <summary>§NEW-U2: the keys that choose it ("Ctrl+Z", AcceleratorKey), as its row shows them; null for none.</summary>
+    public string? Accelerator { get; init; }
+
+    /// <summary>§NEW-U2: the room it shows in, screen px, where that is not its window's own (a submenu's rows, in the submenu's panel); null for the window's.</summary>
+    public RECT? Room { get; init; }
 
     public IReadOnlyList<UiaNode> Children { get; init; } = [];
 }
@@ -163,6 +172,45 @@ public sealed class UiaTree
     /// <summary>Every element, the root first and then in the order a screen reader walks them.</summary>
     public IEnumerable<UiaNode> All() => Walk(Root);
 
+    /// <summary>
+    /// §NEW-U2: where <paramref name="id"/> stands among its parent's items of its kind, from 1, and how many they are
+    /// (PositionInSet, SizeOfSet: "3 of 7") — for an item of a list, a menu or a tab strip; null for anything else.
+    /// </summary>
+    public (int Position, int Size)? PlaceOf(int id)
+    {
+        if (!index.TryGetValue(id, out var entry) || entry.Parent is not { } parent
+            || entry.Node.Role is not (UiaRole.ListItem or UiaRole.MenuItem or UiaRole.TabItem))
+        {
+            return null;
+        }
+        var (position, size) = (0, 0);
+        foreach (var sibling in parent.Children)
+        {
+            if (sibling.Role == entry.Node.Role)
+            {
+                size++;
+                position = ReferenceEquals(sibling, entry.Node) ? size : position;
+            }
+        }
+        return (position, size);
+    }
+
+    /// <summary>
+    /// §NEW-U2: whether <paramref name="node"/> is out of sight (IsOffscreen): it has no room of its own, or stands
+    /// wholly outside the window's (a row scrolled out of a menu, a stop scrolled out of a line). Never the root, and
+    /// nothing while the root says no room.
+    /// </summary>
+    public bool Offscreen(UiaNode node)
+    {
+        var (own, room) = (node.Bounds, node.Room ?? Root.Bounds);
+        if (ReferenceEquals(node, Root) || room.right <= room.left || room.bottom <= room.top)
+        {
+            return false;
+        }
+        return own.right <= own.left || own.bottom <= own.top
+            || own.right <= room.left || own.left >= room.right || own.bottom <= room.top || own.top >= room.bottom;
+    }
+
     /// <summary>The innermost element under the screen point, the root's children first; null where only the root is.</summary>
     public UiaNode? At(int x, int y)
     {
@@ -199,6 +247,89 @@ public sealed class UiaTree
         {
             Add(node.Children[child], node, child);
         }
+    }
+}
+
+/// <summary>§NEW-U1: what changed of an element under a screen reader: UI Automation's property (<see cref="UiaChanges"/>), and its value before and now (a string, a bool, an int or a double).</summary>
+public readonly record struct UiaChange(int Property, object Was, object Now);
+
+/// <summary>
+/// §NEW-U1: what a screen reader is told of the element the keyboard is on when it changes where it stands — a switch
+/// switched, a slider moved, a dropdown's value chosen, a name that counts — as UI Automation's property-changed events.
+/// </summary>
+public static class UiaChanges
+{
+    // UIAutomationClient.h.
+    public const int Name = 30005;
+    public const int IsEnabled = 30010;
+    public const int ItemStatus = 30026;
+    public const int ValueValue = 30045;
+    public const int RangeValue = 30047;
+    public const int ExpandCollapseState = 30070;
+    public const int IsSelected = 30079;
+    public const int ToggleState = 30086;
+
+    /// <summary>A toggle's state as UI Automation counts it: off 0, on 1, neither 2.</summary>
+    public static int Toggle(bool? on) => on switch { true => 1, false => 0, null => 2 };
+
+    /// <summary>
+    /// Whether the keyboard is on another element than a screen reader was last told (<paramref name="was"/>; null:
+    /// none), or on the same one become another thing (a row turned text box): the focus's to say, anew.
+    /// </summary>
+    public static bool Moved(UiaNode? was, UiaNode now) => was is null || was.Id != now.Id || was.Role != now.Role || was.Pattern != now.Pattern;
+
+    /// <summary>
+    /// Whether a change of <paramref name="property"/> is told where nobody did anything just before: a state, a
+    /// value, a status are (a switch Windows took a moment to switch, a network connected) — a name is not, which a
+    /// clock's and a meter's change all day under a keyboard at rest.
+    /// </summary>
+    public static bool OnItsOwn(int property) => property != Name;
+
+    /// <summary>What <paramref name="now"/> says otherwise than <paramref name="was"/> did, the same element a moment ago; nothing where it is another.</summary>
+    public static List<UiaChange> Between(UiaNode was, UiaNode now)
+    {
+        List<UiaChange> changes = [];
+        if (was.Id != now.Id || was.Role != now.Role || was.Pattern != now.Pattern)
+        {
+            return changes;
+        }
+        if (!string.Equals(was.Name, now.Name, StringComparison.Ordinal))
+        {
+            changes.Add(new(Name, was.Name, now.Name));
+        }
+        if (was.On != now.On)
+        {
+            switch (now.Pattern)
+            {
+                case UiaPattern.Toggle:
+                    changes.Add(new(ToggleState, Toggle(was.On), Toggle(now.On)));
+                    break;
+                case UiaPattern.Expand:
+                    changes.Add(new(ExpandCollapseState, was.On == true ? 1 : 0, now.On == true ? 1 : 0));
+                    break;
+                case UiaPattern.Select:
+                    changes.Add(new(IsSelected, was.On == true, now.On == true));
+                    break;
+            }
+        }
+        if (was.Range is { } before && now.Range is { } after && before.Value != after.Value)
+        {
+            changes.Add(new(RangeValue, before.Value, after.Value));
+        }
+        // Not a text box's words: typing is said as it is typed, and never again whole at each pause.
+        if (now.Role != UiaRole.Edit && now.Value is not null && !string.Equals(was.Value, now.Value, StringComparison.Ordinal))
+        {
+            changes.Add(new(ValueValue, was.Value ?? "", now.Value));
+        }
+        if (!string.Equals(was.Status ?? "", now.Status ?? "", StringComparison.Ordinal))
+        {
+            changes.Add(new(ItemStatus, was.Status ?? "", now.Status ?? ""));
+        }
+        if (was.Enabled != now.Enabled)
+        {
+            changes.Add(new(IsEnabled, was.Enabled, now.Enabled));
+        }
+        return changes;
     }
 }
 
@@ -307,7 +438,8 @@ internal static class BarUia
             }
             var rect = layout.ItemRect(hit);
             var id = idOf(hit);
-            var stop = hit.Kind is HitKind.Tile or HitKind.AppOverflow or HitKind.Tray or HitKind.TrayOverflow;
+            // §NEW-U5: wherever the keys stop (§470: every entry but edit mode's "+"), the keyboard can stand.
+            var stop = KeyStops.RegionOf(hit) is not null;
             children.Add(new UiaNode(id, entry.Name, entry.Role, new RECT
             {
                 left = (int)MathF.Floor(origin.X + rect.X),

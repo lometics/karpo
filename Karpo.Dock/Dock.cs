@@ -7196,6 +7196,13 @@ public sealed unsafe partial class Dock : IDisposable
                 {
                     return Uia.Rebuild(hwnd, now: !dock.busy);
                 }
+                // §NEW-U1: the element the keyboard is on looked at again, a moment after the messages that may have
+                // changed what it says (Uia.Touched, below).
+                if (msg == WM.WM_TIMER && (nuint)wParam == Uia.CheckTimer)
+                {
+                    Uia.Check(hwnd, now: !dock.busy);
+                    return 0;
+                }
                 if (msg == WM.WM_NCDESTROY)
                 {
                     Uia.Forget(hwnd);
@@ -7232,6 +7239,7 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 if (!dock.busy)
                 {
+                    Uia.Touched(Uia.IsInput(msg));
                     dock.busy = true;
                     try
                     {
