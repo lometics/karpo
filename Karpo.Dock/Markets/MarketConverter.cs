@@ -458,7 +458,8 @@ internal sealed unsafe class MarketConverter(Func<Gfx> gfx, Action repaint)
     internal bool Key(int key, MarketReading reading)
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
-        var control = KeyState.Down(VK.VK_CONTROL);
+        // §NEW-K39: never with Alt, which with Ctrl is AltGr typing.
+        var control = KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU);
         // Not typing, the keys are the folder's: its stops are the fields and the swap (§471), Enter on a field types in it.
         if (typing < 0)
         {

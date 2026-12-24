@@ -461,6 +461,51 @@ public sealed unsafe class ContactsPresetTests
     }
 
     /// <summary>
+    /// §NEW-K39: AltGr comes as Ctrl with Alt and types a letter (AltGr+C is ć on a Polish keyboard): it copies
+    /// nothing, where Ctrl alone copies the chosen row's address. §NEW-K36: without the box, Home and End are the
+    /// first row and the last, and there already the key is the folder's.
+    /// </summary>
+    [UiFact]
+    public void AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var line = Line(gfx, Answered(Five()));
+            var style = StyleFor(1f, LookFor(dark: true));
+            line.PaintCard(null, Whole(line, style), style, WidgetSurface.List);
+            var held = KeyState.Held;
+            try
+            {
+                KeyState.Held = static _ => false;
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.Equal("Adrian Hager", line.Selected?.DisplayName);
+                KeyState.Held = static key => key is VK.VK_CONTROL or VK.VK_MENU;
+                Assert.Empty(Copies(() => Assert.True(line.KeyOn('C', WidgetSurface.List))));
+                KeyState.Held = static key => key == VK.VK_CONTROL;
+                Assert.Equal(["adrian.hager@contoso.com"], Copies(() => Assert.True(line.KeyOn('C', WidgetSurface.List))));
+
+                // Tab takes the keys from the box: the rows are walked by the line.
+                KeyState.Held = static _ => false;
+                Assert.False(line.KeyOn(VK.VK_TAB, WidgetSurface.List));
+                Assert.False(line.TypingOn);
+                Assert.True(line.KeyOn(VK.VK_END, WidgetSurface.List));
+                Assert.Equal("Elif Yilmaz", line.Selected?.DisplayName);
+                Assert.False(line.KeyOn(VK.VK_END, WidgetSurface.List));
+                Assert.True(line.KeyOn(VK.VK_HOME, WidgetSurface.List));
+                Assert.Equal("Adrian Hager", line.Selected?.DisplayName);
+                Assert.False(line.KeyOn(VK.VK_HOME, WidgetSurface.List));
+                // AltGr copies nothing here either.
+                KeyState.Held = static key => key is VK.VK_CONTROL or VK.VK_MENU;
+                Assert.Empty(Copies(() => line.KeyOn('C', WidgetSurface.List)));
+            }
+            finally
+            {
+                KeyState.Held = held;
+            }
+        });
+    }
+
+    /// <summary>
     /// A click on a row opens it in place — one at a time, a click on its name closing it — and the
     /// click is the person, not the place: a row that moved under a new search between the hover and
     /// the click is still the one that was pointed at. A press on the box is the line's: the caret

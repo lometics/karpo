@@ -6,8 +6,12 @@
 //  - §NEW-K31: a page opened by the keys has them on its first line, and Escape gives them back to the stop that
 //    opened it.
 //  - §NEW-K32: Karpo's search opened with the pointer and typed in opens its best match on Enter.
+//  - §NEW-K34: a key that acts, held down, acts once: a held Enter on a row's Delete deletes that row, not every row;
+//    the arrows repeat, and the clipboard's Enter still chooses its row as it is let go.
+//  - §NEW-K39: AltGr (Ctrl with Alt) types a letter in the search's box, and is no Ctrl shortcut.
 //
-// Nothing here reaches this PC: a made-up clipboard, sample switches, a fake index whose launches are only noted.
+// Nothing here reaches this PC: a made-up clipboard, sample switches, a fake index whose launches and copies are only
+// noted.
 // Needs Direct2D and a desktop: KARPO_UI_TESTS=1.
 
 using Karpo.Core;
@@ -213,6 +217,125 @@ public sealed class FolderKeysTests
                 flyout.Hide();
                 folder.Dispose();
                 WinSearchLine.Held = null;
+            }
+        });
+    }
+
+    /// <summary>
+    /// §NEW-K34: Enter held on a row's Delete deletes that row and no other — its repeats (bit 30) are taken and do
+    /// nothing, until it is let go and pressed again. A held arrow walks on as ever. And the clipboard's own Enter, which
+    /// chooses a row as it is let go, still does after its repeats.
+    /// </summary>
+    [UiFact]
+    public void AHeldKeyThatActsActsOnce()
+    {
+        WindowShots.OnHiddenDesktop("keys-held-act", (gfx, instance) =>
+        {
+            var (folder, store) = Clipboard(gfx, 5);
+            using var flyout = new FolderFlyout(gfx, instance, 0);
+            try
+            {
+                Show(flyout, gfx, folder);
+                var line = (ClipboardLine)folder.Tiles[0].Island;
+                FocusPart Stop(ClipboardLine.Spot spot, string item) =>
+                    flyout.StopsOfLine(0).Single(stop => line.TargetOf(stop.Target) == new ClipboardLine.Target(spot, item));
+                FolderFlyoutEvent Down(int key) => flyout.Message(WM.WM_KEYDOWN, (WPARAM)(nuint)key, 0);
+                FolderFlyoutEvent Again(int key) => flyout.Message(WM.WM_KEYDOWN, (WPARAM)(nuint)key, (LPARAM)(nint)(1 << 30));
+                FolderFlyoutEvent Up(int key) => flyout.Message(WM.WM_KEYUP, (WPARAM)(nuint)key, 0);
+                var ids = store.Items.Select(item => item.Id).ToList();
+
+                flyout.KeysOnStop(0, Stop(ClipboardLine.Spot.Delete, ids[0]).Target);
+                _ = Down(VK.VK_RETURN);
+                Assert.Equal(ids.Skip(1), store.Items.Select(item => item.Id));
+                for (var repeat = 0; repeat < 4; repeat++)
+                {
+                    Assert.Equal(default, Again(VK.VK_RETURN));
+                }
+                Assert.Equal(ids.Skip(1), store.Items.Select(item => item.Id));
+                // Let go and pressed again, it acts again: on the Delete standing there now (§NEW-K30).
+                _ = Up(VK.VK_RETURN);
+                _ = Down(VK.VK_RETURN);
+                _ = Up(VK.VK_RETURN);
+                Assert.Equal(ids.Skip(2), store.Items.Select(item => item.Id));
+                // A repeat of a key whose press another window had (the Enter that opened the folder, still held) acts on nothing.
+                Assert.Equal(default, Again(VK.VK_SPACE));
+                Assert.Equal(default, Again(VK.VK_DELETE));
+                Assert.Equal(ids.Skip(2), store.Items.Select(item => item.Id));
+
+                // The arrows repeat: Down held walks on, a row and then the next.
+                flyout.KeysOnStop(0, Stop(ClipboardLine.Spot.Row, ids[2]).Target);
+                _ = Down(VK.VK_DOWN);
+                Assert.Equal(ids[3], line.TargetOf(flyout.KeyedOn.Target).Item);
+                _ = Again(VK.VK_DOWN);
+                Assert.Equal(ids[4], line.TargetOf(flyout.KeyedOn.Target).Item);
+                _ = Up(VK.VK_DOWN);
+
+                // Enter on a row is the clipboard's until it is let go: nothing while it is held, the row chosen then.
+                flyout.KeysOnStop(0, Stop(ClipboardLine.Spot.Row, ids[3]).Target);
+                Assert.Equal(default, Down(VK.VK_RETURN));
+                Assert.Equal(default, Again(VK.VK_RETURN));
+                Assert.Equal(default, Again(VK.VK_RETURN));
+                Assert.False(line.TakePaste(), "the row was chosen while Enter was still held");
+                _ = Up(VK.VK_RETURN);
+                Assert.True(line.TakePaste(), "the row was not chosen as Enter was let go");
+            }
+            finally
+            {
+                flyout.Hide();
+                folder.Dispose();
+            }
+        });
+    }
+
+    /// <summary>
+    /// §NEW-K39: AltGr comes as Ctrl with Alt and types a letter — AltGr+C is ć on a Polish keyboard, AltGr+A ą. In the
+    /// search's box it copies nothing and chooses nothing: the letter is typed after what is there. Ctrl alone is the
+    /// shortcut still.
+    /// </summary>
+    [UiFact]
+    public void AltGrTypesInTheSearchAndIsNoShortcut()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var fakes = new WinSearchFakes();
+            var cell = ListKind.WinSearch.New();
+            using var line = new WinSearchLine(Config.IslandKey(ListFormPictures.Owner, cell.Id), cell, gfx, new Config(), fakes.Sources, new WinSearchHistory(), static (_, _, _) => null);
+            line.StandIn(ListWidgets.Of(ListKind.WinSearch));
+            line.Ticks = static () => 1_000;
+            line.After = static (_, _) => { };
+            line.Visible(true);
+            fakes.Pump();
+            List<string> copied = [];
+            var held = KeyState.Held;
+            WinSearchLine.Copier = copied.Add;
+            try
+            {
+                foreach (var typed in "packing")
+                {
+                    Assert.True(line.CharOn(typed, WidgetSurface.List));
+                }
+                fakes.Pump();
+                Assert.NotNull(line.Results.Best);
+                // AltGr+C, AltGr+A: the keys, then the letters they type.
+                KeyState.Held = static key => key is VK.VK_CONTROL or VK.VK_MENU;
+                Assert.True(line.KeyOn('C', WidgetSurface.List));
+                Assert.True(line.CharOn('ć', WidgetSurface.List));
+                Assert.True(line.KeyOn('A', WidgetSurface.List));
+                Assert.True(line.CharOn('ą', WidgetSurface.List));
+                Assert.Empty(copied);
+                Assert.Equal("packingćą", line.Box.Text);
+
+                // Ctrl alone: the best match's path copied.
+                line.Box.Text = "packing";
+                fakes.Pump();
+                KeyState.Held = static key => key == VK.VK_CONTROL;
+                Assert.True(line.KeyOn('C', WidgetSurface.List));
+                Assert.Single(copied);
+            }
+            finally
+            {
+                KeyState.Held = held;
+                WinSearchLine.Copier = null;
             }
         });
     }

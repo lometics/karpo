@@ -163,6 +163,9 @@ internal sealed unsafe class FolderContentsLine : CellIsland, IListContent, ILis
                 return contents.Walk(0, key == VK.VK_DOWN ? 1 : -1);
             case VK.VK_LEFT or VK.VK_RIGHT when contents.Grid:
                 return contents.Walk((key == VK.VK_RIGHT) != Mirror.On ? 1 : -1, 0);
+            // §NEW-K36: Home and End, its first item and its last; there already, the folder's.
+            case VK.VK_HOME or VK.VK_END:
+                return contents.WalkTo(last: key == VK.VK_END);
             case VK.VK_RETURN or VK.VK_SPACE when contents.Keyed() is { Entry.Folder: true } subfolder && Navigation.ShowsContents():
                 Into(subfolder.Path, keys: true);
                 return true;

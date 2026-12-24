@@ -228,6 +228,55 @@ public sealed unsafe partial class FolderFlyout
         }
     }
 
+    // §NEW-K34, §NEW-K35: the key that acts — Enter, Space, Delete, F2, the menu key — as it went down while no text box
+    // had the keys, until it is let go or another goes down; 0 for none.
+    private int actKey;
+
+    /// <summary>keys: whether <paramref name="key"/> acts on what the keys are on rather than walks: held down, it acts once.</summary>
+    private static bool Acts(int key) =>
+        key is VK.VK_RETURN or VK.VK_SPACE or VK.VK_DELETE or VK.VK_F2 or VK.VK_APPS || (key == VK.VK_F10 && KeyState.Down(VK.VK_SHIFT));
+
+    /// <summary>
+    /// keys: whether a text box has the keys: a line typing (<see cref="Typer"/>), or a page's field, whose line says
+    /// nothing of it (QuickPageTile). There a key that acts is the box's, its repeats and its character too.
+    /// </summary>
+    private bool TextHasKeys() =>
+        Typer() is not null || FocusedWidget() is QuickPageTile { Focused: QuickSettings.Controls.TextField };
+
+    /// <summary>
+    /// keys: whether the folder takes <paramref name="msg"/> and does nothing with it, at rest.
+    /// §NEW-K34: a key that acts, held down, acts once: its repeats are nothing — a held Delete closed desktop after
+    /// desktop, a held Space ticked a task and unticked it. The arrows, Tab, Home, End and the Page keys repeat as ever,
+    /// and so does every key in a text box that had the keys as it went down.
+    /// §NEW-K35: Space that clicked is not typed too: the character Windows sends after it is nothing, where the click
+    /// gave a text box the keys (a converter's field, "Add a task", a notification's reply) or the line takes a
+    /// character as the start of a search.
+    /// </summary>
+    private bool HeldAct(uint msg, WPARAM wParam, LPARAM lParam)
+    {
+        if (!IsOpen || plan is null || editing)
+        {
+            return false;
+        }
+        var key = (int)(nuint)wParam;
+        switch (msg)
+        {
+            // Bit 30 of lParam: the key was down already.
+            case WM.WM_KEYDOWN when ((nint)lParam & (1 << 30)) == 0:
+                actKey = Acts(key) && !TextHasKeys() ? key : 0;
+                return false;
+            case WM.WM_KEYDOWN:
+                return key == actKey || (Acts(key) && !TextHasKeys());
+            case WM.WM_KEYUP when key == actKey:
+                actKey = 0;
+                return false;
+            case WM.WM_CHAR:
+                return key == ' ' && actKey == VK.VK_SPACE;
+            default:
+                return false;
+        }
+    }
+
     /// <summary>Tests: the keys onto stop <paramref name="target"/> of line <paramref name="index"/> (0: its own, or the line whole), in use.</summary>
     internal void KeysOnStop(int index, int target)
     {

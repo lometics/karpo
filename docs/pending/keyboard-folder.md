@@ -91,3 +91,116 @@ at its left.
 Tests: `MirroredKeysTests`, each line asked in English and in Arabic: the month (Right is the day after, in Arabic the
 day before; Down the week under in both), the day and week views, the four weather strips (what Right reads in English,
 Left reads in Arabic; Right comes on at the last), the days down a list (Up and Down in both), the chips.
+
+## §NEW-K34 A key that acts, held down, acts once (2026-12-23)
+
+Delete held a moment too long on a desktop's row closed that desktop and the next and the next. Space held on a task
+ticked it and the one that came into its place. Enter held on a clipboard row's Delete emptied the history; on a switch
+it turned it on, off, on. And the Enter that opened a folder from the bar, still down as the folder took the keys,
+clicked its first line.
+
+Windows repeats a key held down as more key-downs, and the folder gave each to the line as a new press. Only a folder
+being arranged told them apart (`EditKeys.Of`, its `repeat`).
+
+- **At rest, the repeats of Enter, Space, Delete, F2 and the menu key (Shift+F10) are taken and do nothing**
+  (`FolderFlyout.HeldAct`, asked before anything else of the message): the key acts as it goes down, and again only
+  once it has been let go.
+- **The arrows, Tab, Home, End and the Page keys repeat as ever**: a held Down walks on.
+- **In a text box every key repeats** — a line that is typing, or a page's field (`TextHasKeys`): a held Delete eats
+  the words, a held Enter in a note makes lines. What counts is where the keys were as the key went down, so the
+  Enter that started a task does not also end it.
+- **The clipboard's Enter** still chooses its row as it is let go (§471): its repeats were nothing to that line
+  already, and are now nothing to the folder either.
+
+Tests: `FolderKeysTests.AHeldKeyThatActsActsOnce` (a made-up clipboard in the real folder: Enter on a row's Delete with
+four repeats deletes one row; let go and pressed, the next; a repeat with no press of its own does nothing; a held
+Down walks two rows; Enter held on a row chooses it only as it is let go) and
+`TodoKeysTests.InTheFolderAHeldSpaceTicksOnceAndTheSpaceThatClicksIsNotTyped`.
+
+## §NEW-K35 The Space that clicks is not typed too (2026-12-23)
+
+Space on "Add a task" started a task that began with a space. Space on a notification's reply box, and on the Wi-Fi
+page's "Connect", which gives the key's field the keys: the same space in front of what was typed. Space on a
+converter's field chose its amount, as Enter does, and then replaced it with a space. Space on a contact opened the
+card and put a space in the search, which then found nobody.
+
+Windows sends a character after the key-down of a key that types, and Space is both: the folder's click
+(`KeyAtRest`, a line's own `CardKey`) and then `WM_CHAR ' '`, which went to whichever line was typing by then, or
+took a character as the start of a search.
+
+- **The character after a Space that went down while no text box had the keys is nothing** (`FolderFlyout.HeldAct`,
+  with §NEW-K34's key): taken, and given to no line. One place, for every line.
+- **In a text box a space is a space**: a line typing, or a page's field that has the keys (`TextHasKeys`), gets the
+  key and its character as before.
+
+Tests: `TodoKeysTests.InTheFolderAHeldSpaceTicksOnceAndTheSpaceThatClicksIsNotTyped` sends both messages for every
+Space, as the window gets them: on "Add a task" the box opens empty, and in it "a", two spaces and "b" read "a  b".
+
+## §NEW-K36 The keys walk a long list: the row they come to is in sight, and Home and End are its ends (2026-12-23)
+
+In a to-do list or a desktops line held shorter than its rows, Down walked on under the line's edge: the ring was on a
+row nobody could see, and Space ticked it unseen. The contacts and the folder contents already brought their row into
+sight (`IListScroll.ScrollReveal`).
+
+Home and End on any of these lines left it at once for the folder's first line or its last, whatever row the keys were
+on: in a list of thirty tasks there was no key for its first.
+
+- **The row the keys come to is scrolled into sight** in the to-do list (`TodoTile.ScrollReveal`; "Add a task" is the
+  foot that stays, so nothing moves for it) and the desktops (`DesktopsLine.ScrollReveal`), asked once per move as the
+  contacts' is.
+- **Home and End are the line's first row and its last** in the to-do list, the desktops, the contacts (without the
+  box: in it they are the caret's) and the folder contents (`FolderContentsView.WalkTo`). **There already, the key is
+  the folder's**, which goes on to its first line or its last as before: twice Home is where once was.
+- Page Up and Page Down are not walked by these lines yet: they do nothing in them, as before.
+
+Tests: `TodoKeysTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheListsEnds` (twelve tasks in a line of six rows),
+`DesktopsPresetTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheEnds` (nine rows in three),
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`.
+
+## §NEW-K37 The to-do list's keys stay on their task (2026-12-23)
+
+The keys on a task, and a task typed on a phone came in over it as To Do was read again: the ring was now on the task
+above, and Delete deleted that one. A task added here left the ring on the new task rather than on "Add a task".
+
+The line kept the row the keys chose as its place in the rows (`chosen`), and the rows are laid anew whenever the list
+changes.
+
+- **Kept by what it is** (`TodoTile.Kept`, `Choose`): the row's kind and its task. Wherever that row stands now, the
+  keys are on it, found as the line is drawn and as a key comes.
+- **Gone** (deleted, ticked away): the row now in its place, or the last, as before — so Delete, Delete, Delete still
+  clears a list from one place.
+
+Tests: `TodoKeysTests.TheKeysStayOnTheirTaskWhenAnotherComesInOverIt` (a notebook of its own: the keys on B, a task
+added at the top, Delete deletes B; again with the line not drawn in between).
+
+## §NEW-K38 A desktop closed under the keys leaves them on the next (2026-12-23)
+
+Delete on a desktop's row closed it and left the keys on nothing: no ring, and the next Down started from the top.
+
+- **The keys are on the desktop now in its place**, on the last where it was the last, on "New desktop" where none is
+  left (`DesktopsLine.KeysKept`): the line remembers where the keys' desktop stood among the others, and looks as it
+  is laid out and as a key comes. A desktop closed in Task View under the keys is the same.
+- With §NEW-K34 a held Delete closes one desktop; pressed again it closes the one that came up.
+
+Tests: `DesktopsPresetTests.DeleteLeavesTheKeysOnTheDesktopNowInItsPlace` (made-up desktops: one in the middle, the
+last, one closed from outside; F2 after Delete renames the desktop that came up).
+
+## §NEW-K39 AltGr types, and is no Ctrl shortcut (2026-12-23)
+
+AltGr reaches a window as Ctrl with Alt. On a Polish keyboard AltGr+A is ą and AltGr+C ć; on a Czech and a Hungarian
+one AltGr+V is @. In the search's box, the contacts' and a task's, the letter's key was first taken as Ctrl+A, Ctrl+C
+or Ctrl+V: ą replaced everything typed, ć put the best match's path on the clipboard, and @ pasted the clipboard in
+front of itself.
+
+§87 already has the rule for the note's toolbar keys: "never with Alt held, since Ctrl+Alt is AltGr".
+
+- **Ctrl is a shortcut's only without Alt**, where these lines read it: the search (`WinSearchLine.Mods`), the
+  contacts (`ContactsLine.Held`, and its Ctrl+C), a task's box (`TodoTile.CardKey`), a desktop's name
+  (`DesktopsLine.CardKey`), a converter's field (`MarketConverter.Key`) and a notification's reply
+  (`NotificationPartTile.CardKey`). The key is then one that types, and its character is typed.
+- Ctrl alone is what it was.
+
+Tests: `FolderKeysTests.AltGrTypesInTheSearchAndIsNoShortcut` (ć and ą typed after "packing", nothing copied; Ctrl+C
+copies), `TodoKeysTests.AltGrTypesInATasksBox`, `DesktopsPresetTests.AltGrTypesInADesktopsName`,
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`. The keys held are each test's own
+(`KeyState.Held`); none is pressed.

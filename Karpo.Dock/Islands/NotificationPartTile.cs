@@ -450,7 +450,8 @@ internal sealed unsafe partial class NotificationPartTile : CellIsland, IListCon
             }
         }
         var form = ListForm.Of(Gfx, shownStyle);
-        _ = editor.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL), Gfx, form.TextPx, FocusedBox(), shownStyle, out _);
+        // §NEW-K39: Ctrl never with Alt, which with it is AltGr typing a letter.
+        _ = editor.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU), Gfx, form.TextPx, FocusedBox(), shownStyle, out _);
         Redrawn();
         return true;
     }

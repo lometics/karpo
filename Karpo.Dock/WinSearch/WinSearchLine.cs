@@ -596,8 +596,9 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
         set => held = value;
     }
 
+    // §NEW-K39: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Mods() => Held ?? ((KeyState.Down(VK.VK_SHIFT) ? QuickSettings.Controls.Mods.Shift : QuickSettings.Controls.Mods.None)
-        | (KeyState.Down(VK.VK_CONTROL) ? QuickSettings.Controls.Mods.Control : QuickSettings.Controls.Mods.None));
+        | (KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU) ? QuickSettings.Controls.Mods.Control : QuickSettings.Controls.Mods.None));
 
     protected internal override bool CardTyping => box.Focused;
 

@@ -1572,6 +1572,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         hot = pressed = focused = NoTarget;
         keyboard = false;
         keyPart = pageKeys = null;
+        actKey = 0;
         island.Opened(gfx);
         // A folder opens with every line's items at their start, as a Windows list does — but where it
         // opens where it was left (§357), its page first, as the lines laid out are the page's.
@@ -1830,6 +1831,11 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         // does the host close the folder.
         // Arranged, Escape is edit mode's (EditKeys.Escape), as on the bar: a line being moved goes
         // back, and the lines carried with it (FolderFlyout.Pending.cs); only then does the host close the folder, one level out, and edit mode stays on.
+        // keys: a held key that acts, and the space of a Space that clicked, are taken and do nothing (FolderFlyout.Keys.cs).
+        if (HeldAct(msg, wParam, lParam))
+        {
+            return default;
+        }
         if (Typing(msg, wParam)
             || (msg == WM.WM_KEYDOWN && (int)(nuint)wParam == VK.VK_ESCAPE && IsOpen && !editing && (EscapeHeld() || folder?.Escape() == true))
             || (msg == WM.WM_KEYDOWN && (int)(nuint)wParam == VK.VK_ESCAPE && IsOpen && editing && EditKeys.Escape(carrying: CancelMove()) == EditEscape.Cancel))

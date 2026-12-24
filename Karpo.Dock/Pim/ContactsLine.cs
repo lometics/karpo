@@ -560,7 +560,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         var rows = Rows();
-        var copying = key == 'C' && (ControlHeld ?? KeyState.Down(VK.VK_CONTROL)) && selected is not null;
+        var copying = key == 'C' && Held().HasFlag(Mods.Control) && selected is not null;
         if (box.Focused)
         {
             switch (key)
@@ -599,6 +599,17 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
                     return false;
                 }
                 Pick(next, rows);
+                return true;
+            }
+            // §NEW-K36: Home and End, the first row and the last; there already, the folder's.
+            case VK.VK_HOME or VK.VK_END when at >= 0:
+            {
+                var to = key == VK.VK_HOME ? 0 : rows.Count - 1;
+                if (to == at)
+                {
+                    return false;
+                }
+                Pick(to, rows);
                 return true;
             }
             case VK.VK_RETURN or VK.VK_SPACE when at >= 0:
@@ -661,9 +672,10 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
         return Math.Clamp(selected + (down ? 1 : -1), 0, count - 1);
     }
 
+    // §NEW-K39: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Held() =>
         (KeyState.Down(VK.VK_SHIFT) ? Mods.Shift : Mods.None)
-        | ((ControlHeld ?? KeyState.Down(VK.VK_CONTROL)) ? Mods.Control : Mods.None);
+        | ((ControlHeld ?? (KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU))) ? Mods.Control : Mods.None);
 
     // --- The pointer ----------------------------------------------------------------------------------
 
