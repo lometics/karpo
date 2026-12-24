@@ -2742,7 +2742,8 @@ public sealed unsafe partial class Flyout : IDisposable
         if (submenu is { IsOpen: true } sub && keysInSubmenu)
         {
             // The deepest open submenu takes Left (Right in a mirrored menu) and Escape; this one closes it.
-            if (!(sub.submenu is { IsOpen: true } && sub.keysInSubmenu) && (key == VK.VK_ESCAPE || key == (sub.mirrored ? VK.VK_RIGHT : VK.VK_LEFT)))
+            // §NEW-K15: Escape the deepest that stands open, the keys in it or not.
+            if (!(sub.submenu is { IsOpen: true } && (sub.keysInSubmenu || key == VK.VK_ESCAPE)) && (key == VK.VK_ESCAPE || key == (sub.mirrored ? VK.VK_RIGHT : VK.VK_LEFT)))
             {
                 int item = submenuFor;
                 CloseSubmenu();
@@ -2759,6 +2760,20 @@ public sealed unsafe partial class Flyout : IDisposable
         bool onward = key == (mirrored ? VK.VK_LEFT : VK.VK_RIGHT);
         switch (key)
         {
+            // §NEW-K15: Escape shuts a submenu before the menu (§246, §268), one a click opened too, which the keys are not
+            // in: the deepest that stands open, the keys back on its row.
+            case VK.VK_ESCAPE when submenu is { IsOpen: true }:
+            {
+                var over = this;
+                while (over.submenu is { IsOpen: true, submenu.IsOpen: true } deeper)
+                {
+                    over = deeper;
+                }
+                int item = over.submenuFor;
+                over.CloseSubmenu();
+                over.SetHot(item);
+                return default;
+            }
             // menus: a level shown in place goes back by Escape and Backspace, as a submenu shuts (Flyout.Inline.cs, §268).
             case VK.VK_ESCAPE or VK.VK_BACK when OnInlineLevel && parent is null:
                 BackInPlace();
