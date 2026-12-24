@@ -351,7 +351,8 @@ public sealed unsafe class EveryMenuSheet
         tiles.Add(Looks("Bar's looks → Size", LooksScope.Taskbar, item => item.Text == S.SettingsLayoutsSizeHeader));
         // §517: the Appearance: its rows (§583 its sections page sections, no level), a colour of it open.
         tiles.Add(Looks("Look", LooksScope.Appearance));
-        tiles.Add(Looks("Look → Outline", LooksScope.Appearance, item => item.Text == S.SettingsAppearanceStylesOutline));
+        // §592, §626: a colour is its section's (Taskbar, Taskbar Widgets, Flyouts, Flyout Widgets), a level under it here.
+        tiles.Add(Looks("Look → Taskbar → Outline", LooksScope.Appearance, item => item.Text == LookParts.Name(LookPart.Taskbar), item => item.Text == S.SettingsAppearanceStylesOutline));
         return tiles;
     }
 

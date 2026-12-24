@@ -167,7 +167,8 @@ public sealed unsafe class MenuHitSweepTests
                 menu.Show(gfx, AddListPictures.LookFor(true), Scale, items, FlyoutLayout.List, Anchor, Work, Edge.Bottom, null);
                 WindowShots.Settle(50);
                 var row = items.First(item => item.Children is { Count: > 0 } && item.Enabled);
-                Assert.Equal(default, menu.Click(row.Id));
+                // A number's row (§521) opens its level by its words: its stepper may stand over its middle.
+                Assert.Equal(default, row.Control is FlyoutControl.Stepper ? menu.ClickWords(row.Id) : menu.Click(row.Id));
                 var origin = Origin(menu);
                 var panel = menu.PanelOnScreen;
                 var width = panel.right - panel.left;

@@ -456,8 +456,8 @@ public sealed class MenuIconsTests
                     ("calendar", ListKind.WeekView.New(), OptionRows.Style),
                     ("performance", ListKind.Cpu.New(), OptionRows.Reading),
                     ("performance-style", ListKind.Cpu.New(), OptionRows.Style),
+                    // The weather's line has no styles since §590: its sizes are its forms.
                     ("clock", ListKind.Clock.New(), OptionRows.Style),
-                    ("weather", ListKind.WeatherNow.New(), OptionRows.Style),
                 ];
                 foreach (var (name, item, key) in menus)
                 {

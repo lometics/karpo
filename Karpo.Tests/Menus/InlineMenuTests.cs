@@ -264,6 +264,13 @@ public sealed unsafe class InlineMenuTests
 
     private static nint At(POINT point) => (nint)((point.y << 16) | (point.x & 0xFFFF));
 
+    /// <summary>
+    /// A click that opens <paramref name="row"/>'s level: on the row; on its words where it is a number's (§521), whose
+    /// stepper may stand over the row's middle and steps it there.
+    /// </summary>
+    private static FlyoutEvent Open(Flyout menu, FlyoutItem row) =>
+        row.Control is FlyoutControl.Stepper ? menu.ClickWords(row.Id) : menu.Click(row.Id);
+
     // --- Every widget's menu ------------------------------------------------------------------------
 
     /// <summary>Edit mode's menu of every widget there is (Dock.WidgetMenu): its own rows and its settings, and a folder's faces.</summary>
@@ -306,7 +313,7 @@ public sealed unsafe class InlineMenuTests
                 Same("its own rows");
                 foreach (var row in items.Where(item => item.Children is { Count: > 0 } && item.Enabled))
                 {
-                    Assert.Equal(default, menu.Click(row.Id));
+                    Assert.Equal(default, Open(menu, row));
                     Assert.True((1, row.Text) == (menu.InlineDepth, menu.InlineTitle), $"{name}: {row.Text} opened no level in place");
                     Assert.Equal(window, Assert.Single(menu.OpenPanels).Window);
                     Assert.Equal((Flyout.InlineBackId, row.Text), (menu.RowsShown[0].Id, menu.RowsShown[0].Text));
@@ -314,7 +321,7 @@ public sealed unsafe class InlineMenuTests
                     levels++;
                     foreach (var deeper in row.Children!.Where(item => item.Children is { Count: > 0 } && item.Enabled))
                     {
-                        Assert.Equal(default, menu.Click(deeper.Id));
+                        Assert.Equal(default, Open(menu, deeper));
                         Assert.True((2, deeper.Text) == (menu.InlineDepth, menu.InlineTitle), $"{name}: {row.Text} › {deeper.Text} opened no level in place");
                         Assert.Single(menu.OpenPanels);
                         Same($"{row.Text} › {deeper.Text}");

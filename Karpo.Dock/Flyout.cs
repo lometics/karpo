@@ -3500,6 +3500,27 @@ public sealed unsafe partial class Flyout : IDisposable
             : happened;
     }
 
+    /// <summary>
+    /// Tests only: a click on the words of row <paramref name="id"/> of this menu, as the pointer makes one. A number's
+    /// row opens its field's level there (§333, §521); its middle may be its stepper's "−", which steps it instead
+    /// (<see cref="Click"/> presses the middle).
+    /// </summary>
+    internal FlyoutEvent ClickWords(uint id)
+    {
+        var at = rows.FindIndex(row => row.Item.Id == id);
+        if (!IsOpen || at < 0 || rows[at].Words.W <= 0)
+        {
+            return default;
+        }
+        InView(at);
+        var words = rows[at].Words;
+        var x = (int)MathF.Round(viewport.X + words.X + (words.W / 2));
+        var y = (int)MathF.Round(viewport.Y + words.Y + (words.H / 2) - scroll);
+        var where = (LPARAM)(nint)((y << 16) | (x & 0xFFFF));
+        _ = Message(WM.WM_LBUTTONDOWN, 1, where);
+        return Message(WM.WM_LBUTTONUP, 0, where);
+    }
+
     /// <summary>Tests only: how far each open level is scrolled, root first, in px.</summary>
     internal IReadOnlyList<float> Scrolls
     {
