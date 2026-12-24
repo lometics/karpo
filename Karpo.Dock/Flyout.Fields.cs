@@ -754,7 +754,8 @@ public sealed unsafe partial class Flyout
             return null;
         }
         var window = Hwnd;
-        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL), () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
+        // §NEW-K18: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
+        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU), () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
         FieldDid(state, did);
         return default(FlyoutEvent);
     }
