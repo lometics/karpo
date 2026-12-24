@@ -1965,6 +1965,23 @@ public sealed unsafe class EditDeck : IDisposable
             keys = true;
             return (Activate(focus), true);
         }
+        // §NEW-K28: the arrows inside the flyout, from one thing to the nearest that way (PanelLayout.Toward): Up and Down from
+        // row to row, Left and Right along a line; Up from the top back to the page's entry on the bar, as Down came in from
+        // it. A mixer's own arrows (§NEW-K21), a tab strip's (§592) and those of a box being typed in (§521) came first.
+        if (FocusNav.WayOf(key) is { } way && !alt && !control && !shift && now.IsOpen && !focus.IsNone && !PanelLayout.OnBar(focus.Kind))
+        {
+            var toward = now.Toward(focus, way);
+            if (toward.IsNone && way == FocusWay.Up && placed?.Open is { } over)
+            {
+                toward = EntryOf(over);
+            }
+            if (!toward.IsNone)
+            {
+                Focus(toward);
+            }
+            keys = true;
+            return (default, true);
+        }
         if (key is VK.VK_PRIOR or VK.VK_NEXT && now.IsOpen)
         {
             ScrollBy((key == VK.VK_NEXT ? 1 : -1) * now.Viewport.Height * 0.9f);

@@ -314,6 +314,9 @@ internal sealed partial class PanelLayout
     /// </summary>
     public IEnumerable<PanelHit> PickerStops(PanelLine line) => Natural(line).Where(cell => !cell.Hit.IsNone).Select(cell => cell.Hit);
 
+    /// <summary>§NEW-K28: the cells of picker body <paramref name="line"/> the keys stop on, each where it stands unscrolled (page px): what the arrows walk inside it.</summary>
+    private List<PickerCell> PickerNatural(PanelLine line) => [.. Natural(line).Where(cell => !cell.Hit.IsNone)];
+
     /// <summary>
     /// §NEW-K20: how far the picker body holding cell <paramref name="hit"/> is scrolled (px) for the cell to stand whole in its
     /// band, no further than it must — a pad under the band's top where it stood over it (its first line the body's top with

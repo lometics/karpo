@@ -6,6 +6,7 @@
 //    as the keys leave the mixer or by Enter, put back by Escape.
 //  - §NEW-K22: the flyout closed while its window has the keys hands them to its entry on the bar.
 //  - §NEW-K23: a row removed by the keys hands them to the same button of the row now in its place.
+//  - §NEW-K28: the arrows inside the flyout go to the nearest thing that way; Up from the top, back to the bar's entry.
 //
 // The layout's part without windows; the deck's as Windows hands its windows the keys, on a desktop of its own
 // (KARPO_UI_TESTS=1). No key is pressed: each is the message Windows would send.
@@ -462,6 +463,101 @@ public sealed unsafe class PanelKeysTests
             var stops = deck.Layout!.Stops();
             _ = Key(deck, VK.VK_TAB);
             Assert.Equal(stops[stops.IndexOf(heir) + 1], deck.Focused);
+        });
+    }
+
+    // --- §NEW-K28: the arrows inside the flyout ------------------------------------------------------------------------
+
+    /// <summary>
+    /// §NEW-K28: inside the flyout Up and Down go from row to row and Left and Right along a row, no further; over the top of
+    /// a page there is nothing (the deck hands the keys to its entry on the bar); the bar's own things are not the flyout's.
+    /// </summary>
+    [Fact]
+    public void TheArrowsWalkAPageByWhereItsThingsStand()
+    {
+        var page = Shown(Countries("Switzerland", "Germany", "Austria"));
+        var head = page.Controls(page.LineOf(Countries().Holidays.Key)!).Single().Hit;
+        // Down a column of buttons, and back up it.
+        Assert.Equal(Button(page, "Germany", 1), page.Toward(Button(page, "Switzerland", 1), FocusWay.Down));
+        Assert.Equal(Button(page, "Austria", 0), page.Toward(Button(page, "Germany", 0), FocusWay.Down));
+        Assert.Equal(Button(page, "Switzerland", 1), page.Toward(Button(page, "Germany", 1), FocusWay.Up));
+        // Along a row, and no further: nothing of another row is "to the right" of its last.
+        Assert.Equal(Button(page, "Germany", 0), page.Toward(Button(page, "Germany", 1), FocusWay.Left));
+        Assert.Equal(Button(page, "Germany", 1), page.Toward(Button(page, "Germany", 0), FocusWay.Right));
+        Assert.True(page.Toward(Button(page, "Germany", 1), FocusWay.Right).IsNone);
+        // From the top of the page down to its foot, on nothing twice; and back up to the top, over which there is nothing.
+        List<PanelHit> down = [head];
+        while (page.Toward(down[^1], FocusWay.Down) is { IsNone: false } next)
+        {
+            Assert.DoesNotContain(next, down);
+            down.Add(next);
+        }
+        Assert.Equal(PanelHitKind.Toggle, down[^1].Kind);
+        Assert.Contains(down, hit => hit.Key == Button(page, "Germany", 1).Key);
+        var up = down[^1];
+        for (var guard = 0; guard < 50 && page.Toward(up, FocusWay.Up) is { IsNone: false } over; guard++)
+        {
+            up = over;
+        }
+        Assert.Equal(head, up);
+        Assert.True(page.Toward(head, FocusWay.Up).IsNone);
+        // Not the flyout's: nothing.
+        Assert.True(page.Toward(new PanelHit(PanelHitKind.Done), FocusWay.Down).IsNone);
+        Assert.True(page.Toward(PanelHit.None, FocusWay.Down).IsNone);
+        Assert.True(page.Toward(new PanelHit(PanelHitKind.Tool, 999, 1, Key: "Karpo/Nowhere"), FocusWay.Down).IsNone);
+    }
+
+    /// <summary>
+    /// §NEW-K28: inside a picker's body that scrolls Down walks its cells to the column's end, those out of its band too, and
+    /// then leaves it for the row under; Up from that row comes back onto a cell its band shows.
+    /// </summary>
+    [Fact]
+    public void TheArrowsWalkABodyThatScrollsToItsEnd()
+    {
+        var (content, picker, body) = Choices(60, chosen: 45);
+        var layout = Laid(content, picker, body, 0);
+        var shown = layout.PickerCells(layout.LineOf(body)!).Select(cell => cell.Hit).ToList();
+        List<PanelHit> walked = [layout.Stops().First(stop => stop.Key == body)];
+        while (layout.Toward(walked[^1], FocusWay.Down) is { IsNone: false } next && next.Key == body)
+        {
+            Assert.DoesNotContain(next, walked);
+            walked.Add(next);
+        }
+        Assert.Contains(walked, hit => !shown.Contains(hit));
+        var under = layout.Toward(walked[^1], FocusWay.Down);
+        Assert.Equal(PanelHitKind.Toggle, under.Kind);
+        Assert.Contains(layout.Toward(under, FocusWay.Up), shown);
+    }
+
+    /// <summary>
+    /// §NEW-K28: Down from a page's entry comes into it (§575) and goes on down it; Up walks back to its top, and from there
+    /// to the entry on the bar — till then the arrows did nothing inside a page.
+    /// </summary>
+    [UiFact]
+    public void TheArrowsWalkAPageAndUpFromItsTopIsItsEntry()
+    {
+        WindowShots.OnHiddenDesktop("panel-keys-arrows", (gfx, instance) =>
+        {
+            using var deck = new EditDeck(gfx, instance, 0);
+            deck.Show(gfx, Still, Scale, Room(), EditDeckState.Plain, Countries("Switzerland", "Germany").Content, PanelPage.Karpo);
+            var entry = new PanelHit(PanelHitKind.Nav, Page: PanelPage.Karpo);
+            for (var guard = 0; guard < 200 && deck.Focused != entry; guard++)
+            {
+                _ = Key(deck, VK.VK_TAB);
+            }
+            Assert.Equal(entry, deck.Focused);
+            _ = Key(deck, VK.VK_DOWN);
+            var first = deck.Focused;
+            Assert.False(PanelLayout.OnBar(first.Kind));
+            _ = Key(deck, VK.VK_DOWN);
+            Assert.NotEqual(first, deck.Focused);
+            Assert.False(PanelLayout.OnBar(deck.Focused.Kind));
+            for (var guard = 0; guard < 50 && !PanelLayout.OnBar(deck.Focused.Kind); guard++)
+            {
+                _ = Key(deck, VK.VK_UP);
+            }
+            Assert.Equal(entry, deck.Focused);
+            Assert.Equal(deck.Hwnd, TerraFX.Interop.Windows.Windows.GetFocus());
         });
     }
 }

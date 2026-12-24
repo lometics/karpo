@@ -1697,6 +1697,56 @@ internal sealed partial class PanelLayout
     }
 
     /// <summary>
+    /// §NEW-K28: the thing of the flyout an arrow (<paramref name="way"/>) goes to from <paramref name="from"/>: the nearest
+    /// that way (<see cref="FocusNav.Toward"/>) by where each stands on the page, its scroll set aside, so what is scrolled out
+    /// of sight is where it is — Up and Down from row to row, Left and Right along a line only (what stands beside it). Inside
+    /// a picker's body that scrolls its own cells first, those out of its band too, so a column is walked to its end; past it,
+    /// and from outside it, what its band shows. None where nothing is that way, or <paramref name="from"/> is not the flyout's.
+    /// </summary>
+    public PanelHit Toward(PanelHit from, FocusWay way)
+    {
+        if (!IsOpen || from.IsNone || OnBar(from.Kind))
+        {
+            return PanelHit.None;
+        }
+        var body = LineOf(from.Key) is { Row.Kind: PanelRowKind.PickerBody } scrolls && PickerOverflow(scrolls) > 0 ? scrolls : null;
+        if (body is not null && PickerNatural(body) is var cells && cells.FindIndex(each => each.Hit == from) is >= 0 and var own
+            && FocusNav.Toward([.. cells.Select(each => each.Rect)], own, way) is >= 0 and var within)
+        {
+            return cells[within].Hit;
+        }
+        var stops = Stops().Where(stop => !OnBar(stop.Kind)).ToList();
+        var at = stops.IndexOf(from);
+        if (at < 0)
+        {
+            return PanelHit.None;
+        }
+        // The search and the way back do not scroll: they stay over everything.
+        RectF Still(RectF rect, PanelHit hit) => rect.IsEmpty || hit.Kind is PanelHitKind.Filter or PanelHitKind.Back ? rect : rect with { Y = rect.Y + Scroll };
+        // Past the end of a body that scrolls the arrows leave it: none of its own cells, which its band shows from anywhere.
+        var rects = stops.Select(stop => body is not null && stop.Key == from.Key ? default : Still(RectOf(stop), stop)).ToList();
+        rects[at] = Still(RectOf(from), from);
+        // And they leave from its band, whole — as a cell the wheel scrolled out of its band goes from where the band stands.
+        if ((body is not null || rects[at].IsEmpty) && LineOf(from.Key) is { } line)
+        {
+            rects[at] = Still(OnPanel(line.Rect), from);
+        }
+        var here = rects[at];
+        if (way is FocusWay.Left or FocusWay.Right)
+        {
+            for (var index = 0; index < rects.Count; index++)
+            {
+                if (rects[index].Bottom <= here.Y || rects[index].Y >= here.Bottom)
+                {
+                    rects[index] = default;
+                }
+            }
+            rects[at] = here;
+        }
+        return !here.IsEmpty && FocusNav.Toward(rects, at, way) is >= 0 and var to ? stops[to] : PanelHit.None;
+    }
+
+    /// <summary>
     /// What the keys stop on, in order (§520 decision 11): §575 the bar's — its entries, the selection's, the errors, Add, Done,
     /// as they stand —, then the flyout's: the add list's search, the page's title buttons and each control in its order. Greyed
     /// ones too: they are in the tree, and say so. §592 of a tab strip its chosen tab alone (the arrows go along it).

@@ -121,3 +121,24 @@ that window; `RemoveSelected` asked over the bar whatever had the keys. Asked fr
 over the folder, as a question from a folder's own menu already is (`Dock.OptionPicked`).
 
 No test of its own: which window a system dialog is asked over, in the dock's own code.
+
+## §NEW-K28 The arrows inside a settings page (2026-12-23)
+
+The person, with the keys inside a settings page or the add page's results: the arrows did nothing — Tab alone walked a
+page, one thing at a time, and Down came into a page from its entry (§575) with no way back but Shift+Tab.
+
+Inside the flyout the four arrows now go to the nearest thing that way (`PanelLayout.Toward`, by `FocusNav.Toward` as a
+folder's lines are walked): Up and Down from row to row, Left and Right along a row and no further (only what stands
+beside it). Where things stand is the page's, its scroll set aside, so a row scrolled out of sight is where it is, and
+the search and the way back, which do not scroll, stay over everything; the thing gone to is scrolled into sight as Tab's
+is. Inside a picker's body that scrolls (§NEW-K20) its own cells first, those out of its band too, so a column is walked
+to its end before the arrows leave it. **Up from the top** of a page goes back to its entry on the edit bar, as Down came
+in from it.
+
+Whose arrows come first: a colour's spectrum's four and a track's Left and Right (§NEW-K21; a track's Up and Down go on to
+the next row, as the popup's do, §523), a tab strip's Left and Right (§592), those of a box being typed in and of the add
+page's search (§521, §575), Ctrl+Up and Ctrl+Down on a row put in order (§551). With Shift or Alt they are nobody's, as
+before. Not mirrored: the page is not drawn mirrored, so Left is the screen's left.
+
+Tests: `PanelKeysTests.TheArrowsWalkAPageByWhereItsThingsStand`, `TheArrowsWalkABodyThatScrollsToItsEnd` (the layout
+alone), `TheArrowsWalkAPageAndUpFromItsTopIsItsEntry` (a deck on a hidden desktop).
