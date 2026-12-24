@@ -230,8 +230,9 @@ public sealed unsafe partial class Dock
                 }
                 else
                 {
+                    // §734: at the item, as the menu key opens it; it opened wherever the pointer happened to be.
                     var rect = window.Layout.ItemRect(hit);
-                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f));
+                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f), keys: true);
                 }
                 break;
         }

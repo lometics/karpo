@@ -44051,8 +44051,8 @@ No test: which point a menu is handed is wiring between `KeyAct` and `Context`. 
 left of a bar, Win+T, Tab to the widgets on the right, the menu key: the menu stands over the widget with the
 ring; Win+B, the menu key on the chevron: the tray's menu, Enter: the hidden icons.
 
-For the screen reader's lane: UI Automation's "Menu" act calls `Context` the same way (`Dock.Uia.cs`, `ActFor`)
-and still opens a widget's menu at the pointer; it wants `keys: true` there.
+UI Automation's "Menu" act (`Dock.Uia.cs`, `ActFor`) asks the same way: a menu a screen reader asks for stands at
+its item too, not at the pointer.
 
 ## §735 Edit mode ends the bar's keys and never begins them (2026-12-23)
 
