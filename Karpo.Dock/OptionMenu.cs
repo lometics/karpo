@@ -687,7 +687,9 @@ internal static class OptionMenu
             // The row first, so its command stays the same however the list moves; -1, for a move to
             // nowhere until it is dragged (Moved). A click on it does nothing, and the menu stays.
             var id = next(OptionPickKind.Move, row.Key, -1);
-            var tools = Handles(several, new FlyoutTool(next(OptionPickKind.Flip, row.Key, 0), GlyphRemove, S.SettingsWidgetTogglesRemove));
+            // §NEW-K17: Delete on its row is its remove button, as on a folder's face's (FaceSection): with no key of its
+            // own, Delete went on past the menu to what it stands over, and took the whole widget off.
+            var tools = Handles(several, new FlyoutTool(next(OptionPickKind.Flip, row.Key, 0), GlyphRemove, S.SettingsWidgetTogglesRemove, Keys: MenuChord.Delete));
             items.Add(new FlyoutItem(id, row.Title, row.Text.Length > 0 ? new FlyoutIcon.Glyph(row.Text) : null, Control: tools, Stays: true, Reorder: ListGroup));
         }
         // §655: in the words of what it orders, a toggles row's by default.
