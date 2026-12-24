@@ -834,6 +834,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
         var shift = KeyState.Down(VK.VK_SHIFT);
         var control = KeyState.Down(VK.VK_CONTROL);
         var alt = KeyState.Down(VK.VK_MENU);
+        var chord = KeyState.Shortcut(control, alt);
         var before = editor.Text;
         var keepGoal = false;
         switch (key)
@@ -897,7 +898,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
                 Copy();
                 break;
             // §NEW-K40: these too are Ctrl without Alt: AltGr+A types ą on a Polish keyboard, AltGr+C ć, AltGr+Z ż.
-            case 'A' when control && !alt:
+            case 'A' when chord:
                 editor.SelectAll();
                 break;
             // The toolbar's keys, as Word's and GitHub's are; never with Alt, which with Ctrl is AltGr typing € or @.
@@ -931,20 +932,20 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_OEM_PERIOD when control && shift && !alt:
                 _ = editor.Format(NoteFormat.Quote);
                 break;
-            case 'C' when control && !alt:
+            case 'C' when chord:
                 Copy();
                 break;
-            case 'X' when control && !alt:
+            case 'X' when chord:
                 Cut();
                 break;
-            case 'V' when control && !alt:
+            case 'V' when chord:
                 Paste();
                 break;
-            case 'Z' when control && shift && !alt:
-            case 'Y' when control && !alt:
+            case 'Z' when chord && shift:
+            case 'Y' when chord:
                 _ = editor.Redo();
                 break;
-            case 'Z' when control && !alt:
+            case 'Z' when chord:
                 _ = editor.Undo();
                 break;
             case VK.VK_SPACE:

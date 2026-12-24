@@ -1024,7 +1024,7 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
         // §NEW-K39: never with Alt, which with Ctrl is AltGr typing a letter.
-        var control = KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU);
+        var control = KeyState.ShortcutControl;
         if (CardTyping)
         {
             switch (key)

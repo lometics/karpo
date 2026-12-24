@@ -117,7 +117,7 @@ internal sealed unsafe class TextField : Widget
         var control = (mods & Mods.Control) != 0;
         // §NEW-K40: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
         // on A, ć on C), which comes as a character after this key. Read here, so every host of a field is covered.
-        var chord = control && !KeyState.Down(VK.VK_MENU);
+        var chord = KeyState.Shortcut(control, KeyState.Down(VK.VK_MENU));
         var changed = false;
         switch (key)
         {

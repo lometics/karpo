@@ -675,7 +675,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     // §NEW-K39: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Held() =>
         (KeyState.Down(VK.VK_SHIFT) ? Mods.Shift : Mods.None)
-        | ((ControlHeld ?? (KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU))) ? Mods.Control : Mods.None);
+        | ((ControlHeld ?? KeyState.ShortcutControl) ? Mods.Control : Mods.None);
 
     // --- The pointer ----------------------------------------------------------------------------------
 

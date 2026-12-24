@@ -762,7 +762,7 @@ public sealed unsafe partial class Flyout
         }
         var window = Hwnd;
         // §NEW-K18: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
-        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU), () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
+        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.ShortcutControl, () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
         // §NEW-K19: Tab past the last row and Shift+Tab past the first go round, as from a row (Press); Up and Down stop there.
         if (key == VK.VK_TAB && did is FieldKey.Up or FieldKey.Down)
         {

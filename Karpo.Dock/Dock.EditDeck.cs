@@ -1832,7 +1832,8 @@ public sealed unsafe class EditDeck : IDisposable
                     Kept();
                     break;
                 default:
-                    var said = typing.Field.Key(key, shift, control, () => Clipboard.GetText(Hwnd), words => Clipboard.SetText(Hwnd, words));
+                    // §NEW-K50: its shortcuts are Ctrl without Alt: AltGr types a letter (KeyState.Shortcut).
+                    var said = typing.Field.Key(key, shift, KeyState.ShortcutControl, () => Clipboard.GetText(Hwnd), words => Clipboard.SetText(Hwnd, words));
                     if (said != FieldKey.None)
                     {
                         typing.Field.CaretOn = true;
@@ -1899,7 +1900,7 @@ public sealed unsafe class EditDeck : IDisposable
                 }
                 return (default, true);
             }
-            var said = filter.Key(key, shift, control, () => Clipboard.GetText(Hwnd), words => Clipboard.SetText(Hwnd, words));
+            var said = filter.Key(key, shift, KeyState.ShortcutControl, () => Clipboard.GetText(Hwnd), words => Clipboard.SetText(Hwnd, words));
             if (said is FieldKey.Edited)
             {
                 scroll = 0;

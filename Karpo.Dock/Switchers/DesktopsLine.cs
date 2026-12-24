@@ -681,7 +681,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
         // §NEW-K39: never with Alt, which with Ctrl is AltGr typing a letter.
-        var control = KeyState.Down(VK.VK_CONTROL) && !KeyState.Down(VK.VK_MENU);
+        var control = KeyState.ShortcutControl;
         if (renaming is { } typing)
         {
             switch (key)
