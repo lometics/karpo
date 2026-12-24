@@ -34,15 +34,22 @@ selection away". §22 ("A click on nothing in particular ends the editing") sett
 in their folder. Two places were left.
 
 - **A menu's field** (`Flyout.Fields.cs`; §219): only the keys took the keys out of it (Escape, Tab, the arrows onto
-  another row). A press on the level's own room, or on another row, left the caret blinking and the words selected,
-  and what was typed next still went into the box. A left press that is not a field's now lets the field with the keys
-  go (`FieldPressedAway`): at once on the menu's room; on a row as the button comes up (`FieldLeft`), because a line's
-  words are kept as it lets go (§332), what is kept shows the menu again, and a row shown again mid-press lost its
-  click. A line's words are kept as on every other way out of it; a search keeps its words and its rows (the level is
-  still the search's: a key typed over one of its results goes back into it, as before); a filter keeps filtering.
-  A press on a colour's spectrum or slider puts back a hex typed and not kept first: the colour mixed by hand is the
-  one kept (§523), where the half-typed hex was kept over it as the menu closed. The pointer only roaming still takes
-  nothing (§219), and a press outside the menu closes it as ever.
+  another row). A press on another row that leaves the level standing (a tick, a switch, a stepper), or on the
+  level's own room (a heading, a rule: every other px is a row's, §379), left the caret blinking and the words
+  selected, and what was typed next still went into the box. A left press that is not a field's now lets the field
+  with the keys go (`FieldPressedAway`, `FieldLeft`):
+  - on the menu's room at once; on a row once the button is up and the press has been that row's click
+    (`FieldLeftAfter`, from `Flyout.Message`). The click first: one that shuts the level or the menu (its head, a row
+    with a level of its own, a choice) leaves the field as it always did, and nothing moves under a press — not the
+    rows that go with a line's suggestions, not a menu shown again for what the line kept. Only the field the press
+    went down off lets go, never one a level the click opened gave the keys to.
+  - a line's words are kept and its suggestions go, as on every other way out of it (§332); a search keeps its words
+    and its rows (the level is still the search's: a key typed over one of its results goes back into it, as
+    before); a filter keeps filtering.
+  - a press on a colour's spectrum or slider puts back a hex typed and not kept first: the colour mixed by hand is
+    the one kept (§523), where the half-typed hex was kept over it as the menu closed.
+
+  The pointer only roaming still takes nothing (§219), and a press outside the menu closes it as ever.
 - **The clear button of a menu's field** counted from the press that gave the box the keys: a box without the keys
   shows no button, but a press at its far end — to put the caret after the last letter, the hex box's above all (§559:
   not focused as its picker opens) — emptied it. It is a button only where it showed as the press came
@@ -76,11 +83,14 @@ its window list opened (PreviewHover), and a click left the tooltip standing ove
   neither starts the wait again nor takes the tip down. A demo's bar (`--demo`) shows its tooltip from the start, as
   before; what a button says for a moment (`Say`, "can't close…") is not waited for.
 - **A folder** (`FolderFlyout.Tips.cs`) already waited, but its tip came back 400 ms after every click on the part
-  it was for. The part pressed has none again until the pointer has been elsewhere (`tipSpent`).
+  it was for: over the arrow someone was stepping the months with, at every pause. The part pressed has none again
+  until the pointer has been elsewhere, or the folder has closed (`tipSpent`).
 
 Tests: `TipRestTests` (pure, the rules against a clock of the test's own: the rest, a pointer crossing, the bar laid
-out again, one button to the next, the gap, a press, leaving the bar). The bar's own wiring needs a bar on the real
-desktop: by hand — rest on Start, slide along the app buttons, click one, rest again on it, leave and come back.
+out again, one button to the next, the gap, a press, leaving the bar);
+`FolderTipTests.ATipStaysAwayAfterAPressUntilThePointerHasBeenElsewhere` (KARPO_UI_TESTS=1: the calendar folder's
+"next month" arrow). The bar's own wiring needs a bar on the real desktop: by hand — rest on Start, slide along the
+app buttons, click one, rest again on it, leave and come back.
 
 ## §NEW-I4 Only the left button drags on a bar (2026-12-23)
 
