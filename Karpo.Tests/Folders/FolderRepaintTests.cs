@@ -38,7 +38,7 @@ public sealed unsafe class FolderRepaintTests
     /// The calendar preset's folder open over a bottom bar, its events the calendar sample's, at the
     /// sample's Tuesday; its lines first changed by <paramref name="adjust"/> where given.
     /// </summary>
-    private static void WithTheCalendarOpen(string what, Action<FolderFlyout, FolderIsland> body, Action<FolderOptions>? adjust = null) =>
+    internal static void WithTheCalendarOpen(string what, Action<FolderFlyout, FolderIsland> body, Action<FolderOptions>? adjust = null) =>
         Karpo.Tests.Edit.WindowShots.OnHiddenDesktop(what, (gfx, instance) =>
         {
             Clock.Now = () => Frozen;

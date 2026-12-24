@@ -221,6 +221,7 @@ public sealed unsafe partial class FolderFlyout
             _ = KillTimer(Hwnd, TipTimer);
         }
         tipWanted = null;
+        tipSpent = null;
         if (tipShown is null)
         {
             return;
