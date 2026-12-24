@@ -313,6 +313,9 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
 
     protected internal override bool CardTyping => adding || renaming is not null;
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => editor.CaretBox;
+
     protected override void Blink() => editor.Blink();
 
     public override void Visible(bool shown)

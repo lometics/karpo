@@ -388,6 +388,9 @@ internal sealed unsafe partial class NotificationPartTile : CellIsland, IListCon
     protected internal override bool CardTyping =>
         View.Focus is { } focus && View.Expanded.Contains(focus.Id) && Find(focus.Id) is not null;
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => Focused()?.CaretBox;
+
     protected internal override void CardStopTyping()
     {
         if (View.Focus is not null)

@@ -630,6 +630,9 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
 
     protected internal override bool CardTyping => renaming is not null;
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => editor.CaretBox;
+
     /// <summary>Stops typing; <paramref name="keep"/>: the name typed is given to the desktop where it is one and new.</summary>
     private void Stop(bool keep)
     {

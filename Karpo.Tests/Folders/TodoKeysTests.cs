@@ -209,6 +209,43 @@ public sealed unsafe class TodoKeysTests
         }));
 
     /// <summary>
+    /// §NEW-K51: a task's box says where its caret was drawn, in the line's space, for the folder to put an IME's
+    /// composition window there: in the line, further along as words are typed, and nowhere once the box has let the
+    /// keys go. It said nothing, and the window opened at the folder's corner.
+    /// </summary>
+    [UiFact]
+    public void ATasksBoxSaysWhereItsCaretStandsForAnIme() =>
+        OnStaThread(gfx => WithBook(book =>
+        {
+            _ = Listed(book, "A");
+            var look = LookFor(dark: true);
+            var style = Style(look);
+            var folder = Folder(gfx, Line(ListKind.Todo));
+            var todo = (TodoTile)folder.Tiles[0].Island;
+            var box = Box(Plan(folder, look, 1).Plan, 0);
+            Drawn(todo, box, style);
+            Assert.Null(todo.CaretOn);
+            Holding(static _ => false, () => Assert.True(todo.KeyOn(VK.VK_RETURN, WidgetSurface.List)));
+            Assert.True(todo.Adding);
+            Drawn(todo, box, style);
+            var empty = Assert.NotNull(todo.CaretOn);
+            Assert.True(empty.left > box.left && empty.right < box.right, $"the caret at {empty.left} is not across the line, {box.left} to {box.right}");
+            Assert.True(empty.top >= box.top && empty.bottom <= box.bottom && empty.bottom > empty.top, $"the caret from {empty.top} to {empty.bottom} is not in the line, {box.top} to {box.bottom}");
+            foreach (var typed in "Kawa")
+            {
+                Assert.True(todo.CharOn(typed, WidgetSurface.List));
+            }
+            Drawn(todo, box, style);
+            var after = Assert.NotNull(todo.CaretOn);
+            Assert.True(after.left > empty.left);
+            Assert.Equal(empty.top, after.top);
+            todo.StopTypingOn();
+            Assert.Null(todo.CaretOn);
+            folder.Closed();
+            folder.Dispose();
+        }));
+
+    /// <summary>
     /// In the open folder, every key as its window gets it. §NEW-K34: Space held on a task ticks it, once — its repeats
     /// tick nothing more — while a held arrow walks on. §NEW-K35: Space on "Add a task" types in it and is not typed
     /// itself, nor are its repeats; let go, a space in the box is a space, and a held one repeats.

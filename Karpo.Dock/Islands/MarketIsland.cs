@@ -362,6 +362,9 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
 
     protected internal override bool CardTyping => converter is { Typing: >= 0 };
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => converter?.Editor.CaretBox;
+
     protected internal override void CardStopTyping() => converter?.StopTyping();
 
     protected internal override bool CardChar(char c, WidgetSurface surface) => converter?.Char(c, Reading()) ?? false;

@@ -889,14 +889,17 @@ are held through `KeyState.Held`, never the person's keyboard, and no test press
 
 Typing Chinese, Japanese or Korean, the IME shows what is being composed in a window of its own, and its candidates
 under it. Karpo puts that window at the caret as a composition starts (`WM_IME_STARTCOMPOSITION`): §87 did it for a note,
-and a task, a desktop's name, a reply and a menu's field have it too. The boxes that are a `TextField` had none: Karpo's
-search, the contacts' search, a field of a quick settings page shown as a line (a Wi-Fi key, a hotspot's name) and the
-Rename flyout's name. There the window opened at the corner of the folder or the flyout, or where the last note had left
-it, far from the box being typed in.
+and a menu's field has it. No other text box of a folder said where its caret is: Karpo's search, the contacts' search, a
+field of a quick settings page shown as a line (a Wi-Fi key, a hotspot's name), a task, a desktop's name, a notification's
+reply, the converter's amount; nor did the Rename flyout's name. There the window opened at the corner of the folder or
+the flyout, or where the last note had left it, far from the box being typed in.
 
 - **`TextField.CaretBox`**: where its caret stands, in the space the field is placed in, measured as `Paint` draws it
   (shown or blinked off); null while the field has not the keys.
-- **The search and the contacts** say it as their line's caret (`CardCaret`), which the folder already asks for.
+- **`InlineEditor.CaretBox`**: where its caret was last painted, in its line's space; null until it is painted since it
+  began.
+- **The search, the contacts, the to-do list, the desktops, the notifications and the converter** say it as their line's
+  caret (`CardCaret`), which the folder already asks for.
 - **A page's field** is no typing line (the page takes its keys itself), so the folder asks the page by name
   (`QuickPageTile.FieldCaret`) where no line is typing (`FolderFlyout.ComposingAt`).
 - **The Rename flyout** hears the message and places the window from its field's layer (`QuickPanel.ComposingAt`).
@@ -909,8 +912,9 @@ to the other's; left, at the end of this file. In a line drawn mirrored (Arabic,
 for the IME; those languages type without a composition window.
 
 Tests: `WinSearchLineTests.TheBoxSaysWhereItsCaretStandsForAnIme`, `QuickPageLineTests.APagesFieldSaysWhereItsCaretStandsForAnIme`,
-`QuickFlyoutOffscreenTests.RenameSaysWhereItsCaretStandsForAnIme`: the caret is in its box, moves along as words are typed,
-and is nowhere once the box lets the keys go. No test starts an IME; where Windows then puts its window is Windows'.
+`QuickFlyoutOffscreenTests.RenameSaysWhereItsCaretStandsForAnIme`, `TodoKeysTests.ATasksBoxSaysWhereItsCaretStandsForAnIme`:
+the caret is in its box, moves along as words are typed, and is nowhere once the box lets the keys go. No test starts an
+IME; where Windows then puts its window is Windows'.
 
 ---
 
