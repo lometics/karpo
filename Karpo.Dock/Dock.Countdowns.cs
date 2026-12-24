@@ -106,8 +106,9 @@ public sealed unsafe partial class Dock
     /// </summary>
     private void TimerEnded(string key, Countdown state)
     {
-        _ = state;
         _ = ringer.Ended(Environment.TickCount64);
+        // §NEW-U7: and a screen reader is told, as its face says it.
+        Tell(state.Kind == CountdownKind.Focus ? S.DockClockFocusOver : S.DockClockTimerOver);
         foreach (var island in islands.Values)
         {
             if (island is FolderIsland { Showing: false } folder && folder.Holds(key))

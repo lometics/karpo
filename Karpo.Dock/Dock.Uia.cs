@@ -121,6 +121,18 @@ public sealed unsafe partial class Dock
     internal static string Listed(IEnumerable<string> parts) =>
         parts.Aggregate("", (said, part) => said.Length == 0 ? part : S.DockUiaJoin(first: said, next: part));
 
+    /// <summary>
+    /// §NEW-U7: what happened by itself, with nobody at the keys — an alarm ringing, a timer over — told to a screen
+    /// reader as a notification (Uia.Announce), on the first bar's window; nothing while none listens.
+    /// </summary>
+    private void Tell(string said)
+    {
+        if (windows.Count > 0)
+        {
+            Uia.Announce(windows[0].Hwnd, said);
+        }
+    }
+
     /// <summary>A tooltip's first line, and the rest as one.</summary>
     private static (string First, string? More) Lines(string? text)
     {
