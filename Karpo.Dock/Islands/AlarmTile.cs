@@ -293,6 +293,18 @@ internal sealed unsafe class AlarmTile : CellIsland, IListContent, ILinePieces
             : (int)AlarmTargetKind.None;
     }
 
+    /// <summary>
+    /// narrator (§NEW-U8): its switch is a switch called by the alarm and its time, on while it is set; Snooze and
+    /// Dismiss are buttons by their names, drawn as words or as glyphs alone.
+    /// </summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen) => (AlarmTargetKind)target switch
+    {
+        AlarmTargetKind.Switch => new UiaNode(0, Dock.Listed([Called, TimeText]), UiaRole.Button, default) { Pattern = UiaPattern.Toggle, On = Status.Phase != AlarmPhase.Off },
+        AlarmTargetKind.Snooze => new UiaNode(0, S.DockAlarmSnooze, UiaRole.Button, default) { Pattern = UiaPattern.Invoke },
+        AlarmTargetKind.Dismiss => new UiaNode(0, S.DockAlarmDismiss, UiaRole.Button, default) { Pattern = UiaPattern.Invoke },
+        _ => null,
+    };
+
     /// <summary>Its form for its size (§432): the kit's row (Compact), or with its caption (Full).</summary>
     public float ListHeight(float width, in TileStyle style) => LineRow.Height(style, caption: LineSizes.Of(Settings) != LineSize.Compact);
 

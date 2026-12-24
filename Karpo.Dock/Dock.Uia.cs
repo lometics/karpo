@@ -134,7 +134,7 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>A tooltip's first line, and the rest as one.</summary>
-    private static (string First, string? More) Lines(string? text)
+    internal static (string First, string? More) Lines(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {

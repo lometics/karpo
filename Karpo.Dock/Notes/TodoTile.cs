@@ -913,6 +913,42 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     /// <summary>keys: the row its keys chose, by its target (its place from 1).</summary>
     protected internal override int? OwnKeyedTarget => keyed && chosen >= 0 ? chosen + 1 : 0;
 
+    /// <summary>
+    /// narrator (§NEW-U3): the task its keys chose, a tick box: its words, done or not, and what stands at its end
+    /// (important, due); the box a task is typed in while one is. Its other rows (Add a task, Completed) are named
+    /// as they read.
+    /// </summary>
+    protected internal override UiaNode? OwnKeyedSaid()
+    {
+        if (CardTyping)
+        {
+            var words = renaming is { } id ? View.Open.Concat(View.Completed).FirstOrDefault(item => item.Id == id)?.Text : null;
+            return new UiaNode(0, words is { Length: > 0 } ? words : S.WidgetTodoAddTask, UiaRole.Edit, default) { Pattern = UiaPattern.Value, Value = editor.Text };
+        }
+        // The rows as they are now, as its keys count them (CardKey).
+        if (!keyed || chosen < 0 || shownBox.right <= shownBox.left
+            || Lay(shownBox.right - shownBox.left, shownStyle, shownBox.bottom - shownBox.top).Rows is not { } rows || chosen >= rows.Count
+            || rows[chosen] is not { Kind: RowKind.Task or RowKind.Done, Item: { } task } row)
+        {
+            return null;
+        }
+        var status = new List<string>();
+        if (task.Important)
+        {
+            status.Add(S.WidgetTodoImportant);
+        }
+        if (task.Due is { } due)
+        {
+            status.Add(S.WidgetTodoDueOn(Panels.Nls.MonthDay(due)));
+        }
+        return new UiaNode(0, task.Text, UiaRole.CheckBox, default)
+        {
+            Pattern = UiaPattern.Toggle,
+            On = row.Kind == RowKind.Done,
+            Status = status.Count > 0 ? string.Join(", ", status) : null,
+        };
+    }
+
     /// <summary>keys: the row its keys chose is ringed, but while a task is typed (one ring, §471).</summary>
     protected internal override bool RingsOwnKeys => keyed && chosen >= 0 && !CardTyping;
 

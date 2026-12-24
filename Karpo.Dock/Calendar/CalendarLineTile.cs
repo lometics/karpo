@@ -34,6 +34,31 @@ internal static class CalendarLines
     /// </summary>
     internal static string? HolidayTip(CalendarStore store, DateOnly day) =>
         store.Holidays?.NamesOn(day) is { Count: > 0 } names ? string.Join('\n', names) : null;
+
+    /// <summary>
+    /// narrator (§NEW-U3): <paramref name="day"/> as a screen reader says the day a calendar's keys are on — its date in
+    /// full, that it is today, how many events <paramref name="item"/>'s calendars have on it (where there are
+    /// calendars), and its holidays: what its number, its ring and its dots show.
+    /// </summary>
+    internal static UiaNode DaySaid(CalendarStore store, WidgetItem? item, DateOnly day, DateOnly today)
+    {
+        var said = new List<string> { Panels.Nls.LongDate(day) };
+        if (day == today)
+        {
+            said.Add(S.DockCalendarToday);
+        }
+        if (store.HasCalendars)
+        {
+            var start = day.ToDateTime(TimeOnly.MinValue);
+            var count = EventsIn(store, item)(start, start.AddDays(1)).Count;
+            said.Add(count == 0 ? S.DockCalendarNoEvents : S.SettingsAccountsSyncEvents(count));
+        }
+        if (store.Holidays?.NamesOn(day) is { Count: > 0 } names)
+        {
+            said.AddRange(names);
+        }
+        return new UiaNode(0, string.Join(", ", said), UiaRole.Button, default) { Pattern = UiaPattern.Invoke };
+    }
 }
 
 /// <summary>A calendar line of a list: its store, looked at once, and woken when the events change.</summary>

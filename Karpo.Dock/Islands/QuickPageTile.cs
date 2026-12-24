@@ -556,6 +556,9 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
     /// <summary>keys: the control its keys are on, by its target (CardTarget: its place in the page from 1).</summary>
     protected internal override int? OwnKeyedTarget => focused is null ? 0 : placed.IndexOf(focused) + 1;
 
+    /// <summary>narrator (§NEW-U3): the control its keys are on, as a panel's is said: a switch and its state, a network and its status, a text box.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() => focused is { } on ? PanelAccess.Describe(on) : null;
+
     /// <summary>keys: the control its keys are on wears its own ring (one ring, §471).</summary>
     protected internal override bool RingsOwnKeys => focused is { FocusVisible: true };
 

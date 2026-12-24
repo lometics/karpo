@@ -1144,6 +1144,13 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         PageShown && placed.Contains(pageButton) && (under is null || under == pageButton || !Acts(under));
 
     /// <summary>
+    /// narrator (§NEW-U8): each of its controls is to a screen reader what the sound page's own is (PanelAccess.Describe):
+    /// the volume a slider at its level, a mute a button, a device a row and whether it is the one in use.
+    /// </summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen) =>
+        target > 0 && target <= placed.Count && PanelAccess.Describe(placed[target - 1]) is { Name.Length: > 0 } said ? said : null;
+
+    /// <summary>
     /// keys: a slider the folder's keys are on (<see cref="CardTarget"/>) stepped — the volume's or an app's, a level
     /// a step, as the page's own slider steps by its keys (Slider.Step). Nothing for any other control.
     /// </summary>

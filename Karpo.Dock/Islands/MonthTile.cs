@@ -350,6 +350,9 @@ internal sealed unsafe class MonthTile : CellIsland, IListContent, ILinePieces, 
     /// <summary>keys: the day picked, while the keys ring it.</summary>
     protected internal override int? OwnKeyedTarget => keyed ? Target(Picked) : 0;
 
+    /// <summary>narrator (§NEW-U3): the day its keys are on, said in full: its date, today, what is on it.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() => keyed ? CalendarLines.DaySaid(store, Settings, Picked, Today) : null;
+
     /// <summary>keys: the day picked is ringed while the keys are on it and its month shows.</summary>
     protected internal override bool RingsOwnKeys => keyed && Picked is var day && Shown is var shown && day.Year == shown.Year && day.Month == shown.Month;
 

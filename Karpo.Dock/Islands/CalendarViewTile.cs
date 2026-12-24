@@ -260,6 +260,24 @@ internal sealed unsafe class CalendarViewTile : CalendarLineTile, IListContent, 
     /// <summary>keys: the day picked, which its own keys move.</summary>
     protected internal override int? OwnKeyedTarget => DayTarget + Picked.DayNumber;
 
+    /// <summary>narrator (§NEW-U3): the day picked, which its keys move, said in full: its date, today, what is on it.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() => CalendarLines.DaySaid(Store, Settings, Picked, Today);
+
+    /// <summary>
+    /// narrator (§NEW-U8): a day of the year, a stop of the folder's, says its date in full — its number alone is
+    /// a day of every month's name. Its date and no more: a year has hundreds of them in a tree.
+    /// </summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen)
+    {
+        if (view != CalendarView.Year || !OwnKeysReach(target))
+        {
+            return null;
+        }
+        var day = DateOnly.FromDayNumber(target - DayTarget);
+        var date = Panels.Nls.LongDate(day);
+        return new UiaNode(0, day == Today ? Dock.Listed([date, S.DockCalendarToday]) : date, UiaRole.Button, default) { Pattern = UiaPattern.Invoke };
+    }
+
     /// <summary>
     /// The arrows move the day picked as the flyout's keys did (a day), Page Up and Down a day or a year, Home back
     /// to today; in the day and week views up and down scroll the hours an hour, and let go at their ends. In the

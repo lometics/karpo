@@ -659,6 +659,22 @@ internal abstract unsafe class CellIsland : IIsland
     protected internal virtual int? OwnKeyedTarget => null;
 
     /// <summary>
+    /// narrator (§NEW-U3): for a line that walks its own keys, what they are on now as a screen reader says it — its
+    /// name, what it is, its state; the folder gives it its id and its place. Null where the line does not say: the
+    /// folder then names what its keys are on (<see cref="OwnKeyedTarget"/>) as it names a stop, by its tooltip or
+    /// what the line says there.
+    /// </summary>
+    protected internal virtual UiaNode? OwnKeyedSaid() => null;
+
+    /// <summary>
+    /// narrator (§NEW-U8): what target <paramref name="target"/> of its click (0: the line whole) is to a screen
+    /// reader, in a folder on <paramref name="screen"/>'s display, where that is more than a button named as it reads
+    /// — a switch and where it stands, a slider and its level, a button drawn as a glyph alone; the folder gives it
+    /// its id and its place. Null for a button named by its tooltip or its words.
+    /// </summary>
+    protected internal virtual UiaNode? StopSaid(int target, nint screen) => null;
+
+    /// <summary>
     /// keys: for a line that walks its own keys and lays its targets out as one list (<see cref="ILineTargets"/>),
     /// whether <paramref name="target"/> is one its own keys reach (a calendar's day) rather than one the folder's
     /// keys stop at beside them (its arrows, a Join). Every one by default: the line is one stop (LineFocus).

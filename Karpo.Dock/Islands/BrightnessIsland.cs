@@ -362,6 +362,12 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
         return true;
     }
 
+    /// <summary>narrator (§NEW-U8): its slider is a slider at the level it shows on <paramref name="screen"/>, stepped as the keys step it.</summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen) =>
+        target == SetLevelTarget && LevelOn(screen) is { } level
+            ? new UiaNode(0, Info.Title, UiaRole.Slider, default) { Pattern = UiaPattern.Range, Range = new UiaRange(level, 0, 100, 1, 10) }
+            : null;
+
     /// <summary>keys: the slider stepped by the folder's keys, a step a level of one, as Windows' own slider steps.</summary>
     protected internal override bool CardStep(int target, int steps, nint screen)
     {

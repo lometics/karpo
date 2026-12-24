@@ -464,6 +464,24 @@ internal sealed unsafe class TogglesTile : CellIsland, IListContent, ILinePieces
         return (SwitchIsland.Say(held[at].Info.Name, toggle.Available, shown, note: null, busy: busy), Plan(box, style).Buttons[at]);
     }
 
+    /// <summary>narrator (§NEW-U8): each of its buttons is a switch that says where it stands; one whose state Windows tells no app a button as it reads.</summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen)
+    {
+        if (target < 1 || target > held.Count || !held[target - 1].Switch.Switches
+            || Showing(held[target - 1], SwitchPending.Now, out var busy) is not { } on)
+        {
+            return null;
+        }
+        var (info, toggle) = (held[target - 1].Info, held[target - 1].Switch);
+        return new UiaNode(0, info.Name, UiaRole.Button, default)
+        {
+            Pattern = UiaPattern.Toggle,
+            On = on,
+            Enabled = toggle.Available,
+            Help = SwitchIsland.Say(info.Name, toggle.Available, on, note: null, busy: busy),
+        };
+    }
+
     // --- As pieces ----------------------------------------------------------------------------------
 
     public string MainPiece => "toggle 0";

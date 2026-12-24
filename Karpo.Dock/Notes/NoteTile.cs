@@ -816,6 +816,10 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
     /// <summary>keys: the line walks its editor itself (CellIsland.WalksItsOwnKeys).</summary>
     protected internal override bool WalksItsOwnKeys => true;
 
+    /// <summary>narrator (§NEW-U3): the note is a text box named for it, its words its value — read where it rests, typed in while it is typed.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() =>
+        new(0, Note?.Title is { Length: > 0 } title ? title : S.WidgetNoteNewNote, UiaRole.Edit, default) { Pattern = typing ? UiaPattern.Value : UiaPattern.None, Value = Shown };
+
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         if (!typing)

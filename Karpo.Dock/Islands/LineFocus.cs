@@ -110,6 +110,60 @@ internal static class LineFocus
     }
 
     /// <summary>
+    /// narrator (§NEW-U3): where <paramref name="target"/> of <paramref name="line"/> stands in its content, found as
+    /// <see cref="Parts"/> finds a stop — for what a line that walks its own keys has them on, which is no stop of
+    /// the folder's. Asked no further down than the target reaches; null where the line shows it nowhere.
+    /// </summary>
+    public static FocusPart? Part(CellIsland line, int target, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)
+    {
+        if (target == 0 || !line.DrawsCard(box, style))
+        {
+            return null;
+        }
+        var laid = line.Scrolled(box, style, surface);
+        var content = laid.Scrolls ? laid.Still : laid.Box;
+        if (line is ILineTargets listed)
+        {
+            foreach (var each in listed.LineTargets(content, style))
+            {
+                if (each.Target == target)
+                {
+                    return new FocusPart(target, each.Box);
+                }
+            }
+            return null;
+        }
+        var across = MathF.Max(1, style.Px(AcrossDip));
+        var down = MathF.Max(1, style.Px(DownDip));
+        (float Left, float Top, float Right, float Bottom)? found = null;
+        for (var y = content.top + (down / 2); y < content.bottom; y += down)
+        {
+            var here = false;
+            for (var x = content.left + (across / 2); x < content.right; x += across)
+            {
+                if (line.CardTarget(new Vector2(x, y), content, style, surface) != target)
+                {
+                    continue;
+                }
+                here = true;
+                found = found is { } was ? (MathF.Min(was.Left, x), was.Top, MathF.Max(was.Right, x), y) : (x, y, x, y);
+            }
+            if (found is not null && !here)
+            {
+                break;
+            }
+        }
+        if (found is not { } at)
+        {
+            return null;
+        }
+        var part = new FocusPart(target, new D2D_RECT_F(
+            MathF.Max(content.left, at.Left - (across / 2)), MathF.Max(content.top, at.Top - (down / 2)),
+            MathF.Min(content.right, at.Right + (across / 2)), MathF.Min(content.bottom, at.Bottom + (down / 2))));
+        return line.StopBox(target, content, style) is { } own ? part with { Box = own } : part;
+    }
+
+    /// <summary>
     /// Where <paramref name="part"/> of <paramref name="line"/> shows in <paramref name="box"/> as the line is
     /// scrolled now: a head's and a foot's where they stay, an item's moved with the items.
     /// </summary>

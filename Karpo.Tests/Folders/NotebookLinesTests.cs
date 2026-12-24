@@ -193,6 +193,42 @@ public sealed unsafe class NotebookLinesTests
             folder.Dispose();
         }));
 
+    /// <summary>
+    /// Narrator (§NEW-U3): the task the line's keys chose is said as a tick box — its words, done or not — and a task
+    /// being typed as a text box holding what is typed; its other rows (Add a task) are left to be named as they read.
+    /// </summary>
+    [UiFact]
+    public void TheTaskTheKeysChoseIsSaidAsATickBox() =>
+        OnStaThread(gfx => WithBook(book =>
+        {
+            _ = Groceries(book);
+            var look = LookFor(dark: true);
+            var style = Style(look);
+            var folder = Folder(gfx, Line(ListKind.Todo));
+            var todo = (TodoTile)folder.Tiles[0].Island;
+            var (_, plan) = Plan(folder, look, 1);
+            Drawn(todo, Box(plan, 0), style);
+            Assert.Null(todo.OwnKeyedSaid());
+
+            // Down: the first task, not done.
+            Assert.True(todo.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+            var said = todo.OwnKeyedSaid()!;
+            Assert.Equal(("Eggs", UiaRole.CheckBox, UiaPattern.Toggle, (bool?)false), (said.Name, said.Role, said.Pattern, said.On));
+
+            // Space ticks it: the same row is now what stood under it.
+            Assert.True(todo.KeyOn(VK.VK_SPACE, WidgetSurface.List));
+            Assert.Equal("Coffee beans", todo.View.Open.Single().Text);
+
+            // Typed, it is a text box of what is typed.
+            Assert.True(todo.CharOn('T', WidgetSurface.List));
+            Assert.True(todo.CharOn('e', WidgetSurface.List));
+            said = todo.OwnKeyedSaid()!;
+            Assert.Equal((S.WidgetTodoAddTask, UiaRole.Edit, UiaPattern.Value, "Te"), (said.Name, said.Role, said.Pattern, said.Value));
+            todo.StopTypingOn();
+            folder.Closed();
+            folder.Dispose();
+        }));
+
     [UiFact]
     public void ATaskIsDraggedIntoAnotherPlace() =>
         OnStaThread(gfx => WithBook(book =>
