@@ -5,8 +5,8 @@ referred to by number; they follow the order the items were asked for, grouped h
 no item 9.
 
 Much has been built since: each item ends with its state on 2026-12-23, and § is a section of
-`docs\widgets.md`. A bug is **done** only where a section says so; one the code alone speaks of is
-**open — being checked**.
+`docs\widgets.md`. A bug is **done** only where a section says so. Bugs 22, 26, 27, 33 and 35 were
+read again in the pointer audit of 2026-12-24 (§NEW-I1 to §NEW-I6); their state is of that day.
 
 ## Bugs
 
@@ -17,9 +17,12 @@ Much has been built since: each item ends with its state on 2026-12-23, and § i
 - **26. Crash when starting any app, on another laptop.** Seen on a different laptop. This PC also
   logged three crashes (fail-fast, 0xC0000409) on 28 Sep at 23:47–23:48, with dumps in
   `%LOCALAPPDATA%\CrashDumps`. Worth reading those dumps too.
-  Status, 2026-12-23: **Open — being checked.** No § names it.
+  Status, 2026-12-24: **Open — needs a dump from that laptop.** No § names it.
   `Karpo.Tests\Startup\NativeBoundaryTests.cs` ties the three crashes of 28 Sep to item 15's import;
-  the other laptop's crash is recorded nowhere.
+  the other laptop's crash is recorded nowhere. Read again: every window procedure catches and logs,
+  and `Program.cs` logs an unhandled exception, so a fail-fast as an app starts would come from
+  native code on the new-window path (the icon, the app's id, the thumbnail) or from a stack
+  overflow. Reading found neither.
 - **12. Disk widget's read/write figures come and go.** They should always show, in a layout that
   doesn't shift as the numbers change.
   Status, 2026-12-23: **Done** — §24, "A disk's read and write stay put (backlog 12)".
@@ -39,21 +42,26 @@ Much has been built since: each item ends with its state on 2026-12-23, and § i
   highlight their background on hover.
   Status, 2026-12-23: **Done** — §9, "(backlog 21)".
 - **22. Spotify's media buttons sometimes missing** (previous, play/pause, next).
-  Status, 2026-12-23: **Open — being checked.** No § says it is fixed; the code names the item
-  (`Karpo.Dock\MediaReads.cs`, `MediaReadsTests`).
+  Status, 2026-12-24: **Open — needs the person's PC.** No § says it is fixed; the code names the
+  item (`Karpo.Dock\MediaReads.cs`, `MediaReadsTests`), and §20's thumbnail toolbar (2026-10-09)
+  reads a window's own buttons, "unproven until seen with Spotify on the person's PC".
 - **27. Windows Security's "action recommended"** shows on Windows' taskbar but not on Karpo's.
-  Status, 2026-12-23: **Open — being checked.** No § names it; the code does (`Karpo.Dock\Tray.cs`:
-  an icon never seen added is asked for again), with no test.
+  Status, 2026-12-24: **Probably done — needs the person's PC.** No § names it; the code does
+  (`Karpo.Dock\Tray.cs`, `EnsureFirst`: an icon never seen added is asked for again), with no test.
+  The Security widget watches antivirus and firewall only, by decision.
 - **33. Suggestion boxes reset the text** after every keystroke (to confirm which boxes: stock
   symbol, weather place, time zone, widget search).
-  Status, 2026-12-23: **Done for the settings app's three boxes** (place, symbol, time zone) — §22;
-  they went with the app (§341). **Open — being checked** for today's fields in the edit bar and for
-  the widget search.
+  Status, 2026-12-24: **Done.** The settings app's three boxes (place, symbol, time zone) — §22;
+  they went with the app (§341). Today's fields keep what is typed while the setting changes under
+  them (`MenuTextField.Show`; `MenuTextFieldTests.TheSettingChangingUnderItNeverTakesWhatIsTyped`);
+  the pointer audit could not make one reset.
 - **35. Clicking away doesn't clear focus.** After clicking into a text field, clicking empty
   space doesn't take the focus or selection away; only another text field or navigating does.
   Most other controls behave the same, less visibly. (To confirm: Settings, Karpo's flyouts, or
   both.)
-  Status, 2026-12-23: **Done** — §22; the settings window's half went with the app (§341).
+  Status, 2026-12-24: **Done** — §22 for the quick panel, §521 and §525 for the settings boxes, and
+  §NEW-I2 for a menu's fields and a quick page's text box in a folder; the settings window's half
+  went with the app (§341).
 
 ## Editing the bar and adding widgets
 
