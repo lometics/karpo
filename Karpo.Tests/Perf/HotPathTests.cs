@@ -67,6 +67,27 @@ public sealed unsafe class HotPathTests
             Assert.Same(dark, island.Surface(0, style));
         });
 
+    /// <summary>
+    /// §NEW-P2: whether the Snipping Tool is installed is asked at every drawing of a bar that has its button, and
+    /// answered from the names of the packages, read at most every few seconds. Every name was cut into its parts again
+    /// for every asking; now a family's answer is worked out once for each reading. Reads the names of this person's
+    /// packages, as the bar does, and writes nothing.
+    /// </summary>
+    [Fact]
+    public void AFamilysVersionIsWorkedOutOnceForEachReadingOfThePackages()
+    {
+        var first = WindowsButtons.Version(WindowsButtons.SnippingFamily);
+        var before = WindowsButtons.VersionsWorkedOut;
+        for (var again = 0; again < 500; again++)
+        {
+            Assert.Equal(first, WindowsButtons.Version(WindowsButtons.SnippingFamily));
+        }
+        // Not none: the names are read again every few seconds, and these askings may cross a reading or two.
+        Assert.InRange(WindowsButtons.VersionsWorkedOut - before, 0, 2);
+        // And it is what the names say.
+        Assert.Equal(first is not null, WindowsButtons.Installed(WindowsButtons.SnippingFamily));
+    }
+
     /// <summary>A bar widget of one cell, <see cref="Long"/> px long, that draws nothing and counts its drawings.</summary>
     private sealed class Still(Gfx gfx) : CellIsland("test/still", Line(), gfx)
     {
