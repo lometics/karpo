@@ -292,8 +292,9 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Narrator (§NEW-U8): the year's days are the folder's stops — the months it has room for —, and each says its date
-    /// in full — "24" alone is a day of every month's name — so no two stops of the year are called the same.
+    /// Narrator (§NEW-U8): the year's days are the folder's stops — the months in sight —, and each says its date in
+    /// full — "24" alone is a day of every month's name — so no two stops of the year are called the same; today's
+    /// says so too.
     /// </summary>
     [UiFact]
     public void AYearsDaysSayTheirDates()
@@ -308,12 +309,15 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
                 flyout.TakeKeys();
                 var year = (CalendarViewTile)folder.Tiles[0].Island;
                 var stops = flyout.UiaTreeNow().Root.Children[0].Children;
-                // Two months and more: a number alone would name two days at the least.
-                Assert.True(stops.Count >= 56, $"{stops.Count} stops");
+                var first = new DateOnly(year.Picked.Year, 1, 1);
+                var today = Karpo.Dock.Dock.Listed([Karpo.Dock.Panels.Nls.LongDate(year.Picked), S.DockCalendarToday]);
+                var dates = Enumerable.Range(0, 365).Select(day => Karpo.Dock.Panels.Nls.LongDate(first.AddDays(day))).Append(today).ToHashSet(StringComparer.Ordinal);
+                // Two months and more are in sight: a number alone would name two days at the least.
+                Assert.True(stops.Count(stop => dates.Contains(stop.Name)) >= 56, $"{stops.Count(stop => dates.Contains(stop.Name))} days among {stops.Count} stops");
                 Assert.DoesNotContain(stops, stop => stop.Name.All(char.IsDigit));
                 Assert.Equal(stops.Count, stops.Select(stop => stop.Name).Distinct().Count());
-                var picked = Assert.Single(stops, stop => stop.Name.StartsWith(Karpo.Dock.Panels.Nls.LongDate(year.Picked), StringComparison.Ordinal));
-                Assert.Contains(S.DockCalendarToday, picked.Name);
+                // Today's, whether or not its month is in sight.
+                Assert.Equal(today, year.StopSaid(CalendarViewTile.DayTarget + year.Picked.DayNumber, 0)?.Name);
             }
             finally
             {
