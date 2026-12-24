@@ -1153,11 +1153,23 @@ internal abstract unsafe class CellIsland : IIsland
             CloseAll(surfaces);
         }
         previous.Clear();
-        foreach (var style in kept.Keys.Where(style => !asked.Contains(style)).ToList())
+        // §NEW-P1: a rebuild that asked for every style kept, which nearly every one does, makes nothing here.
+        List<IslandStyle>? gone = null;
+        foreach (var style in kept.Keys)
         {
-            aside[style] = kept[style];
-            kept.Remove(style);
-            told.Remove(style);
+            if (!asked.Contains(style))
+            {
+                (gone ??= []).Add(style);
+            }
+        }
+        if (gone is not null)
+        {
+            foreach (var style in gone)
+            {
+                aside[style] = kept[style];
+                kept.Remove(style);
+                told.Remove(style);
+            }
         }
         asked.Clear();
     }
