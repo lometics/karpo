@@ -136,7 +136,7 @@ took a character as the start of a search.
 Tests: `TodoKeysTests.InTheFolderAHeldSpaceTicksOnceAndTheSpaceThatClicksIsNotTyped` sends both messages for every
 Space, as the window gets them: on "Add a task" the box opens empty, and in it "a", two spaces and "b" read "a  b".
 
-## §NEW-K36 The keys walk a long list: the row they come to is in sight, and Home and End are its ends (2026-12-23)
+## §NEW-K36 The keys walk all of a line's own rows: the row they come to is in sight, Home and End are its ends, and the search's "Clear search history" is theirs (2026-12-23)
 
 In a to-do list or a desktops line held shorter than its rows, Down walked on under the line's edge: the ring was on a
 row nobody could see, and Space ticked it unseen. The contacts and the folder contents already brought their row into
@@ -145,6 +145,10 @@ sight (`IListScroll.ScrollReveal`).
 Home and End on any of these lines left it at once for the folder's first line or its last, whatever row the keys were
 on: in a list of thirty tasks there was no key for its first.
 
+In Karpo's search, "Clear search history" over the searches made lately was a click's alone: no key came onto it.
+`KeyboardSweepTests` says so ("1 of its 16 targets are no stop"), on the commit this work started from too: it has
+been red since the home came (§655), against §471's "every target of every kind is reached by the keys".
+
 - **The row the keys come to is scrolled into sight** in the to-do list (`TodoTile.ScrollReveal`; "Add a task" is the
   foot that stays, so nothing moves for it) and the desktops (`DesktopsLine.ScrollReveal`), asked once per move as the
   contacts' is.
@@ -152,11 +156,20 @@ on: in a list of thirty tasks there was no key for its first.
   box: in it they are the caret's) and the folder contents (`FolderContentsView.WalkTo`). **There already, the key is
   the folder's**, which goes on to its first line or its last as before: twice Home is where once was.
 - Page Up and Page Down are not walked by these lines yet: they do nothing in them, as before.
+- **"Clear search history" is walked where it stands**, over the searches made lately (`WinSearchLine`: `Heading`,
+  `Walk`): Up from the first of them is on it, ringed and lit; Enter there forgets them all, and the keys are on no
+  row. **The first Down from the box goes past it**, to the first search: Down, Enter never forgets everything.
+  A group's "Show all" is not walked: Ctrl+Tab and the chips do what it does.
 
 Tests: `TodoKeysTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheListsEnds` (twelve tasks in a line of six rows),
 `DesktopsPresetTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheEnds` (nine rows in three),
 `ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`,
-`FolderViewsTests.HomeAndEndAreTheFirstItemAndTheLast` (ten items as medium icons).
+`FolderViewsTests.HomeAndEndAreTheFirstItemAndTheLast` (ten items as medium icons),
+`WinSearchLineTests.ClearSearchHistoryIsWalkedByTheKeys`; and `KeyboardSweepTests` no longer names the search.
+
+Still red in `KeyboardSweepTests`, and not mended here: the pinned apps ("no ring round stop 19"). §641 has "more
+scroll under 'Pinned'", and the line does not scroll: a sized line draws in its form (`CellIsland.Scrolled`, §432)
+before it is asked what scrolls, so the pins past the third line are cut for the pointer and walked unseen by the keys.
 
 ## §NEW-K37 The to-do list's keys stay on their task (2026-12-23)
 

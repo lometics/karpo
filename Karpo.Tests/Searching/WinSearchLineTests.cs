@@ -552,6 +552,49 @@ public sealed unsafe class WinSearchLineTests
         });
     }
 
+    /// <summary>
+    /// §NEW-K36: "Clear search history" is the keys' as it is the pointer's (KeyboardSweepTests found it a target no key
+    /// reached): the first Down goes past it to the first search made lately, Up from there is on it, ringed; Enter on
+    /// it forgets them all, the section goes and the keys are on no row.
+    /// </summary>
+    [UiFact]
+    public void ClearSearchHistoryIsWalkedByTheKeys()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var fakes = new WinSearchFakes();
+            var history = new WinSearchHistory();
+            history.Searched("tax");
+            history.Searched("budget");
+            using var line = Line(gfx, fakes, history);
+            var style = StyleFor(1, LookFor(dark: true));
+            Assert.Equal(S.DockWinSearchClearHistory, Said(line, style, "heading searches all"));
+            WinSearchLine.Target On() => line.TargetOf(line.OwnKeyedTarget ?? 0);
+
+            Assert.True(Key(line, VK.VK_DOWN));
+            Assert.Equal((WinSearchLine.Spot.Search, "budget"), (On().Spot, On().Search));
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.Equal(WinSearchLine.Spot.Clear, On().Spot);
+            Assert.True(line.RingsOwnKeys);
+            // What a click there reaches is what the keys are on: one target.
+            var box = Whole(line, style);
+            var link = Assert.Single(Pieces(line, style), each => each.Name == "heading searches all").Box;
+            Assert.Equal(line.OwnKeyedTarget, line.CardTarget(Middle(link), box, style, WidgetSurface.List));
+            // Up again: the box has the keys, they stay; Down: the first search again.
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.Equal(WinSearchLine.Spot.Clear, On().Spot);
+            Assert.True(Key(line, VK.VK_DOWN));
+            Assert.Equal((WinSearchLine.Spot.Search, "budget"), (On().Spot, On().Search));
+
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.True(Key(line, VK.VK_RETURN));
+            Assert.Empty(history.Searches);
+            Assert.Null(Said(line, style, "heading searches"));
+            Assert.Equal(0, line.OwnKeyedTarget);
+            Assert.False(line.RingsOwnKeys);
+        });
+    }
+
     [UiFact]
     public void AGhostShowsTheSamplesHomeAndTheirAnswersAskingNothingOfThisPC()
     {
