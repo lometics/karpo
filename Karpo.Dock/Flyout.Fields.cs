@@ -1109,30 +1109,7 @@ public sealed unsafe partial class Flyout
         }
         var x = viewport.X + box.X + state.Field.CaretX(g, state.Look);
         var top = viewport.Y + box.Y - scroll;
-        var at = new POINT((int)x, (int)(top + Round(6 * scale)));
-        var under = new POINT((int)x, (int)MathF.Ceiling(top + box.H));
-        var context = ImmGetContext(Hwnd);
-        if (context == HIMC.NULL)
-        {
-            return;
-        }
-        try
-        {
-            var composition = new COMPOSITIONFORM { dwStyle = CFS_POINT, ptCurrentPos = at };
-            _ = ImmSetCompositionWindow(context, &composition);
-            var candidates = new CANDIDATEFORM
-            {
-                dwIndex = 0,
-                dwStyle = CFS_EXCLUDE,
-                ptCurrentPos = under,
-                rcArea = new RECT { left = at.x, top = at.y, right = at.x + 1, bottom = under.y },
-            };
-            _ = ImmSetCandidateWindow(context, &candidates);
-        }
-        finally
-        {
-            _ = ImmReleaseContext(Hwnd, context);
-        }
+        FlyoutHost.ComposeAt(Hwnd, (int)x, (int)(top + Round(6 * scale)), (int)MathF.Ceiling(top + box.H));
     }
 
     // --- The pointer --------------------------------------------------------------------------------

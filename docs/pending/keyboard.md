@@ -854,7 +854,7 @@ from a typed key is Next, then Cancel; Bluetooth's pair), `QuickFlyoutOffscreenT
 
 ---
 
-# Every text box (§NEW-K50)
+# Every text box (§NEW-K50, §NEW-K51)
 
 ## §NEW-K50 A text box's Ctrl shortcuts are Ctrl without Alt, by one rule (2026-12-23)
 
@@ -884,6 +884,33 @@ too, leaves its words alone under AltGr+A and selects them under Ctrl+A), beside
 `TodoKeysTests.AltGrTypesInATasksBox`, `DesktopsPresetTests.AltGrTypesInADesktopsName`,
 `ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`, `NotebookLinesTests.AltGrLettersTypeInANote`. The keys
 are held through `KeyState.Held`, never the person's keyboard, and no test presses Ctrl+V.
+
+## §NEW-K51 An IME composes at the caret of every text box of a folder, and of the Rename flyout (2026-12-23)
+
+Typing Chinese, Japanese or Korean, the IME shows what is being composed in a window of its own, and its candidates
+under it. Karpo puts that window at the caret as a composition starts (`WM_IME_STARTCOMPOSITION`): §87 did it for a note,
+and a task, a desktop's name, a reply and a menu's field have it too. The boxes that are a `TextField` had none: Karpo's
+search, the contacts' search, a field of a quick settings page shown as a line (a Wi-Fi key, a hotspot's name) and the
+Rename flyout's name. There the window opened at the corner of the folder or the flyout, or where the last note had left
+it, far from the box being typed in.
+
+- **`TextField.CaretBox`**: where its caret stands, in the space the field is placed in, measured as `Paint` draws it
+  (shown or blinked off); null while the field has not the keys.
+- **The search and the contacts** say it as their line's caret (`CardCaret`), which the folder already asks for.
+- **A page's field** is no typing line (the page takes its keys itself), so the folder asks the page by name
+  (`QuickPageTile.FieldCaret`) where no line is typing (`FolderFlyout.ComposingAt`).
+- **The Rename flyout** hears the message and places the window from its field's layer (`QuickPanel.ComposingAt`).
+- **One placing** of the two windows, `FlyoutHost.ComposeAt`, for the folder, the flyout and a menu's field, which each
+  had the same lines.
+
+Not done: the edit bar's boxes (a settings page's text and number boxes, the add page's search). Their keys are the bar's
+window's and their box is drawn in the flyout's window beside it, so the caret has to be carried from one window's space
+to the other's; left, at the end of this file. In a line drawn mirrored (Arabic, Urdu, Persian) the caret is not mirrored
+for the IME; those languages type without a composition window.
+
+Tests: `WinSearchLineTests.TheBoxSaysWhereItsCaretStandsForAnIme`, `QuickPageLineTests.APagesFieldSaysWhereItsCaretStandsForAnIme`,
+`QuickFlyoutOffscreenTests.RenameSaysWhereItsCaretStandsForAnIme`: the caret is in its box, moves along as words are typed,
+and is nowhere once the box lets the keys go. No test starts an IME; where Windows then puts its window is Windows'.
 
 ---
 
@@ -919,9 +946,9 @@ Gathered from the parts above and from what the audit found beside them; nothing
 - **The pinned apps' line does not scroll** under "Pinned" (§641) where it is a sized line (§432, `CellIsland.Scrolled`):
   pins past its form are walked by the keys unseen, which `KeyboardSweepTests` says of StartPins on the base as well.
 - **Bluetooth's "Remove device" is walked before "Connect"** now, standing before it (§NEW-K44); it removes at once.
-- **The IME's composition window** is placed at the caret of a note, a task, a desktop's name and a menu's field, and not at
-  that of a page's field, the contacts' or the search's box (`TextField` keeps no caret box; `QuickPageTile` is no typing
-  line) nor of the edit bar's boxes (`Dock.EditDeck.cs` hears no `WM_IME_STARTCOMPOSITION`): it opens at the window's corner.
+- **The IME's composition window at the edit bar's boxes** (a settings page's text and number boxes, the add page's search)
+  is not placed (`Dock.EditDeck.cs` hears no `WM_IME_STARTCOMPOSITION`): the keys are the bar's window's, the box is drawn in
+  the flyout's window. Every other text box has it (§NEW-K51).
 - **Right to left: what is typed into a page's field, the contacts' and the search's box** is drawn under the line's mirror
   (`TextField` draws its words itself, with no `Mirror.Keep`), against "Right to left"'s "a text box being typed in" kept
   upright.

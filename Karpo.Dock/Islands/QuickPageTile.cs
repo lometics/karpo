@@ -628,6 +628,12 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
     /// <summary>The control the keyboard is on, for a test.</summary>
     internal Widget? Focused => focused;
 
+    /// <summary>
+    /// §NEW-K51: the caret of the page's field with the keys, in the line's space; null while none has them or it is
+    /// not drawn. The page is no typing line (CardTyping), so the folder asks for it by name (PlaceComposition).
+    /// </summary>
+    internal D2D_RECT_F? FieldCaret => focused is TextField typed && Shown(typed) ? typed.CaretBox : null;
+
     /// <summary>keys: the control its keys are on, by its target (CardTarget: its place in the page from 1).</summary>
     protected internal override int? OwnKeyedTarget => focused is null ? 0 : placed.IndexOf(focused) + 1;
 

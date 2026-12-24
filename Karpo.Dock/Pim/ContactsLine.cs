@@ -513,6 +513,9 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     /// <summary>The box has the keys: the folder hands this line every key first, and every character.</summary>
     protected internal override bool CardTyping => box.Focused;
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => box.CaretBox;
+
     /// <summary>A press elsewhere in the folder: the box lets the keys go, keeping what was typed.</summary>
     protected internal override void CardStopTyping()
     {

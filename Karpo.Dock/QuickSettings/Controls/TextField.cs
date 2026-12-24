@@ -454,11 +454,48 @@ internal sealed unsafe class TextField : Widget
     private const float GlyphTextDip = 37;
     private const float SearchTextRightDip = 16;
 
-    private void Caret(ID2D1DeviceContext* dc, QuickContext context, float x)
+    private void Caret(ID2D1DeviceContext* dc, QuickContext context, float x) =>
+        PopupPaint.Fill(dc, CaretAt(context, x), 0, context.Theme.Text);
+
+    /// <summary>The caret's box at <paramref name="x"/>, in the field's own px.</summary>
+    private D2D_RECT_F CaretAt(QuickContext context, float x)
     {
         var width = MathF.Max(1, context.D(1));
         var inset = context.D(7);
-        PopupPaint.Fill(dc, new D2D_RECT_F(PopupPaint.Round(x), inset, PopupPaint.Round(x) + width, Height - inset), 0, context.Theme.Text);
+        return new D2D_RECT_F(PopupPaint.Round(x), inset, PopupPaint.Round(x) + width, Height - inset);
+    }
+
+    /// <summary>
+    /// §NEW-K51: where the caret stands — what <see cref="Paint"/> draws, shown or blinked off —, in the space the
+    /// field is placed in (<see cref="Widget.Bounds"/>: its line's, its page's). Null while the field has not the keys
+    /// or nothing to measure with. An IME's composition window goes there: it opened at the window's corner.
+    /// </summary>
+    internal D2D_RECT_F? CaretBox
+    {
+        get
+        {
+            if (!Focused || ContextNow is not { } context)
+            {
+                return null;
+            }
+            var (left, _) = TextArea(context);
+            var x = left;
+            var shown = Shown;
+            if (shown.Length > 0)
+            {
+                var layout = context.Gfx.TextLayout(shown, context.TextPx, Weight.Regular, null);
+                try
+                {
+                    x = PopupPaint.Round(left - scroll) + X(layout, editing.Caret, shown.Length);
+                }
+                finally
+                {
+                    layout->Release();
+                }
+            }
+            var box = CaretAt(context, x);
+            return new D2D_RECT_F(Bounds.left + box.left, Bounds.top + box.top, Bounds.left + box.right, Bounds.top + box.bottom);
+        }
     }
 
     private static void Draw(ID2D1DeviceContext* dc, IDWriteTextLayout* layout, D2D_POINT_2F origin, DXGI_RGBA color)

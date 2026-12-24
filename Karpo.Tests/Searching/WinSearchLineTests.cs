@@ -558,6 +558,41 @@ public sealed unsafe class WinSearchLineTests
     /// it forgets them all, the section goes and the keys are on no row.
     /// </summary>
     [UiFact]
+    public void TheBoxSaysWhereItsCaretStandsForAnIme()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var fakes = new WinSearchFakes();
+            using var line = Line(gfx, fakes);
+            var style = StyleFor(1, LookFor(dark: true));
+            D2D_RECT_F Box() => Assert.Single(Pieces(line, style), each => each.Name == "search").Box;
+            void Inside(D2D_RECT_F caret, D2D_RECT_F box)
+            {
+                Assert.True(caret.left >= box.left && caret.right <= box.right, $"the caret at {caret.left} is not across the box, {box.left} to {box.right}");
+                Assert.True(caret.top >= box.top && caret.bottom <= box.bottom && caret.bottom > caret.top, $"the caret from {caret.top} to {caret.bottom} is not in the box, {box.top} to {box.bottom}");
+            }
+            // Empty: where the words will start.
+            var box = Box();
+            var empty = Assert.NotNull(line.CaretOn);
+            Inside(empty, box);
+            // Typed in: after the words, further along with each.
+            Type(line, fakes, "pa");
+            var two = Assert.NotNull(line.CaretOn);
+            Inside(two, Box());
+            Assert.True(two.left > empty.left);
+            Type(line, fakes, "ck");
+            var four = Assert.NotNull(line.CaretOn);
+            Assert.True(four.left > two.left);
+            // Home: back where the words start.
+            Assert.True(Key(line, VK.VK_HOME));
+            Assert.Equal(empty.left, Assert.NotNull(line.CaretOn).left);
+            // The box let go of the keys: no caret to compose at.
+            line.StopTypingOn();
+            Assert.Null(line.CaretOn);
+        });
+    }
+
+    [UiFact]
     public void ClearSearchHistoryIsWalkedByTheKeys()
     {
         Offscreen.OnStaThread(gfx =>

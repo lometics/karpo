@@ -567,6 +567,34 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
+    /// §NEW-K51: a page's field with the keys says where its caret stands, in the line's space, for the folder to put an
+    /// IME's composition window there: in the field, further along as its key is typed, and nowhere once another
+    /// control has the keys. It said nothing, and the window opened at the folder's corner.
+    /// </summary>
+    [UiFact]
+    public void APagesFieldSaysWhereItsCaretStandsForAnIme() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        _ = line.Placed;
+        Assert.Null(line.Tile.FieldCaret);
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        var key = Assert.IsType<TextField>(line.Find("Network security key"));
+        Assert.Same(key, line.Tile.Focused);
+        var empty = Assert.NotNull(line.Tile.FieldCaret);
+        line.Type("carrots!");
+        var typed = Assert.NotNull(line.Tile.FieldCaret);
+        var at = Assert.IsType<TextField>(line.Find("Network security key")).Bounds;
+        Assert.True(typed.left > empty.left);
+        Assert.True(typed.left >= at.left && typed.right <= at.right, $"the caret at {typed.left} is not across the field, {at.left} to {at.right}");
+        Assert.True(typed.top >= at.top && typed.bottom <= at.bottom && typed.bottom > typed.top, $"the caret from {typed.top} to {typed.bottom} is not in the field, {at.top} to {at.bottom}");
+        // On to Next: a button has the keys, and there is no caret to compose at.
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Next", line.Tile.Focused?.Name);
+        Assert.Null(line.Tile.FieldCaret);
+    });
+
+    /// <summary>
     /// §NEW-K44: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
     /// key's Next before its Cancel and a joined network's Properties before its Disconnect, so Down from the key's
     /// field reaches Next first, as Tab in a dialog of Windows reaches the default button before Cancel; where each

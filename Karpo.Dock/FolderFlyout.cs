@@ -5587,36 +5587,31 @@ public sealed unsafe partial class FolderFlyout : IDisposable
     /// <summary>notes: the IME's composition window at the typing line's caret, its candidates kept clear of it.</summary>
     private void PlaceComposition()
     {
-        if (plan is not { } shown || Typer() is not { } typer || typer.Index >= shown.Cards.Count || typer.Island.CaretOn is not { } caret)
+        if (ComposingAt is { } caret)
         {
-            return;
+            FlyoutHost.ComposeAt(Hwnd, (int)caret.left, (int)caret.top, (int)MathF.Ceiling(caret.bottom));
         }
-        var card = shown.Cards[typer.Index];
-        var at = host.PanelAt + new Vector2(card.left, card.top);
-        var left = (int)(at.X + caret.left);
-        var top = (int)(at.Y + caret.top);
-        var bottom = (int)MathF.Ceiling(at.Y + caret.bottom);
-        var context = ImmGetContext(Hwnd);
-        if (context == HIMC.NULL)
+    }
+
+    /// <summary>
+    /// notes: the caret an IME composes at, in the window's client px: the typing line's, or — §NEW-K51 — that of the
+    /// field with the keys in a page shown as a line, which is no typing line (TextHasKeys). Null where no text box
+    /// has the keys.
+    /// </summary>
+    internal D2D_RECT_F? ComposingAt
+    {
+        get
         {
-            return;
-        }
-        try
-        {
-            var composition = new COMPOSITIONFORM { dwStyle = CFS_POINT, ptCurrentPos = new POINT { x = left, y = top } };
-            _ = ImmSetCompositionWindow(context, &composition);
-            var candidates = new CANDIDATEFORM
+            (int Index, D2D_RECT_F? Caret) typed = Typer() is { } typer ? (typer.Index, typer.Island.CaretOn)
+                : FocusedWidget() is QuickPageTile page ? (focused, page.FieldCaret)
+                : (-1, null);
+            if (plan is not { } shown || typed.Index < 0 || typed.Index >= shown.Cards.Count || typed.Caret is not { } caret)
             {
-                dwIndex = 0,
-                dwStyle = CFS_EXCLUDE,
-                ptCurrentPos = new POINT { x = left, y = bottom },
-                rcArea = new RECT { left = left, top = top, right = left + 1, bottom = bottom },
-            };
-            _ = ImmSetCandidateWindow(context, &candidates);
-        }
-        finally
-        {
-            _ = ImmReleaseContext(Hwnd, context);
+                return null;
+            }
+            var card = shown.Cards[typed.Index];
+            var at = host.PanelAt + new Vector2(card.left, card.top);
+            return new D2D_RECT_F(at.X + caret.left, at.Y + caret.top, at.X + caret.right, at.Y + caret.bottom);
         }
     }
 

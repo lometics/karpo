@@ -604,6 +604,9 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
 
     protected internal override bool CardTyping => box.Focused;
 
+    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => box.CaretBox;
+
     protected internal override void CardStopTyping()
     {
         Focus(false);
