@@ -155,7 +155,8 @@ on: in a list of thirty tasks there was no key for its first.
 
 Tests: `TodoKeysTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheListsEnds` (twelve tasks in a line of six rows),
 `DesktopsPresetTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheEnds` (nine rows in three),
-`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`.
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`,
+`FolderViewsTests.HomeAndEndAreTheFirstItemAndTheLast` (ten items as medium icons).
 
 ## §NEW-K37 The to-do list's keys stay on their task (2026-12-23)
 
