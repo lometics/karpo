@@ -465,6 +465,19 @@ internal static class BarUia
         return new UiaTree(new UiaNode(0, name, UiaRole.ToolBar, window) { Children = children, AutomationId = "Karpo.Bar" }, focusedId);
     }
 
+    /// <summary>
+    /// §NEW-U9: <paramref name="tree"/> with the window list standing over an app's button in it: <paramref name="cards"/>
+    /// are the children of element <paramref name="under"/>, and the one the keys are on (<paramref name="keyed"/>;
+    /// -1 while they are on the button) is the focused element while the keyboard is on that button.
+    /// </summary>
+    public static UiaTree WithCards(UiaTree tree, int under, IReadOnlyList<UiaNode> cards, int keyed)
+    {
+        var root = tree.Root;
+        return new UiaTree(
+            root with { Children = [.. root.Children.Select(node => node.Id == under ? node with { Children = cards } : node)] },
+            keyed >= 0 && keyed < cards.Count && tree.Focused == under ? cards[keyed].Id : tree.Focused);
+    }
+
     /// <summary>What an entry is called for tools: its kind and place, never its words.</summary>
     public static string AutomationIdOf(Hit hit) => hit.Kind switch
     {

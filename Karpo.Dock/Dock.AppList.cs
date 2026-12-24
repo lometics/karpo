@@ -221,6 +221,8 @@ public sealed unsafe partial class Dock
             }
             previewKeyCard = 0;
             list.Select(0);
+            // §NEW-U9: a screen reader is told the card the keys went onto, here and below.
+            Uia.FocusMoved(window.Hwnd);
             return true;
         }
         switch (step)
@@ -228,10 +230,12 @@ public sealed unsafe partial class Dock
             case ListMove.Back or ListMove.On:
                 previewKeyCard = FocusNav.Step(list.Cards, previewKeyCard, step == ListMove.Back ? -1 : 1);
                 list.Select(previewKeyCard);
+                Uia.FocusMoved(window.Hwnd);
                 return true;
             case ListMove.Out:
                 previewKeyCard = -1;
                 list.Select(-1);
+                Uia.FocusMoved(window.Hwnd);
                 return true;
             case ListMove.Into:
                 return true;

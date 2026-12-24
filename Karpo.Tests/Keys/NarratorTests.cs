@@ -146,6 +146,42 @@ public sealed unsafe class NarratorTests
     }
 
     /// <summary>
+    /// §NEW-U9: the window list standing over an app's button is in the bar's tree: its cards the button's children, each
+    /// "1 of 2" among them and in sight in the list's own room though outside the bar's; the card the keys are on is
+    /// the focused element while the keyboard is on that button, the button itself while they are on no card, and with
+    /// the keyboard on another entry the list changes nothing of the focus.
+    /// </summary>
+    [Fact]
+    public void AWindowListsCardsAreUnderTheirButton()
+    {
+        var plan = Plan();
+        var ids = new Dictionary<Hit, int>();
+        int IdOf(Hit hit) => ids.TryGetValue(hit, out var id) ? id : ids[hit] = ids.Count + 1;
+        var window = new RECT { left = 100, top = 1000, right = 1700, bottom = 1048 };
+        UiaTree Bar(Hit keys) => BarUia.Tree(plan, "Taskbar", window, BarUia.Entries(plan, 3), hit => new UiaEntry(hit.ToString()), IdOf, keys, (100, 1000));
+        var room = new RECT { left = 300, top = 780, right = 760, bottom = 990 };
+        List<UiaNode> cards =
+        [
+            new(1 << 20, "Notes - Notepad", UiaRole.ListItem, new RECT { left = 308, top = 788, right = 528, bottom = 982 }) { Pattern = UiaPattern.Invoke, Focusable = true, Room = room },
+            new((1 << 20) + 1, "Untitled - Notepad", UiaRole.ListItem, new RECT { left = 532, top = 788, right = 752, bottom = 982 }) { Pattern = UiaPattern.Invoke, Focusable = true, Room = room },
+        ];
+        var button = IdOf(Hit.Tile(1));
+
+        var onCard = BarUia.WithCards(Bar(Hit.Tile(1)), button, cards, keyed: 1);
+        Assert.Equal(cards, onCard.Find(button)!.Children);
+        Assert.Equal(cards[1].Id, onCard.Focused);
+        Assert.Equal((2, 2), onCard.PlaceOf(cards[1].Id));
+        Assert.Equal(button, onCard.Parent(cards[0].Id)!.Id);
+        Assert.False(onCard.Offscreen(cards[0]));
+        Assert.All(onCard.Root.Children.Where(node => node.Id != button), node => Assert.Empty(node.Children));
+
+        Assert.Equal(button, BarUia.WithCards(Bar(Hit.Tile(1)), button, cards, keyed: -1).Focused);
+        var elsewhere = BarUia.WithCards(Bar(Hit.Tile(0)), button, cards, keyed: 1);
+        Assert.Equal(IdOf(Hit.Tile(0)), elsewhere.Focused);
+        Assert.Equal(cards, elsewhere.Find(button)!.Children);
+    }
+
+    /// <summary>
     /// §NEW-U5: every entry the keys stop at (§470) says the keyboard can stand on it — Start, search, the app buttons,
     /// a widget, the tray's icons and chevron, show desktop — so UI Automation's SetFocus, which asks first, reaches
     /// each of them.
