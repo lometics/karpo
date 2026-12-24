@@ -68,6 +68,41 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
+    /// §NEW-P4: a cell laid out is measured twice in a rebuild — for the layout (Measure) and for its surface (Layers) —
+    /// where it was three times; and a tick that changed nothing of its length measures it once, where it was once and
+    /// once more for every cell drawn again. The surface is the one it had, of the size it was laid out at.
+    /// </summary>
+    [UiFact]
+    public void ACellIsMeasuredOnceForEachAskingAndOnceForATick() =>
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var island = new Still(gfx);
+            var style = Style();
+            _ = Rebuild(island, style);
+            _ = Rebuild(island, style);
+
+            var before = island.Allots;
+            _ = Rebuild(island, style);
+            Assert.Equal(2, island.Allots - before);
+
+            var (surface, painted) = (island.Surface(0, style), island.Painted);
+            before = island.Allots;
+            Assert.False(island.Tick(gfx));
+            Assert.Equal(1, island.Allots - before);
+            Assert.Equal(painted + 1, island.Painted);
+            Assert.Same(surface, island.Surface(0, style));
+            var size = island.CellSize(0, style);
+            Assert.Equal((size.Width, size.Height), (island.PaintedAt.Width, island.PaintedAt.Height));
+            Assert.Equal((size.Width, size.Height), (surface.Size.Width, surface.Size.Height));
+
+            // A length that changed is still noticed, by the one measuring: the dock is told to lay the bar out again.
+            island.Long = 200;
+            before = island.Allots;
+            Assert.True(island.Tick(gfx));
+            Assert.Equal(1, island.Allots - before);
+        });
+
+    /// <summary>
     /// §NEW-P3: a face's own description is looked up by its id every time anything asks what the face is
     /// (<see cref="FolderFace.Info"/>) — several times a face at every reading and drawing. It walked the list of every
     /// face, a closure, a delegate and an enumerator made for the walk; now it is one look in a table, and makes nothing.

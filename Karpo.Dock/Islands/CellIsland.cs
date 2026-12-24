@@ -63,6 +63,9 @@ internal abstract unsafe class CellIsland : IIsland
     /// <summary>Tests only: the cells drawn or drawn again whole, over the island's life (§359: a rebuild that changed nothing draws none).</summary>
     internal int Paints { get; private set; }
 
+    /// <summary>Tests only: how often its cells' lengths were worked out, over the island's life (§NEW-P4).</summary>
+    internal int Allots { get; private set; }
+
     // Per style, the cell lengths the dock was last told, to notice when new
     // content needs other lengths and so another layout.
     private readonly Dictionary<IslandStyle, IslandCells> told = [];
@@ -1185,6 +1188,12 @@ internal abstract unsafe class CellIsland : IIsland
     public CompositionDrawingSurface Surface(int index, IslandStyle style)
     {
         var (width, height) = CellSize(index, style);
+        return Surface(index, style, width, height);
+    }
+
+    /// <summary>§NEW-P4: cell <paramref name="index"/>'s surface at the size <see cref="CellSize"/> gave it, measured once by whoever asks.</summary>
+    private CompositionDrawingSurface Surface(int index, in IslandStyle style, float width, float height)
+    {
         if ((uint)index >= (uint)Count)
         {
             // A cell that has gone since the layout was measured: blank, and
@@ -1238,7 +1247,7 @@ internal abstract unsafe class CellIsland : IIsland
     public virtual IReadOnlyList<IslandLayer> Layers(int index, IslandStyle style)
     {
         var (width, height) = CellSize(index, style);
-        return [new IslandLayer(Surface(index, style), Vector2.Zero, new Vector2(width, height), null)];
+        return [new IslandLayer(Surface(index, style, width, height), Vector2.Zero, new Vector2(width, height), null)];
     }
 
     public bool Tick(Gfx gfx) => Update(gfx, everything: false);
@@ -1308,9 +1317,19 @@ internal abstract unsafe class CellIsland : IIsland
     internal (float Width, float Height) CellSize(int index, in IslandStyle style)
     {
         var length = (uint)index < (uint)Count ? MathF.Max(1, Allot(style).Lengths[index]) : 1;
+        return Sized(length, style);
+    }
+
+    /// <summary>A cell <paramref name="length"/> px along the dock, as wide and as high as <paramref name="style"/> lays it.</summary>
+    private static (float Width, float Height) Sized(float length, in IslandStyle style)
+    {
         var thickness = Whole(style.Thickness);
         return style.Vertical ? (thickness, length) : (length, thickness);
     }
+
+    /// <summary>What the dock was told cell <paramref name="index"/> is long (<see cref="Measure"/>).</summary>
+    private static float Told(in IslandCells cells, int index) =>
+        cells.Lengths is { } lengths && index < lengths.Count ? lengths[index] : cells.CellLength;
 
     /// <summary>
     /// What each of the island's cells gets along the dock, in px, in the room
@@ -1325,6 +1344,7 @@ internal abstract unsafe class CellIsland : IIsland
     /// </summary>
     private (float[] Lengths, bool Exact) Allot(in IslandStyle style)
     {
+        Allots++;
         var (content, exact) = Content(style);
         return Share(content, exact, style.Room, style.Thickness);
     }
@@ -1387,11 +1407,13 @@ internal abstract unsafe class CellIsland : IIsland
         {
             foreach (var (style, surfaces) in kept)
             {
+                // §NEW-P4: a style the dock was told of has the lengths it was told, as Moved has just found: not measured again per cell.
+                var known = told.TryGetValue(style, out var cells);
                 for (int index = 0; index < surfaces.Length && index < Count; index++)
                 {
                     if (surfaces[index] is { } surface)
                     {
-                        var (width, height) = CellSize(index, style);
+                        var (width, height) = known && index < cells.Count ? Sized(MathF.Max(1, Told(cells, index)), style) : CellSize(index, style);
                         RedrawPart(surface, index, style, WholePart, width, height);
                     }
                 }
@@ -1520,8 +1542,7 @@ internal abstract unsafe class CellIsland : IIsland
         }
         for (var index = 0; index < count; index++)
         {
-            var was = cells.Lengths is { } lengths && index < lengths.Count ? lengths[index] : cells.CellLength;
-            if (now[index] != was)
+            if (now[index] != Told(cells, index))
             {
                 return true;
             }
