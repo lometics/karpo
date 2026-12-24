@@ -2832,11 +2832,19 @@ public sealed unsafe partial class Flyout : IDisposable
             case VK.VK_TAB:
                 Focus(Step(hot, shift ? -1 : +1, wrap: true));
                 return default;
+            // §NEW-K12: and the rows to their top or their end, which the first or the last row standing still over or
+            // under them (a level's head, a menu's foot) does not scroll.
             case VK.VK_HOME:
                 Focus(rows.Count > 0 ? 0 : -1);
+                ScrollTo(0);
                 return default;
             case VK.VK_END:
                 Focus(rows.Count - 1);
+                ScrollTo(float.MaxValue);
+                return default;
+            // §NEW-K13: a window's worth of the rows on (§470).
+            case VK.VK_PRIOR or VK.VK_NEXT:
+                Focus(Paged(hot, down: key == VK.VK_NEXT));
                 return default;
             default:
                 // menus: a row's shortcut chooses it while the menu stands open (MenuChord.cs).
@@ -2872,7 +2880,9 @@ public sealed unsafe partial class Flyout : IDisposable
 
     // A grid's rows sit side by side; a list's never do, but for a menu's icon buttons.
     // §627: rows of another column beside them are no grid (Flyout.Columns.cs).
-    private bool IsGrid => rows.Count > 1 && !rows[0].Item.Primary && rows.Exists(r => r.Bounds.Y == rows[0].Bounds.Y && r != rows[0] && r.Lane == rows[0].Lane);
+    // §NEW-K12: nor is a level whose head stands still: its place goes with the scroll, onto a row's.
+    private bool IsGrid => rows.Count > 1 && !rows[0].Item.Primary && !IsPinned(rows[0])
+        && rows.Exists(r => r.Bounds.Y == rows[0].Bounds.Y && r != rows[0] && r.Lane == rows[0].Lane);
 
     /// <summary>The next row in reading order, or the first when none is lit.</summary>
     private int Step(int from, int by, bool wrap)
@@ -2905,6 +2915,11 @@ public sealed unsafe partial class Flyout : IDisposable
         {
             return down ? 0 : rows.Count - 1;
         }
+        // §NEW-K12: what stands still over the rows that scroll and under them (a level's head, its field, a menu's foot:
+        // Flyout.Inline.cs) is before their first and after their last, wherever the scroll has it among them.
+        var firstFree = pinned.Count > 0 ? rows.FindIndex(row => !IsPinned(row)) : -1;
+        var lastFree = firstFree < 0 ? -1 : rows.FindLastIndex(row => !IsPinned(row));
+        int Band(int index) => firstFree < 0 ? 1 : index < firstFree ? 0 : index > lastFree ? 2 : 1;
         var here = rows[from].Bounds;
         int best = -1;
         float bestDy = float.MaxValue;
@@ -2914,7 +2929,7 @@ public sealed unsafe partial class Flyout : IDisposable
             var there = rows[i].Bounds;
             float dy = down ? there.Y - here.Y : here.Y - there.Y;
             // §627: in its own column (Flyout.Columns.cs).
-            if (dy < 1 || rows[i].Lane != rows[from].Lane)
+            if (dy < 1 || rows[i].Lane != rows[from].Lane || Band(i) != Band(from))
             {
                 continue;
             }
@@ -2926,6 +2941,11 @@ public sealed unsafe partial class Flyout : IDisposable
                 bestDx = dx;
             }
         }
+        // §NEW-K12: past the last of its own, on to what stands still or to the rows that scroll.
+        for (var band = Band(from) + (down ? 1 : -1); best < 0 && firstFree >= 0 && band is >= 0 and <= 2; band += down ? 1 : -1)
+        {
+            best = IntoBand(from, down, band, firstFree, lastFree);
+        }
         // §627: past its column's end, on to the next column or back to the one before.
         best = AcrossColumns(from, down, best);
         // menus: from a row into the icon buttons, onto the first of them, as Windows 11's menus go.
@@ -2936,6 +2956,79 @@ public sealed unsafe partial class Flyout : IDisposable
         // menus: onto a line of tiles, onto its first (Flyout.Pickers.cs).
         best = IntoTiles(from, best);
         return best >= 0 ? best : from;
+    }
+
+    /// <summary>
+    /// §NEW-K12: the row Up or Down goes to from row <paramref name="from"/> into <paramref name="band"/> of its column — 0 what
+    /// stands still at the top, 2 at the foot, 1 the rows that scroll between, from <paramref name="firstFree"/> to
+    /// <paramref name="lastFree"/> —: of what stands still the nearest, of the rows the first in sight under the top going
+    /// down (the one half under it is not) and the last in sight over the foot going up; -1 for none there.
+    /// </summary>
+    private int IntoBand(int from, bool down, int band, int firstFree, int lastFree)
+    {
+        var lane = rows[from].Lane;
+        switch (band)
+        {
+            case 0:
+                return firstFree > 0 ? rows.FindLastIndex(firstFree - 1, firstFree, row => row.Lane == lane) : -1;
+            case 2:
+                return lastFree + 1 < rows.Count ? rows.FindIndex(lastFree + 1, row => row.Lane == lane) : -1;
+        }
+        var top = scroll + pinnedH;
+        var foot = scroll + viewport.H - footH;
+        var first = -1;
+        for (var step = 0; step <= lastFree - firstFree; step++)
+        {
+            var at = down ? firstFree + step : lastFree - step;
+            if (rows[at].Lane != lane)
+            {
+                continue;
+            }
+            var middle = rows[at].Bounds.Y + (rows[at].Bounds.H / 2);
+            if (down ? middle >= top : middle <= foot)
+            {
+                return at;
+            }
+            first = first < 0 ? at : first;
+        }
+        return first;
+    }
+
+    /// <summary>
+    /// §NEW-K13: the row Page Up or Page Down goes to from row <paramref name="from"/>: on as Up and Down go
+    /// (<see cref="Nearest"/>), a window's worth of the rows that scroll — as many as their room shows — and not past them
+    /// onto what stands still, but as its one step from their end.
+    /// </summary>
+    private int Paged(int from, bool down)
+    {
+        var at = Nearest(from, down);
+        if (from < 0 || at == from)
+        {
+            return at;
+        }
+        var room = viewport.H - pinnedH - footH;
+        // Measured among the rows that scroll: from the one left, else from the first reached from what stands still.
+        var origin = IsPinned(rows[from]) ? -1 : from;
+        for (var steps = 0; steps < rows.Count; steps++)
+        {
+            var still = IsPinned(rows[at]);
+            if (still && origin >= 0)
+            {
+                break;
+            }
+            origin = origin < 0 && !still ? at : origin;
+            var next = Nearest(at, down);
+            if (next == at || (!still && IsPinned(rows[next])))
+            {
+                break;
+            }
+            if (origin >= 0 && MathF.Abs(rows[next].Bounds.Y - rows[origin].Bounds.Y) > room - rows[next].Bounds.H)
+            {
+                break;
+            }
+            at = next;
+        }
+        return at;
     }
 
     private void Focus(int index)
