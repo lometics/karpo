@@ -1,5 +1,5 @@
 // The keyboard on a bar (Karpo.Dock\Dock.Keys.cs, Dock.AppList.cs), where it could be lost or stuck
-// (docs\pending\keyboard-bar.md, §NEW-K1 on): where it stands once its bar was built again, where the
+// (docs\pending\keyboard.md, §NEW-K1 on): where it stands once its bar was built again, where the
 // keys go back to, when they are gone, and what a key held down does. All of it rules the dock asks:
 // nothing is hooked or pressed here, and no bar is made.
 

@@ -1,4 +1,4 @@
-// keys: the open folder's keys where what they are on changes under them (docs\pending\keyboard-folder.md), held in
+// keys: the open folder's keys where what they are on changes under them (docs\pending\keyboard.md), held in
 // the real folder on a hidden desktop, every key sent as the window gets it (FolderFlyout.Message):
 //
 //  - §NEW-K30: a stop that goes (a clipboard item deleted, "Clear all") leaves the keys on the stop that stands

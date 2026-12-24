@@ -1,4 +1,4 @@
-// The keys of the bar being edited where they used to go wrong (docs\pending\keyboard-settings.md):
+// The keys of the bar being edited where they used to go wrong (docs\pending\keyboard.md):
 //
 //  - §NEW-K25: Space, Enter and the menu key wait while a widget follows the pointer;
 //  - §NEW-K26: several widgets removed together hand the keys to a block that stays.

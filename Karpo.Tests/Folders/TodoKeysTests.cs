@@ -1,4 +1,4 @@
-// keys: the to-do line's own keys where the list is long, or changes under them (docs\pending\keyboard-folder.md):
+// keys: the to-do line's own keys where the list is long, or changes under them (docs\pending\keyboard.md):
 //
 //  - §NEW-K34: a key that acts, held down, acts once — a held Space ticks one task, not the one after and the one
 //    after that; the arrows repeat as ever.

@@ -1,4 +1,4 @@
-// The settings flyout's keys where they used to end nowhere (docs\pending\keyboard-settings.md, §NEW-K20 on):
+// The settings flyout's keys where they used to end nowhere (docs\pending\keyboard.md, §NEW-K20 on):
 //
 //  - §NEW-K20: a picker's body that scrolls (§682) is walked whole by the keys — every choice a stop, each brought into the
 //    body's band as the keys come to it —, and opens on the choice in force.

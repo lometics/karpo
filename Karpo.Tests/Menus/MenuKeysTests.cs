@@ -1,4 +1,4 @@
-// menus: the keys in Karpo's menus (docs\pending\keyboard-menus.md, §NEW-K10 to §NEW-K19), each a bug a person met from the
+// menus: the keys in Karpo's menus (docs\pending\keyboard.md, §NEW-K10 to §NEW-K19), each a bug a person met from the
 // keyboard, on a desktop of the test's own (KARPO_UI_TESTS=1). The keys are sent as Windows sends them: a key down and,
 // where it types, the character Windows makes of it after it (Program.cs translates every key), a repeat with bit 30 of
 // its lParam. Held here:
