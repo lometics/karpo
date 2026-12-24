@@ -2659,6 +2659,8 @@ public sealed unsafe partial class Flyout : IDisposable
                 int item = submenuFor;
                 CloseSubmenu();
                 SetHot(item);
+                // §NEW-U4: on its row again, which stayed lit: a screen reader is told.
+                UiaKeysMoved();
                 return default;
             }
             return sub.Press(key);
@@ -3245,9 +3247,10 @@ public sealed unsafe partial class Flyout : IDisposable
             SetHotTool(-1, -1);
         }
         // narrator: the row the keys or the pointer are on is the menu's focus, and a screen reader says it.
-        if (parent is null && index >= 0 && GetForegroundWindow() == Hwnd)
+        // §NEW-U4: a submenu's row too, an element of its menu's tree.
+        if (index >= 0)
         {
-            Uia.FocusMoved(Hwnd);
+            UiaKeysMoved();
         }
         // The item whose submenu is open stays lit.
         if (old >= 0 && old < rows.Count && old != submenuFor)
@@ -3712,16 +3715,72 @@ public sealed unsafe partial class Flyout : IDisposable
     {
         public UiaTree Build() => menu.BuildUia();
 
-        public void Act(UiaAct act, int id, double value) => menu.ActUia(act, id - 1, value);
+        public void Act(UiaAct act, int id, double value) => menu.UiaMenu(id)?.ActUia(act, (id & SubUiaMask) - 1, value);
+    }
+
+    // §NEW-U4: a row's element id is its place plus one, and above it how many menus down its menu is (0: the menu, 1: a
+    // submenu open beside it), so an open submenu's rows are elements of the one tree.
+    private const int SubUiaShift = 16;
+    private const int SubUiaMask = (1 << SubUiaShift) - 1;
+
+    /// <summary>§NEW-U4: how many menus down this one is: 0 the menu itself.</summary>
+    private int UiaDepth => parent is null ? 0 : parent.UiaDepth + 1;
+
+    /// <summary>§NEW-U4: the open menu element <paramref name="id"/> is a row of; null where that submenu is shut.</summary>
+    private Flyout? UiaMenu(int id)
+    {
+        var menu = this;
+        for (var depth = (id & ~TilesUiaId) >> SubUiaShift; depth > 0 && menu is not null; depth--)
+        {
+            menu = menu.submenu is { IsOpen: true } open ? open : null;
+        }
+        return menu;
+    }
+
+    /// <summary>§NEW-U4: a screen reader told where the keys are in the menu, whichever of its open menus they are in.</summary>
+    private void UiaKeysMoved()
+    {
+        var root = Root;
+        if (GetForegroundWindow() == root.Hwnd)
+        {
+            Uia.FocusMoved(root.Hwnd);
+        }
     }
 
     /// <summary>narrator: the tree a screen reader is given now, for a test.</summary>
     internal UiaTree AccessTree => BuildUia();
 
+    /// <summary>Tests: the element the menu's keys or pointer are on (§NEW-U4: a submenu's row while the keys are in it), its window in front or not; -1 for none.</summary>
+    internal int UiaKeyed
+    {
+        get
+        {
+            _ = UiaRows(out var on);
+            return on;
+        }
+    }
+
     private UiaTree BuildUia()
+    {
+        var children = UiaRows(out var focused);
+        // §355: the menu is its panel, not its window, which spans the display.
+        return new UiaTree(
+            new UiaNode(0, UiaName, IsGrid ? UiaRole.List : UiaRole.Menu, host.IsOpen ? host.PanelOnScreen : default) { Children = children, AutomationId = "Karpo.Menu" },
+            GetForegroundWindow() != Hwnd ? -1 : focused);
+    }
+
+    /// <summary>
+    /// narrator: this menu's rows as elements; §NEW-U4 under the row whose submenu stands open beside it, that submenu's.
+    /// <paramref name="focused"/>: the row the keys or the pointer are on, in the submenu they are in; -1 for none.
+    /// </summary>
+    private List<UiaNode> UiaRows(out int focused)
     {
         var origin = host.Origin;
         var grid = IsGrid;
+        var depth = UiaDepth << SubUiaShift;
+        // §NEW-U4: a submenu's rows show in its own panel, not the menu's (UiaTree.Offscreen).
+        RECT? room = parent is null ? null : host.PanelOnScreen;
+        var inside = -1;
         var children = new List<UiaNode>(rows.Count + 1);
         // §523: a run of tiles — a colour's swatches, an icon picker's icons — is a list of them, the one in force selected.
         List<UiaNode>? tiles = null;
@@ -3731,7 +3790,7 @@ public sealed unsafe partial class Flyout : IDisposable
             if (tiles is { Count: > 0 } run)
             {
                 var box = run.Select(node => node.Bounds).Aggregate((a, b) => new RECT { left = Math.Min(a.left, b.left), top = Math.Min(a.top, b.top), right = Math.Max(a.right, b.right), bottom = Math.Max(a.bottom, b.bottom) });
-                children.Add(new UiaNode(TilesUiaId + tilesFrom, UiaName, UiaRole.List, box) { Children = run, AutomationId = $"Tiles{tilesFrom}" });
+                children.Add(new UiaNode(TilesUiaId + depth + tilesFrom, UiaName, UiaRole.List, box) { Children = run, AutomationId = $"Tiles{tilesFrom}", Room = room });
             }
             tiles = null;
         }
@@ -3750,7 +3809,9 @@ public sealed unsafe partial class Flyout : IDisposable
             // §523: a tile among rows is an item of its run's list (a grid of them alone is the menu's own list).
             var tile = !grid && IsTile(item);
             // §517: a section's heading read as the text it is, over its rows.
-            var node = new UiaNode(index + 1, back ? S.DockPageBack : item.Text, item.Header ? UiaRole.Text : grid || tile ? UiaRole.ListItem : item.Primary || back ? UiaRole.Button : item.Control is FlyoutField ? UiaRole.Edit : UiaRole.MenuItem, new RECT
+            // §NEW-U4: a row that opens a submenu beside it expands and collapses, as a menu's item with one does.
+            var opens = !Configures && item.Children is { Count: > 0 } && !item.Header;
+            var node = new UiaNode(depth + index + 1, back ? S.DockPageBack : item.Text, item.Header ? UiaRole.Text : grid || tile ? UiaRole.ListItem : item.Primary || back ? UiaRole.Button : item.Control is FlyoutField ? UiaRole.Edit : UiaRole.MenuItem, new RECT
             {
                 left = left,
                 top = top,
@@ -3758,15 +3819,23 @@ public sealed unsafe partial class Flyout : IDisposable
                 bottom = top + (int)MathF.Ceiling(fill.H),
             })
             {
-                Pattern = item.Header ? UiaPattern.None : tile ? UiaPattern.Select : item.Checked is not null ? UiaPattern.Toggle : UiaPattern.Invoke,
-                On = tile ? item.Checked == true : item.Checked,
+                Pattern = item.Header ? UiaPattern.None : tile ? UiaPattern.Select : opens ? UiaPattern.Expand : item.Checked is not null ? UiaPattern.Toggle : UiaPattern.Invoke,
+                On = tile ? item.Checked == true : opens ? index == submenuFor && submenu is { IsOpen: true } : item.Checked,
                 Enabled = item.Enabled,
                 Focusable = item.Enabled && !item.Header,
                 Status = string.Join(", ", new[] { item.Value?.Text, item.Detail }.Where(part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } said ? said : null,
-                Help = item.Opens ?? item.Accelerator,
+                Help = item.Opens,
+                // §NEW-U2: its shortcut is its accelerator key, as the row shows it.
+                Accelerator = item.Shortcut,
                 AutomationId = item.Id != 0 ? $"Item{item.Id}" : "",
                 Password = item.Control is FlyoutField { Masked: true },
+                Room = room,
             };
+            if (index == submenuFor && submenu is { IsOpen: true } open)
+            {
+                node = node with { Children = open.UiaRows(out var under) };
+                inside = keysInSubmenu ? under : -1;
+            }
             // §523: a colour's picker: its sliders ranges, its spectrum the colour it stands at; a line of text's words its value.
             node = item.Control switch
             {
@@ -3787,10 +3856,8 @@ public sealed unsafe partial class Flyout : IDisposable
             children.Add(node);
         }
         TilesDone();
-        var focused = GetForegroundWindow() != Hwnd ? -1
-            : hot >= 0 && hot < rows.Count ? hot + 1 : -1;
-        // §355: the menu is its panel, not its window, which spans the display.
-        return new UiaTree(new UiaNode(0, UiaName, grid ? UiaRole.List : UiaRole.Menu, host.IsOpen ? host.PanelOnScreen : default) { Children = children, AutomationId = "Karpo.Menu" }, focused);
+        focused = inside >= 0 ? inside : hot >= 0 && hot < rows.Count ? depth + hot + 1 : -1;
+        return children;
     }
 
     private void ActUia(UiaAct act, int index, double value = 0)
@@ -3809,7 +3876,14 @@ public sealed unsafe partial class Flyout : IDisposable
                 {
                     break;
                 }
-                if (item.Children is { Count: > 0 })
+                // §NEW-U4: collapsed, a row whose submenu stands open shuts it, the keys on the row.
+                if (!Configures && index == submenuFor && submenu is { IsOpen: true })
+                {
+                    CloseSubmenu();
+                    SetHot(index);
+                    UiaKeysMoved();
+                }
+                else if (item.Children is { Count: > 0 })
                 {
                     SetHot(index);
                     OpenSubmenu(index, keys: true);
@@ -3822,10 +3896,16 @@ public sealed unsafe partial class Flyout : IDisposable
                     {
                         PickedOne(PickedAsOne(item));
                     }
-                    _ = PostMessageW(Hwnd, item.Stays ? WM_KARPO_FLYOUT_ADJUST : WM_KARPO_FLYOUT_CHOSEN, (WPARAM)(nuint)host.Generation, (LPARAM)(nint)item.Id);
+                    var root = Root;
+                    _ = PostMessageW(root.Hwnd, item.Stays ? WM_KARPO_FLYOUT_ADJUST : WM_KARPO_FLYOUT_CHOSEN, (WPARAM)(nuint)root.host.Generation, (LPARAM)(nint)item.Id);
                 }
                 break;
             case UiaAct.Focus:
+                // §NEW-U4: in a submenu, the keys are in it from now on.
+                if (parent is not null)
+                {
+                    parent.keysInSubmenu = true;
+                }
                 SetHot(index);
                 break;
             // §523: a colour's hue or opacity set by a screen reader (Flyout.Mixer.cs).
@@ -3833,7 +3913,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 MixSetValue(index, value);
                 break;
             // §523: a line's words set by a screen reader: kept, as Enter keeps them (Flyout.Fields.cs).
-            case UiaAct.SetText when Uia.TakeText(Hwnd, index + 1) is { } text:
+            case UiaAct.SetText when Uia.TakeText(Root.Hwnd, (UiaDepth << SubUiaShift) + index + 1) is { } text:
                 FieldSet(item.Id, text);
                 break;
         }

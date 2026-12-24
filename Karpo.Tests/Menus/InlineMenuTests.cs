@@ -181,6 +181,48 @@ public sealed unsafe class InlineMenuTests
 
     private static RECT Panel(Flyout menu) => Assert.Single(menu.OpenPanels).Panel;
 
+    /// <summary>
+    /// §NEW-U4, Narrator: a cascading menu's open submenu is in the menu's own tree — its rows under the row that opened
+    /// it, which says it is expanded — and the row the keys are on in it is the element with the keyboard, another as they
+    /// move: every press in a submenu is said. Left shuts it, and the row that opened it has the keyboard again, collapsed.
+    /// </summary>
+    [UiFact]
+    public void ACascadingMenusSubmenuIsInItsTree()
+    {
+        WindowShots.OnHiddenDesktop("cascade-narrator", (gfx, instance) =>
+        {
+            using var menu = Show(gfx, instance, Deep(), configures: false);
+            UiaNode Style() => menu.AccessTree.Root.Children.Single(node => node.Name == "Style");
+            Assert.Equal((UiaPattern.Expand, (bool?)false), (Style().Pattern, Style().On));
+            Assert.Empty(Style().Children);
+            Assert.Equal(UiaPattern.Invoke, menu.AccessTree.Root.Children.Single(node => node.Name == "Open").Pattern);
+
+            KeysTo(menu, 2);
+            Assert.Equal(Style().Id, menu.UiaKeyed);
+            _ = Key(menu, VK.VK_RIGHT);
+            WindowShots.Settle();
+            var tree = menu.AccessTree;
+            var style = Style();
+            Assert.Equal((bool?)true, style.On);
+            Assert.Equal(["Plain", "Fancy", "Colour"], style.Children.Select(node => node.Name));
+            Assert.All(style.Children, node => Assert.Equal(UiaRole.MenuItem, node.Role));
+            Assert.Equal(tree.All().Count(), tree.All().Select(node => node.Id).Distinct().Count());
+            Assert.Equal(style.Children[0].Id, menu.UiaKeyed);
+            Assert.Equal((1, 3), tree.PlaceOf(style.Children[0].Id));
+            Assert.False(tree.Offscreen(style.Children[0]), "a submenu's row shows in its own panel");
+            Assert.True(style.Children[0].Bounds.left >= style.Bounds.right - 1 || style.Children[0].Bounds.right <= style.Bounds.left + 1, "beside the menu, not in it");
+
+            _ = Key(menu, VK.VK_DOWN);
+            Assert.Equal(Style().Children[1].Id, menu.UiaKeyed);
+
+            _ = Key(menu, VK.VK_LEFT);
+            WindowShots.Settle();
+            Assert.Equal((bool?)false, Style().On);
+            Assert.Empty(Style().Children);
+            Assert.Equal(Style().Id, menu.UiaKeyed);
+        });
+    }
+
     /// <summary>§286: where row <paramref name="id"/>'s fill stands on the screen.</summary>
     private static (POINT Middle, float W, float H) OnScreen(Flyout menu, uint id)
     {
