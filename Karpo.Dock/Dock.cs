@@ -9621,8 +9621,12 @@ public sealed unsafe partial class Dock : IDisposable
         {
             var (text, part) = TooltipFor(hit);
             tipPart = part;
-            // A demo's pointer rests from its start (Demo).
-            switch (tipRest.Over(TipOf(hit, text, part), scene.TipUp || dock.options.Demo.HasValue, Environment.TickCount64))
+            // A demo's pointer rests from its start (Demo). So does one on a desktop that has not the input (a test's
+            // hidden one, PointerOn): Windows has no pointer there and answers a posted move's hover with a leave at
+            // once, so no wait would end; the tip comes as the button is crossed, for what asks whether its window
+            // takes the pointer from the bar (§360).
+            var rests = scene.TipUp || dock.options.Demo.HasValue || !InputDesktop.Here();
+            switch (tipRest.Over(TipOf(hit, text, part), rests, Environment.TickCount64))
             {
                 case TipAct.Show:
                     Kill(TIP);

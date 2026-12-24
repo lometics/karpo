@@ -45220,6 +45220,11 @@ its window list opened (PreviewHover), and a click left the tooltip standing ove
   again until the pointer has been somewhere else. The bar laid out again under a still pointer (a window renamed)
   neither starts the wait again nor takes the tip down. A demo's bar (`--demo`) shows its tooltip from the start, as
   before; what a button says for a moment (`Say`, "can't close…") is not waited for.
+- **A desktop without the input** (a test's hidden one; `InputDesktop.Here`, as `PointerOn` already asks): there the
+  pointer is a posted message, and Windows, which has no pointer on that desktop, answers the hover's watch with a
+  leave in the same millisecond — no wait would ever end. The tip comes as the button is crossed there, as before,
+  which is what `InputReachesTheBarsTests` needs up to ask whether a tooltip's window takes the pointer from its bar
+  (§360). Found by that test after the wait went in: it saw no tooltip at all.
 - **A folder** (`FolderFlyout.Tips.cs`) already waited, but its tip came back 400 ms after every click on the part
   it was for: over the arrow someone was stepping the months with, at every pause. The part pressed has none again
   until the pointer has been elsewhere, or the folder has closed (`tipSpent`).
@@ -45227,7 +45232,8 @@ its window list opened (PreviewHover), and a click left the tooltip standing ove
 Tests: `TipRestTests` (pure, the rules against a clock of the test's own: the rest, a pointer crossing, the bar laid
 out again, one button to the next, the gap, a press, leaving the bar);
 `FolderTipTests.ATipStaysAwayAfterAPressUntilThePointerHasBeenElsewhere` (KARPO_UI_TESTS=1: the calendar folder's
-"next month" arrow). The bar's own wiring needs a bar on the real desktop: by hand — rest on Start, slide along the
+"next month" arrow); `InputReachesTheBarsTests.InputReachesTheBars` (KARPO_UI_TESTS=1: the staged dock's tooltip up over
+its buttons). The wait itself on a bar needs a bar on the real desktop: by hand — rest on Start, slide along the
 app buttons, click one, rest again on it, leave and come back.
 
 ## §790 Only the left button drags on a bar (2026-12-23)
