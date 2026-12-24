@@ -1202,7 +1202,7 @@ public sealed unsafe class EditDeck : IDisposable
     private (PanelHit Hit, Argb Start, Argb Color, Hsv Hsv)? mixed;
 
     /// <summary>
-    /// §NEW-K21: the mix under way (<see cref="mixed"/>) is the keys', no button held: the pointer moving mixes nothing, and it
+    /// §747: the mix under way (<see cref="mixed"/>) is the keys', no button held: the pointer moving mixes nothing, and it
     /// is kept by Enter or Space, or as the keys leave its mixer (§523: the popup picker's rule).
     /// </summary>
     private bool mixKeys;
@@ -1385,7 +1385,7 @@ public sealed unsafe class EditDeck : IDisposable
             Kept();
         }
         CancelReorder();
-        // §NEW-K21: a colour being mixed goes with its page: the dock kept it as the page went (Dock.KeepPanelMix).
+        // §747: a colour being mixed goes with its page: the dock kept it as the page went (Dock.KeepPanelMix).
         (mixed, mixKeys) = (null, false);
         filter.Show("");
         filter.Blur();
@@ -1407,7 +1407,7 @@ public sealed unsafe class EditDeck : IDisposable
         {
             focus = PanelHit.None;
         }
-        // §NEW-K22: the flyout closing while its window has the keys (Escape from inside it) hands them to its entry on the bar,
+        // §748: the flyout closing while its window has the keys (Escape from inside it) hands them to its entry on the bar,
         // in the bar's window — else Windows gave them to whichever window it picked next, and Tab began from nowhere. Not the
         // add page's: its window gives them back to the one it took them from (§650, FlyoutHost.TakeKeys).
         if (open is null && placed?.Open is { } shut && drop.Previous == HWND.NULL && drop.Hwnd != HWND.NULL && GetFocus() == drop.Hwnd)
@@ -1622,7 +1622,7 @@ public sealed unsafe class EditDeck : IDisposable
                 {
                     Kept();
                 }
-                // §NEW-K21: and a colour the keys were mixing is kept, wherever the press is.
+                // §747: and a colour the keys were mixing is kept, wherever the press is.
                 KeepMix();
                 keys = false;
                 if (hit.Kind == PanelHitKind.Filter)
@@ -1713,7 +1713,7 @@ public sealed unsafe class EditDeck : IDisposable
                 ScrollBy(by);
                 return (default, true);
             }
-            // §NEW-K21: the keys gone to another window (a bar pressed, a menu opened, another program): the colour they were
+            // §747: the keys gone to another window (a bar pressed, a menu opened, another program): the colour they were
             // mixing is kept, as it is as they leave its mixer.
             case WM.WM_KILLFOCUS when mixKeys && (HWND)(nint)(nuint)wParam is var to && to != host.Hwnd && to != drop.Hwnd:
                 return (MixDone(FlyoutEventKind.MixKept), false);
@@ -1832,7 +1832,7 @@ public sealed unsafe class EditDeck : IDisposable
                     Kept();
                     break;
                 default:
-                    // §NEW-K50: its shortcuts are Ctrl without Alt: AltGr types a letter (KeyState.Shortcut).
+                    // §770: its shortcuts are Ctrl without Alt: AltGr types a letter (KeyState.Shortcut).
                     var said = typing.Field.Key(key, shift, KeyState.ShortcutControl, () => Clipboard.GetText(Hwnd), words => Clipboard.SetText(Hwnd, words));
                     if (said != FieldKey.None)
                     {
@@ -1863,7 +1863,7 @@ public sealed unsafe class EditDeck : IDisposable
             Focus(next);
             return (default, true);
         }
-        // §NEW-K21: a colour's spectrum and tracks by the keys, as the popup picker's (§523): the arrows a step, Page Up and
+        // §747: a colour's spectrum and tracks by the keys, as the popup picker's (§523): the arrows a step, Page Up and
         // Page Down ten, a track's Home and End its ends — each step worn, the run of them kept by Enter or Space, or as the
         // keys leave the mixer; Escape puts the colour back. A track's Up and Down are not its own.
         if (focus.Kind == PanelHitKind.Mix && !alt && !control)
@@ -1966,9 +1966,9 @@ public sealed unsafe class EditDeck : IDisposable
             keys = true;
             return (Activate(focus), true);
         }
-        // §NEW-K28: the arrows inside the flyout, from one thing to the nearest that way (PanelLayout.Toward): Up and Down from
+        // §754: the arrows inside the flyout, from one thing to the nearest that way (PanelLayout.Toward): Up and Down from
         // row to row, Left and Right along a line; Up from the top back to the page's entry on the bar, as Down came in from
-        // it. A mixer's own arrows (§NEW-K21), a tab strip's (§592) and those of a box being typed in (§521) came first.
+        // it. A mixer's own arrows (§747), a tab strip's (§592) and those of a box being typed in (§521) came first.
         if (FocusNav.WayOf(key) is { } way && !alt && !control && !shift && now.IsOpen && !focus.IsNone && !PanelLayout.OnBar(focus.Kind))
         {
             var toward = now.Toward(focus, way);
@@ -1999,7 +1999,7 @@ public sealed unsafe class EditDeck : IDisposable
     /// <summary>The keys on <paramref name="hit"/>: its focus ring shows, and the page scrolls it into sight.</summary>
     private void Focus(PanelHit hit)
     {
-        // §NEW-K21: the keys leaving a mixer keep the colour they mixed on it; its spectrum and its tracks are one mixer.
+        // §747: the keys leaving a mixer keep the colour they mixed on it; its spectrum and its tracks are one mixer.
         if (mixKeys && !(hit.Kind == PanelHitKind.Mix && hit.Key == mixed?.Hit.Key))
         {
             KeepMix();
@@ -2020,7 +2020,7 @@ public sealed unsafe class EditDeck : IDisposable
         if (layout is { } now && !hit.IsNone && now.LineOf(hit.Key) is { } line)
         {
             var at = line.Rect;
-            // §NEW-K20: a cell of a picker's body that scrolls comes into its band, and the page brings the cell itself into
+            // §746: a cell of a picker's body that scrolls comes into its band, and the page brings the cell itself into
             // sight — its body may stand taller than the page shows.
             if (now.PickerScrollTo(hit) is var (by, cell))
             {
@@ -2148,7 +2148,7 @@ public sealed unsafe class EditDeck : IDisposable
     {
         var page = placed?.Open ?? default;
         Activated = hit;
-        // §NEW-K21: anything else acted on (a screen reader's Invoke) keeps the colour the keys were mixing first.
+        // §747: anything else acted on (a screen reader's Invoke) keeps the colour the keys were mixing first.
         if (hit.Kind != PanelHitKind.Mix)
         {
             KeepMix();
@@ -2251,7 +2251,7 @@ public sealed unsafe class EditDeck : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K20: the picker <paramref name="picker"/>, just opened, shows the choice in force: each body of it that scrolls
+    /// §746: the picker <paramref name="picker"/>, just opened, shows the choice in force: each body of it that scrolls
     /// scrolled till that one stands in its band (a font's among two hundred), as a ComboBox's list opens on what it is set to.
     /// </summary>
     private void ShowChosen(PanelRow? picker)
@@ -2405,7 +2405,7 @@ public sealed unsafe class EditDeck : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K21: <paramref name="key"/> on the mixer that has the keys: its colour stepped (<see cref="PanelMix.Stepped"/>) from
+    /// §747: <paramref name="key"/> on the mixer that has the keys: its colour stepped (<see cref="PanelMix.Stepped"/>) from
     /// where the keys' mix has it — the row's own to begin with — and worn (Mix), nothing sent where it is at its end already.
     /// Null for a key that is not the mixer's; nothing while a drag mixes.
     /// </summary>
@@ -2430,7 +2430,7 @@ public sealed unsafe class EditDeck : IDisposable
         return new EditDeckEvent(EditDeckAction.Mix, focus.Id, placed?.Open ?? default, focus.Key, Mixed: FlyoutEventKind.Mix, Color: next.Color);
     }
 
-    /// <summary>§NEW-K21: the colour the keys were mixing is kept, told to the dock as a drag let go tells it; nothing where they mixed none.</summary>
+    /// <summary>§747: the colour the keys were mixing is kept, told to the dock as a drag let go tells it; nothing where they mixed none.</summary>
     private void KeepMix()
     {
         if (mixKeys && MixDone(FlyoutEventKind.MixKept) is { Action: not EditDeckAction.None } kept)
@@ -2439,7 +2439,7 @@ public sealed unsafe class EditDeck : IDisposable
         }
     }
 
-    /// <summary>§NEW-K21: the dock kept the colour the keys were mixing itself, as its page went (Dock.KeepPanelMix): that mix is over, with nothing more to tell.</summary>
+    /// <summary>§747: the dock kept the colour the keys were mixing itself, as its page went (Dock.KeepPanelMix): that mix is over, with nothing more to tell.</summary>
     internal void MixSettled()
     {
         if (mixKeys)
@@ -2449,7 +2449,7 @@ public sealed unsafe class EditDeck : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K21: Escape while a colour is being mixed (the keys', a drag's): put back as it was, as the popup picker's Escape
+    /// §747: Escape while a colour is being mixed (the keys', a drag's): put back as it was, as the popup picker's Escape
     /// puts it back (§523), before Escape does anything else (Dock.EscapeHeard). Whether one was.
     /// </summary>
     internal bool CancelMix()
@@ -2721,7 +2721,7 @@ public sealed unsafe class EditDeck : IDisposable
             // §551: a row moved by the keys keeps them on the same control of it (its handle, its Remove).
             focus = there.FirstOrDefault(each => each.Kind == focus.Kind && each.Index == focus.Index) is { IsNone: false } same ? same : first;
         }
-        // §NEW-K23: the keys on a row gone altogether (its Remove pressed by them, a layout deleted): on the same control of the
+        // §749: the keys on a row gone altogether (its Remove pressed by them, a layout deleted): on the same control of the
         // row now in its place, else as near as there is one (PanelLayout.Heir) — not on nothing, Tab starting over at the
         // bar's first entry.
         else if (next.IsOpen && !focus.IsNone && RowControl(focus.Kind) && layout is { IsOpen: true } was && next.LineOf(focus.Key) is null

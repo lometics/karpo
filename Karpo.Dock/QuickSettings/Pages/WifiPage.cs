@@ -439,7 +439,7 @@ internal sealed class WifiPage : QuickPage
         {
             layout.Gap(4);
             var width = MathF.Min(properties.NaturalWidth(context), right - left - context.D(104));
-            // The link's text lines up with the name above it. Before Disconnect, as they are read (§NEW-K44).
+            // The link's text lines up with the name above it. Before Disconnect, as they are read (§769).
             layout.Put(properties, PopupPaint.Rect(left - context.D(11), layout.Y, width, context.T(32)));
             layout.Buttons(right, disconnect);
             return;

@@ -54,7 +54,7 @@ public sealed class CatalogueSearchTests
     }
 
     /// <summary>
-    /// §NEW-L6: what a language's own searches take as one letter is one here: Turkish's dotted capital, Greek's final
+    /// §777: what a language's own searches take as one letter is one here: Turkish's dotted capital, Greek's final
     /// sigma, Russian's "ё", Arabic's vowel marks, stretch and alefs. Only Latin's accents were folded.
     /// </summary>
     [Theory]

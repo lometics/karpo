@@ -574,7 +574,7 @@ public sealed unsafe class DesktopsPresetTests
     }
 
     /// <summary>
-    /// §NEW-K38: Delete closes the desktop the keys are on, and they are on the one now in its place — on the last where
+    /// §763: Delete closes the desktop the keys are on, and they are on the one now in its place — on the last where
     /// it was the last — never on nothing: the next key acts on a row. One closed elsewhere (Task View) leaves them so too.
     /// </summary>
     [UiFact]
@@ -618,7 +618,7 @@ public sealed unsafe class DesktopsPresetTests
     }
 
     /// <summary>
-    /// §NEW-K36: in a line held shorter than its desktops, the row the keys come to is scrolled into sight; Home is the
+    /// §761: in a line held shorter than its desktops, the row the keys come to is scrolled into sight; Home is the
     /// first desktop and End "New desktop", and there already the key is the folder's.
     /// </summary>
     [UiFact]
@@ -663,7 +663,7 @@ public sealed unsafe class DesktopsPresetTests
     }
 
     /// <summary>
-    /// §NEW-K39: AltGr comes as Ctrl with Alt, and types a letter (AltGr+A is ą on a Polish keyboard): in a desktop's
+    /// §764: AltGr comes as Ctrl with Alt, and types a letter (AltGr+A is ą on a Polish keyboard): in a desktop's
     /// name it is typed after what is there, not taken as Ctrl+A, which chose the whole name for the letter to replace.
     /// </summary>
     [UiFact]

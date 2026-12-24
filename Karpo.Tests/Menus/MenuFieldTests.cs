@@ -211,7 +211,7 @@ public sealed unsafe class MenuFieldTests
     }
 
     /// <summary>
-    /// §NEW-I2 (§22, backlog 35: "After clicking into a text field, clicking empty space doesn't take the focus or
+    /// §788 (§22, backlog 35: "After clicking into a text field, clicking empty space doesn't take the focus or
     /// selection away"): a press on the menu's own room (a heading) takes the keys out of the field — no caret, no
     /// selection, the level and the menu staying — and what is typed then goes nowhere until the box is clicked
     /// again; words typed are kept, as on every other way out of a line. Red first: the field kept the keys and its
@@ -250,7 +250,7 @@ public sealed unsafe class MenuFieldTests
     }
 
     /// <summary>
-    /// §NEW-I2: a click on another row takes the keys out of the field too, once it has been that row's click (let
+    /// §788: a click on another row takes the keys out of the field too, once it has been that row's click (let
     /// go at the press, what the line kept showed the menu again and the click was lost).
     /// </summary>
     [UiFact]
@@ -286,7 +286,7 @@ public sealed unsafe class MenuFieldTests
     }
 
     /// <summary>
-    /// §NEW-I2: a box without the keys shows no clear button, so a press at its end only puts the caret there; it
+    /// §788: a box without the keys shows no clear button, so a press at its end only puts the caret there; it
     /// emptied the box (the button counted from the press that gave the box the keys). With the keys the button
     /// shows, and a press on it empties the box.
     /// </summary>

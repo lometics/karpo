@@ -1,4 +1,4 @@
-// keys: a line's own Left and Right where the line is drawn mirrored (§NEW-K33). A folder's line is painted mirrored in
+// keys: a line's own Left and Right where the line is drawn mirrored (§758). A folder's line is painted mirrored in
 // Arabic, Urdu and Persian (Mirror.cs): the month's days, a week's, the weather's hours and days and the search's chips
 // run from the right. An arrow goes to what stands on its side of the line as it shows, so there Right is the one
 // before and Left the one after; Up and Down are what they are in every language. Each line is asked in English and in

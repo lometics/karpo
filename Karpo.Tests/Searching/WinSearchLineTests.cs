@@ -553,7 +553,7 @@ public sealed unsafe class WinSearchLineTests
     }
 
     /// <summary>
-    /// §NEW-K51: the box says where its caret stands, in the line's space, for the folder to put an IME's composition
+    /// §771: the box says where its caret stands, in the line's space, for the folder to put an IME's composition
     /// window there: in the box, further along as words are typed, back at their start on Home, and nowhere once the box
     /// has let the keys go. It said nothing, and the window opened at the folder's corner.
     /// </summary>
@@ -593,7 +593,7 @@ public sealed unsafe class WinSearchLineTests
     }
 
     /// <summary>
-    /// §NEW-K36: "Clear search history" is the keys' as it is the pointer's (KeyboardSweepTests found it a target no key
+    /// §761: "Clear search history" is the keys' as it is the pointer's (KeyboardSweepTests found it a target no key
     /// reached): the first Down goes past it to the first search made lately, Up from there is on it, ringed; Enter on
     /// it forgets them all, the section goes and the keys are on no row.
     /// </summary>

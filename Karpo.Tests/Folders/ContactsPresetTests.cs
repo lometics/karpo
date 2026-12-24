@@ -461,8 +461,8 @@ public sealed unsafe class ContactsPresetTests
     }
 
     /// <summary>
-    /// §NEW-K39: AltGr comes as Ctrl with Alt and types a letter (AltGr+C is ć on a Polish keyboard): it copies
-    /// nothing, where Ctrl alone copies the chosen row's address. §NEW-K36: without the box, Home and End are the
+    /// §764: AltGr comes as Ctrl with Alt and types a letter (AltGr+C is ć on a Polish keyboard): it copies
+    /// nothing, where Ctrl alone copies the chosen row's address. §761: without the box, Home and End are the
     /// first row and the last, and there already the key is the folder's.
     /// </summary>
     [UiFact]

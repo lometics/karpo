@@ -124,7 +124,7 @@ public sealed unsafe class BrightnessWidgetTests
             Assert.True(slider.Press(0, plan.ThumbCentre(box, 90), size, dell));
             slider.Release();
             Wait(() => desk.LevelOf(Dell) is >= 88 and <= 92);
-            // §NEW-I1: a touchpad's small turns add up to the one notch; each was a notch of its own.
+            // §787: a touchpad's small turns add up to the one notch; each was a notch of its own.
             Assert.True(slider.Wheel(40, Bar(SamsungScreen)));
             Assert.True(slider.Wheel(40, Bar(SamsungScreen)));
             Assert.True(slider.Wheel(40, Bar(SamsungScreen)));

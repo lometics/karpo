@@ -1,4 +1,4 @@
-// §NEW-E3: the add page's Popular as Karpo draws it, its rows whole: a display 1920 × 1080 DIP in edit mode, the edit bar at
+// §727: the add page's Popular as Karpo draws it, its rows whole: a display 1920 × 1080 DIP in edit mode, the edit bar at
 // its top, "+ Add"'s page hung from it (SettingsPanelPictures' "add" scene), at 100 and 150 %, dark and light. To
 // KARPO_PNG_DIR as add-popular-<dark|light>-<100|150>.png. Nine tiles five to a row left a hole at the second row's end.
 //
@@ -13,7 +13,7 @@ namespace Karpo.Tests.Edit;
 public sealed unsafe partial class SceneTreeTests
 {
     /// <summary>
-    /// §NEW-E3: Popular's tiles fill their rows on the page as it is drawn — every row as many as the first —, its fixed
+    /// §727: Popular's tiles fill their rows on the page as it is drawn — every row as many as the first —, its fixed
     /// handful all there, Folder its last.
     /// </summary>
     [UiFact]

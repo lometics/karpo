@@ -255,7 +255,7 @@ public sealed unsafe partial class Dock
         if (DeleteQuestionFor(config, keys) is { } question)
         {
             var editing = editor is not null;
-            // §NEW-K27: asked from a folder standing open, over the folder (TaskDialogs: modal to the window it is asked over):
+            // §753: asked from a folder standing open, over the folder (TaskDialogs: modal to the window it is asked over):
             // answered, Windows hands the keys back to the window it stood over — the folder's lines, not the bar under it.
             var over = from is { Flyout.IsOpen: true } ? from.Flyout.Hwnd : window.Hwnd;
             if (!DeleteAsk.Ask(over, question) || disposed || editing && editor is null)
@@ -269,7 +269,7 @@ public sealed unsafe partial class Dock
         {
             return false;
         }
-        // §NEW-K26: told of all of them at once: the keys go to a block that stays.
+        // §752: told of all of them at once: the keys go to a block that stays.
         foreach (var surface in windows)
         {
             surface.Removed(removed);
@@ -281,7 +281,7 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>
-    /// edit, §NEW-K26: where the keys go from the block keyed <paramref name="focus"/> as the blocks <paramref name="removed"/>
+    /// edit, §752: where the keys go from the block keyed <paramref name="focus"/> as the blocks <paramref name="removed"/>
     /// leave the bar, <paramref name="order"/> the keys' order along it: itself where it stays; else the nearest block that
     /// stays — after it first, as one removed alone hands them on, then before it —; null where none stays, or it is not
     /// among them.
@@ -407,7 +407,7 @@ public sealed unsafe partial class Dock
         {
             return false;
         }
-        // §NEW-K26: told of all of them at once: the keys go to a block that stays.
+        // §752: told of all of them at once: the keys go to a block that stays.
         foreach (var surface in windows)
         {
             surface.Removed(removed);

@@ -136,7 +136,7 @@ public sealed unsafe partial class Flyout
     private long fieldClickAt;
     private POINT fieldClickPoint;
 
-    // §NEW-I2: the field with the keys that a press went down off (its row's id; 0: none): it lets them go once the
+    // §788: the field with the keys that a press went down off (its row's id; 0: none): it lets them go once the
     // button is up and its click done.
     private uint fieldLeaving;
 
@@ -753,7 +753,7 @@ public sealed unsafe partial class Flyout
         {
             return null;
         }
-        // §NEW-K13: Page Up and Page Down are no key of a line of text: over rows it filters or finds they are the rows', a
+        // §739: Page Up and Page Down are no key of a line of text: over rows it filters or finds they are the rows', a
         // window's worth on, as Up and Down go on to them.
         if (key is VK.VK_PRIOR or VK.VK_NEXT && (state.Control.Filters || state.Search is not null))
         {
@@ -761,9 +761,9 @@ public sealed unsafe partial class Flyout
             return default(FlyoutEvent);
         }
         var window = Hwnd;
-        // §NEW-K18: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
+        // §744: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
         var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.ShortcutControl, () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
-        // §NEW-K19: Tab past the last row and Shift+Tab past the first go round, as from a row (Press); Up and Down stop there.
+        // §745: Tab past the last row and Shift+Tab past the first go round, as from a row (Press); Up and Down stop there.
         if (key == VK.VK_TAB && did is FieldKey.Up or FieldKey.Down)
         {
             Leave(fieldKeys, state, down: did == FieldKey.Down, round: true);
@@ -925,7 +925,7 @@ public sealed unsafe partial class Flyout
 
     /// <summary>
     /// Up or Down out of a field: to the row over or under it — a search's first result — which takes the keys.
-    /// §NEW-K13: <paramref name="paged"/>, a window's worth of rows on (Page Up, Page Down). §NEW-K19: <paramref name="round"/>,
+    /// §739: <paramref name="paged"/>, a window's worth of rows on (Page Up, Page Down). §745: <paramref name="round"/>,
     /// from the last row on to the first and back (Tab, Shift+Tab).
     /// </summary>
     private void Leave(uint id, FieldState state, bool down, bool paged = false, bool round = false)
@@ -1129,7 +1129,7 @@ public sealed unsafe partial class Flyout
         var id = rows[at].Item.Id;
         fieldLeaving = 0;
         SetHot(at);
-        // §NEW-I2: its clear button is one only where it showed: a box without the keys shows none, and a press at
+        // §788: its clear button is one only where it showed: a box without the keys shows none, and a press at
         // its end, to put the caret there, emptied it.
         var clears = state.Field.Clears;
         FocusField(id, selectAll: false);
@@ -1174,7 +1174,7 @@ public sealed unsafe partial class Flyout
     }
 
     /// <summary>
-    /// §NEW-I2 (§22, "A click on nothing in particular ends the editing"; backlog 35): a press at row
+    /// §788 (§22, "A click on nothing in particular ends the editing"; backlog 35): a press at row
     /// <paramref name="index"/> (-1 for the menu's own room: a heading, a rule) that is not a field's, while a field
     /// has the keys. The field lets them go (<see cref="FieldLeft"/>): at once where nothing moves for it; else once
     /// the button is up and the press has been its row's click (<see cref="FieldLeftAfter"/>) — a click that shuts the
@@ -1203,7 +1203,7 @@ public sealed unsafe partial class Flyout
     }
 
     /// <summary>
-    /// §NEW-I2: the button is up and its click done: field <paramref name="id"/>, which a press went down off, lets
+    /// §788: the button is up and its click done: field <paramref name="id"/>, which a press went down off, lets
     /// the keys go where it still has them (not one a level the click opened gave them to).
     /// </summary>
     private void FieldLeftAfter(uint id)
@@ -1216,7 +1216,7 @@ public sealed unsafe partial class Flyout
     }
 
     /// <summary>
-    /// §NEW-I2: the field with the keys lets them go for a press elsewhere in the menu: no caret, no selection. A
+    /// §788: the field with the keys lets them go for a press elsewhere in the menu: no caret, no selection. A
     /// line's words are kept and its suggestions go, as on any other way out of it (§332); a search keeps its words
     /// and its rows, a filter goes on filtering — a key typed over their rows goes back into them (FieldChar).
     /// </summary>

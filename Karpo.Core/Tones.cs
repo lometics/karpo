@@ -302,7 +302,7 @@ public static class ToneRules
     }
 
     /// <summary>
-    /// §NEW-E2: what a plate's text is read on in <paramref name="dressing"/>, as <see cref="Dress"/> makes it readable on:
+    /// §726: what a plate's text is read on in <paramref name="dressing"/>, as <see cref="Dress"/> makes it readable on:
     /// its card where that is solid, a fainter one and what is under it both, else the ground — each with the patterns
     /// drawn on it too. What a widget lays under its own words (a graph, GraphBackdrop) is weighed against these.
     /// </summary>

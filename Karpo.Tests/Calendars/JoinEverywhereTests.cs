@@ -264,7 +264,7 @@ public sealed class JoinEverywhereTests
         });
     }
 
-    // --- A block's words and its Join (§NEW-D1) ------------------------------------------------------
+    // --- A block's words and its Join (§722) ------------------------------------------------------
 
     /// <summary>
     /// Meetings whose titles are longer than their blocks, a quarter of an hour to two hours long, one after
@@ -289,7 +289,7 @@ public sealed class JoinEverywhereTests
     private static bool Overlap(D2D_RECT_F a, D2D_RECT_F b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
     /// <summary>
-    /// §NEW-D1: no line of a block's words runs under its Join. The line that takes the rest of a title was cut at
+    /// §722: no line of a block's words runs under its Join. The line that takes the rest of a title was cut at
     /// the block's edge, not at the room the Join left it: "Team check-in" with the camera over its last letters.
     /// The day and the week view, one to three lists wide, at 100 and 150 %, 100 and 150 % text.
     /// </summary>
@@ -337,7 +337,7 @@ public sealed class JoinEverywhereTests
 
     /// <summary>
     /// The day and the week view over <see cref="LongTitles"/>, each two lists wide, dark and light at 100 and
-    /// 150 %: join-words-&lt;dark|light&gt;-&lt;100|150&gt;.png (§NEW-D1).
+    /// 150 %: join-words-&lt;dark|light&gt;-&lt;100|150&gt;.png (§722).
     /// </summary>
     [UiFact]
     public unsafe void JoinBesideWordsPictures()

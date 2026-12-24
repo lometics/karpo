@@ -219,7 +219,7 @@ public sealed class WinSearchRankTests
         Assert.Equal("1.5 KB", WinSearchRank.SizeText(1536, "."));
         Assert.Equal("12 MB", WinSearchRank.SizeText(12L * 1024 * 1024, "."));
         Assert.Equal("2 GB", WinSearchRank.SizeText(2L * 1024 * 1024 * 1024, "."));
-        // §NEW-L2: the region's decimal sign, which was the invariant culture's point for everybody.
+        // §773: the region's decimal sign, which was the invariant culture's point for everybody.
         Assert.Equal("1,5 KB", WinSearchRank.SizeText(1536, ","));
         Assert.Equal("1" + NumberMarks.Region().Decimal + "5 KB", WinSearchRank.SizeText(1536));
         Assert.Equal(@"C:\a", WinSearchRank.FolderOf(@"C:\a\b.txt"));

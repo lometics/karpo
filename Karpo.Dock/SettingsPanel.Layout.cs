@@ -756,7 +756,7 @@ internal sealed partial class PanelLayout
                 y += foot && !first ? MathF.Max(gap, P(PanelMetrics.Gap)) : gap;
                 first = false;
                 // §599: a row that only acts at the end of the page's lines, where a card's controls end.
-                // §NEW-E3: of the tiles' spares (Popular's) as many as fill their last row.
+                // §727: of the tiles' spares (Popular's) as many as fill their last row.
                 var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(Filled(run, Across(run, w)), left, w, y);
                 foreach (var (each, rect) in laid)
                 {
@@ -872,7 +872,7 @@ internal sealed partial class PanelLayout
     }
 
     /// <summary>
-    /// §NEW-E3: <paramref name="run"/> as its tiles stand <paramref name="across"/> to a row: of its spares
+    /// §727: <paramref name="run"/> as its tiles stand <paramref name="across"/> to a row: of its spares
     /// (<see cref="FlyoutItem.Spare"/>, Popular's) the first that fill its last row (<see cref="AddTree.Filling"/>), the
     /// rest of them not there; a run with none as it is.
     /// </summary>
@@ -1662,7 +1662,7 @@ internal sealed partial class PanelLayout
         line.Row.Key == key || line.Row.Pairs.Any(pair => pair.Key == key) || (line.Row.Kind == PanelRowKind.Tabs && line.Row.Rows.Any(tab => tab.Key == key)));
 
     /// <summary>
-    /// §NEW-K23: what takes the keys from <paramref name="gone"/>, a control of a row of this layout that <paramref name="next"/>
+    /// §749: what takes the keys from <paramref name="gone"/>, a control of a row of this layout that <paramref name="next"/>
     /// no longer shows (removed by its own button, a layout deleted): the same control — its kind, its place among its row's —
     /// of a row of its own list, the one after it first (it stands in its place now), then those before it; with none such left,
     /// the head of what held it; else the nearest thing left on the page, after it or before. None where it was not shown.
@@ -1697,7 +1697,7 @@ internal sealed partial class PanelLayout
     }
 
     /// <summary>
-    /// §NEW-K28: the thing of the flyout an arrow (<paramref name="way"/>) goes to from <paramref name="from"/>: the nearest
+    /// §754: the thing of the flyout an arrow (<paramref name="way"/>) goes to from <paramref name="from"/>: the nearest
     /// that way (<see cref="FocusNav.Toward"/>) by where each stands on the page, its scroll set aside, so what is scrolled out
     /// of sight is where it is — Up and Down from row to row, Left and Right along a line only (what stands beside it). Inside
     /// a picker's body that scrolls its own cells first, those out of its band too, so a column is walked to its end; past it,
@@ -1777,7 +1777,7 @@ internal sealed partial class PanelLayout
         }
         foreach (var line in Blocks.SelectMany(block => block.Lines))
         {
-            // §NEW-K20: of a picker's body every cell, those scrolled out of its band too: the keys bring them into it.
+            // §746: of a picker's body every cell, those scrolled out of its band too: the keys bring them into it.
             stops.AddRange(line.Row is { Kind: PanelRowKind.PickerBody, Foot: false, Drags: false } ? PickerStops(line)
                 : Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
         }

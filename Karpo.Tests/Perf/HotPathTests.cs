@@ -1,4 +1,4 @@
-// perf: what the bar's own hot paths make and measure, counted (docs\pending\performance.md, §NEW-P1 to §NEW-P5).
+// perf: what the bar's own hot paths make and measure, counted (docs\widgets.md, §793 to §797).
 //
 // A rebuild and a tick are what the dock does all day: a window opened, a tray icon's new picture, a second gone by.
 // Each test here holds one thing found there that was done again and again for the same answer. They count — the
@@ -32,7 +32,7 @@ public sealed unsafe class HotPathTests
     }
 
     /// <summary>
-    /// §NEW-P1: a rebuild that asked for every style the widget keeps — every rebuild but one in another look, at another
+    /// §793: a rebuild that asked for every style the widget keeps — every rebuild but one in another look, at another
     /// height or on another display — makes nothing as it ends. It made a list, an iterator and a boxed enumerator of the
     /// styles each time, 1.6 KB a widget.
     /// </summary>
@@ -68,7 +68,7 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
-    /// §NEW-P4: a cell laid out is measured twice in a rebuild — for the layout (Measure) and for its surface (Layers) —
+    /// §796: a cell laid out is measured twice in a rebuild — for the layout (Measure) and for its surface (Layers) —
     /// where it was three times; and a tick that changed nothing of its length measures it once, where it was once and
     /// once more for every cell drawn again. The surface is the one it had, of the size it was laid out at.
     /// </summary>
@@ -103,7 +103,7 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
-    /// §NEW-P5: a cell drawn as itself makes nothing of its own — "one delegate for every paint, so a redraw allocates
+    /// §797: a cell drawn as itself makes nothing of its own — "one delegate for every paint, so a redraw allocates
     /// nothing" (CellIsland). The closure of the greyed drawing (§247) was made at every drawing, the whole style in it,
     /// whether the widget was greyed or not.
     /// </summary>
@@ -130,7 +130,7 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
-    /// §NEW-P3: a face's own description is looked up by its id every time anything asks what the face is
+    /// §795: a face's own description is looked up by its id every time anything asks what the face is
     /// (<see cref="FolderFace.Info"/>) — several times a face at every reading and drawing. It walked the list of every
     /// face, a closure, a delegate and an enumerator made for the walk; now it is one look in a table, and makes nothing.
     /// </summary>
@@ -167,7 +167,7 @@ public sealed unsafe class HotPathTests
     }
 
     /// <summary>
-    /// §NEW-P2: whether the Snipping Tool is installed is asked at every drawing of a bar that has its button, and
+    /// §794: whether the Snipping Tool is installed is asked at every drawing of a bar that has its button, and
     /// answered from the names of the packages, read at most every few seconds. Every name was cut into its parts again
     /// for every asking; now a family's answer is worked out once for each reading. Reads the names of this person's
     /// packages, as the bar does, and writes nothing.

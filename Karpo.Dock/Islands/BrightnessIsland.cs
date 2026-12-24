@@ -78,7 +78,7 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
     private bool modeHeld;
     private bool modeInside;
 
-    // §NEW-I1: what the wheel has turned short of a notch.
+    // §787: what the wheel has turned short of a notch.
     private int wheelRest;
 
     // A drag: the display the widget was on when it took hold, where it took hold of the thumb, and
@@ -356,7 +356,7 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
         {
             return false;
         }
-        // §NEW-I1: a touchpad's small turns add up to a notch, none is one by itself.
+        // §787: a touchpad's small turns add up to a notch, none is one by itself.
         var notches = SliderMath.Notches(delta, ref wheelRest);
         if (notches != 0)
         {
@@ -365,7 +365,7 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
         return true;
     }
 
-    /// <summary>narrator (§NEW-U8): its slider is a slider at the level it shows on <paramref name="screen"/>, stepped as the keys step it.</summary>
+    /// <summary>narrator (§785): its slider is a slider at the level it shows on <paramref name="screen"/>, stepped as the keys step it.</summary>
     protected internal override UiaNode? StopSaid(int target, nint screen) =>
         target == SetLevelTarget && LevelOn(screen) is { } level
             ? new UiaNode(0, Info.Title, UiaRole.Slider, default) { Pattern = UiaPattern.Range, Range = new UiaRange(level, 0, 100, 1, 10) }

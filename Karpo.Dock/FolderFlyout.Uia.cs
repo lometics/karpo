@@ -6,12 +6,12 @@
 // Narrator follows a folder's keys as it follows the bar's and a menu's. Pressed by a screen reader, a stop is
 // what Enter on it is (posted as the key, so it goes the keys' one way); focused, the keys go onto it.
 //
-// §NEW-U3: a line that walks its own keys is one stop, and what its keys are on inside it (a day, a task, a
+// §780: a line that walks its own keys is one stop, and what its keys are on inside it (a day, a task, a
 // network, a switch) is an element under that stop while they are on it — the focused one, so each press of an
 // arrow is said. The line says what it is where that takes more than a name (CellIsland.OwnKeyedSaid: a switch's
 // state, a task ticked, a day's date in full); else it is named as a stop is.
 //
-// §NEW-U8: a line is called as a bar's cell is (Dock.Uia.cs) — why this PC hasn't got it, else its tooltip's first
+// §785: a line is called as a bar's cell is (Dock.Uia.cs) — why this PC hasn't got it, else its tooltip's first
 // line (a pin its app, the battery its charge), the rest its help — and one with no tooltip by its widget and what
 // it shows that is no stop's (a clock's time, an alarm's), so every line says which it is and what it reads. A stop
 // that is more than a button says so (CellIsland.StopSaid: a switch and where it stands, a slider and its level, set
@@ -36,11 +36,11 @@ public sealed unsafe partial class FolderFlyout
     /// <summary>narrator: the element id of stop <paramref name="stop"/> (-1: the line whole) of line <paramref name="line"/>.</summary>
     private static int UiaId(int line, int stop) => ((line + 1) << LineShift) | (stop + 1);
 
-    // §NEW-U3: what a line's own keys are on has the line's id, this bit, and its target's low bits under it: another
+    // §780: what a line's own keys are on has the line's id, this bit, and its target's low bits under it: another
     // element as the keys move, the same one while they stay.
     private const int OwnBit = 1 << 23;
 
-    /// <summary>§NEW-U3: the element id of what line <paramref name="line"/>'s own keys are on, target <paramref name="target"/> (0: nothing in particular).</summary>
+    /// <summary>§780: the element id of what line <paramref name="line"/>'s own keys are on, target <paramref name="target"/> (0: nothing in particular).</summary>
     private static int OwnId(int line, int target) => OwnBit | ((line + 1) << LineShift) | (target & StopMask);
 
     /// <summary>narrator: the folder's elements come from it (see the top of the file); its window's, as it shows.</summary>
@@ -99,22 +99,22 @@ public sealed unsafe partial class FolderFlyout
     }
 
     /// <summary>
-    /// §NEW-U8: whether <paramref name="piece"/> says words a screen reader can say: not a plate other pieces stand on
+    /// §785: whether <paramref name="piece"/> says words a screen reader can say: not a plate other pieces stand on
     /// (its text is its style's name), and not an icon font's glyph alone (the private use area's).
     /// </summary>
     internal static bool Speakable(LinePiece piece) =>
         !piece.Behind && piece.Text.Any(c => !char.IsWhiteSpace(c) && c is < '\uE000' or > '\uF8FF');
 
-    // §NEW-U8: the most a line says of itself in its name: pieces, and characters.
+    // §785: the most a line says of itself in its name: pieces, and characters.
     private const int MostPieces = 8;
     private const int MostSaid = 240;
 
     /// <summary>
-    /// §NEW-U8: what line <paramref name="index"/> is called, and its help. As a bar's cell: why this PC hasn't got
+    /// §785: what line <paramref name="index"/> is called, and its help. As a bar's cell: why this PC hasn't got
     /// it, else its tooltip's first line, the rest the help. With no tooltip: a row the folder draws itself by the
     /// name drawn on it; a card by its widget, then what it shows that is no stop's — a clock's time, an alarm's, a
     /// heading — the first few. Its widget alone for a card that walks its own keys (what it holds is said as they
-    /// walk it, §NEW-U3).
+    /// walk it, §780).
     /// </summary>
     private (string Name, string? Help) LineSaid(int index, List<FocusPart> stops)
     {
@@ -135,7 +135,7 @@ public sealed unsafe partial class FolderFlyout
         }
     }
 
-    /// <summary>§NEW-U8: <paramref name="title"/>, then the words of <paramref name="pieces"/> standing in none of <paramref name="stops"/>, each once (pure, for a test).</summary>
+    /// <summary>§785: <paramref name="title"/>, then the words of <paramref name="pieces"/> standing in none of <paramref name="stops"/>, each once (pure, for a test).</summary>
     internal static string LineName(string title, IReadOnlyList<LinePiece> pieces, List<FocusPart> stops)
     {
         var said = new List<string> { title };
@@ -158,7 +158,7 @@ public sealed unsafe partial class FolderFlyout
         return Dock.Listed(said);
     }
 
-    /// <summary>§NEW-U8: what target <paramref name="target"/> of <paramref name="line"/> says it is (CellIsland.StopSaid); null for a button, and for a line that fails at it.</summary>
+    /// <summary>§785: what target <paramref name="target"/> of <paramref name="line"/> says it is (CellIsland.StopSaid); null for a button, and for a line that fails at it.</summary>
     private UiaNode? StopSaid(IIsland line, int target)
     {
         try
@@ -181,7 +181,7 @@ public sealed unsafe partial class FolderFlyout
         {
             return tip.Text;
         }
-        // §NEW-U8: its words, never a glyph's character or a plate's style.
+        // §785: its words, never a glyph's character or a plate's style.
         var said = pieces
             .Where(piece => Speakable(piece) && LineRows.Inside(part.Box, new Vector2((piece.Box.left + piece.Box.right) / 2, (piece.Box.top + piece.Box.bottom) / 2)))
             .Select(piece => piece.Text.Trim())
@@ -191,7 +191,7 @@ public sealed unsafe partial class FolderFlyout
     }
 
     /// <summary>
-    /// §NEW-U3: what the own keys of line <paramref name="index"/> are on, as an element standing in
+    /// §780: what the own keys of line <paramref name="index"/> are on, as an element standing in
     /// <paramref name="whole"/> (its stop's place, where its own is not found): said by the line (CellIsland.OwnKeyedSaid),
     /// else named as a stop is. Null while the keys are not on that line's own, or on nothing in it that has a name.
     /// </summary>
@@ -244,11 +244,11 @@ public sealed unsafe partial class FolderFlyout
                 var island = flyout.tiles[index].Island;
                 var card = flyout.CardOnScreen(shown.Cards[index]);
                 var stops = flyout.StopsOf(index);
-                // §NEW-U8: called by what it says of itself.
+                // §785: called by what it says of itself.
                 var (called, help) = flyout.LineSaid(index, stops);
                 if (stops.Count == 0)
                 {
-                    // §NEW-U3: what its own keys are on, under it. §NEW-U8: a line that is a switch says so.
+                    // §780: what its own keys are on, under it. §785: a line that is a switch says so.
                     var inside = flyout.OwnKeyedNode(index, card);
                     var whole = (flyout.editing ? null : flyout.StopSaid(island, 0)) ?? new UiaNode(0, called, UiaRole.Button, default) { Pattern = UiaPattern.Invoke, Help = help };
                     lines.Add(whole with { Id = UiaId(index, -1), Bounds = card, Focusable = true, Children = inside is null ? [] : [inside] });
@@ -260,9 +260,9 @@ public sealed unsafe partial class FolderFlyout
                 for (var stop = 0; stop < stops.Count; stop++)
                 {
                     var bounds = flyout.CardOnScreen(flyout.PartOnPanel(index, stops[stop]));
-                    // §NEW-U3: what the line's own keys are on, under its own stop (target 0).
+                    // §780: what the line's own keys are on, under its own stop (target 0).
                     var inside = stops[stop].Target == 0 ? flyout.OwnKeyedNode(index, bounds) : null;
-                    // §NEW-U8: a stop that is more than a button named as it reads says what it is.
+                    // §785: a stop that is more than a button named as it reads says what it is.
                     var said = (stops[stop].Target != 0 ? flyout.StopSaid(island, stops[stop].Target) : null)
                         ?? new UiaNode(0, names[stop], UiaRole.Button, default) { Pattern = UiaPattern.Invoke };
                     buttons.Add(said with { Id = UiaId(index, stop), Bounds = bounds, Focusable = true, Children = inside is null ? [] : [inside] });
@@ -289,7 +289,7 @@ public sealed unsafe partial class FolderFlyout
             var stops = flyout.StopsOf(index);
             if (act == UiaAct.SetValue)
             {
-                // §NEW-U8: a slider set by a screen reader is stepped there from where it stands, as the keys step it.
+                // §785: a slider set by a screen reader is stepped there from where it stands, as the keys step it.
                 if (!own && stop >= 0 && stop < stops.Count && flyout.tiles[index].Island is CellIsland sliding
                     && flyout.StopSaid(sliding, stops[stop].Target) is { Range: { SmallChange: > 0 } range })
                 {
@@ -301,13 +301,13 @@ public sealed unsafe partial class FolderFlyout
                 }
                 return;
             }
-            // §NEW-U3: what a line's own keys are on is reached on its own stop (target 0, or the line whole).
+            // §780: what a line's own keys are on is reached on its own stop (target 0, or the line whole).
             stop = own ? stops.FindIndex(each => each.Target == 0) : stop;
             flyout.KeysTo(index, stop >= 0 && stop < stops.Count ? stops[stop] : null);
             flyout.keyboard = true;
             flyout.ShowStates();
             flyout.UiaFocusMoved();
-            // §NEW-U3: pressed only while the line's keys are still on it — they are the only way onto another.
+            // §780: pressed only while the line's keys are still on it — they are the only way onto another.
             if (own && (flyout.tiles[index].Island is not CellIsland { WalksItsOwnKeys: true } line || OwnId(index, line.OwnKeyedTarget ?? 0) != id))
             {
                 return;

@@ -48,7 +48,7 @@ internal static class SliderMath
         Math.Clamp(value + Notches(delta, ref rest) * step, minimum, maximum);
 
     /// <summary>
-    /// §NEW-I1: the whole notches (120) a wheel turn of <paramref name="delta"/> makes with what earlier turns left
+    /// §787: the whole notches (120) a wheel turn of <paramref name="delta"/> makes with what earlier turns left
     /// short of one in <paramref name="rest"/>: a touchpad's small turns add up to a notch, none is a notch by itself.
     /// </summary>
     public static int Notches(int delta, ref int rest)

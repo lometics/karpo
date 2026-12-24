@@ -345,7 +345,7 @@ public sealed class AlarmTests
         Assert.Equal("07:00", options.Time);
     }
 
-    /// <summary>§NEW-U7: a screen reader is told an alarm rings by its name, one with none as "Alarm"; so is one the config no longer has.</summary>
+    /// <summary>§784: a screen reader is told an alarm rings by its name, one with none as "Alarm"; so is one the config no longer has.</summary>
     [Fact]
     public void ARingingAlarmIsToldByItsName()
     {

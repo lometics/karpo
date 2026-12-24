@@ -144,7 +144,7 @@ internal sealed unsafe class PageHeadTile : CellIsland, IListContent
 
     /// <summary>
     /// Enter or Space with the keys on the line goes back (§421). Every other key is the folder's, whose ring round
-    /// the head is the one ring (§471): the head took the first Left or Right for a ring of its own (§NEW-K43).
+    /// the head is the one ring (§471): the head took the first Left or Right for a ring of its own (§768).
     /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {

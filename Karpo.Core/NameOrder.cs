@@ -1,4 +1,4 @@
-// Names in the order a person expects them (§NEW-L6): the countries, the fonts, the apps, the teams.
+// Names in the order a person expects them (§777): the countries, the fonts, the apps, the teams.
 //
 // They were sorted with StringComparer.CurrentCultureIgnoreCase, which is the invariant culture's in the
 // dock (InvariantGlobalization) and so plain code points: "Österreich" and "Ägypten" came after "Zypern",

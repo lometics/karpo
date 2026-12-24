@@ -251,7 +251,7 @@ public sealed unsafe class SideFacePictures
                         }
                         var both = DateTimeFaceDrawing.Plan(gfx, style, FolderFace.Of(FolderFaces.DateTimeId));
                         var rows = VerticalFit.Parts(ClockFaceDrawing.Time(DateTimeFaceDrawing.Settings(FolderFace.Of(FolderFaces.DateTimeId)), late));
-                        // §NEW-D3: the time over a date is in the strong weight, and is measured in it.
+                        // §724: the time over a date is in the strong weight, and is measured in it.
                         failures.AddRange(rows
                             .Where(part => TextLine.Template(gfx, part, both.TimePx, DateTimeFaceDrawing.SideTimeWeight).Width > room)
                             .Select(part => $"time and date at {thickness} DIP, {dpi} DPI, text ×{text}: \"{part}\" is wider than the {room:0.#} px room"));
@@ -267,7 +267,7 @@ public sealed unsafe class SideFacePictures
     }
 
     /// <summary>
-    /// §NEW-D3: down a side bar the time over a date is told from the date. The time's rows are in the strong weight
+    /// §724: down a side bar the time over a date is told from the date. The time's rows are in the strong weight
     /// and the primary ink; the date's in the regular weight and the quieter ink, never larger, and further under
     /// the time than a row is from the next — "13" over "11" over "13/11" over "2026", all alike, read as one date.
     /// Every row inside the room a line has, at every thickness, dark and light, at 100 and 150 %. Across a bar

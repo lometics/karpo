@@ -513,7 +513,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     /// <summary>The box has the keys: the folder hands this line every key first, and every character.</summary>
     protected internal override bool CardTyping => box.Focused;
 
-    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
     protected internal override D2D_RECT_F? CardCaret => box.CaretBox;
 
     /// <summary>A press elsewhere in the folder: the box lets the keys go, keeping what was typed.</summary>
@@ -604,7 +604,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
                 Pick(next, rows);
                 return true;
             }
-            // §NEW-K36: Home and End, the first row and the last; there already, the folder's.
+            // §761: Home and End, the first row and the last; there already, the folder's.
             case VK.VK_HOME or VK.VK_END when at >= 0:
             {
                 var to = key == VK.VK_HOME ? 0 : rows.Count - 1;
@@ -675,7 +675,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
         return Math.Clamp(selected + (down ? 1 : -1), 0, count - 1);
     }
 
-    // §NEW-K39: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
+    // §764: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Held() =>
         (KeyState.Down(VK.VK_SHIFT) ? Mods.Shift : Mods.None)
         | ((ControlHeld ?? KeyState.ShortcutControl) ? Mods.Control : Mods.None);

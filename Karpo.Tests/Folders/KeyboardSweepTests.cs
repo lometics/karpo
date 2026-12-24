@@ -126,7 +126,7 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
                     }
                     Assert.Equal((0, BrightnessIsland.SetLevelTarget), flyout.KeyedOn);
 
-                    // Narrator (§NEW-U8): it is a slider at its level, the keys on it; set by a screen reader, it goes there.
+                    // Narrator (§785): it is a slider at its level, the keys on it; set by a screen reader, it goes there.
                     var tree = flyout.UiaTreeNow();
                     var slider = tree.Root.Children[0].Children.Single(stop => stop.Role == UiaRole.Slider);
                     Assert.Equal((UiaPattern.Range, (double?)line.BarLevel(screen), slider.Id), (slider.Pattern, slider.Range?.Value, tree.Focused));
@@ -258,7 +258,7 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// §NEW-U8: a folder's line is called by its widget and the words it shows that are no stop's — never a glyph of
+    /// §785: a folder's line is called by its widget and the words it shows that are no stop's — never a glyph of
     /// the icon font, never a plate's style, nothing twice, what stands in a stop left to the stop — and no more than a
     /// few of them.
     /// </summary>
@@ -292,7 +292,7 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Narrator (§NEW-U8): the year's days are the folder's stops — the months in sight —, and each says its date in
+    /// Narrator (§785): the year's days are the folder's stops — the months in sight —, and each says its date in
     /// full — "24" alone is a day of every month's name — so no two stops of the year are called the same; today's
     /// says so too.
     /// </summary>
@@ -328,7 +328,7 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Narrator (§NEW-U8): a line with nothing to press says what it shows (a clock its time), in words alone; a line
+    /// Narrator (§785): a line with nothing to press says what it shows (a clock its time), in words alone; a line
     /// that is a switch is a switch that says where it stands; so is the switch beside a page's way in, an alarm's
     /// (called by the alarm and its time) and each button of a row of toggles. The alarm's line is called by what it
     /// shows too.
@@ -409,7 +409,7 @@ public sealed partial class KeyboardSweepTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Narrator (§NEW-U3): a line's own keys are followed too. The month's keys on its days: the day they are on — the
+    /// Narrator (§780): a line's own keys are followed too. The month's keys on its days: the day they are on — the
     /// day picked, as they arrive — is an element under the month's own stop, named by its date in full and standing in
     /// its cell, and it is the focused one — another as they move, so each arrow is said. Back on a stop of the
     /// folder's, it is gone.

@@ -1684,7 +1684,7 @@ internal sealed unsafe class ClockFaceDrawing : IFaceDrawing
     /// The time's rows down a side bar for <paramref name="settings"/>: one size for all of them, the
     /// largest of the ladder (VerticalFit.Ladder) at which the widest of the morning's and the
     /// evening's parts fits the bar's room — a 12-hour clock's two markers differ — and how many.
-    /// The time-and-date face sets its time with these too, in its own <paramref name="weight"/> (§NEW-D3).
+    /// The time-and-date face sets its time with these too, in its own <paramref name="weight"/> (§724).
     /// </summary>
     internal static (float Px, float Height, int Rows) SideTime(Gfx gfx, in ClockFaceSettings settings, in Fit fit, Weight weight = Weight.Regular)
     {

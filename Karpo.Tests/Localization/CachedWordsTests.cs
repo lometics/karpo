@@ -1,6 +1,6 @@
 // "Never cache a text" (docs\widgets.md §36): Karpo changes its language while it runs, so a word of
 // S is read where it is shown. A static field or a static property's initialiser that reads S reads it
-// once, in the language Karpo started in, and shows that for good (§NEW-L3: the layouts line's "Add").
+// once, in the language Karpo started in, and shows that for good (§774: the layouts line's "Add").
 // This reads the C# and fails on any such read; one inside a lambda is read when it is called, and is
 // fine.
 

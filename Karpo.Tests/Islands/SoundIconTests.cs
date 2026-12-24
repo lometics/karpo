@@ -31,7 +31,7 @@ public sealed class SoundIconTests
             Assert.Equal(52, output.Level);
             Assert.True(sound.Wheel(-3 * 120));
             Assert.Equal(46, output.Level);
-            // §NEW-I1: a touchpad's small turns add up to a notch: none is one by itself (a swipe ran the
+            // §787: a touchpad's small turns add up to a notch: none is one by itself (a swipe ran the
             // level to an end), and none is lost.
             for (var turn = 0; turn < 3; turn++)
             {

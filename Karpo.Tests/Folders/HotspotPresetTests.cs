@@ -194,7 +194,7 @@ public sealed unsafe class HotspotPresetTests
     });
 
     /// <summary>
-    /// §NEW-K42, §NEW-K44: the eye by the keys. It stands before Copy and is walked before it; pressed, "Show
+    /// §767, §769: the eye by the keys. It stands before Copy and is walked before it; pressed, "Show
     /// password" becomes "Hide password", another control in its very box, and the keys are on that one, ringed
     /// (before, they went nowhere and the next Down started over from the switch); pressed again, back.
     /// </summary>

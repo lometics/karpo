@@ -149,7 +149,7 @@ internal static unsafe class Nls
             ?? new DateOnly(2000, index + 1, 1).ToString("MMMM");
     }
 
-    /// <summary>§NEW-L2: the abbreviated name of <paramref name="month"/> (1–12) ("Sep", "sept.", "9月"), under a chart's axis.</summary>
+    /// <summary>§773: the abbreviated name of <paramref name="month"/> (1–12) ("Sep", "sept.", "9月"), under a chart's axis.</summary>
     public static string ShortMonthName(int month)
     {
         int index = Math.Clamp(month, 1, 12) - 1;

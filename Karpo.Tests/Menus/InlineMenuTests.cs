@@ -182,7 +182,7 @@ public sealed unsafe class InlineMenuTests
     private static RECT Panel(Flyout menu) => Assert.Single(menu.OpenPanels).Panel;
 
     /// <summary>
-    /// §NEW-U4, Narrator: a cascading menu's open submenu is in the menu's own tree — its rows under the row that opened
+    /// §781, Narrator: a cascading menu's open submenu is in the menu's own tree — its rows under the row that opened
     /// it, which says it is expanded — and the row the keys are on in it is the element with the keyboard, another as they
     /// move: every press in a submenu is said. Left shuts it, and the row that opened it has the keyboard again, collapsed.
     /// </summary>

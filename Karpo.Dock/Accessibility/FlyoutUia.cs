@@ -78,7 +78,7 @@ internal sealed class PanelAccess(QuickPanel panel) : IUiaSource
             children.Add(node with
             {
                 Id = id,
-                // §NEW-U6: its kind and its place, never its words, which change with the language.
+                // §783: its kind and its place, never its words, which change with the language.
                 AutomationId = $"{node.Role}{children.Count}",
                 Bounds = new RECT
                 {
@@ -118,7 +118,7 @@ internal sealed class PanelAccess(QuickPanel panel) : IUiaSource
                 {
                     Range = new UiaRange(slider.Value, slider.Minimum, slider.Maximum, slider.SmallChange, slider.LargeChange),
                 };
-            // §NEW-U6: the chosen one of its list is selected (the network in use, the mode in force); its status its
+            // §783: the chosen one of its list is selected (the network in use, the mode in force); its status its
             // detail and the words at its end ("72%"), never the glyph there.
             case ListRow row:
                 return Node(row.Title.Length > 0 ? row.Title : name, UiaRole.ListItem, widget.Clicked is null ? UiaPattern.None : row.Selected ? UiaPattern.Select : UiaPattern.Invoke) with
@@ -126,7 +126,7 @@ internal sealed class PanelAccess(QuickPanel panel) : IUiaSource
                     On = row.Selected && widget.Clicked is not null ? true : null,
                     Status = string.Join(", ", new[] { row.Detail, row.Tail }.Where(part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } said ? said : null,
                 };
-            // §NEW-U6: a text box's words are its value, read and set; a password's never (§338). Named by what it is for,
+            // §783: a text box's words are its value, read and set; a password's never (§338). Named by what it is for,
             // else by what it says while empty.
             case TextField field:
                 return Node(name.Length > 0 ? name : field.Placeholder, UiaRole.Edit, field.Password ? UiaPattern.None : UiaPattern.Value) with
@@ -135,7 +135,7 @@ internal sealed class PanelAccess(QuickPanel panel) : IUiaSource
                     Password = field.Password,
                     Help = name.Length > 0 && field.Placeholder.Length > 0 && field.Placeholder != name ? field.Placeholder : null,
                 };
-            // §NEW-U6: a segment is one of its row's, selected or not; a dropdown's field says what is chosen and expands.
+            // §783: a segment is one of its row's, selected or not; a dropdown's field says what is chosen and expands.
             case SegmentedItem segment:
                 return Node(segment.Text.Length > 0 ? segment.Text : name, UiaRole.ListItem, UiaPattern.Select) with { On = segment.Selected };
             case ComboField combo:
@@ -157,7 +157,7 @@ internal sealed class PanelAccess(QuickPanel panel) : IUiaSource
         {
             return;
         }
-        // §NEW-U6: a text box's words set by a screen reader, as typed.
+        // §783: a text box's words set by a screen reader, as typed.
         if (act == UiaAct.SetText && widget is TextField field && !field.Password && Uia.TakeText(panel.Host.Hwnd, id) is { } text)
         {
             field.Text = text;

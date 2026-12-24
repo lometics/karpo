@@ -362,7 +362,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
 
     protected internal override bool CardTyping => converter is { Typing: >= 0 };
 
-    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
     protected internal override D2D_RECT_F? CardCaret => converter?.Editor.CaretBox;
 
     protected internal override void CardStopTyping() => converter?.StopTyping();
@@ -414,7 +414,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
         var tier = Rows(box, style, reading).Tier;
         var ink = new IslandInk(style.Look);
         var moved = reading.Stale ? theme.TextSecondary : MarketChart.Moved(reading.Direction, style.Look, ink);
-        // §NEW-E2: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
+        // §726: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
         var (under, shade) = MarketChart.Over(reading, style.Look, moved, [theme.Text, theme.TextSecondary], GraphBackdrop.Grounds(style), theme.Dark);
         var symbol = reading.Symbol.Length > 0 ? reading.Symbol : Info.Title;
         var why = reading.State switch

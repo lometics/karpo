@@ -83,7 +83,7 @@ public sealed class StringsTests
     }
 
     /// <summary>
-    /// §NEW-L4: a singular that does not say its count ("Its process ends at once…") is worded for exactly one thing. It was
+    /// §775: a singular that does not say its count ("Its process ends at once…") is worded for exactly one thing. It was
     /// picked by the language's rule alone: for the 21 and 31 a Ukrainian or a Russian count ends in one with, and for
     /// French's nought.
     /// </summary>
@@ -130,7 +130,7 @@ public sealed class StringsTests
     }
 
     /// <summary>
-    /// §NEW-L4: Arabic and Romanian have forms Karpo has no key for (Arabic's two, three to ten, eleven and up; Romanian's
+    /// §775: Arabic and Romanian have forms Karpo has no key for (Arabic's two, three to ten, eleven and up; Romanian's
     /// "de" from twenty), so their ".other" is worded to read at every count (§36): the count set apart, or a unit's
     /// abbreviation. These five named a singular noun after the count, wrong at most of the counts they are shown with.
     /// </summary>

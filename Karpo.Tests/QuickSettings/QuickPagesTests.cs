@@ -482,7 +482,7 @@ public sealed unsafe class QuickPagesTests
     }
 
     /// <summary>
-    /// §NEW-K43: the keys on a page's own head. The head took the first Left or Right for itself and did nothing
+    /// §768: the keys on a page's own head. The head took the first Left or Right for itself and did nothing
     /// with it but ring itself, inside the folder's ring round it, so the arrow had to be pressed twice. Now every
     /// arrow is the folder's from the first press, and Enter and Space go back as before (§421).
     /// </summary>

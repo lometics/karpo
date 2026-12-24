@@ -260,7 +260,7 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
-    /// §NEW-I2 (§22, backlog 35) in a real folder window: with a network's key being typed, a press on another line of
+    /// §788 (§22, backlog 35) in a real folder window: with a network's key being typed, a press on another line of
     /// the folder ends the editing too — no caret, no keys —, as one beside the controls on its own line does. Red
     /// first: the field kept the keys, and what was typed next went into it.
     /// </summary>
@@ -327,7 +327,7 @@ public sealed unsafe class QuickPageLineTests
     }
 
     /// <summary>
-    /// §NEW-I6: a greyed button takes its press and does nothing with it, as in the panel. Red first: the press went
+    /// §792: a greyed button takes its press and does nothing with it, as in the panel. Red first: the press went
     /// through "Next", greyed until a key is typed, to the network's row under it, which shut its card.
     /// </summary>
     [UiFact]
@@ -461,7 +461,7 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
-    /// §NEW-K41: a line given less than its page, as a page in a folder's column is, scrolls its rows under its title.
+    /// §766: a line given less than its page, as a page in a folder's column is, scrolls its rows under its title.
     /// A row the keys come to under the line's foot is scrolled into sight (before, the ring went on down out of
     /// sight), once, so the wheel takes the rows where it likes afterwards. End and Home go to the last control and the
     /// first, Page Down and Page Up a window of the line further; a key that is already there is the folder's.
@@ -529,7 +529,7 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
-    /// §NEW-K42: the control the keys are on goes as it is pressed (Connect, once the network is joined and its card
+    /// §767: the control the keys are on goes as it is pressed (Connect, once the network is joined and its card
     /// closes): the keys stay in the page, on the network's row, ringed, and Down goes on from there. Before, they
     /// went nowhere and the next Down started over from the title. A control the pointer pressed lets go as it did.
     /// </summary>
@@ -567,7 +567,7 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
-    /// §NEW-K51: a page's field with the keys says where its caret stands, in the line's space, for the folder to put an
+    /// §771: a page's field with the keys says where its caret stands, in the line's space, for the folder to put an
     /// IME's composition window there: in the field, further along as its key is typed, and nowhere once another
     /// control has the keys. It said nothing, and the window opened at the folder's corner.
     /// </summary>
@@ -595,7 +595,7 @@ public sealed unsafe class QuickPageLineTests
     });
 
     /// <summary>
-    /// §NEW-K44: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
+    /// §769: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
     /// key's Next before its Cancel and a joined network's Properties before its Disconnect, so Down from the key's
     /// field reaches Next first, as Tab in a dialog of Windows reaches the default button before Cancel; where each
     /// stands is as it was (Cancel at the far end).

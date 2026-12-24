@@ -46,7 +46,7 @@ internal sealed unsafe class LayoutsLine : CellIsland, IListContent, IListScroll
     private const int AddPart = 1;
 
     /// <summary>
-    /// The Status's one action with one layout (§404): a standard "Add". Read each time (§NEW-L3): kept in a static, it
+    /// The Status's one action with one layout (§404): a standard "Add". Read each time (§774): kept in a static, it
     /// stayed in the language Karpo started in after the person chose another.
     /// </summary>
     private static (string Text, string? Glyph)[] Add => [(S.SettingsCommonAdd, null)];

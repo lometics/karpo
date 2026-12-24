@@ -76,7 +76,7 @@ public sealed class StringFileTests
         }
     }
 
-    /// <summary>§NEW-L5: nothing a translator's tool leaves behind: two spaces, three dots for "…", a control or an unseen character, the replacement mark of a text that lost its encoding.</summary>
+    /// <summary>§776: nothing a translator's tool leaves behind: two spaces, three dots for "…", a control or an unseen character, the replacement mark of a text that lost its encoding.</summary>
     [Fact]
     public void NoTextHasDoubledSpacesThreeDotsOrUnseenCharacters()
     {
@@ -93,7 +93,7 @@ public sealed class StringFileTests
         }
     }
 
-    /// <summary>§NEW-L5: a text that ends in "…" in English (it is under way, or it opens more) ends so in every language, and no other does.</summary>
+    /// <summary>§776: a text that ends in "…" in English (it is under way, or it opens more) ends so in every language, and no other does.</summary>
     [Theory]
     [MemberData(nameof(Translations))]
     public void ATranslationEndsInAnEllipsisWhereEnglishDoes(string language)
@@ -106,7 +106,7 @@ public sealed class StringFileTests
     }
 
     /// <summary>
-    /// §NEW-L5: "before → after" points the way the language reads: an arrow is not turned by the text's direction, so
+    /// §776: "before → after" points the way the language reads: an arrow is not turned by the text's direction, so
     /// Arabic, Persian and Urdu write "←" where English writes "→" (Urdu had kept English's), and the rest keep it.
     /// </summary>
     [Theory]
@@ -122,7 +122,7 @@ public sealed class StringFileTests
     }
 
     /// <summary>
-    /// §NEW-L5: a shortcut named in a sentence is written with the caps the language's own keys have ("Strg+H",
+    /// §776: a shortcut named in a sentence is written with the caps the language's own keys have ("Strg+H",
     /// "Mayús", "Maj"): the words of dock.keys.*, which a menu's shortcuts are written with.
     /// </summary>
     [Theory]

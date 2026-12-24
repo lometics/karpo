@@ -1961,7 +1961,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
                 {
                     StopTyping(typer.Island);
                 }
-                // §NEW-I2: and a line whose own control has the keys (a page's text box) lets them go.
+                // §788: and a line whose own control has the keys (a page's text box) lets them go.
                 for (var line = 0; line < tiles.Count; line++)
                 {
                     if (line != target && tiles[line].Island is CellIsland elsewhere)
@@ -5552,7 +5552,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             return false;
         }
-        // §NEW-K32: the line typing has the keys, wherever they were — Karpo's search opened by the pointer is typed in at
+        // §757: the line typing has the keys, wherever they were — Karpo's search opened by the pointer is typed in at
         // once, the keys on no line: a key it leaves is the folder's on that line (Enter its click, Tab the line after it).
         if (Typer() is { } typer && typer.Index != focused)
         {
@@ -5594,7 +5594,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
     }
 
     /// <summary>
-    /// notes: the caret an IME composes at, in the window's client px: the typing line's, or — §NEW-K51 — that of the
+    /// notes: the caret an IME composes at, in the window's client px: the typing line's, or — §771 — that of the
     /// field with the keys in a page shown as a line, which is no typing line (TextHasKeys). Null where no text box
     /// has the keys.
     /// </summary>
@@ -5753,7 +5753,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             var shownBefore = paged == 0 ? null : tiles.Select(tile => tile.Island.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (paged > 0)
             {
-                // §NEW-K31: the stop a page is opened from, the keys' again on the way back.
+                // §756: the stop a page is opened from, the keys' again on the way back.
                 pageKeys = keyPart;
             }
             pageOf = island.PageOf;
@@ -5765,7 +5765,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             }
             else if (paged > 0)
             {
-                // §NEW-K31: a page opened: its lines are other lines, and the number the keys were on names none of them.
+                // §756: a page opened: its lines are other lines, and the number the keys were on names none of them.
                 focused = NoTarget;
             }
             moving = IndexOf(carried);
@@ -5802,7 +5802,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             {
                 Settle(before);
             }
-            // §NEW-K31: a page opened by the keys has them on its first line, its first stop, as a folder they open has;
+            // §756: a page opened by the keys has them on its first line, its first stop, as a folder they open has;
             // back from it, they are on the stop it was opened from.
             if (paged > 0 && focused == NoTarget && keyboard && Order() is { Count: > 0 } lines)
             {

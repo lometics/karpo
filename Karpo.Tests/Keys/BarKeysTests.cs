@@ -1,5 +1,5 @@
 // The keyboard on a bar (Karpo.Dock\Dock.Keys.cs, Dock.AppList.cs), where it could be lost or stuck
-// (docs\pending\keyboard.md, §NEW-K1 on): where it stands once its bar was built again, where the
+// (docs\widgets.md, §729 on): where it stands once its bar was built again, where the
 // keys go back to, when they are gone, and what a key held down does. All of it rules the dock asks:
 // nothing is hooked or pressed here, and no bar is made.
 
@@ -11,7 +11,7 @@ namespace Karpo.Tests.Keys;
 
 public sealed class BarKeysTests
 {
-    // --- The bar built again (§NEW-K1) ----------------------------------------------------------
+    // --- The bar built again (§729) ----------------------------------------------------------
 
     /// <summary>A bar by its stops: Start and a widget's cell, three app buttons, two tray icons and the chevron.</summary>
     private static Func<KeyRegion, IReadOnlyList<Hit>> Bar(int apps = 3, int tray = 2, bool rest = true) => region => region switch
@@ -41,7 +41,7 @@ public sealed class BarKeysTests
     }
 
     /// <summary>
-    /// §NEW-K1: the only open app of a bar without pins closed (Win+T, into its window list, Delete): its region
+    /// §729: the only open app of a bar without pins closed (Win+T, into its window list, Delete): its region
     /// has no stop left. The keyboard goes on to the first region that has one, at its first stop — it used
     /// to lose its place and keep the keys, so Esc, Tab and the arrows did nothing.
     /// </summary>
@@ -53,12 +53,12 @@ public sealed class BarKeysTests
         Assert.Equal((Hit.Tile(0), KeyRegion.Apps), Kept(Hit.Tray(1), KeyRegion.Tray, Bar(tray: 0, rest: false)));
     }
 
-    /// <summary>§NEW-K1: a bar left with no stop at all has nowhere to keep the keyboard: it leaves the bar.</summary>
+    /// <summary>§729: a bar left with no stop at all has nowhere to keep the keyboard: it leaves the bar.</summary>
     [Fact]
     public void ABarWithNoStopLeftLetsTheKeyboardGo() =>
         Assert.Null(Kept(Hit.Tile(0), KeyRegion.Apps, Bar(apps: 0, tray: 0, rest: false)));
 
-    // --- Esc: where the keys go back to (§NEW-K2) -----------------------------------------------
+    // --- Esc: where the keys go back to (§730) -----------------------------------------------
 
     private const nint Desktop = 99;
 
@@ -68,7 +68,7 @@ public sealed class BarKeysTests
         Assert.Equal(10, TheDock.KeysBackTo(10, [20, 10, 30], Desktop, _ => true));
 
     /// <summary>
-    /// §NEW-K2: the window that had the keys was closed from its own card, or minimized by Enter on its own
+    /// §730: the window that had the keys was closed from its own card, or minimized by Enter on its own
     /// button, or there was none (the keys came from one of Karpo's flyouts). The bar used to stay in front
     /// without its ring and take what was typed; now the app window used last that can take the keys gets
     /// them, as Windows goes on to the next window, and the desktop where there is none.
@@ -87,10 +87,10 @@ public sealed class BarKeysTests
         Assert.Equal(0, TheDock.KeysBackTo(0, [], 0, _ => true));
     }
 
-    // --- Another window in front (§NEW-K3) ------------------------------------------------------
+    // --- Another window in front (§731) ------------------------------------------------------
 
     /// <summary>
-    /// §NEW-K3: the keyboard leaves a bar once a window that is not Karpo's is in front — a jump list opened by
+    /// §731: the keyboard leaves a bar once a window that is not Karpo's is in front — a jump list opened by
     /// the keys and put away by a click on another app left the ring on the bar, which then never hid. One of
     /// Karpo's own flyouts in front keeps it (it hands the keys back), and so does nothing in front at all,
     /// between two windows.
@@ -103,10 +103,10 @@ public sealed class BarKeysTests
         Assert.False(TheDock.KeysGone(front: 0, ours: false));
     }
 
-    // --- A key held down (§NEW-K4) --------------------------------------------------------------
+    // --- A key held down (§732) --------------------------------------------------------------
 
     /// <summary>
-    /// §NEW-K4: a key held down acts once on the bar where its act closes, opens or leaves — Delete held on a
+    /// §732: a key held down acts once on the bar where its act closes, opens or leaves — Delete held on a
     /// card closed window after window, Esc held left the list and the bar in one go —, as in edit mode.
     /// </summary>
     [Theory]
@@ -118,7 +118,7 @@ public sealed class BarKeysTests
     [InlineData(VK.VK_F10, true)]
     public void AKeyHeldDownActsOnce(uint vk, bool shift) => Assert.True(TheDock.ActsOnce(vk, shift));
 
-    /// <summary>§NEW-K4: the arrows, Tab, Home and End step on while held, as Windows' own do; F10 alone is no key of the bar's.</summary>
+    /// <summary>§732: the arrows, Tab, Home and End step on while held, as Windows' own do; F10 alone is no key of the bar's.</summary>
     [Theory]
     [InlineData(VK.VK_LEFT, false)]
     [InlineData(VK.VK_RIGHT, true)]
@@ -149,7 +149,7 @@ public sealed class BarKeysTests
         Assert.Equal(TheDock.ActsOnce(vk, shift), EditKeys.Of((int)vk, control: false, shift, repeat: true).Act == EditKeyAct.None);
 
     /// <summary>
-    /// §NEW-K4: Delete on a list's last window puts the keys back on the button first — a tab's card counts as
+    /// §732: Delete on a list's last window puts the keys back on the button first — a tab's card counts as
     /// the window it is in —, so they are never in the cards of the app whose button takes its place.
     /// </summary>
     [Fact]
@@ -160,10 +160,10 @@ public sealed class BarKeysTests
         Assert.False(TheDock.LastListed([7, 8], closing: 7));
     }
 
-    // --- The keys in a window list (§NEW-K5) ----------------------------------------------------
+    // --- The keys in a window list (§733) ----------------------------------------------------
 
     /// <summary>
-    /// §NEW-K5: in a window list Home and End are the first and the last card, whichever edge the bar is at —
+    /// §733: in a window list Home and End are the first and the last card, whichever edge the bar is at —
     /// they went to the bar's first and last button, and the list closed.
     /// </summary>
     [Theory]
@@ -181,7 +181,7 @@ public sealed class BarKeysTests
     }
 
     /// <summary>
-    /// §NEW-K5: Shift+F10 is the menu key, on a card as on a stop: on a card it opened the app's jump list,
+    /// §733: Shift+F10 is the menu key, on a card as on a stop: on a card it opened the app's jump list,
     /// where the menu key opens the window's menu. F10 alone is neither.
     /// </summary>
     [Fact]

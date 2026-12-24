@@ -1,4 +1,4 @@
-// §NEW-E2: a share's words over its own chart. The green "+0.36%" on the green chart behind it read at 3:1 on the bar: the
+// §726: a share's words over its own chart. The green "+0.36%" on the green chart behind it read at 3:1 on the bar: the
 // chart is the widget's ground (§24) at a fraction of its strength under the words, and a move's colour is the chart's.
 // Now the fraction is computed — the most that leaves the look's own text readable (GraphBackdrop.Under) — and the change
 // is written in its colour as it reads there (GraphBackdrop.Readable). Held here for every palette, dark and light,

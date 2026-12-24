@@ -10,7 +10,7 @@
 //                                                got it (the rest is its help; the bar shows neither);
 //                                                a switch a toggle, the volume a slider
 //   the clock, show desktop                      buttons
-//   a window list's cards (§NEW-U9)              list items under their app's button, by their windows' titles
+//   a window list's cards (§786)              list items under their app's button, by their windows' titles
 //
 // Its menu (UI Automation's ShowContextMenu, Narrator's Shift+F10) is the right click's. The
 // keyboard's place (Win+T, Win+B; Dock.Keys.cs) is the focused element.
@@ -123,7 +123,7 @@ public sealed unsafe partial class Dock
         parts.Aggregate("", (said, part) => said.Length == 0 ? part : S.DockUiaJoin(first: said, next: part));
 
     /// <summary>
-    /// §NEW-U7: what happened by itself, with nobody at the keys — an alarm ringing, a timer over — told to a screen
+    /// §784: what happened by itself, with nobody at the keys — an alarm ringing, a timer over — told to a screen
     /// reader as a notification (Uia.Announce), on the first bar's window; nothing while none listens.
     /// </summary>
     private void Tell(string said)
@@ -134,12 +134,12 @@ public sealed unsafe partial class Dock
         }
     }
 
-    // §NEW-U9: a window list's cards are elements under their app's button, numbered from here: a bar's own entries
+    // §786: a window list's cards are elements under their app's button, numbered from here: a bar's own entries
     // count up from 1 and never reach it.
     private const int CardUiaId = 1 << 20;
 
     /// <summary>
-    /// narrator (§NEW-U9): the window list standing over a button of <paramref name="window"/> — put up by the keys,
+    /// narrator (§786): the window list standing over a button of <paramref name="window"/> — put up by the keys,
     /// a click or the pointer — as elements: a card per window, by its title (its app's own word for it where it gave
     /// one), where it stands on the screen, in the list's room; and the card the keys are on, -1 while they are on the
     /// button. Null while no list stands over that bar.
@@ -284,14 +284,14 @@ public sealed unsafe partial class Dock
                 keyHit,
                 (window.left, window.top));
             uiaHits = hits;
-            // §NEW-U9: the window list over one of its buttons: its cards under that button, the keyed one focused.
+            // §786: the window list over one of its buttons: its cards under that button, the keyed one focused.
             return dock.CardsSaid(this) is { } listed && uiaIds.TryGetValue(BarUia.AutomationIdOf(Hit.Tile(listed.Tile)), out var under)
                 ? BarUia.WithCards(tree, under, listed.Cards, listed.Keyed)
                 : tree;
         }
 
         /// <summary>
-        /// narrator (§NEW-U9): what a screen reader asks of card <paramref name="card"/> of this bar's window list:
+        /// narrator (§786): what a screen reader asks of card <paramref name="card"/> of this bar's window list:
         /// pressed, its click; focused while the keys are on its button, the keys go onto it as the arrow into the list does.
         /// </summary>
         private void CardAct(UiaAct act, int card)

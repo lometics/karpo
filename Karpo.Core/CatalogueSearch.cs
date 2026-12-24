@@ -73,7 +73,7 @@ public static class CatalogueSearch
 
     /// <summary>
     /// <paramref name="text"/> as the search compares it: small letters, the accents off the Latin
-    /// letters that carry them, "ß", "æ" and "œ" spelt out, and combining marks dropped. §NEW-L6: and what
+    /// letters that carry them, "ß", "æ" and "œ" spelt out, and combining marks dropped. §777: and what
     /// the other scripts' own searches take as one letter: Turkish's dotted capital "İ" is "i", Greek's
     /// final "ς" is "σ", Russian's "ё" is "е", and Arabic script loses its vowel marks and its stretch
     /// (tatweel), with every alef a plain one.
@@ -138,7 +138,7 @@ public static class CatalogueSearch
         ('w', "ŵẁẃẅ"),
         ('y', "ýÿŷȳỳỵỷỹ"),
         ('z', "źżž"),
-        // §NEW-L6: Greek's accent (tonos) and diaeresis, which a Greek search does not ask for.
+        // §777: Greek's accent (tonos) and diaeresis, which a Greek search does not ask for.
         ('α', "ά"),
         ('ε', "έ"),
         ('η', "ή"),

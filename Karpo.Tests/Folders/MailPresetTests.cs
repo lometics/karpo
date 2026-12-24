@@ -113,7 +113,7 @@ public sealed unsafe class MailPresetTests
     }
 
     /// <summary>
-    /// §NEW-D2, to a screen reader: a message's button in the opened folder is named "Unread" first while it is
+    /// §723, to a screen reader: a message's button in the opened folder is named "Unread" first while it is
     /// unread, then when it came, its sender and its subject; a read one's name has no such word.
     /// </summary>
     [UiFact]

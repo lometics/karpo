@@ -481,7 +481,7 @@ public static class WinSearchRank
         : new WinSearchHit(WinSearchCategory.Web, WinSearchWords.SearchTheWeb(ask.Text), url, null, "\uE774") { Score = 1 };
 
     /// <summary>
-    /// A file's size as File Explorer says it ("12.3 MB"), with the region's decimal sign ("12,3 MB"; §NEW-L2: .NET's own
+    /// A file's size as File Explorer says it ("12.3 MB"), with the region's decimal sign ("12,3 MB"; §773: .NET's own
     /// is the invariant culture's point here), or <paramref name="point"/> (a test's).
     /// </summary>
     public static string SizeText(long bytes, string? point = null)

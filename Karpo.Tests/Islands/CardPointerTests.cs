@@ -71,7 +71,7 @@ public sealed unsafe class CardPointerTests
                 // The bar's slider: a notch, then a press on the thumb where the notch left it.
                 Assert.True(island.Wheel(120, bar));
                 Assert.Equal(52, output.Level);
-                // §NEW-I1: a touchpad's small turns add up to a notch; each was a whole one.
+                // §787: a touchpad's small turns add up to a notch; each was a whole one.
                 for (var turn = 0; turn < 11; turn++)
                 {
                     Assert.True(island.Wheel(-10, bar));

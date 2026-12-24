@@ -22,13 +22,13 @@ public sealed record MailCandidate(string Step, string Host, int Port, MailSecur
 
 public sealed class MailDiscovery(HttpClient http, IDnsLookup dns)
 {
-    // What a step is told apart by; what the person reads of it is Said's (§NEW-L1).
+    // What a step is told apart by; what the person reads of it is Said's (§772).
     public const string Autoconfig = "autoconfig";
     public const string Srv = "SRV";
     public const string Usual = "the usual server names";
     public const string Typed = "what you typed";
 
-    /// <summary>§NEW-L1: a step in the person's language, for the "Tried:" list of a failed sign-in; autoconfig and SRV are names.</summary>
+    /// <summary>§772: a step in the person's language, for the "Tried:" list of a failed sign-in; autoconfig and SRV are names.</summary>
     internal static string Said(string step) => step switch
     {
         Usual => S.CoreAccountsTriedUsual,

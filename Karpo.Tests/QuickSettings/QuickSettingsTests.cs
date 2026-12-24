@@ -290,7 +290,7 @@ public sealed class SliderMathTests
     }
 
     /// <summary>
-    /// §NEW-I1: a touchpad's turns are a few units each. They add up to a notch — twelve tens are one, not twelve —
+    /// §787: a touchpad's turns are a few units each. They add up to a notch — twelve tens are one, not twelve —
     /// what is over a notch is kept for the next, and a turn back takes it away again.
     /// </summary>
     [Fact]

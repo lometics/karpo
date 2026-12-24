@@ -226,7 +226,7 @@ internal static class ContactSearch
                 case 'ğ':
                     kept.Append('g');
                     break;
-                // §NEW-L6: Turkish's dotted capital, which .NET's invariant casing leaves as it is: "ibrahim" finds "İbrahim".
+                // §777: Turkish's dotted capital, which .NET's invariant casing leaves as it is: "ibrahim" finds "İbrahim".
                 case 'İ':
                     kept.Append('i');
                     break;

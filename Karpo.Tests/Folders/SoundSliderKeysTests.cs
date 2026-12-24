@@ -82,7 +82,7 @@ public sealed class SoundSliderKeysTests
     }
 
     /// <summary>
-    /// §NEW-K30: an app that closes takes its row from the mixer, and the rows under it come up. The keys were on the
+    /// §755: an app that closes takes its row from the mixer, and the rows under it come up. The keys were on the
     /// second app's slider: they still are — its target is its own, not its place — the ring gone up with it, and
     /// Right steps that app, never the one that closed nor nothing.
     /// </summary>

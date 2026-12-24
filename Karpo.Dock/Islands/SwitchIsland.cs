@@ -189,7 +189,7 @@ internal sealed unsafe partial class SwitchIsland : CellIsland, IListContent
     }
 
     /// <summary>
-    /// narrator (§NEW-U8): in a folder its switch — the line whole, or the switch beside its page's way in — is a
+    /// narrator (§785): in a folder its switch — the line whole, or the switch beside its page's way in — is a
     /// switch that says where it stands, as the bar's is. One whose state Windows tells no app, and the page's way
     /// in, stay buttons named as they read.
     /// </summary>

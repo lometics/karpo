@@ -183,7 +183,7 @@ internal sealed unsafe class MarketFaceDrawing : IFaceDrawing
             // A price three refreshes past due goes quiet: the figure in the secondary ink and no up or down
             // colour on the change.
             var colour = reading.Stale ? ink.Secondary : MarketChart.Moved(reading.Direction, context.Style.Look, ink);
-            // §NEW-E2: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
+            // §726: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
             var (under, change) = MarketChart.Over(reading, context.Style.Look, colour, [ink.Text, ink.Secondary], GraphBackdrop.Grounds(context.Style.Look), context.Style.Look.Dark);
             var figure = reading.Stale ? ink.Secondary : ink.Text;
             var chart = full && reading.Ready && reading.Day.Count >= 2;

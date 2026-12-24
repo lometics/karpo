@@ -150,7 +150,7 @@ public static unsafe class RegionFormats
     }
 
     /// <summary>
-    /// §NEW-L2: the full name of <paramref name="day"/> as the region writes it ("Mittwoch"); English's where Windows tells
+    /// §773: the full name of <paramref name="day"/> as the region writes it ("Mittwoch"); English's where Windows tells
     /// nothing. .NET's own names are the invariant culture's here, which is English for everybody.
     /// <paramref name="region"/> is a test's ("de-DE"); null for this PC's.
     /// </summary>
@@ -166,7 +166,7 @@ public static unsafe class RegionFormats
         return length > 1 ? new string(text, 0, length - 1) : day.ToString();
     }
 
-    /// <summary>§NEW-L2: the time of day as the region writes it, without its seconds ("14:05", "2:05 PM").</summary>
+    /// <summary>§773: the time of day as the region writes it, without its seconds ("14:05", "2:05 PM").</summary>
     public static string ShortTime(DateTime at)
     {
         var when = Stamp(at);
@@ -175,13 +175,13 @@ public static unsafe class RegionFormats
         return length > 1 ? new string(text, 0, length - 1) : at.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>§NEW-L2: a day without its year as the region writes it ("10. Oktober", "October 10").</summary>
+    /// <summary>§773: a day without its year as the region writes it ("10. Oktober", "October 10").</summary>
     public static string MonthDay(DateTime day) => Followed(day, DATE_MONTHDAY) ?? day.ToString("M", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>§NEW-L2: a month of a year as the region writes it ("Oktober 2026").</summary>
+    /// <summary>§773: a month of a year as the region writes it ("Oktober 2026").</summary>
     public static string YearMonth(DateTime day) => Followed(day, DATE_YEARMONTH) ?? day.ToString("Y", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>§NEW-L2: a day and its time as the region writes them short ("10.10.2026 14:05"), as Windows' own dialogs do.</summary>
+    /// <summary>§773: a day and its time as the region writes them short ("10.10.2026 14:05"), as Windows' own dialogs do.</summary>
     public static string ShortDateAndTime(DateTime at) =>
         (FollowedDate(at, @long: false) ?? at.ToString("d", System.Globalization.CultureInfo.InvariantCulture)) + " " + ShortTime(at);
 

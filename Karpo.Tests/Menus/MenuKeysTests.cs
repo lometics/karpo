@@ -1,23 +1,23 @@
-// menus: the keys in Karpo's menus (docs\pending\keyboard.md, §NEW-K10 to §NEW-K19), each a bug a person met from the
+// menus: the keys in Karpo's menus (docs\widgets.md, §736 to §745), each a bug a person met from the
 // keyboard, on a desktop of the test's own (KARPO_UI_TESTS=1). The keys are sent as Windows sends them: a key down and,
 // where it types, the character Windows makes of it after it (Program.cs translates every key), a repeat with bit 30 of
 // its lParam. Held here:
 //
-//  - **Space acts once** (§NEW-K10). The Space that opens a line of text's level, gives a field's row the keys, or flips
+//  - **Space acts once** (§736). The Space that opens a line of text's level, gives a field's row the keys, or flips
 //    or picks a row under a filter is not also typed into the field; pressed in a field it is typed. Among the letters
 //    typed into a control's list it is one of them and picks nothing.
-//  - **The Menu key and Shift+F10** (§NEW-K11) are a right click on the lit row where right clicks count (the overflows),
+//  - **The Menu key and Shift+F10** (§737) are a right click on the lit row where right clicks count (the overflows),
 //    and say they were the keys'.
-//  - **A list that scrolls** (§NEW-K12). Up and Down keep to its rows, a heading between them or not, and reach what
+//  - **A list that scrolls** (§738). Up and Down keep to its rows, a heading between them or not, and reach what
 //    stands still over them only from the first; Home and End take the list to its top and its end; Left goes back
 //    wherever the scroll stands.
-//  - **Page Up and Page Down** (§NEW-K13) go a window's worth of rows, from a filter's field too.
-//  - **A stepper in a mirrored menu** (§NEW-K14) steps by Left and Right the way its buttons stand.
-//  - **Escape** (§NEW-K15) shuts a submenu a click opened before the menu.
-//  - **A key held down** (§NEW-K16) acts once, but for the keys that move and a stepper's.
-//  - **Delete on a toggle of a widget's list** (§NEW-K17) takes that toggle off, and is not handed on.
-//  - **AltGr** (§NEW-K18) types its letter into a field; Ctrl alone is the shortcut.
-//  - **Tab from a field** (§NEW-K19) goes round past the last row and the first.
+//  - **Page Up and Page Down** (§739) go a window's worth of rows, from a filter's field too.
+//  - **A stepper in a mirrored menu** (§740) steps by Left and Right the way its buttons stand.
+//  - **Escape** (§741) shuts a submenu a click opened before the menu.
+//  - **A key held down** (§742) acts once, but for the keys that move and a stepper's.
+//  - **Delete on a toggle of a widget's list** (§743) takes that toggle off, and is not handed on.
+//  - **AltGr** (§744) types its letter into a field; Ctrl alone is the shortcut.
+//  - **Tab from a field** (§745) goes round past the last row and the first.
 
 using Karpo.Core;
 using Karpo.Dock;
@@ -113,7 +113,7 @@ public sealed class MenuKeysTests
     private static uint FilterOf(Flyout menu) => menu.FieldShowing.Single(item => item.Control is FlyoutField).Id;
 
     /// <summary>
-    /// §NEW-K10: Space on "Label ›" opened its level, the field's words selected, and its character was then typed over
+    /// §736: Space on "Label ›" opened its level, the field's words selected, and its character was then typed over
     /// them: the label was a space. On a field's own row under the pointer likewise. Now the Space that opens is no text,
     /// however long it is held; pressed in the field, it is typed.
     /// </summary>
@@ -152,7 +152,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K10: the Space still down from opening a menu (Space on the widget) was typed into the field the menu opened
+    /// §736: the Space still down from opening a menu (Space on the widget) was typed into the field the menu opened
     /// with, with every repeat. It is no text until it is let go.
     /// </summary>
     [UiFact]
@@ -179,7 +179,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K10: Space on a switch of a list long enough for a filter (§279) flipped it, and its character then went to the
+    /// §736: Space on a switch of a list long enough for a filter (§279) flipped it, and its character then went to the
     /// filter, which took the keys and hid every row without a space in its words. Now it flips and nothing else; letters
     /// typed on a row still go to the filter, a space among them too.
     /// </summary>
@@ -212,7 +212,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K10, §521: in a control's list letters typed run together to the row they start, a space among them ("new m");
+    /// §736, §521: in a control's list letters typed run together to the row they start, a space among them ("new m");
     /// but Space's key picked the lit row first, so no row of two words could be typed to. Now a Space among letters is
     /// one of them; with none typed it picks, and a list shown again starts with none.
     /// </summary>
@@ -255,7 +255,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K11, §470: in a flyout that takes right clicks (the tray's overflow, "…", the status icons') the Menu key and
+    /// §737, §470: in a flyout that takes right clicks (the tray's overflow, "…", the status icons') the Menu key and
     /// Shift+F10 did nothing: an icon's menu could not be opened from the keys. They are a right click on the lit row,
     /// and say the keys asked, so what opens stands by the icon; nothing where no row is lit, right clicks do not count,
     /// the row opens a submenu, or the key is a repeat.
@@ -316,7 +316,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K12: what stands still over a list that scrolls (its level's head, its filter) goes with the scroll among the
+    /// §738: what stands still over a list that scrolls (its level's head, its filter) goes with the scroll among the
     /// rows' places, so Up took it for the row above: from the first row under a heading the keys jumped to the field,
     /// the rows above never reached; from the field Down went to a row hidden under it. And Home lit the head without
     /// the list going to its top, and Left on a row whose place the head's had come to moved up a row instead of
@@ -395,7 +395,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K13, §470: Page Up and Page Down did nothing in a menu, however long: a list of hundreds was walked a row at a
+    /// §739, §470: Page Up and Page Down did nothing in a menu, however long: a list of hundreds was walked a row at a
     /// time. They go a window's worth of rows — the last row the rows' room holds counted from the one left —, to the
     /// list's end and back to its first row, from a filter's field too, and on while held; in a menu with nothing
     /// standing still likewise.
@@ -489,7 +489,7 @@ public sealed class MenuKeysTests
     ];
 
     /// <summary>
-    /// §NEW-K14: a mirrored menu turns a stepper's buttons, "−" on the right, but Left still stepped down: the key pointed at
+    /// §740: a mirrored menu turns a stepper's buttons, "−" on the right, but Left still stepped down: the key pointed at
     /// "+" and took one off. Left and Right step the way the buttons stand, as the segments go; "−" and "+" mean fewer
     /// and more in every language.
     /// </summary>
@@ -518,7 +518,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K15, §246: Escape shuts a submenu before the menu, but with one a click had opened — the keys still on the
+    /// §741, §246: Escape shuts a submenu before the menu, but with one a click had opened — the keys still on the
     /// menu's own rows — it shut the whole menu. It shuts the submenu, the keys on the row that opened it; the next
     /// Escape closes the menu.
     /// </summary>
@@ -553,7 +553,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K16: a menu took every repeat of a key held down as a press of its own: Enter held a moment too long on a
+    /// §742: a menu took every repeat of a key held down as a press of its own: Enter held a moment too long on a
     /// widget opened its menu and picked its first row; held on "Label ›" it opened the field, kept it and opened it again;
     /// Delete held ran on to the next thing. A key held acts once — and is not handed on —, but for the keys that move
     /// and a stepper's, which go on; a switch (AM/PM) is flipped once.
@@ -632,7 +632,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K17: the remove button of a toggle in a widget's list had no key, so Delete on its row went past the menu to
+    /// §743: the remove button of a toggle in a widget's list had no key, so Delete on its row went past the menu to
     /// what it stood over — in edit mode the selected widget, which was removed whole. Delete is the button's key, as on
     /// a folder's face, and its tooltip says so.
     /// </summary>
@@ -651,7 +651,7 @@ public sealed class MenuKeysTests
         }
     }
 
-    /// <summary>§NEW-K17 on a real menu: Delete on a toggle's row is its remove button; the menu stays, and nothing is handed on.</summary>
+    /// <summary>§743 on a real menu: Delete on a toggle's row is its remove button; the menu stays, and nothing is handed on.</summary>
     [UiFact]
     public void DeleteOnATogglesRowTakesThatToggleOff()
     {
@@ -672,7 +672,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K18: a field took Ctrl with a letter for a shortcut with Alt down too, which is AltGr: on a Polish keyboard
+    /// §744: a field took Ctrl with a letter for a shortcut with Alt down too, which is AltGr: on a Polish keyboard
     /// AltGr+A, which types ą, first selected everything, and ą replaced it (AltGr+X cut, AltGr+V pasted). With Alt down
     /// no letter is a shortcut; Ctrl alone still is.
     /// </summary>
@@ -705,7 +705,7 @@ public sealed class MenuKeysTests
     }
 
     /// <summary>
-    /// §NEW-K19: Tab goes round a menu's rows, but from a field on the last row it stopped, and Shift+Tab from one on the
+    /// §745: Tab goes round a menu's rows, but from a field on the last row it stopped, and Shift+Tab from one on the
     /// first: the keys stayed in the field. From a field too they go round; Up and Down stop at the ends as before.
     /// </summary>
     [UiFact]

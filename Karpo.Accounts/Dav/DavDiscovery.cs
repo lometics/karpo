@@ -19,12 +19,12 @@ public sealed record DavHome(Uri Principal, string Calendars, string Books, stri
 
 public sealed class DavDiscovery(IDnsLookup lookup)
 {
-    // What a step is told apart by; what the person reads of it is Said's (§NEW-L1).
+    // What a step is told apart by; what the person reads of it is Said's (§772).
     internal const string WellKnown = "the domain's .well-known address";
     internal const string Announced = "what the domain announces (SRV)";
     internal const string Typed = "the server you typed";
 
-    /// <summary>§NEW-L1: a step in the person's language, for the "Tried:" list of a failed sign-in.</summary>
+    /// <summary>§772: a step in the person's language, for the "Tried:" list of a failed sign-in.</summary>
     internal static string Said(string step) => step switch
     {
         WellKnown => S.CoreAccountsTriedWellKnown,

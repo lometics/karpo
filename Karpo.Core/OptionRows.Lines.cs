@@ -703,7 +703,7 @@ public static partial class OptionRows
         rows.Add(Toggled(AlarmOn, OptionSlot.Subject, OptionGlyphs.Bell, S.SettingsWidgetAlarmOnHeader, item.Alarm?.On == true, on => Held().On = on));
         rows.Add(new OptionRow(AlarmTime, OptionRowKind.Time, S.SettingsWidgetAlarmTimeHeader) { Glyph = OptionGlyphs.Time, Slot = OptionSlot.Subject });
         var mask = AlarmDays.Mask(item.Alarm?.Days);
-        // §NEW-L2: the region's first day and its names for the days; .NET's culture is the invariant one here (Sunday, "Monday").
+        // §773: the region's first day and its names for the days; .NET's culture is the invariant one here (Sunday, "Monday").
         foreach (var day in AlarmDays.From(devices?.FirstDay ?? RegionFormats.FollowedFirstDay()))
         {
             // None left, and it rings once.

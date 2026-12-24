@@ -998,7 +998,7 @@ public sealed class SettingsPanelTests
     }
 
     /// <summary>
-    /// §NEW-E3 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's rows of tiles are whole
+    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's rows of tiles are whole
     /// however many fit across the page — the bar's page and a folder's, the edit bar as wide as its words make it and held
     /// to a narrower display's, at 100 and 150 % —: its handful all there, in order, the first of its spares that fill the
     /// last row after them, what a bar or a folder is arranged with last. A spare not shown is no tile and no stop of the

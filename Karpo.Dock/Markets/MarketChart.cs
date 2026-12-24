@@ -39,7 +39,7 @@ internal static unsafe class MarketChart
     internal static bool Coloured(MarketReading reading, in Look look) => !reading.Stale && !look.HighContrast;
 
     /// <summary>
-    /// §NEW-E2 (the green "+0.36%" on its own green chart read at 3:1): a share's chart under its words, on
+    /// §726 (the green "+0.36%" on its own green chart read at 3:1): a share's chart under its words, on
     /// <paramref name="grounds"/> (<paramref name="dark"/> ones or light): how much of it shows under them — the most that
     /// leaves <paramref name="words"/>' inks, the look's own, readable (<see cref="GraphBackdrop.Under"/>) — and the change's
     /// ink there: <paramref name="moved"/> (<see cref="Moved"/>), its green or red made to read on the ground and on the
@@ -56,7 +56,7 @@ internal static unsafe class MarketChart
 
     /// <summary>
     /// The chart behind <paramref name="box"/>, edge to edge, faded where the <paramref name="words"/> stand
-    /// (Graphs\GraphBackdrop.cs; §NEW-E2 to <paramref name="under"/> there, <see cref="Over"/>): a line or an area in
+    /// (Graphs\GraphBackdrop.cs; §726 to <paramref name="under"/> there, <see cref="Over"/>): a line or an area in
     /// <paramref name="ink"/>; candles in the up and down
     /// colours where <paramref name="coloured"/> (not stale, not high contrast), else all in <paramref name="ink"/>,
     /// those that closed up hollow.

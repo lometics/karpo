@@ -31,7 +31,7 @@ public sealed unsafe partial class FolderFlyout
     // carries it to another line; none while they are on the line whole.
     private (string Line, FocusPart Part)? keyPart;
 
-    // §NEW-K31: the stop the keys were on as a page opened (FolderChanged): theirs again on the way back.
+    // §756: the stop the keys were on as a page opened (FolderChanged): theirs again on the way back.
     private (string Line, FocusPart Part)? pageKeys;
 
     /// <summary>keys: the stop of the focused line the keys are on; null where they are on the line whole.</summary>
@@ -197,7 +197,7 @@ public sealed unsafe partial class FolderFlyout
     }
 
     /// <summary>
-    /// keys: the folder changed (FolderChanged) and the stop the keys are on may have moved or gone (§NEW-K30). It is
+    /// keys: the folder changed (FolderChanged) and the stop the keys are on may have moved or gone (§755). It is
     /// found again by its target, and the ring stands where it stands now (a row pinned, an item come over it); gone —
     /// an item deleted, a notification dismissed, "Clear all" — the keys are on the stop now nearest where it stood,
     /// or on the line whole where it has none left, so the arrows walk on from there.
@@ -228,7 +228,7 @@ public sealed unsafe partial class FolderFlyout
         }
     }
 
-    // §NEW-K34, §NEW-K35: the key that acts — Enter, Space, Delete, F2, the menu key — as it went down while no text box
+    // §759, §760: the key that acts — Enter, Space, Delete, F2, the menu key — as it went down while no text box
     // had the keys, until it is let go or another goes down; 0 for none.
     private int actKey;
 
@@ -245,10 +245,10 @@ public sealed unsafe partial class FolderFlyout
 
     /// <summary>
     /// keys: whether the folder takes <paramref name="msg"/> and does nothing with it, at rest.
-    /// §NEW-K34: a key that acts, held down, acts once: its repeats are nothing — a held Delete closed desktop after
+    /// §759: a key that acts, held down, acts once: its repeats are nothing — a held Delete closed desktop after
     /// desktop, a held Space ticked a task and unticked it. The arrows, Tab, Home, End and the Page keys repeat as ever,
     /// and so does every key in a text box that had the keys as it went down.
-    /// §NEW-K35: Space that clicked is not typed too: the character Windows sends after it is nothing, where the click
+    /// §760: Space that clicked is not typed too: the character Windows sends after it is nothing, where the click
     /// gave a text box the keys (a converter's field, "Add a task", a notification's reply) or the line takes a
     /// character as the start of a search.
     /// </summary>
@@ -381,7 +381,7 @@ public sealed unsafe partial class FolderFlyout
                 if (at < 0 && stops.Count > 0)
                 {
                     // On a line whole that has stops (the pointer left the keys there), or on a stop it has no more
-                    // (§NEW-K30): into them.
+                    // (§755): into them.
                     KeysOnto(line, first: way is FocusWay.Down or FocusWay.Right);
                     break;
                 }

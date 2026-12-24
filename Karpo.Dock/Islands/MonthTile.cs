@@ -350,7 +350,7 @@ internal sealed unsafe class MonthTile : CellIsland, IListContent, ILinePieces, 
     /// <summary>keys: the day picked, while the keys ring it.</summary>
     protected internal override int? OwnKeyedTarget => keyed ? Target(Picked) : 0;
 
-    /// <summary>narrator (§NEW-U3): the day its keys are on, said in full: its date, today, what is on it.</summary>
+    /// <summary>narrator (§780): the day its keys are on, said in full: its date, today, what is on it.</summary>
     protected internal override UiaNode? OwnKeyedSaid() => keyed ? CalendarLines.DaySaid(store, Settings, Picked, Today) : null;
 
     /// <summary>keys: the day picked is ringed while the keys are on it and its month shows.</summary>
@@ -370,7 +370,7 @@ internal sealed unsafe class MonthTile : CellIsland, IListContent, ILinePieces, 
     /// The arrows move the day by a day or a week, Page Up and Down by a month, Home to today. Up and Down stay in
     /// the month shown: from its first week and its last they let go, and the folder's keys go on, to the arrows
     /// above, the line below (§471); Left and Right go on into the months either side — to the day on that side as the
-    /// month shows, so the other way round where it is mirrored (§NEW-K33).
+    /// month shows, so the other way round where it is mirrored (§758).
     /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {

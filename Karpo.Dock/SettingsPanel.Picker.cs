@@ -141,7 +141,7 @@ internal static class PanelPickers
 }
 
 /// <summary>
-/// §NEW-K21: a colour mixed by the keys on an inline picker's mixer, by the popup picker's own rule (§523, Flyout.MixKey), so a
+/// §747: a colour mixed by the keys on an inline picker's mixer, by the popup picker's own rule (§523, Flyout.MixKey), so a
 /// colour is stepped one way wherever it is mixed.
 /// </summary>
 internal static class PanelMix
@@ -308,17 +308,17 @@ internal sealed partial class PanelLayout
     }
 
     /// <summary>
-    /// §NEW-K20: what the keys stop on in picker body <paramref name="line"/>, in their order: every cell that acts, those
+    /// §746: what the keys stop on in picker body <paramref name="line"/>, in their order: every cell that acts, those
     /// scrolled out of its band too (<see cref="PickerCells"/> leaves them out: nothing to draw there, nothing to press) — the
     /// keys reach the whole list, each brought into the band as they come to it (<see cref="PickerScrollTo"/>).
     /// </summary>
     public IEnumerable<PanelHit> PickerStops(PanelLine line) => Natural(line).Where(cell => !cell.Hit.IsNone).Select(cell => cell.Hit);
 
-    /// <summary>§NEW-K28: the cells of picker body <paramref name="line"/> the keys stop on, each where it stands unscrolled (page px): what the arrows walk inside it.</summary>
+    /// <summary>§754: the cells of picker body <paramref name="line"/> the keys stop on, each where it stands unscrolled (page px): what the arrows walk inside it.</summary>
     private List<PickerCell> PickerNatural(PanelLine line) => [.. Natural(line).Where(cell => !cell.Hit.IsNone)];
 
     /// <summary>
-    /// §NEW-K20: how far the picker body holding cell <paramref name="hit"/> is scrolled (px) for the cell to stand whole in its
+    /// §746: how far the picker body holding cell <paramref name="hit"/> is scrolled (px) for the cell to stand whole in its
     /// band, no further than it must — a pad under the band's top where it stood over it (its first line the body's top with
     /// it: 0), its foot on the band's where it stood under —, and where the cell stands then (page px). Null where it is no
     /// cell of a body that scrolls.
@@ -344,7 +344,7 @@ internal sealed partial class PanelLayout
         return (by, cell with { Y = cell.Y - by });
     }
 
-    /// <summary>§NEW-K20: the cell of the choice in force of the picker body keyed <paramref name="body"/>; none where it has none, or is not shown.</summary>
+    /// <summary>§746: the cell of the choice in force of the picker body keyed <paramref name="body"/>; none where it has none, or is not shown.</summary>
     public PanelHit PickerChosen(string body) =>
         LineOf(body) is { Row.Kind: PanelRowKind.PickerBody } line ? Natural(line).Find(cell => cell is { Hit.IsNone: false, Item.Checked: true }).Hit : PanelHit.None;
 

@@ -204,7 +204,7 @@ public sealed unsafe partial class QuickFlyoutOffscreenTests
     }
 
     /// <summary>
-    /// §NEW-K44: Tab from the name reaches Save, then Cancel, as they are read and as Windows' dialogs go from the
+    /// §769: Tab from the name reaches Save, then Cancel, as they are read and as Windows' dialogs go from the
     /// field to the default button. Before, the buttons were walked as they were placed, from the right: Tab and
     /// then Enter cancelled. Where they stand is as it was, Cancel at the far end.
     /// </summary>
@@ -238,7 +238,7 @@ public sealed unsafe partial class QuickFlyoutOffscreenTests
     }
 
     /// <summary>
-    /// §NEW-K51: the Rename flyout says where its field's caret stands, in its window, for an IME's composition
+    /// §771: the Rename flyout says where its field's caret stands, in its window, for an IME's composition
     /// window: in the panel, under the title, and nowhere once a button has the keys. It said nothing, and the window
     /// opened at the flyout's corner.
     /// </summary>

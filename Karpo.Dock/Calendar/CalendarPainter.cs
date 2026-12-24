@@ -410,7 +410,7 @@ internal static unsafe class CalendarPainter
     /// How wide the line of a block's words from <paramref name="top"/> may be: the block's <paramref name="room"/>,
     /// and beside the block's Join only the room the layout wrapped the words in (CalendarLayout.JoinIn: 5 DIP short
     /// of the Join). The line that takes the rest of a title is cut where it is drawn, and it was cut at the
-    /// block's edge: under the Join (§NEW-D1).
+    /// block's edge: under the Join (§722).
     /// </summary>
     private static float LineRoom(CalendarPlan plan, EventBlock block, float left, float room, float top, float line)
     {

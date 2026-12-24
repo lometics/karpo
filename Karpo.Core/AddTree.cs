@@ -83,7 +83,7 @@ public enum AddWhat
 /// </summary>
 public sealed record AddLeaf(AddWhat What, string Id, bool Again = false) : AddNode
 {
-    /// <summary>§NEW-E3: one of Popular's spares (<see cref="AddTree.Popular"/>): shown only where it fills the tiles' last row.</summary>
+    /// <summary>§727: one of Popular's spares (<see cref="AddTree.Popular"/>): shown only where it fills the tiles' last row.</summary>
     public bool Spare { get; init; }
 
     /// <summary>What it names across the pages: a widget's word on its page, a premade widget's or a preset's id.</summary>
@@ -107,7 +107,7 @@ public abstract record AddRow;
 /// </summary>
 public sealed record AddPick(CatalogueEntry? Entry, Preset? Preset, bool Again, string Key) : AddRow
 {
-    /// <summary>§NEW-E3: as <see cref="AddLeaf.Spare"/>.</summary>
+    /// <summary>§727: as <see cref="AddLeaf.Spare"/>.</summary>
     public bool Spare { get; init; }
 
     public string Title => Entry?.Title ?? Preset!.Title;
@@ -165,7 +165,7 @@ public static class AddTree
     /// <summary>
     /// The first column: what most people add first, each again where it is at home (the person:
     /// "fixed list"), then what a bar or a folder is arranged with — a folder, a folder's heading and
-    /// its separator — whose home this is. §NEW-E3 (nine tiles five to a row left a hole at the second row's end): between
+    /// its separator — whose home this is. §727 (nine tiles five to a row left a hole at the second row's end): between
     /// them its spares, what people add next, in that order, again from their homes too: the page shows as many of them as
     /// fill its tiles' last row (<see cref="Filling"/>), none where the handful fills it.
     /// </summary>
@@ -192,7 +192,7 @@ public static class AddTree
         W("folderList"), W("heading"), W("divider"));
 
     /// <summary>
-    /// §NEW-E3: how many of <paramref name="spares"/> spares a run of tiles shows after its <paramref name="held"/> others,
+    /// §727: how many of <paramref name="spares"/> spares a run of tiles shows after its <paramref name="held"/> others,
     /// <paramref name="across"/> to a row: as many as fill its last row; none where that row is full, or where they would
     /// not fill it.
     /// </summary>

@@ -115,7 +115,7 @@ internal sealed unsafe class TextField : Widget
     {
         var shift = (mods & Mods.Shift) != 0;
         var control = (mods & Mods.Control) != 0;
-        // §NEW-K40: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
+        // §765: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
         // on A, ć on C), which comes as a character after this key. Read here, so every host of a field is covered.
         var chord = KeyState.Shortcut(control, KeyState.Down(VK.VK_MENU));
         var changed = false;
@@ -466,7 +466,7 @@ internal sealed unsafe class TextField : Widget
     }
 
     /// <summary>
-    /// §NEW-K51: where the caret stands — what <see cref="Paint"/> draws, shown or blinked off —, in the space the
+    /// §771: where the caret stands — what <see cref="Paint"/> draws, shown or blinked off —, in the space the
     /// field is placed in (<see cref="Widget.Bounds"/>: its line's, its page's). Null while the field has not the keys
     /// or nothing to measure with. An IME's composition window goes there: it opened at the window's corner.
     /// </summary>

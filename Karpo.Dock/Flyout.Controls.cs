@@ -396,7 +396,7 @@ public sealed unsafe partial class Flyout
             // §333: one with a level of its own (a number typed: a bar's size) opens it, as any row's submenu.
             case (FlyoutControl.Stepper, VK.VK_RETURN or VK.VK_SPACE):
                 return rows[hot].Item.Children is null ? new FlyoutEvent(FlyoutEventKind.Nothing) : null;
-            // §NEW-K14: Left and Right step the way its buttons stand, "−" on the right in a mirrored menu (Flyout.Retained.cs),
+            // §740: Left and Right step the way its buttons stand, "−" on the right in a mirrored menu (Flyout.Retained.cs),
             // as the segments go (SegmentStep); "−" and "+" are fewer and more in every language.
             case (FlyoutControl.Stepper stepper, VK.VK_LEFT or VK.VK_RIGHT or VK.VK_SUBTRACT or VK.VK_OEM_MINUS or VK.VK_ADD or VK.VK_OEM_PLUS):
                 var fewer = key is VK.VK_SUBTRACT or VK.VK_OEM_MINUS || key == (mirrored ? VK.VK_RIGHT : VK.VK_LEFT);

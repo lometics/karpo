@@ -347,7 +347,7 @@ public static class AccountSyncRows
     internal static string When(DateTime updatedUtc, DateTime now)
     {
         var at = DateTime.SpecifyKind(updatedUtc, DateTimeKind.Utc).ToLocalTime();
-        // §NEW-L2: as the region writes them; .NET's culture is the invariant one here, English months for everybody.
+        // §773: as the region writes them; .NET's culture is the invariant one here, English months for everybody.
         var time = RegionFormats.ShortTime(at);
         return at.Date == now.Date
             ? S.SettingsAccountsSyncAtToday(time)

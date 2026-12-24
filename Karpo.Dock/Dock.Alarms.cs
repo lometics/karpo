@@ -76,7 +76,7 @@ public sealed unsafe partial class Dock
         AlarmsDue();
     }
 
-    /// <summary>§NEW-U7: what a screen reader is told as alarm <paramref name="id"/> of <paramref name="config"/> rings: its name, else "Alarm", and "Ringing".</summary>
+    /// <summary>§784: what a screen reader is told as alarm <paramref name="id"/> of <paramref name="config"/> rings: its name, else "Alarm", and "Ringing".</summary>
     internal static string RingingSaid(Config config, string id)
     {
         var name = AlarmsIn(config).FirstOrDefault(alarm => string.Equals(alarm.Id, id, StringComparison.OrdinalIgnoreCase)).Options?.Name;
@@ -136,7 +136,7 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>
-    /// An alarm began to ring: a folder that is shut holding it is marked until it is opened; §NEW-U7 a screen reader is
+    /// An alarm began to ring: a folder that is shut holding it is marked until it is opened; §784 a screen reader is
     /// told which, as its line says it ("Wake up, Ringing").
     /// </summary>
     private void AlarmRang(string id)

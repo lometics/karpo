@@ -136,7 +136,7 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>
-    /// §NEW-K21: a colour being mixed in a page's inline picker is kept as its flyout closes or shows another page, as a menu's
+    /// §747: a colour being mixed in a page's inline picker is kept as its flyout closes or shows another page, as a menu's
     /// is as the menu closes (§523, FlyoutClosed): the keys mix it with no button held, so its page can go while it is worn —
     /// and a mix left worn was never saved, and stopped every choice after it from being tried on (Dock.TryOn.cs).
     /// </summary>

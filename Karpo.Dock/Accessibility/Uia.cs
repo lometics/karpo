@@ -21,7 +21,7 @@
 // of something), and what an element does is posted to the window as WM_KARPO_UIA_ACT and done on
 // its thread like a click.
 //
-// **What changes under the keyboard** (§NEW-U1). The element the keyboard is on is remembered as a screen reader was
+// **What changes under the keyboard** (§778). The element the keyboard is on is remembered as a screen reader was
 // last told it (Entry.Said). While the keyboard is in a window somebody follows, every message the dock handles owes a
 // look later (Touched, Check: one timer, however many messages — soon after a key or a click, seldom otherwise): the
 // tree built again, and what the element says otherwise now — switched, moved, renamed — raised as UI Automation's
@@ -86,7 +86,7 @@ internal static unsafe class Uia
     private const long FreshMs = 100;
 
     /// <summary>
-    /// §NEW-U1: the timer of a window whose focused element is looked at again (<see cref="Check"/>), and how long
+    /// §778: the timer of a window whose focused element is looked at again (<see cref="Check"/>), and how long
     /// after a message: soon after what a person did, seldom after anything else (a tick, a paint), which rarely
     /// changes what it says.
     /// </summary>
@@ -94,7 +94,7 @@ internal static unsafe class Uia
     private const uint SoonMs = 80;
     private const uint SeldomMs = 500;
 
-    // §NEW-U1: the window the keyboard is in as a screen reader was last told, and the window a look is owed on (its
+    // §778: the window the keyboard is in as a screen reader was last told, and the window a look is owed on (its
     // timer; 0 for none), soon or not. Its windows' thread's own: the dock has one, the tests one each.
     [ThreadStatic]
     private static nint watched;
@@ -121,7 +121,7 @@ internal static unsafe class Uia
 
         public long BuiltAt;
 
-        /// <summary>§NEW-U1: the element with the keyboard, as a screen reader was last told it; null while none has it.</summary>
+        /// <summary>§778: the element with the keyboard, as a screen reader was last told it; null while none has it.</summary>
         public UiaNode? Said;
 
         /// <summary>The root handed to UI Automation, kept while the window is (UiaReturnRawElementProvider keeps its own reference).</summary>
@@ -238,13 +238,13 @@ internal static unsafe class Uia
         var focused = Element.Create(hwnd, FocusTarget(tree));
         _ = UiaRaiseAutomationEvent(focused, FocusChangedEvent);
         Release(focused);
-        // §NEW-U1: what it says from now on is held against what it said here.
+        // §778: what it says from now on is held against what it said here.
         entry.Said = tree.Focused >= 0 ? tree.Find(tree.Focused) : null;
         watched = entry.Said is not null ? (nint)hwnd : watched == (nint)hwnd ? 0 : watched;
     }
 
     /// <summary>
-    /// §NEW-U1, on the dock's thread, as it handles a message: while the keyboard is in a window a screen reader
+    /// §778, on the dock's thread, as it handles a message: while the keyboard is in a window a screen reader
     /// follows, what the message changes of the element it is on is looked at later (<see cref="Check"/>) — once,
     /// however many messages come meanwhile; sooner where a person did something (<paramref name="input"/>: a key,
     /// a click, a screen reader's act). Nothing while the keyboard is in none, which is always without a screen reader.
@@ -263,12 +263,12 @@ internal static unsafe class Uia
         checkOn = SetTimer((HWND)watched, CheckTimer, input ? SoonMs : SeldomMs, null) != 0 ? watched : 0;
     }
 
-    /// <summary>§NEW-U1: whether <paramref name="msg"/> is something a person did: a key, a click, a screen reader's act.</summary>
+    /// <summary>§778: whether <paramref name="msg"/> is something a person did: a key, a click, a screen reader's act.</summary>
     public static bool IsInput(uint msg) =>
         msg is WM.WM_KEYDOWN or WM.WM_KEYUP or WM.WM_SYSKEYDOWN or WM.WM_CHAR or WM.WM_LBUTTONUP or WM.WM_MOUSEWHEEL || msg == WM_KARPO_UIA_ACT;
 
     /// <summary>
-    /// §NEW-U1, <see cref="CheckTimer"/> on the window's thread: the tree built again — unless that thread is in the
+    /// §778, <see cref="CheckTimer"/> on the window's thread: the tree built again — unless that thread is in the
     /// middle of something (<paramref name="now"/> false) — and what the element with the keyboard says otherwise than
     /// a screen reader last heard raised as property-changed events: a switch's state, a slider's value, a name, a
     /// status. On another element with nobody having said so, the focus is said to be there. With the keyboard gone
@@ -317,7 +317,7 @@ internal static unsafe class Uia
         Release(element);
     }
 
-    /// <summary>§NEW-U1: the element of <paramref name="hwnd"/> a screen reader was last told has the keyboard (for a test); null for none.</summary>
+    /// <summary>§778: the element of <paramref name="hwnd"/> a screen reader was last told has the keyboard (for a test); null for none.</summary>
     internal static UiaNode? Said(HWND hwnd) => Entries.TryGetValue((nint)hwnd, out var entry) ? entry.Said : null;
 
     /// <summary>
@@ -686,7 +686,7 @@ internal static unsafe class Uia
                 (ExpandCollapsePattern, UiaPattern.Expand) => ExpandSlot,
                 (SelectionItemPattern, UiaPattern.Select) => SelectSlot,
                 (ValuePattern, UiaPattern.Value) => ValueSlot,
-                // §NEW-U2: what it stands at, read beside what it does (a dropdown's choice).
+                // §779: what it stands at, read beside what it does (a dropdown's choice).
                 (ValuePattern, _) when found.Node.Value is not null => ValueSlot,
                 _ => -1,
             };
@@ -734,7 +734,7 @@ internal static unsafe class Uia
                 case ItemStatusProperty when node.Status is { Length: > 0 } status:
                     Variant.Text(variant, status);
                     break;
-                // §NEW-U2: its shortcut; where it stands among its list's, menu's or strip's items; whether it is out of sight.
+                // §779: its shortcut; where it stands among its list's, menu's or strip's items; whether it is out of sight.
                 case AcceleratorKeyProperty when node.Accelerator is { Length: > 0 } keys:
                     Variant.Text(variant, keys);
                     break;
@@ -1248,7 +1248,7 @@ internal static unsafe class Uia
     {
         try
         {
-            // §NEW-U2: a value beside another pattern is read, never set.
+            // §779: a value beside another pattern is read, never set.
             *readOnly = Node(Of(self)) is { Node: { Pattern: UiaPattern.Value, Enabled: true } } ? 0 : 1;
             return 0;
         }
@@ -1405,7 +1405,7 @@ internal static unsafe class Uia
             }
         }
 
-        /// <summary>§NEW-U1: a property's value as an event carries it: a string, a bool, an int, or a double.</summary>
+        /// <summary>§778: a property's value as an event carries it: a string, a bool, an int, or a double.</summary>
         public static void Of(void* variant, object value)
         {
             Empty(variant);
@@ -1427,7 +1427,7 @@ internal static unsafe class Uia
             }
         }
 
-        /// <summary>§NEW-U1: a string it holds, freed.</summary>
+        /// <summary>§778: a string it holds, freed.</summary>
         public static void Free(void* variant)
         {
             if (*(ushort*)variant == Bstr)
@@ -1438,7 +1438,7 @@ internal static unsafe class Uia
         }
     }
 
-    /// <summary>§NEW-U1: a VARIANT passed by value (24 bytes), as UiaRaiseAutomationPropertyChangedEvent takes its two.</summary>
+    /// <summary>§778: a VARIANT passed by value (24 bytes), as UiaRaiseAutomationPropertyChangedEvent takes its two.</summary>
     [StructLayout(LayoutKind.Sequential, Size = 24)]
     private struct RawVariant
     {

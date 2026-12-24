@@ -45,7 +45,7 @@ public sealed unsafe class StepperWheelTests
     }
 
     /// <summary>
-    /// §NEW-I1: a touchpad's small turns scroll a menu by as little, and add up: a notch's worth of them is a notch's
+    /// §787: a touchpad's small turns scroll a menu by as little, and add up: a notch's worth of them is a notch's
     /// way (48 px), at every scale. Each was rounded to no px at all, and a slow scroll moved nothing.
     /// </summary>
     [Theory]

@@ -1,4 +1,4 @@
-// §NEW-I3: when a bar's tooltip comes and goes, as rules.
+// §789: when a bar's tooltip comes and goes, as rules.
 //
 // A bar's tooltip came the moment the pointer crossed a button, flashed up before the window list that opens 80 ms
 // later (PreviewHover), and stood on through a click, over what the click opened. Windows' taskbar, and §500 ("after

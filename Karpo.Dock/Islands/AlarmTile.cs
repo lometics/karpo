@@ -294,7 +294,7 @@ internal sealed unsafe class AlarmTile : CellIsland, IListContent, ILinePieces
     }
 
     /// <summary>
-    /// narrator (§NEW-U8): its switch is a switch called by the alarm and its time, on while it is set; Snooze and
+    /// narrator (§785): its switch is a switch called by the alarm and its time, on while it is set; Snooze and
     /// Dismiss are buttons by their names, drawn as words or as glyphs alone.
     /// </summary>
     protected internal override UiaNode? StopSaid(int target, nint screen) => (AlarmTargetKind)target switch

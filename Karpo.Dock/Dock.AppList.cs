@@ -204,7 +204,7 @@ public sealed unsafe partial class Dock
     /// <paramref name="window"/> and its list is up: the arrow away from the bar goes into the cards,
     /// the arrows along the bar walk them, the one towards the bar comes back to the button; Home and
     /// End are the first and the last card; Enter is a card's click, Delete closes its window, the menu
-    /// key or Shift+F10 opens its window's menu (§NEW-K5). True when the key was the list's.
+    /// key or Shift+F10 opens its window's menu (§733). True when the key was the list's.
     /// </summary>
     private bool ListKey(DockWindow window, Hit hit, uint vk)
     {
@@ -221,7 +221,7 @@ public sealed unsafe partial class Dock
             }
             previewKeyCard = 0;
             list.Select(0);
-            // §NEW-U9: a screen reader is told the card the keys went onto, here and below.
+            // §786: a screen reader is told the card the keys went onto, here and below.
             Uia.FocusMoved(window.Hwnd);
             return true;
         }
@@ -239,7 +239,7 @@ public sealed unsafe partial class Dock
                 return true;
             case ListMove.Into:
                 return true;
-            // §NEW-K5: in the cards Home and End are the cards'; they went to the bar's first and last button.
+            // §733: in the cards Home and End are the cards'; they went to the bar's first and last button.
             case ListMove.First or ListMove.Last:
                 previewKeyCard = step == ListMove.First ? 0 : list.Cards - 1;
                 list.Select(previewKeyCard);
@@ -257,7 +257,7 @@ public sealed unsafe partial class Dock
             case VK.VK_DELETE:
             {
                 var closing = TabsWindow(card);
-                // §NEW-K4: the list's last window: the keys go back to the button first. A button nothing
+                // §732: the list's last window: the keys go back to the button first. A button nothing
                 // pins goes with it, and they were found in the cards of the app that took its place.
                 if (LastListed([.. Enumerable.Range(0, list.Cards).Select(each => list.CardWindow(each) is { } shown ? (nint)TabsWindow(shown) : 0)], (nint)closing))
                 {
@@ -267,7 +267,7 @@ public sealed unsafe partial class Dock
                 Apps.Close(closing);
                 return true;
             }
-            // §NEW-K5: Shift+F10 as the menu key; it fell through to the button and opened the app's jump list.
+            // §733: Shift+F10 as the menu key; it fell through to the button and opened the app's jump list.
             case VK.VK_APPS or VK.VK_F10 when MenuKey(vk, KeyState.Down(VK.VK_SHIFT)):
                 CardMenu(window, card, window.Anchor(hit));
                 return true;
@@ -277,7 +277,7 @@ public sealed unsafe partial class Dock
 
     /// <summary>
     /// keys: whether closing <paramref name="closing"/> leaves a list of <paramref name="cards"/> (each card's
-    /// window, a tab's the window it is in) with nothing to show: it is the window of every card (§NEW-K4).
+    /// window, a tab's the window it is in) with nothing to show: it is the window of every card (§732).
     /// </summary>
     internal static bool LastListed(IReadOnlyList<nint> cards, nint closing) => cards.All(window => window == closing);
 
@@ -298,10 +298,10 @@ public sealed unsafe partial class Dock
         /// <summary>Along the bar, on: the card after.</summary>
         On,
 
-        /// <summary>Home: the first card (§NEW-K5).</summary>
+        /// <summary>Home: the first card (§733).</summary>
         First,
 
-        /// <summary>End: the last card (§NEW-K5).</summary>
+        /// <summary>End: the last card (§733).</summary>
         Last,
     }
 

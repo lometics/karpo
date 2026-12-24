@@ -1,4 +1,4 @@
-// §NEW-L1: what a sign-in that found no server says it tried (DavDiscovery, MailDiscovery) is in the
+// §772: what a sign-in that found no server says it tried (DavDiscovery, MailDiscovery) is in the
 // person's language. The steps were English constants put straight into a translated sentence:
 // "Versucht: the usual server names (imap.example.com): …".
 

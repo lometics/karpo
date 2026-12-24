@@ -597,7 +597,7 @@ internal sealed unsafe class QuickPanel
                 Flush();
                 return used;
             }
-            // §NEW-K51: an IME's composition starts at the caret of the field with the keys, its candidates under it;
+            // §771: an IME's composition starts at the caret of the field with the keys, its candidates under it;
             // the default handling then composes there and sends what was chosen as WM_CHAR.
             case WM.WM_IME_STARTCOMPOSITION:
                 if (ComposingAt is { } caret)
@@ -945,7 +945,7 @@ internal sealed unsafe class QuickPanel
     }
 
     /// <summary>
-    /// §NEW-K51: the caret an IME composes at, in the window's client px: that of the field with the keys, from its
+    /// §771: the caret an IME composes at, in the window's client px: that of the field with the keys, from its
     /// layer's space (<see cref="Local"/>, the other way). Null while no field has them.
     /// </summary>
     internal D2D_RECT_F? ComposingAt

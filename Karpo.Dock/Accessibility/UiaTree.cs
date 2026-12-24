@@ -99,7 +99,7 @@ public sealed record UiaNode(int Id, string Name, UiaRole Role, RECT Bounds)
     public UiaRange? Range { get; init; }
 
     /// <summary>
-    /// §523: for words that are its value (<see cref="UiaPattern.Value"/>), they. §NEW-U2: beside another pattern, what it
+    /// §523: for words that are its value (<see cref="UiaPattern.Value"/>), they. §779: beside another pattern, what it
     /// stands at, read and never set (a dropdown's choice).
     /// </summary>
     public string? Value { get; init; }
@@ -124,10 +124,10 @@ public sealed record UiaNode(int Id, string Name, UiaRole Role, RECT Bounds)
     /// <summary>§552: a heading's level (HeadingLevel, 1 to 9: a screen reader's way from one section to the next); 0 for none.</summary>
     public int Heading { get; init; }
 
-    /// <summary>§NEW-U2: the keys that choose it ("Ctrl+Z", AcceleratorKey), as its row shows them; null for none.</summary>
+    /// <summary>§779: the keys that choose it ("Ctrl+Z", AcceleratorKey), as its row shows them; null for none.</summary>
     public string? Accelerator { get; init; }
 
-    /// <summary>§NEW-U2: the room it shows in, screen px, where that is not its window's own (a submenu's rows, in the submenu's panel); null for the window's.</summary>
+    /// <summary>§779: the room it shows in, screen px, where that is not its window's own (a submenu's rows, in the submenu's panel); null for the window's.</summary>
     public RECT? Room { get; init; }
 
     public IReadOnlyList<UiaNode> Children { get; init; } = [];
@@ -173,7 +173,7 @@ public sealed class UiaTree
     public IEnumerable<UiaNode> All() => Walk(Root);
 
     /// <summary>
-    /// §NEW-U2: where <paramref name="id"/> stands among its parent's items of its kind, from 1, and how many they are
+    /// §779: where <paramref name="id"/> stands among its parent's items of its kind, from 1, and how many they are
     /// (PositionInSet, SizeOfSet: "3 of 7") — for an item of a list, a menu or a tab strip; null for anything else.
     /// </summary>
     public (int Position, int Size)? PlaceOf(int id)
@@ -196,7 +196,7 @@ public sealed class UiaTree
     }
 
     /// <summary>
-    /// §NEW-U2: whether <paramref name="node"/> is out of sight (IsOffscreen): it has no room of its own, or stands
+    /// §779: whether <paramref name="node"/> is out of sight (IsOffscreen): it has no room of its own, or stands
     /// wholly outside the window's (a row scrolled out of a menu, a stop scrolled out of a line). Never the root, and
     /// nothing while the root says no room.
     /// </summary>
@@ -250,11 +250,11 @@ public sealed class UiaTree
     }
 }
 
-/// <summary>§NEW-U1: what changed of an element under a screen reader: UI Automation's property (<see cref="UiaChanges"/>), and its value before and now (a string, a bool, an int or a double).</summary>
+/// <summary>§778: what changed of an element under a screen reader: UI Automation's property (<see cref="UiaChanges"/>), and its value before and now (a string, a bool, an int or a double).</summary>
 public readonly record struct UiaChange(int Property, object Was, object Now);
 
 /// <summary>
-/// §NEW-U1: what a screen reader is told of the element the keyboard is on when it changes where it stands — a switch
+/// §778: what a screen reader is told of the element the keyboard is on when it changes where it stands — a switch
 /// switched, a slider moved, a dropdown's value chosen, a name that counts — as UI Automation's property-changed events.
 /// </summary>
 public static class UiaChanges
@@ -438,7 +438,7 @@ internal static class BarUia
             }
             var rect = layout.ItemRect(hit);
             var id = idOf(hit);
-            // §NEW-U5: wherever the keys stop (§470: every entry but edit mode's "+"), the keyboard can stand.
+            // §782: wherever the keys stop (§470: every entry but edit mode's "+"), the keyboard can stand.
             var stop = KeyStops.RegionOf(hit) is not null;
             children.Add(new UiaNode(id, entry.Name, entry.Role, new RECT
             {
@@ -466,7 +466,7 @@ internal static class BarUia
     }
 
     /// <summary>
-    /// §NEW-U9: <paramref name="tree"/> with the window list standing over an app's button in it: <paramref name="cards"/>
+    /// §786: <paramref name="tree"/> with the window list standing over an app's button in it: <paramref name="cards"/>
     /// are the children of element <paramref name="under"/>, and the one the keys are on (<paramref name="keyed"/>;
     /// -1 while they are on the button) is the focused element while the keyboard is on that button.
     /// </summary>

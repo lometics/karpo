@@ -99,8 +99,8 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     // The row the keys are on (a desktop's key, or AddKey); null for none.
     private string? keyed;
 
-    // §NEW-K36: whether the keys have just chosen a row, to bring it into sight once (ScrollReveal).
-    // §NEW-K38: where the keys' desktop stood among the others when last seen, so one closed under them leaves them
+    // §761: whether the keys have just chosen a row, to bring it into sight once (ScrollReveal).
+    // §763: where the keys' desktop stood among the others when last seen, so one closed under them leaves them
     // on the desktop now in its place (KeysKept).
     private bool reveal;
     private int keyedAt;
@@ -335,7 +335,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
         height + 0.5f < RowHeight(style) ? 0 : Lay(style).Natural;
 
     /// <summary>
-    /// §NEW-K36: the row the keys just chose, from the content's top, once; then nothing until they choose another: a
+    /// §761: the row the keys just chose, from the content's top, once; then nothing until they choose another: a
     /// scrolled line brings it into sight.
     /// </summary>
     public (float Top, float Bottom)? ScrollReveal(float width, in TileStyle style)
@@ -357,7 +357,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     }
 
     /// <summary>
-    /// §NEW-K38: the desktop the keys are on gone from <paramref name="desks"/> — closed by Delete, or in Task View —
+    /// §763: the desktop the keys are on gone from <paramref name="desks"/> — closed by Delete, or in Task View —
     /// they are on the one now in its place, or the last; on "New desktop" where none is left. Never on nothing.
     /// </summary>
     private void KeysKept(IReadOnlyList<Desk> desks)
@@ -581,7 +581,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
                 if (desktops?.Remove(desk.Index) == true)
                 {
                     Reread();
-                    // §NEW-K38: the keys were on it: they are on the desktop now in its place, not on nothing.
+                    // §763: the keys were on it: they are on the desktop now in its place, not on nothing.
                     KeysKept(Desks());
                 }
                 Rest();
@@ -630,7 +630,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
 
     protected internal override bool CardTyping => renaming is not null;
 
-    /// <summary>§NEW-K51: the box's caret, where the folder puts an IME's composition window.</summary>
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
     protected internal override D2D_RECT_F? CardCaret => editor.CaretBox;
 
     /// <summary>Stops typing; <paramref name="keep"/>: the name typed is given to the desktop where it is one and new.</summary>
@@ -683,7 +683,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
-        // §NEW-K39: never with Alt, which with Ctrl is AltGr typing a letter.
+        // §764: never with Alt, which with Ctrl is AltGr typing a letter.
         var control = KeyState.ShortcutControl;
         if (renaming is { } typing)
         {
@@ -738,7 +738,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
                 Redrawn();
                 return true;
             }
-            // §NEW-K36: Home and End, the first desktop and "New desktop"; there already, the folder's.
+            // §761: Home and End, the first desktop and "New desktop"; there already, the folder's.
             case VK.VK_HOME or VK.VK_END when at >= 0:
             {
                 var end = key == VK.VK_HOME ? 0 : keys.Count - 1;

@@ -242,11 +242,11 @@ internal static unsafe class WindowsButtons
     private static string[] packagesRead = [];
     private static long packagesAt = long.MinValue / 2;
 
-    // §NEW-P2: what was last read says of each family asked for, worked out once per reading: every full name
+    // §794: what was last read says of each family asked for, worked out once per reading: every full name
     // cut into its parts again at every drawing of the bar was some 440 bytes a package, each time.
     private static readonly Dictionary<string, Version?> VersionsRead = new(StringComparer.Ordinal);
 
-    /// <summary>tests: how often a family's version was worked out from the packages read (§NEW-P2).</summary>
+    /// <summary>tests: how often a family's version was worked out from the packages read (§794).</summary>
     internal static int VersionsWorkedOut { get; private set; }
 
     /// <summary>

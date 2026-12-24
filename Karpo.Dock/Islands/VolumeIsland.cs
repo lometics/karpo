@@ -39,7 +39,7 @@ internal sealed unsafe partial class VolumeIsland : CellIsland, ISliderIsland
     private bool dragging;
     private bool moved;
 
-    // §NEW-I1: what the wheel has turned short of a notch.
+    // §787: what the wheel has turned short of a notch.
     private int wheelRest;
 
     public VolumeIsland(string key, WidgetItem island, Gfx gfx, Config config)
@@ -293,7 +293,7 @@ internal sealed unsafe partial class VolumeIsland : CellIsland, ISliderIsland
         {
             return false;
         }
-        // §NEW-I1: a touchpad's small turns add up to a notch; each was a whole one, and a swipe ran the level to an end.
+        // §787: a touchpad's small turns add up to a notch; each was a whole one, and a swipe ran the level to an end.
         var notches = SliderMath.Notches(delta, ref wheelRest);
         if (notches != 0 && Set(watch.Level + notches * 2))
         {

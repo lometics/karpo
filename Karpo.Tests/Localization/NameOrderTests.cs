@@ -1,4 +1,4 @@
-// §NEW-L6: names sorted as the language's own dictionaries order them (NameOrder, Windows'
+// §777: names sorted as the language's own dictionaries order them (NameOrder, Windows'
 // CompareStringEx), where .NET's "current culture" comparer was the invariant culture's code points in
 // the dock: every letter with a mark after "z".
 

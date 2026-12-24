@@ -1,12 +1,12 @@
-// The settings flyout's keys where they used to end nowhere (docs\pending\keyboard.md, §NEW-K20 on):
+// The settings flyout's keys where they used to end nowhere (docs\widgets.md, §746 on):
 //
-//  - §NEW-K20: a picker's body that scrolls (§682) is walked whole by the keys — every choice a stop, each brought into the
+//  - §746: a picker's body that scrolls (§682) is walked whole by the keys — every choice a stop, each brought into the
 //    body's band as the keys come to it —, and opens on the choice in force.
-//  - §NEW-K21: a colour's spectrum and tracks take the keys' steps as the popup picker's do (§523): worn as they go, kept
+//  - §747: a colour's spectrum and tracks take the keys' steps as the popup picker's do (§523): worn as they go, kept
 //    as the keys leave the mixer or by Enter, put back by Escape.
-//  - §NEW-K22: the flyout closed while its window has the keys hands them to its entry on the bar.
-//  - §NEW-K23: a row removed by the keys hands them to the same button of the row now in its place.
-//  - §NEW-K28: the arrows inside the flyout go to the nearest thing that way; Up from the top, back to the bar's entry.
+//  - §748: the flyout closed while its window has the keys hands them to its entry on the bar.
+//  - §749: a row removed by the keys hands them to the same button of the row now in its place.
+//  - §754: the arrows inside the flyout go to the nearest thing that way; Up from the top, back to the bar's entry.
 //
 // The layout's part without windows; the deck's as Windows hands its windows the keys, on a desktop of its own
 // (KARPO_UI_TESTS=1). No key is pressed: each is the message Windows would send.
@@ -47,7 +47,7 @@ public sealed unsafe class PanelKeysTests
         new(new SettingsPanelTests.Words(), Scale, new PanelInput(0, content, PanelPage.Widget, new HashSet<string> { picker.Key }, Scrolls: new Dictionary<string, float> { [body] = by }), new Vector2(580 * Scale, 4000));
 
     /// <summary>
-    /// §NEW-K20: a body past its most (§682) draws and takes presses in its band alone, and the keys stop on every choice of
+    /// §746: a body past its most (§682) draws and takes presses in its band alone, and the keys stop on every choice of
     /// it: each one, come to from wherever the body was scrolled, stands whole in the band — down the list and back up it, the
     /// first with the body's top —; one in sight already moves nothing. A body that shows all of itself scrolls for nothing.
     /// </summary>
@@ -105,7 +105,7 @@ public sealed unsafe class PanelKeysTests
         Assert.Equal(4, small.Stops().Count(stop => stop.Key == fewBody));
     }
 
-    /// <summary>§NEW-K20: the choice in force of a body is its ticked cell, in its band or not; none for a body with none, or one not shown.</summary>
+    /// <summary>§746: the choice in force of a body is its ticked cell, in its band or not; none for a body with none, or one not shown.</summary>
     [Fact]
     public void TheChoiceInForceIsFoundOutOfTheBandToo()
     {
@@ -121,7 +121,7 @@ public sealed unsafe class PanelKeysTests
     }
 
     /// <summary>
-    /// §NEW-K20: Tab from the last choice in sight of a body that scrolls goes on to the next one, which the body scrolls into
+    /// §746: Tab from the last choice in sight of a body that scrolls goes on to the next one, which the body scrolls into
     /// its band — till then Tab left the picker for the row under it, and the choices past the band could not be reached by the
     /// keys —; and a picker opened shows the choice in force.
     /// </summary>
@@ -168,12 +168,12 @@ public sealed unsafe class PanelKeysTests
         });
     }
 
-    // --- §NEW-K21: a colour by the keys ------------------------------------------------------------------------------
+    // --- §747: a colour by the keys ------------------------------------------------------------------------------
 
     private static readonly Argb Teal = new(255, 0, 128, 128);
 
     /// <summary>
-    /// §NEW-K21: the popup picker's steps (§523, Flyout.MixKey): the spectrum's arrows a hundredth of its saturation (Left,
+    /// §747: the popup picker's steps (§523, Flyout.MixKey): the spectrum's arrows a hundredth of its saturation (Left,
     /// Right) and of its brightness (Up, Down), Page Up and Page Down a tenth of its brightness; the hue's a degree and ten,
     /// the opacity's a percent and ten, Home and End a track's ends — all held at their ends, the alpha untouched by the hue
     /// and the spectrum, the colour by the opacity.
@@ -202,7 +202,7 @@ public sealed unsafe class PanelKeysTests
         Assert.Equal(ColorMix.ToArgb(hsv, 128), stepped.Value.Color);
     }
 
-    /// <summary>§NEW-K21: the opacity's track steps the alpha alone, the hue held as it was; and the keys that are not a mixer's are left to the page.</summary>
+    /// <summary>§747: the opacity's track steps the alpha alone, the hue held as it was; and the keys that are not a mixer's are left to the page.</summary>
     [Fact]
     public void TheOpacityStepsTheAlphaAndOtherKeysAreNotTheMixers()
     {
@@ -237,7 +237,7 @@ public sealed unsafe class PanelKeysTests
     }
 
     /// <summary>
-    /// §NEW-K21: with the keys on a colour's spectrum or a track, the arrows mix (till then the mixer took the keys and no key
+    /// §747: with the keys on a colour's spectrum or a track, the arrows mix (till then the mixer took the keys and no key
     /// did anything): each step worn (Mix) from the one before, the pointer moving meanwhile mixing nothing; the spectrum and
     /// the tracks one mixer, the keys going between them keeping nothing; Tab out of the mixer keeps the colour once (MixKept),
     /// Enter keeps it too; Escape puts back the colour it started from (MixUndone) — and with nothing mixed is not the mixer's.
@@ -322,10 +322,10 @@ public sealed unsafe class PanelKeysTests
         });
     }
 
-    // --- §NEW-K22: the flyout closed from inside ---------------------------------------------------------------------
+    // --- §748: the flyout closed from inside ---------------------------------------------------------------------
 
     /// <summary>
-    /// §NEW-K22: the flyout closing while its window has the keys (Escape with them inside it: Dock.ClosePanel shows the bar with
+    /// §748: the flyout closing while its window has the keys (Escape with them inside it: Dock.ClosePanel shows the bar with
     /// none open) leaves them on its entry on the bar, in the bar's window — till then on nothing, in whichever window Windows
     /// picked next, and Tab began at the bar's first entry or went elsewhere. Tab goes on from the entry.
     /// </summary>
@@ -359,7 +359,7 @@ public sealed unsafe class PanelKeysTests
         });
     }
 
-    /// <summary>§NEW-K22: closed while another window has the keys (a press on the dim gave them to the bar being arranged), the edit bar takes none.</summary>
+    /// <summary>§748: closed while another window has the keys (a press on the dim gave them to the bar being arranged), the edit bar takes none.</summary>
     [UiFact]
     public void TheFlyoutClosedFromOutsideTakesNoKeys()
     {
@@ -381,7 +381,7 @@ public sealed unsafe class PanelKeysTests
         });
     }
 
-    // --- §NEW-K23: a row removed ---------------------------------------------------------------------------------------
+    // --- §749: a row removed ---------------------------------------------------------------------------------------
 
     /// <summary>A page of Public holidays — an expander of <paramref name="names"/>, each a row of two buttons (its colour, its Remove), and "Add a country" — over a switch.</summary>
     private static (SettingsContent Content, PanelRow Holidays) Countries(params string[] names)
@@ -400,7 +400,7 @@ public sealed unsafe class PanelKeysTests
         layout.Controls(layout.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == name)).Single(each => each.Hit.Kind == PanelHitKind.Tool && each.Hit.Index == index).Hit;
 
     /// <summary>
-    /// §NEW-K23: the keys on a button of a row that is gone go to the same button of the row after it, which stands in its place;
+    /// §749: the keys on a button of a row that is gone go to the same button of the row after it, which stands in its place;
     /// the last of its list's, to the one before it; with no such row left, to the head of what held it; with that gone too, to
     /// the nearest thing left on the page. A thing that was never shown hands them nowhere.
     /// </summary>
@@ -434,7 +434,7 @@ public sealed unsafe class PanelKeysTests
     }
 
     /// <summary>
-    /// §NEW-K23: Remove pressed by the keys, and the page shown without its row (as the dock shows it once it is removed): the
+    /// §749: Remove pressed by the keys, and the page shown without its row (as the dock shows it once it is removed): the
     /// keys are on the next row's Remove — till then on nothing, and Tab started over from the bar's first entry.
     /// </summary>
     [UiFact]
@@ -466,10 +466,10 @@ public sealed unsafe class PanelKeysTests
         });
     }
 
-    // --- §NEW-K28: the arrows inside the flyout ------------------------------------------------------------------------
+    // --- §754: the arrows inside the flyout ------------------------------------------------------------------------
 
     /// <summary>
-    /// §NEW-K28: inside the flyout Up and Down go from row to row and Left and Right along a row, no further; over the top of
+    /// §754: inside the flyout Up and Down go from row to row and Left and Right along a row, no further; over the top of
     /// a page there is nothing (the deck hands the keys to its entry on the bar); the bar's own things are not the flyout's.
     /// </summary>
     [Fact]
@@ -508,7 +508,7 @@ public sealed unsafe class PanelKeysTests
     }
 
     /// <summary>
-    /// §NEW-K28: inside a picker's body that scrolls Down walks its cells to the column's end, those out of its band too, and
+    /// §754: inside a picker's body that scrolls Down walks its cells to the column's end, those out of its band too, and
     /// then leaves it for the row under; Up from that row comes back onto a cell its band shows.
     /// </summary>
     [Fact]
@@ -530,7 +530,7 @@ public sealed unsafe class PanelKeysTests
     }
 
     /// <summary>
-    /// §NEW-K28: Down from a page's entry comes into it (§575) and goes on down it; Up walks back to its top, and from there
+    /// §754: Down from a page's entry comes into it (§575) and goes on down it; Up walks back to its top, and from there
     /// to the entry on the bar — till then the arrows did nothing inside a page.
     /// </summary>
     [UiFact]

@@ -1,4 +1,4 @@
-// §NEW-K50: the one rule of a text box's Ctrl shortcuts (Karpo.Dock\KeyState.cs): Ctrl without Alt. AltGr is
+// §770: the one rule of a text box's Ctrl shortcuts (Karpo.Dock\KeyState.cs): Ctrl without Alt. AltGr is
 // Ctrl+Alt to Windows and types a letter of its own (Polish ą on A, Czech @ on V); every text box of the dock
 // reads its Ctrl through this rule. The keys are held through KeyState.Held, never the person's keyboard.
 

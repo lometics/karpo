@@ -352,7 +352,7 @@ public sealed class PreviewHoverTests
     }
 
     /// <summary>
-    /// §NEW-I5: a list laid out again at its button's place is its app's only while one of the windows it listed is still
+    /// §791: a list laid out again at its button's place is its app's only while one of the windows it listed is still
     /// there. Red first: an app's last window closed from its card, its button gone, the list showed the next app's
     /// windows under the pointer, and the next click on a close button closed one of them.
     /// </summary>

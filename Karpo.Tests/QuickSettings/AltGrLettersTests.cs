@@ -1,4 +1,4 @@
-// §NEW-K40: a letter typed with AltGr is not a shortcut. AltGr is Ctrl+Alt to Windows, and a Polish keyboard
+// §765: a letter typed with AltGr is not a shortcut. AltGr is Ctrl+Alt to Windows, and a Polish keyboard
 // types ą with AltGr+A, ć with AltGr+C, ź with AltGr+X: a text field and the lines' text box took those for
 // Ctrl+A, Ctrl+C and Ctrl+X, so the letter replaced everything typed, or cut it. The keys are held through
 // KeyState.Held, never the person's keyboard, and nothing here is selected where a copy or a cut could reach the

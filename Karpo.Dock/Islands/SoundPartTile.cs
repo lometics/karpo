@@ -194,7 +194,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
     internal IReadOnlyList<Widget> LinePlaced => placed;
 
     // keys: a control's target is its own for as long as it is placed, never its place: an app that starts or closes
-    // shifts the places under the keys, and the number they are on would be another app's slider (§NEW-K30). Given in
+    // shifts the places under the keys, and the number they are on would be another app's slider (§755). Given in
     // the order placed, so a line laid out afresh numbers its controls by their place, one up.
     private readonly Dictionary<Widget, int> targets = new(ReferenceEqualityComparer.Instance);
     private int targetsGiven;
@@ -744,7 +744,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         {
             hot = null;
         }
-        // §NEW-K30: a control newly placed is given the next target; one gone gives its own up.
+        // §755: a control newly placed is given the next target; one gone gives its own up.
         foreach (var control in placed)
         {
             if (!targets.ContainsKey(control))
@@ -1171,7 +1171,7 @@ internal sealed unsafe class SoundPartTile : CellIsland, IListContent, IListScro
         PageShown && placed.Contains(pageButton) && (under is null || under == pageButton || !Acts(under));
 
     /// <summary>
-    /// narrator (§NEW-U8): each of its controls is to a screen reader what the sound page's own is (PanelAccess.Describe):
+    /// narrator (§785): each of its controls is to a screen reader what the sound page's own is (PanelAccess.Describe):
     /// the volume a slider at its level, a mute a button, a device a row and whether it is the one in use.
     /// </summary>
     protected internal override UiaNode? StopSaid(int target, nint screen) =>

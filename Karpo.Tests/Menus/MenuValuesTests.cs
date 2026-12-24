@@ -94,7 +94,7 @@ public sealed unsafe class MenuValuesTests
         Assert.Equal(S.DockAlarmEveryDay, Said(Week([.. Enum.GetValues<DayOfWeek>()]))!.Text);
         Assert.Equal(S.DockEditRepeatNever, Said(Week())!.Text);
         Assert.Equal($"{Karpo.Dock.Panels.Nls.ShortDayName(DayOfWeek.Monday)}, {Karpo.Dock.Panels.Nls.ShortDayName(DayOfWeek.Wednesday)}", Said(Week(DayOfWeek.Wednesday, DayOfWeek.Monday))!.Text);
-        // §NEW-L2: in the region's names, as the alarm's line says them; they were .NET's, English in every region.
+        // §773: in the region's names, as the alarm's line says them; they were .NET's, English in every region.
         Karpo.Dock.Panels.Nls.Region = "de-DE";
         try
         {

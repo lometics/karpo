@@ -1,14 +1,14 @@
-// keys: the open folder's keys where what they are on changes under them (docs\pending\keyboard.md), held in
+// keys: the open folder's keys where what they are on changes under them (docs\widgets.md), held in
 // the real folder on a hidden desktop, every key sent as the window gets it (FolderFlyout.Message):
 //
-//  - §NEW-K30: a stop that goes (a clipboard item deleted, "Clear all") leaves the keys on the stop that stands
+//  - §755: a stop that goes (a clipboard item deleted, "Clear all") leaves the keys on the stop that stands
 //    there now, and the arrows walk on; one that moves (an item gone over it) takes the ring with it.
-//  - §NEW-K31: a page opened by the keys has them on its first line, and Escape gives them back to the stop that
+//  - §756: a page opened by the keys has them on its first line, and Escape gives them back to the stop that
 //    opened it.
-//  - §NEW-K32: Karpo's search opened with the pointer and typed in opens its best match on Enter.
-//  - §NEW-K34: a key that acts, held down, acts once: a held Enter on a row's Delete deletes that row, not every row;
+//  - §757: Karpo's search opened with the pointer and typed in opens its best match on Enter.
+//  - §759: a key that acts, held down, acts once: a held Enter on a row's Delete deletes that row, not every row;
 //    the arrows repeat, and the clipboard's Enter still chooses its row as it is let go.
-//  - §NEW-K39: AltGr (Ctrl with Alt) types a letter in the search's box, and is no Ctrl shortcut.
+//  - §764: AltGr (Ctrl with Alt) types a letter in the search's box, and is no Ctrl shortcut.
 //
 // Nothing here reaches this PC: a made-up clipboard, sample switches, a fake index whose launches and copies are only
 // noted.
@@ -32,7 +32,7 @@ namespace Karpo.Tests.Folders;
 public sealed class FolderKeysTests
 {
     /// <summary>
-    /// §NEW-K30: the keys on a row's Delete, Enter: the row goes, and the keys are on the Delete standing there now —
+    /// §755: the keys on a row's Delete, Enter: the row goes, and the keys are on the Delete standing there now —
     /// the next row's — where Left walks on to its pin. A row gone over the one the keys are on moves the ring up with
     /// it; "Clear all" taking every stop leaves the keys on the line, and the arrows throw nothing.
     /// </summary>
@@ -99,7 +99,7 @@ public sealed class FolderKeysTests
     }
 
     /// <summary>
-    /// §NEW-K31: Enter on the Wi-Fi line's ">" opens its page with the keys on the page's first line, as a folder the
+    /// §756: Enter on the Wi-Fi line's ">" opens its page with the keys on the page's first line, as a folder the
     /// keys open has them (TakeKeys) — not on the line that happens to have the number the Wi-Fi's had — and Escape
     /// gives them back to the ">" that opened it.
     /// </summary>
@@ -161,7 +161,7 @@ public sealed class FolderKeysTests
     }
 
     /// <summary>
-    /// §NEW-K32: Karpo's search opened with the pointer has its box typed in at once, the folder's keys on no line:
+    /// §757: Karpo's search opened with the pointer has its box typed in at once, the folder's keys on no line:
     /// typing puts them on the search's line, so Enter is the folder's click on it and opens the best match.
     /// </summary>
     [UiFact]
@@ -222,7 +222,7 @@ public sealed class FolderKeysTests
     }
 
     /// <summary>
-    /// §NEW-K34: Enter held on a row's Delete deletes that row and no other — its repeats (bit 30) are taken and do
+    /// §759: Enter held on a row's Delete deletes that row and no other — its repeats (bit 30) are taken and do
     /// nothing, until it is let go and pressed again. A held arrow walks on as ever. And the clipboard's own Enter, which
     /// chooses a row as it is let go, still does after its repeats.
     /// </summary>
@@ -252,7 +252,7 @@ public sealed class FolderKeysTests
                     Assert.Equal(default, Again(VK.VK_RETURN));
                 }
                 Assert.Equal(ids.Skip(1), store.Items.Select(item => item.Id));
-                // Let go and pressed again, it acts again: on the Delete standing there now (§NEW-K30).
+                // Let go and pressed again, it acts again: on the Delete standing there now (§755).
                 _ = Up(VK.VK_RETURN);
                 _ = Down(VK.VK_RETURN);
                 _ = Up(VK.VK_RETURN);
@@ -288,7 +288,7 @@ public sealed class FolderKeysTests
     }
 
     /// <summary>
-    /// §NEW-K39: AltGr comes as Ctrl with Alt and types a letter — AltGr+C is ć on a Polish keyboard, AltGr+A ą. In the
+    /// §764: AltGr comes as Ctrl with Alt and types a letter — AltGr+C is ć on a Polish keyboard, AltGr+A ą. In the
     /// search's box it copies nothing and chooses nothing: the letter is typed after what is there. Ctrl alone is the
     /// shortcut still.
     /// </summary>

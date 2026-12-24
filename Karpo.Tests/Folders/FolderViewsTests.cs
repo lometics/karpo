@@ -153,7 +153,7 @@ public sealed unsafe class FolderViewsTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// §NEW-K36: Home and End are the first item the line shows and the last, in a grid as in a list; there already, or
+    /// §761: Home and End are the first item the line shows and the last, in a grid as in a list; there already, or
     /// with the keys on none, the key is the folder's, which goes on to its first line or its last.
     /// </summary>
     [UiFact]

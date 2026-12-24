@@ -107,7 +107,7 @@ public sealed unsafe partial class Dock
     private void TimerEnded(string key, Countdown state)
     {
         _ = ringer.Ended(Environment.TickCount64);
-        // §NEW-U7: and a screen reader is told, as its face says it.
+        // §784: and a screen reader is told, as its face says it.
         Tell(state.Kind == CountdownKind.Focus ? S.DockClockFocusOver : S.DockClockTimerOver);
         foreach (var island in islands.Values)
         {

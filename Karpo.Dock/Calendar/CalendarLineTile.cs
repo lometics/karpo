@@ -36,7 +36,7 @@ internal static class CalendarLines
         store.Holidays?.NamesOn(day) is { Count: > 0 } names ? string.Join('\n', names) : null;
 
     /// <summary>
-    /// narrator (§NEW-U3): <paramref name="day"/> as a screen reader says the day a calendar's keys are on — its date in
+    /// narrator (§780): <paramref name="day"/> as a screen reader says the day a calendar's keys are on — its date in
     /// full, that it is today, how many events <paramref name="item"/>'s calendars have on it (where there are
     /// calendars), and its holidays: what its number, its ring and its dots show.
     /// </summary>

@@ -122,7 +122,7 @@ internal static class ProcessTop
 
     /// <summary>
     /// "12.3%": a share to a tenth of a percent, as Task Manager's CPU column, with the region's decimal sign ("12,3%";
-    /// §NEW-L2: .NET's own is the invariant culture's point here), or <paramref name="point"/> (a test's).
+    /// §773: .NET's own is the invariant culture's point here), or <paramref name="point"/> (a test's).
     /// </summary>
     public static string Percent(float share, string? point = null) =>
         (Shown(share) / 10.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)

@@ -45,7 +45,7 @@ internal sealed unsafe class InlineEditor
     public string Placeholder { get; set; } = "";
 
     /// <summary>
-    /// §NEW-K51: where the caret was last painted — where it is, shown or blinked off —, in the space its box was
+    /// §771: where the caret was last painted — where it is, shown or blinked off —, in the space its box was
     /// painted in (its line's); null until the box is painted since it began. An IME's composition window goes there.
     /// </summary>
     public D2D_RECT_F? CaretBox { get; private set; }
@@ -129,7 +129,7 @@ internal sealed unsafe class InlineEditor
     {
         changed = false;
         var keepGoal = false;
-        // §NEW-K40: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
+        // §765: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
         // on A), which comes as a character after this key. Read here: no caller passes Alt.
         var chord = KeyState.Shortcut(control, KeyState.Down(VK.VK_MENU));
         switch (key)

@@ -208,7 +208,7 @@ public sealed class AccountSyncRowsTests
     public void TheGroupSaysWhenItWasSyncedAndTheCalendarsTheSpanTheirCountsAreOf()
     {
         var groups = AccountSyncRows.Groups(Microsoft, Report(), Now);
-        // §NEW-L2: as the region writes them (RegionFormats), not .NET's invariant "14:05" and English months.
+        // §773: as the region writes them (RegionFormats), not .NET's invariant "14:05" and English months.
         var time = RegionFormats.ShortTime(DateTime.SpecifyKind(Updated, DateTimeKind.Utc).ToLocalTime());
 
         Assert.StartsWith($"Synced at {time} · events from ", groups[0].State);

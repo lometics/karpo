@@ -816,7 +816,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
     /// <summary>keys: the line walks its editor itself (CellIsland.WalksItsOwnKeys).</summary>
     protected internal override bool WalksItsOwnKeys => true;
 
-    /// <summary>narrator (§NEW-U3): the note is a text box named for it, its words its value — read where it rests, typed in while it is typed.</summary>
+    /// <summary>narrator (§780): the note is a text box named for it, its words its value — read where it rests, typed in while it is typed.</summary>
     protected internal override UiaNode? OwnKeyedSaid() =>
         new(0, Note?.Title is { Length: > 0 } title ? title : S.WidgetNoteNewNote, UiaRole.Edit, default) { Pattern = typing ? UiaPattern.Value : UiaPattern.None, Value = Shown };
 
@@ -897,7 +897,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            // §NEW-K40: these too are Ctrl without Alt: AltGr+A types ą on a Polish keyboard, AltGr+C ć, AltGr+Z ż.
+            // §765: these too are Ctrl without Alt: AltGr+A types ą on a Polish keyboard, AltGr+C ć, AltGr+Z ż.
             case 'A' when chord:
                 editor.SelectAll();
                 break;

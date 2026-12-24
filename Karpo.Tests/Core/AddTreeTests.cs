@@ -200,12 +200,12 @@ public sealed class AddTreeTests
         var popular = AddTree.On(page)[0].Rows.TakeWhile(row => row is not AddRule).ToList();
         Assert.InRange(popular.Count, 6, 10);
         Assert.All(popular, row => Assert.True(Assert.IsType<AddPick>(row).Again));
-        // §NEW-E3: none of the handful a spare; it stands whatever fits across.
+        // §727: none of the handful a spare; it stands whatever fits across.
         Assert.All(popular, row => Assert.False(((AddPick)row).Spare));
     }
 
     /// <summary>
-    /// §NEW-E3 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's spares are a run of
+    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's spares are a run of
     /// their own between its handful and what a bar or a folder is arranged with, each again from its home, none of them
     /// one the handful has — and enough of them to fill the last row of tiles up to eight across, whatever fits.
     /// </summary>
@@ -232,7 +232,7 @@ public sealed class AddTreeTests
         }
     }
 
-    /// <summary>§NEW-E3: as many spares as fill the last row; none where it is full already, or where they would not fill it.</summary>
+    /// <summary>§727: as many spares as fill the last row; none where it is full already, or where they would not fill it.</summary>
     [Theory]
     [InlineData(9, 8, 5, 1)]
     [InlineData(10, 8, 5, 0)]
@@ -248,7 +248,7 @@ public sealed class AddTreeTests
         Assert.Equal(shown, AddTree.Filling(held, spares, across));
 
     /// <summary>
-    /// §NEW-E4 (the add page's Battery and Quick settings both read as a pill): Quick settings' icon is a switch with its
+    /// §728 (the add page's Battery and Quick settings both read as a pill): Quick settings' icon is a switch with its
     /// thumb (ToggleRight) and the battery's a part-full battery (Battery6), whose outline and cap show at 16 px — not the
     /// switch's bare track (ToggleFilled) and the full battery (Battery10) they were, a pill each. Nothing the add list
     /// offers on either page wears one of those two.

@@ -194,7 +194,7 @@ public sealed unsafe class NotebookLinesTests
         }));
 
     /// <summary>
-    /// Narrator (§NEW-U3): the task the line's keys chose is said as a tick box — its words, done or not — and a task
+    /// Narrator (§780): the task the line's keys chose is said as a tick box — its words, done or not — and a task
     /// being typed as a text box holding what is typed; its other rows (Add a task) are left to be named as they read.
     /// </summary>
     [UiFact]
@@ -434,7 +434,7 @@ public sealed unsafe class NotebookLinesTests
         }));
 
     /// <summary>
-    /// §NEW-K40: AltGr is Ctrl+Alt to Windows, and a Polish keyboard types ą, ć, ź and ż with AltGr+A, C, X and Z:
+    /// §765: AltGr is Ctrl+Alt to Windows, and a Polish keyboard types ą, ć, ź and ż with AltGr+A, C, X and Z:
     /// none is the note's shortcut. Before, AltGr+A selected the whole note, so its ą replaced it, and AltGr+Z took
     /// the last words back. Nothing is selected here where a copy or a cut could reach the clipboard, and Ctrl+V,
     /// which shares the rule, is left out: failing, it would read this PC's clipboard.

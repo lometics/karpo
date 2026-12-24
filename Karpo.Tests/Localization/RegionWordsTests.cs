@@ -1,4 +1,4 @@
-// §NEW-L2: the names and the formats a region has come from Windows (RegionFormats, Nls), not from
+// §773: the names and the formats a region has come from Windows (RegionFormats, Nls), not from
 // .NET's culture, which is the invariant one in the dock and in these tests: Sunday first, "Monday",
 // "Dec", "14:05" and a decimal point for everybody.
 

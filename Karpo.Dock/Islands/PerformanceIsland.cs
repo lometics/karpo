@@ -767,7 +767,7 @@ internal sealed unsafe class PerformanceIsland : CellIsland, IListContent
     private void Backdrop(ID2D1DeviceContext* dc, D2D_RECT_F box, in TileStyle style, bool down, ReadOnlySpan<(float From, float To)> words)
     {
         var shown = style;
-        // §NEW-E2: as much of it under the words as leaves them 4.5:1.
+        // §726: as much of it under the words as leaves them 4.5:1.
         var under = GraphBackdrop.Under(GraphBackdrop.Grounds(style), [TilePaint.Accent(style)], [style.Theme.Text, style.Theme.TextSecondary]);
         GraphBackdrop.Paint(dc, box, 0, down, words, style.Px(down ? 28 : 16), () => Graph(dc, box, shown), under);
     }
@@ -995,7 +995,7 @@ internal sealed unsafe class PerformanceIsland : CellIsland, IListContent
         {
             return;
         }
-        // §NEW-E2: as much of it under the glyph and the figure as leaves them 4.5:1.
+        // §726: as much of it under the glyph and the figure as leaves them 4.5:1.
         var ink = new IslandInk(style.Look);
         var under = GraphBackdrop.Under(GraphBackdrop.Grounds(style.Look), [accent], [ink.Text, ink.Secondary]);
         GraphBackdrop.Paint(dc, ground, GraphBackdrop.BarRadius(style), style.Vertical, words, 2 * fit.Gap,

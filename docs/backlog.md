@@ -6,7 +6,7 @@ no item 9.
 
 Much has been built since: each item ends with its state on 2026-12-23, and § is a section of
 `docs\widgets.md`. A bug is **done** only where a section says so. Bugs 22, 26, 27, 33 and 35 were
-read again in the pointer audit of 2026-12-24 (§NEW-I1 to §NEW-I6); their state is of that day.
+read again in the pointer audit of 2026-12-24 (§787 to §792); their state is of that day.
 
 ## Bugs
 
@@ -60,7 +60,7 @@ read again in the pointer audit of 2026-12-24 (§NEW-I1 to §NEW-I6); their stat
   Most other controls behave the same, less visibly. (To confirm: Settings, Karpo's flyouts, or
   both.)
   Status, 2026-12-24: **Done** — §22 for the quick panel, §521 and §525 for the settings boxes, and
-  §NEW-I2 for a menu's fields and a quick page's text box in a folder; the settings window's half
+  §788 for a menu's fields and a quick page's text box in a folder; the settings window's half
   went with the app (§341).
 
 ## Editing the bar and adding widgets

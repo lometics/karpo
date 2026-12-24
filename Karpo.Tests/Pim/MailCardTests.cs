@@ -117,7 +117,7 @@ public sealed unsafe class MailCardTests
         });
     }
 
-    // --- Unread (§NEW-D2) --------------------------------------------------------------------------
+    // --- Unread (§723) --------------------------------------------------------------------------
 
     /// <summary>The inbox as two accounts' are shown together: each message with its inbox's colour (MailStore.Shown).</summary>
     private static List<MailItem> TwoInboxes() => [.. Linked().Select((message, at) => message with { Colour = at % 2 == 0 ? "#0078D4" : "#038387" })];
@@ -127,7 +127,7 @@ public sealed unsafe class MailCardTests
         [.. pieces.Where(piece => piece.Name.EndsWith($" {index}", StringComparison.Ordinal))];
 
     /// <summary>
-    /// §NEW-D2: an unread message is marked and a read one is not. The mark is a dot on its sender's line in the
+    /// §723: an unread message is marked and a read one is not. The mark is a dot on its sender's line in the
     /// list's leading column, clear of its inbox's bar where several inboxes show, and it is the message's first
     /// piece and says "Unread": a row's name to a screen reader is its pieces' words in their order
     /// (FolderFlyout.StopNames). At 100 and 150 %, and at 225 % text.
@@ -175,7 +175,7 @@ public sealed unsafe class MailCardTests
     }
 
     /// <summary>
-    /// §NEW-D2, as it is drawn: the dot is ink in the leading column on an unread message's sender's line, and a read
+    /// §723, as it is drawn: the dot is ink in the leading column on an unread message's sender's line, and a read
     /// message's part of that column is empty — what tells the two apart at a glance, where the sender's weight alone
     /// did not. Dark and light, at 100 and 150 %.
     /// </summary>
@@ -231,7 +231,7 @@ public sealed unsafe class MailCardTests
 
     /// <summary>
     /// The inbox's line with three unread of five, one inbox's and two inboxes' side by side, dark and light at 100
-    /// and 150 %: mail-unread-&lt;dark|light&gt;-&lt;100|150&gt;.png (§NEW-D2).
+    /// and 150 %: mail-unread-&lt;dark|light&gt;-&lt;100|150&gt;.png (§723).
     /// </summary>
     [UiFact]
     public void UnreadPictures()

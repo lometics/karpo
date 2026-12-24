@@ -336,7 +336,7 @@ internal sealed class PageLayout
 
     /// <summary>
     /// The title row: the title 20 DIP in, and <paramref name="trailing"/> (a switch, a button) at the right,
-    /// right to left, each with its own width. The keys walk them as they are read, the leftmost first (§NEW-K44).
+    /// right to left, each with its own width. The keys walk them as they are read, the leftmost first (§769).
     /// </summary>
     public void Title(Label title, params (Widget Widget, float Width)[] trailing)
     {
@@ -617,7 +617,7 @@ internal sealed class PageLayout
     /// Buttons at the right end of a line at the body's cursor, right to left in the order given
     /// (Cancel first puts it rightmost, with the default one before it, as Windows' dialogs have them);
     /// the cursor moves under them. The keys walk them as they are read, the default one before Cancel,
-    /// as Windows' dialogs have that too (§NEW-K44): placed first, Cancel came first under Tab and Down.
+    /// as Windows' dialogs have that too (§769): placed first, Cancel came first under Tab and Down.
     /// </summary>
     public void Buttons(float right, params Button[] buttons)
     {

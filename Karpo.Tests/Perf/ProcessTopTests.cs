@@ -118,7 +118,7 @@ public sealed class ProcessTopTests
     }
 
     /// <summary>
-    /// §NEW-L2: the tenth is set off by the region's decimal sign. It was .NET's "current culture", which is the invariant
+    /// §773: the tenth is set off by the region's decimal sign. It was .NET's "current culture", which is the invariant
     /// one in the dock: a point for a German and a French region too.
     /// </summary>
     [Fact]

@@ -40,13 +40,13 @@ internal static class KeyState
         held is { } stand ? stand(key) : InputDesktop.Holds() && GetKeyState(key) < 0;
 
     /// <summary>
-    /// §NEW-K50: the one rule of a text box's Ctrl shortcuts (select all, copy, cut, paste, undo, redo): Ctrl without
+    /// §770: the one rule of a text box's Ctrl shortcuts (select all, copy, cut, paste, undo, redo): Ctrl without
     /// Alt. Ctrl+Alt is AltGr, which types a letter of its own — Polish ą on A, Czech @ on V — that comes as a
     /// character after the key; read as Ctrl+A or Ctrl+V it selected everything or pasted first.
     /// </summary>
     internal static bool Shortcut(bool control, bool alt) => control && !alt;
 
-    /// <summary>§NEW-K50: whether Ctrl is held as a shortcut's Ctrl (<see cref="Shortcut"/>), as the keys stood for the message being handled.</summary>
+    /// <summary>§770: whether Ctrl is held as a shortcut's Ctrl (<see cref="Shortcut"/>), as the keys stood for the message being handled.</summary>
     internal static bool ShortcutControl => Shortcut(Down(VK.VK_CONTROL), Down(VK.VK_MENU));
 
     /// <summary>

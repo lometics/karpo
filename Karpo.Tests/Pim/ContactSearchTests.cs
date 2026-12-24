@@ -135,7 +135,7 @@ public sealed class ContactSearchTests
         Assert.Equal("", ContactSearch.Fold("   "));
     }
 
-    /// <summary>§NEW-L6: a Turkish name's dotted capital is its "i", and a Russian name's "ё" its "е".</summary>
+    /// <summary>§777: a Turkish name's dotted capital is its "i", and a Russian name's "ё" its "е".</summary>
     [Fact]
     public void ATurkishCapitalAndARussianYoAreFoundByTheLetterTyped()
     {

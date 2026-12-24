@@ -1,4 +1,4 @@
-// §NEW-I3: when a bar's tooltip comes and goes (Karpo.Dock\TipRest.cs), against a clock of the test's own.
+// §789: when a bar's tooltip comes and goes (Karpo.Dock\TipRest.cs), against a clock of the test's own.
 //
 // It came the moment the pointer crossed a button, flashed before the window list and stood on through a click.
 // It waits for the pointer's rest now (Windows' hover time, the bar's timer), moves at once from one button to the

@@ -744,7 +744,7 @@ internal sealed unsafe partial class FolderIsland : CellIsland, IIsland, IWidget
     // so a bar nobody turns the wheel over opens nothing of Core Audio's for it.
     private VolumeWatch? volume;
 
-    // §NEW-I1: what the wheel over the sound face has turned short of a notch.
+    // §787: what the wheel over the sound face has turned short of a notch.
     private int wheelRest;
 
     /// <summary>
@@ -758,7 +758,7 @@ internal sealed unsafe partial class FolderIsland : CellIsland, IIsland, IWidget
         {
             return false;
         }
-        // §NEW-I1: a touchpad's small turns add up to a notch, none is one by itself.
+        // §787: a touchpad's small turns add up to a notch, none is one by itself.
         var notches = QuickSettings.Controls.SliderMath.Notches(delta, ref wheelRest);
         var level = Math.Clamp(output.Level + (notches * 2), 0, 100);
         if (level != output.Level)

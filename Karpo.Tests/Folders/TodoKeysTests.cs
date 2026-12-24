@@ -1,12 +1,12 @@
-// keys: the to-do line's own keys where the list is long, or changes under them (docs\pending\keyboard.md):
+// keys: the to-do line's own keys where the list is long, or changes under them (docs\widgets.md):
 //
-//  - §NEW-K34: a key that acts, held down, acts once — a held Space ticks one task, not the one after and the one
+//  - §759: a key that acts, held down, acts once — a held Space ticks one task, not the one after and the one
 //    after that; the arrows repeat as ever.
-//  - §NEW-K35: the Space that clicks "Add a task" is not typed into it; in the box a space is a space.
-//  - §NEW-K36: the row the keys come to in a list that scrolls is brought into sight; Home and End are the list's
+//  - §760: the Space that clicks "Add a task" is not typed into it; in the box a space is a space.
+//  - §761: the row the keys come to in a list that scrolls is brought into sight; Home and End are the list's
 //    first row and its last, and there already the folder's.
-//  - §NEW-K37: the keys stay on their task when another comes in over it, and Delete deletes that task.
-//  - §NEW-K39: Ctrl with Alt is AltGr, which types a letter: no shortcut of the box's.
+//  - §762: the keys stay on their task when another comes in over it, and Delete deletes that task.
+//  - §764: Ctrl with Alt is AltGr, which types a letter: no shortcut of the box's.
 //
 // Each test has a notebook of its own in the run's isolated folder (NotebookTile.Stand), never the person's; the keys
 // a test holds are its own (KeyState.Held). Needs Direct2D: KARPO_UI_TESTS=1.
@@ -82,7 +82,7 @@ public sealed unsafe class TodoKeysTests
     }
 
     /// <summary>
-    /// §NEW-K37: the keys on a task, and another comes in over it (typed on another device, read again from To Do): the
+    /// §762: the keys on a task, and another comes in over it (typed on another device, read again from To Do): the
     /// keys are still on their task — a row further down — and Delete deletes it, not the task now at the place it
     /// had. Gone, the keys are on the row now in its place.
     /// </summary>
@@ -121,7 +121,7 @@ public sealed unsafe class TodoKeysTests
         }));
 
     /// <summary>
-    /// §NEW-K36: in a list held shorter than its tasks, the row the keys come to is scrolled into sight, under the
+    /// §761: in a list held shorter than its tasks, the row the keys come to is scrolled into sight, under the
     /// list's name and over "Add a task"; Home is the first task and End "Add a task", the last row — and there
     /// already, the key is the folder's, which goes on to its first line or its last.
     /// </summary>
@@ -178,7 +178,7 @@ public sealed unsafe class TodoKeysTests
         }));
 
     /// <summary>
-    /// §NEW-K39: AltGr comes as Ctrl with Alt. On a Polish keyboard AltGr+A types ą: in a task's box it is typed after
+    /// §764: AltGr comes as Ctrl with Alt. On a Polish keyboard AltGr+A types ą: in a task's box it is typed after
     /// what is there — not taken as Ctrl+A, which chose everything for the letter to replace. Ctrl alone still is.
     /// </summary>
     [UiFact]
@@ -209,7 +209,7 @@ public sealed unsafe class TodoKeysTests
         }));
 
     /// <summary>
-    /// §NEW-K51: a task's box says where its caret was drawn, in the line's space, for the folder to put an IME's
+    /// §771: a task's box says where its caret was drawn, in the line's space, for the folder to put an IME's
     /// composition window there: in the line, further along as words are typed, and nowhere once the box has let the
     /// keys go. It said nothing, and the window opened at the folder's corner.
     /// </summary>
@@ -246,8 +246,8 @@ public sealed unsafe class TodoKeysTests
         }));
 
     /// <summary>
-    /// In the open folder, every key as its window gets it. §NEW-K34: Space held on a task ticks it, once — its repeats
-    /// tick nothing more — while a held arrow walks on. §NEW-K35: Space on "Add a task" types in it and is not typed
+    /// In the open folder, every key as its window gets it. §759: Space held on a task ticks it, once — its repeats
+    /// tick nothing more — while a held arrow walks on. §760: Space on "Add a task" types in it and is not typed
     /// itself, nor are its repeats; let go, a space in the box is a space, and a held one repeats.
     /// </summary>
     [UiFact]

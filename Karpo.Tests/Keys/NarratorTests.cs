@@ -105,7 +105,7 @@ public sealed unsafe class NarratorTests
     /// <summary>
     /// The tree: a tool bar with an element for every entry that says something, by what it says —
     /// its name, its role, what it does, where it stands —, where the plan puts it, moved onto the
-    /// screen; the entry the keyboard is on is the focused one, and §NEW-U5 every entry is where the
+    /// screen; the entry the keyboard is on is the focused one, and §782 every entry is where the
     /// keyboard can stand, as every one is a stop of its keys (§470).
     /// </summary>
     [Fact]
@@ -139,14 +139,14 @@ public sealed unsafe class NarratorTests
         Assert.Equal(1000 + (int)MathF.Floor(rect.Y), app.Bounds.top);
         var toggle = tree.Root.Children[4];
         Assert.Equal((UiaPattern.Toggle, true), (toggle.Pattern, toggle.On));
-        // §NEW-U5: a widget, and Start, take the focus a screen reader sets as an app button does.
+        // §782: a widget, and Start, take the focus a screen reader sets as an app button does.
         Assert.True(toggle.Focusable);
         Assert.True(tree.Root.Children[0].Focusable);
         Assert.Equal("App1", app.AutomationId);
     }
 
     /// <summary>
-    /// §NEW-U9: the window list standing over an app's button is in the bar's tree: its cards the button's children, each
+    /// §786: the window list standing over an app's button is in the bar's tree: its cards the button's children, each
     /// "1 of 2" among them and in sight in the list's own room though outside the bar's; the card the keys are on is
     /// the focused element while the keyboard is on that button, the button itself while they are on no card, and with
     /// the keyboard on another entry the list changes nothing of the focus.
@@ -182,7 +182,7 @@ public sealed unsafe class NarratorTests
     }
 
     /// <summary>
-    /// §NEW-U5: every entry the keys stop at (§470) says the keyboard can stand on it — Start, search, the app buttons,
+    /// §782: every entry the keys stop at (§470) says the keyboard can stand on it — Start, search, the app buttons,
     /// a widget, the tray's icons and chevron, show desktop — so UI Automation's SetFocus, which asks first, reaches
     /// each of them.
     /// </summary>
@@ -296,12 +296,12 @@ public sealed unsafe class NarratorTests
         Assert.Equal(nodes[3].Id, Uia.FocusTarget(tree));
         Assert.Equal(50, nodes[1].Bounds.left);
         Assert.Same(slider, byId[nodes[4].Id]);
-        // §NEW-U6: an element's AutomationId is its kind and its place, never its words.
+        // §783: an element's AutomationId is its kind and its place, never its words.
         Assert.Equal(["Text0", "Button1", "CheckBox2", "Button3", "Slider4", "ListItem5"], nodes.Select(node => node.AutomationId));
     }
 
     /// <summary>
-    /// §NEW-U6: a panel's other controls say what they are too. A text box's words are its value, read and set, and it
+    /// §783: a panel's other controls say what they are too. A text box's words are its value, read and set, and it
     /// is named by what it is for (what it says while empty its help); a password's are never given. The chosen row of
     /// a list is selected, and its status is its detail and the words at its end, never the glyph there. A segment is
     /// selected or not; a dropdown's field expands and says what is chosen.
@@ -375,7 +375,7 @@ public sealed unsafe class NarratorTests
     // --- What changes, and where an element stands -------------------------------------------------------
 
     /// <summary>
-    /// §NEW-U1: what the element the keyboard is on says otherwise than a moment ago is what a screen reader is told
+    /// §778: what the element the keyboard is on says otherwise than a moment ago is what a screen reader is told
     /// (property-changed events): a switch switched or become mixed, a group opened, a row chosen, a slider moved and
     /// muted, a dropdown's choice, a name. A text box's words are not (typing is said as it is typed); another
     /// element, or the same one become another thing, is nothing changed but the focus moved.
@@ -422,7 +422,7 @@ public sealed unsafe class NarratorTests
     }
 
     /// <summary>
-    /// §NEW-U2: an item says where it stands among its list's, its menu's, its strip's items ("2 of 3"), counted among
+    /// §779: an item says where it stands among its list's, its menu's, its strip's items ("2 of 3"), counted among
     /// its own kind under its parent, so a header between two items is not counted; anything else says nothing. And
     /// what stands wholly outside its window's room, or has no room, is out of sight; with no room known, nothing is.
     /// </summary>
@@ -523,7 +523,7 @@ public sealed unsafe class NarratorTests
     }
 
     /// <summary>
-    /// §NEW-U2, through the providers' own tables: a menu's row answers where it stands among the rows (PositionInSet,
+    /// §779, through the providers' own tables: a menu's row answers where it stands among the rows (PositionInSet,
     /// SizeOfSet), its shortcut (AcceleratorKey) and that it shows or does not (IsOffscreen); a button answers no place.
     /// A dropdown that expands gives its choice as a value too, read-only and never set; a button gives no value.
     /// </summary>

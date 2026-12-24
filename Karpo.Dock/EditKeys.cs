@@ -181,7 +181,7 @@ public static class EditKeys
         act is EditKeyAct.Remove or EditKeyAct.Cut or EditKeyAct.Copy or EditKeyAct.Paste or EditKeyAct.SelectAll or EditKeyAct.Undo or EditKeyAct.Redo;
 
     /// <summary>
-    /// §NEW-K25: the acts that press the block with the keys — Space, Enter, the menu key and Shift+F10 —, which do nothing while a
+    /// §751: the acts that press the block with the keys — Space, Enter, the menu key and Shift+F10 —, which do nothing while a
     /// widget follows the pointer (a copy pasted, one from the add list): that block is the one carried, and pressed it was
     /// selected, or its folder or its menu opened, under the copy still carried. Enter does not place it — a click does (§7).
     /// </summary>

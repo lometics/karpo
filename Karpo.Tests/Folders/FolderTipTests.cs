@@ -1,4 +1,4 @@
-// A folder's tooltip and the press (§NEW-I3): the tip of a part goes as a button goes down on it and stays away
+// A folder's tooltip and the press (§789): the tip of a part goes as a button goes down on it and stays away
 // while the pointer stays there, as Windows' tooltips do; it came back 400 ms after every click, over the arrow
 // someone was stepping the months with. Needs a window station: KARPO_UI_TESTS=1.
 

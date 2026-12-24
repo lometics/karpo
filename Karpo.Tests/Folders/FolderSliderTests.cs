@@ -135,7 +135,7 @@ public sealed unsafe class FolderSliderTests
                 Assert.Equal(FolderFlyoutAction.None, Up(flyout, battery).Kind);
                 Assert.True(flyout.IsOpen, "a refused click closed the folder");
 
-                // Narrator (§NEW-U8): to a screen reader it is a slider at its level, named; set there, it is stepped there.
+                // Narrator (§785): to a screen reader it is a slider at its level, named; set there, it is stepped there.
                 var said = flyout.UiaTreeNow().Root.Children.SelectMany(line => line.Children).Single(stop => stop.Role == UiaRole.Slider);
                 Assert.Equal(UiaPattern.Range, said.Pattern);
                 Assert.True(said.Name.Length > 0, "the slider has no name");

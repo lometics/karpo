@@ -110,7 +110,7 @@ internal static class LineFocus
     }
 
     /// <summary>
-    /// narrator (§NEW-U3): where <paramref name="target"/> of <paramref name="line"/> stands in its content, found as
+    /// narrator (§780): where <paramref name="target"/> of <paramref name="line"/> stands in its content, found as
     /// <see cref="Parts"/> finds a stop — for what a line that walks its own keys has them on, which is no stop of
     /// the folder's. Asked no further down than the target reaches; null where the line shows it nowhere.
     /// </summary>

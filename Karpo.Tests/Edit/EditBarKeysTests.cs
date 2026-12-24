@@ -1,7 +1,7 @@
-// The keys of the bar being edited where they used to go wrong (docs\pending\keyboard.md):
+// The keys of the bar being edited where they used to go wrong (docs\widgets.md):
 //
-//  - §NEW-K25: Space, Enter and the menu key wait while a widget follows the pointer;
-//  - §NEW-K26: several widgets removed together hand the keys to a block that stays.
+//  - §751: Space, Enter and the menu key wait while a widget follows the pointer;
+//  - §752: several widgets removed together hand the keys to a block that stays.
 
 using Karpo.Dock;
 using TheDock = Karpo.Dock.Dock;
@@ -11,7 +11,7 @@ namespace Karpo.Tests.Edit;
 public sealed class EditBarKeysTests
 {
     /// <summary>
-    /// §NEW-K25: with a copy on the pointer the block with the keys is the copy itself (DockWindow.Follow), so the keys that
+    /// §751: with a copy on the pointer the block with the keys is the copy itself (DockWindow.Follow), so the keys that
     /// press a block do nothing till it is put down — Enter does not place it, a click does (§7) —; every other key of edit
     /// mode's keeps its meaning (Escape calls it off, the arrows and Tab walk).
     /// </summary>
@@ -29,7 +29,7 @@ public sealed class EditBarKeysTests
     }
 
     /// <summary>
-    /// §NEW-K26: the keys on a block going with others go to the nearest block that stays — the next along the bar, else the
+    /// §752: the keys on a block going with others go to the nearest block that stays — the next along the bar, else the
     /// nearest before. Told of them one at a time the last two of a bar handed the keys to each other, and they were on nothing
     /// once both were gone.
     /// </summary>

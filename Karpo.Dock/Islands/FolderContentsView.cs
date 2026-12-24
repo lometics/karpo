@@ -408,7 +408,7 @@ internal sealed unsafe class FolderContentsView : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K36: Home and End: the keys to the first item the line shows, or the last. False where they are there
+    /// §761: Home and End: the keys to the first item the line shows, or the last. False where they are there
     /// already, or on none: the folder's to move on, to its first line or its last.
     /// </summary>
     internal bool WalkTo(bool last)

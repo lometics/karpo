@@ -16,7 +16,7 @@
 // time: the region's short date, its month and its year always, on one row where it fits, else on
 // as many as the bar asks (DateText.SideDate, §598: "28.12." over "2026", then "28" over "12" over
 // "2026"). Never turned, and nothing of it left out. The time's rows are in the strong weight and the
-// date's in the quieter ink, a little further under them (§NEW-D3): rows of figures all alike read as
+// date's in the quieter ink, a little further under them (§724): rows of figures all alike read as
 // one date, "13" over "11" over "13/11" over "2026".
 
 using Karpo.Core;
@@ -64,7 +64,7 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
     internal static ClockFaceSettings Settings(FolderFace face) =>
         new(Seconds: DateTimeFace.ShowsSeconds(face, WindowsClock.Seconds), Hours: ClockFace.Region, Zone: DateTimeFace.ZoneOf(face), Label: "", Timer: false);
 
-    /// <summary>Down a bar on its side, the weight of the time's rows: what tells them from the date's under them (§NEW-D3).</summary>
+    /// <summary>Down a bar on its side, the weight of the time's rows: what tells them from the date's under them (§724).</summary>
     internal const Weight SideTimeWeight = Weight.Semibold;
 
     /// <summary>Today in the face's zone: the date turns over at the zone's midnight, with its time.</summary>
@@ -88,7 +88,7 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
             // than the time over it (§598).
             var (timePx, timeHeight, rows) = ClockFaceDrawing.SideTime(gfx, settings, fit, SideTimeWeight);
             var date = DateText.SideDate(gfx, fit, year: true, most: timePx);
-            // §NEW-D3: half as much again as between the clock's time and its label, so the time's rows are one block.
+            // §724: half as much again as between the clock's time and its label, so the time's rows are one block.
             var gap = MathF.Max(fit.Px(3), 3 * fit.Leading);
             return new DateTimePlan(true, timePx, date.Px, timeHeight, date.Height, (rows * timeHeight) + gap + date.Length, rows, gap, date);
         }

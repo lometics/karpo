@@ -199,7 +199,7 @@ public sealed record FlyoutItem(
     /// <summary>§595: a thing's badge after its name (OptionThing.Badge, the default layout's "Default"): the settings panel draws it; null for none.</summary>
     public string? Badge { get; init; }
 
-    /// <summary>§NEW-E3: the add page's — one of Popular's spares (AddLeaf.Spare): a tile only where it fills the last row.</summary>
+    /// <summary>§727: the add page's — one of Popular's spares (AddLeaf.Spare): a tile only where it fills the last row.</summary>
     public bool Spare { get; init; }
 }
 
@@ -308,7 +308,7 @@ internal readonly record struct MenuRowLook(uint Id, Flyout.Area Plate, Flyout.A
 /// <param name="At">For the drags: where the pointer is, in screen px.</param>
 /// <param name="To">menus: for <see cref="FlyoutEventKind.Reorder"/>, the row's new place among its own.</param>
 /// <param name="Color">menus, §523: for <see cref="FlyoutEventKind.Mix"/> and its kin, the colour.</param>
-/// <param name="ByKeys">§NEW-K11: for <see cref="FlyoutEventKind.Context"/>, the Menu key or Shift+F10 asked, no right click: what it opens stands by the item, not at the pointer.</param>
+/// <param name="ByKeys">§737: for <see cref="FlyoutEventKind.Context"/>, the Menu key or Shift+F10 asked, no right click: what it opens stands by the item, not at the pointer.</param>
 public readonly record struct FlyoutEvent(FlyoutEventKind Kind, uint Id = 0, POINT At = default, int To = 0, Karpo.Core.Argb Color = default, bool ByKeys = false);
 
 public sealed unsafe partial class Flyout : IDisposable
@@ -407,7 +407,7 @@ public sealed unsafe partial class Flyout : IDisposable
     private bool mirrored;
     private float scroll;
     private float wheelStep;
-    // §NEW-I1: what the wheel has turned short of a whole px.
+    // §787: what the wheel has turned short of a whole px.
     private float wheelOwed;
     // Room kept above or below a row scrolled into view by the keys.
     private float nudge;
@@ -753,7 +753,7 @@ public sealed unsafe partial class Flyout : IDisposable
         pickedOne = false;
         choseOne = false;
         jumping = ("", 0);
-        // §NEW-K10: a Space still down from opening the menu is no text for a field of it.
+        // §736: a Space still down from opening the menu is no text for a field of it.
         spaceActed = KeyState.Down(VK.VK_SPACE);
         pointerScreen = null;
         fresh = true;
@@ -823,7 +823,7 @@ public sealed unsafe partial class Flyout : IDisposable
     private const int JumpMs = 1000;
 
     /// <summary>
-    /// §NEW-K10: the Space that is down was the menu's — it opened, flipped or picked what the keys were on, no field having
+    /// §736: the Space that is down was the menu's — it opened, flipped or picked what the keys were on, no field having
     /// them —, so the character Windows makes of it is dropped (<see cref="Heard"/>).
     /// </summary>
     private bool spaceActed;
@@ -884,7 +884,7 @@ public sealed unsafe partial class Flyout : IDisposable
             return Heard(msg, wParam, lParam);
         }
         using var typeface = gfx.Wearing(look.MenuTypeface);
-        // §NEW-I2: a press off the field with the keys is let go: its click first, then the field lets them go
+        // §788: a press off the field with the keys is let go: its click first, then the field lets them go
         // (Flyout.Fields.cs). Read before the click: letting the mouse go says the capture changed, which forgets it.
         var leaving = msg == WM.WM_LBUTTONUP ? fieldLeaving : 0;
         var heard = Heard(msg, wParam, lParam);
@@ -924,7 +924,7 @@ public sealed unsafe partial class Flyout : IDisposable
         }
         // Bit 30 of a key's lParam: it was down already, the repeat of a key held down.
         var held = msg is WM.WM_KEYDOWN or WM.WM_SYSKEYDOWN && ((nint)lParam & (1 << 30)) != 0;
-        // §NEW-K11: the Menu key and Shift+F10 (a system key) are a right click on the row the keys are on (§470).
+        // §737: the Menu key and Shift+F10 (a system key) are a right click on the row the keys are on (§470).
         if (msg is WM.WM_KEYDOWN or WM.WM_SYSKEYDOWN && !held && ContextKey((int)(nuint)wParam) is { } asked)
         {
             return asked;
@@ -937,13 +937,13 @@ public sealed unsafe partial class Flyout : IDisposable
                 return default;
             }
             var key = (int)(nuint)wParam;
-            // §NEW-K10: a Space among the letters typed into a control's list is one of them (Jump), not the pick of the lit row.
+            // §736: a Space among the letters typed into a control's list is one of them (Jump), not the pick of the lit row.
             if (key == VK.VK_SPACE && JumpsByLetters && Jumping)
             {
                 spaceActed = false;
                 return default;
             }
-            // §NEW-K10: Space pressed where no field has the keys is the menu's key, for as long as it is held.
+            // §736: Space pressed where no field has the keys is the menu's key, for as long as it is held.
             if (!held)
             {
                 spaceActed = key == VK.VK_SPACE && fieldKeys == 0;
@@ -957,7 +957,7 @@ public sealed unsafe partial class Flyout : IDisposable
         // menus: what is typed goes into a field (Flyout.Fields.cs), or a control's list jumps to the row it starts.
         if (msg == WM.WM_CHAR)
         {
-            // §NEW-K10: the character that follows a Space the menu acted on (TranslateMessage) is no text: the field the Space
+            // §736: the character that follows a Space the menu acted on (TranslateMessage) is no text: the field the Space
             // gave the keys, or the filter over the row it flipped or picked, is not typed in.
             if (!IsOpen || parent is not null || ((char)(nuint)wParam == ' ' && spaceActed))
             {
@@ -1046,7 +1046,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 {
                     return default;
                 }
-                // §NEW-I2: and one anywhere else in the menu takes them out of the field that has them.
+                // §788: and one anywhere else in the menu takes them out of the field that has them.
                 if (msg == WM.WM_LBUTTONDOWN)
                 {
                     FieldPressedAway(RowAt(X(lParam), Y(lParam)));
@@ -2669,7 +2669,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K16: whether <paramref name="key"/> held down goes on acting where no field has the keys: the keys that move, and a
+    /// §742: whether <paramref name="key"/> held down goes on acting where no field has the keys: the keys that move, and a
     /// stepper's, which steps on. A switch (AM/PM) is flipped once.
     /// </summary>
     private bool Repeats(int key) => key switch
@@ -2689,7 +2689,7 @@ public sealed unsafe partial class Flyout : IDisposable
         {
             return Dismiss(restore: false);
         }
-        // §NEW-K16: a key held down acts once, but for the keys that move and what is typed into a field (as EditKeys.cs has
+        // §742: a key held down acts once, but for the keys that move and what is typed into a field (as EditKeys.cs has
         // it for the bar): Enter, Space, Delete or Escape again with every repeat is a key stuck. Enter not in a field
         // either: the one that opened a field's level would keep its words and shut it again.
         if (held && (key == VK.VK_RETURN || (fieldKeys == 0 && !Repeats(key))))
@@ -2742,13 +2742,13 @@ public sealed unsafe partial class Flyout : IDisposable
         if (submenu is { IsOpen: true } sub && keysInSubmenu)
         {
             // The deepest open submenu takes Left (Right in a mirrored menu) and Escape; this one closes it.
-            // §NEW-K15: Escape the deepest that stands open, the keys in it or not.
+            // §741: Escape the deepest that stands open, the keys in it or not.
             if (!(sub.submenu is { IsOpen: true } && (sub.keysInSubmenu || key == VK.VK_ESCAPE)) && (key == VK.VK_ESCAPE || key == (sub.mirrored ? VK.VK_RIGHT : VK.VK_LEFT)))
             {
                 int item = submenuFor;
                 CloseSubmenu();
                 SetHot(item);
-                // §NEW-U4: on its row again, which stayed lit: a screen reader is told.
+                // §781: on its row again, which stayed lit: a screen reader is told.
                 UiaKeysMoved();
                 return default;
             }
@@ -2760,7 +2760,7 @@ public sealed unsafe partial class Flyout : IDisposable
         bool onward = key == (mirrored ? VK.VK_LEFT : VK.VK_RIGHT);
         switch (key)
         {
-            // §NEW-K15: Escape shuts a submenu before the menu (§246, §268), one a click opened too, which the keys are not
+            // §741: Escape shuts a submenu before the menu (§246, §268), one a click opened too, which the keys are not
             // in: the deepest that stands open, the keys back on its row.
             case VK.VK_ESCAPE when submenu is { IsOpen: true }:
             {
@@ -2832,7 +2832,7 @@ public sealed unsafe partial class Flyout : IDisposable
             case VK.VK_TAB:
                 Focus(Step(hot, shift ? -1 : +1, wrap: true));
                 return default;
-            // §NEW-K12: and the rows to their top or their end, which the first or the last row standing still over or
+            // §738: and the rows to their top or their end, which the first or the last row standing still over or
             // under them (a level's head, a menu's foot) does not scroll.
             case VK.VK_HOME:
                 Focus(rows.Count > 0 ? 0 : -1);
@@ -2842,7 +2842,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 Focus(rows.Count - 1);
                 ScrollTo(float.MaxValue);
                 return default;
-            // §NEW-K13: a window's worth of the rows on (§470).
+            // §739: a window's worth of the rows on (§470).
             case VK.VK_PRIOR or VK.VK_NEXT:
                 Focus(Paged(hot, down: key == VK.VK_NEXT));
                 return default;
@@ -2855,7 +2855,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K11: the Menu key or Shift+F10 where right clicks count (<see cref="ContextClicks"/>): what a right click on the
+    /// §737: the Menu key or Shift+F10 where right clicks count (<see cref="ContextClicks"/>): what a right click on the
     /// row the keys are on says (<see cref="FlyoutEventKind.Context"/>), the flyout closed. Null for any other key or flyout,
     /// or no such row.
     /// </summary>
@@ -2880,7 +2880,7 @@ public sealed unsafe partial class Flyout : IDisposable
 
     // A grid's rows sit side by side; a list's never do, but for a menu's icon buttons.
     // §627: rows of another column beside them are no grid (Flyout.Columns.cs).
-    // §NEW-K12: nor is a level whose head stands still: its place goes with the scroll, onto a row's.
+    // §738: nor is a level whose head stands still: its place goes with the scroll, onto a row's.
     private bool IsGrid => rows.Count > 1 && !rows[0].Item.Primary && !IsPinned(rows[0])
         && rows.Exists(r => r.Bounds.Y == rows[0].Bounds.Y && r != rows[0] && r.Lane == rows[0].Lane);
 
@@ -2915,7 +2915,7 @@ public sealed unsafe partial class Flyout : IDisposable
         {
             return down ? 0 : rows.Count - 1;
         }
-        // §NEW-K12: what stands still over the rows that scroll and under them (a level's head, its field, a menu's foot:
+        // §738: what stands still over the rows that scroll and under them (a level's head, its field, a menu's foot:
         // Flyout.Inline.cs) is before their first and after their last, wherever the scroll has it among them.
         var firstFree = pinned.Count > 0 ? rows.FindIndex(row => !IsPinned(row)) : -1;
         var lastFree = firstFree < 0 ? -1 : rows.FindLastIndex(row => !IsPinned(row));
@@ -2941,7 +2941,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 bestDx = dx;
             }
         }
-        // §NEW-K12: past the last of its own, on to what stands still or to the rows that scroll.
+        // §738: past the last of its own, on to what stands still or to the rows that scroll.
         for (var band = Band(from) + (down ? 1 : -1); best < 0 && firstFree >= 0 && band is >= 0 and <= 2; band += down ? 1 : -1)
         {
             best = IntoBand(from, down, band, firstFree, lastFree);
@@ -2959,7 +2959,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K12: the row Up or Down goes to from row <paramref name="from"/> into <paramref name="band"/> of its column — 0 what
+    /// §738: the row Up or Down goes to from row <paramref name="from"/> into <paramref name="band"/> of its column — 0 what
     /// stands still at the top, 2 at the foot, 1 the rows that scroll between, from <paramref name="firstFree"/> to
     /// <paramref name="lastFree"/> —: of what stands still the nearest, of the rows the first in sight under the top going
     /// down (the one half under it is not) and the last in sight over the foot going up; -1 for none there.
@@ -2995,7 +2995,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// §NEW-K13: the row Page Up or Page Down goes to from row <paramref name="from"/>: on as Up and Down go
+    /// §739: the row Page Up or Page Down goes to from row <paramref name="from"/>: on as Up and Down go
     /// (<see cref="Nearest"/>), a window's worth of the rows that scroll — as many as their room shows — and not past them
     /// onto what stands still, but as its one step from their end.
     /// </summary>
@@ -3460,7 +3460,7 @@ public sealed unsafe partial class Flyout : IDisposable
             SetHotTool(-1, -1);
         }
         // narrator: the row the keys or the pointer are on is the menu's focus, and a screen reader says it.
-        // §NEW-U4: a submenu's row too, an element of its menu's tree.
+        // §781: a submenu's row too, an element of its menu's tree.
         if (index >= 0)
         {
             UiaKeysMoved();
@@ -3521,7 +3521,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// §NEW-I1: where a wheel's turn of <paramref name="delta"/> scrolls to from <paramref name="scroll"/> (whole px, from
+    /// §787: where a wheel's turn of <paramref name="delta"/> scrolls to from <paramref name="scroll"/> (whole px, from
     /// 0 to <paramref name="most"/>), a notch <paramref name="step"/> px: what the rounding leaves short of a px is kept
     /// in <paramref name="owed"/> for the next turn. A touchpad's turns of a unit or two were under half a px each and
     /// rounded away every time: a slow scroll moved nothing.
@@ -3966,15 +3966,15 @@ public sealed unsafe partial class Flyout : IDisposable
         public void Act(UiaAct act, int id, double value) => menu.UiaMenu(id)?.ActUia(act, (id & SubUiaMask) - 1, value);
     }
 
-    // §NEW-U4: a row's element id is its place plus one, and above it how many menus down its menu is (0: the menu, 1: a
+    // §781: a row's element id is its place plus one, and above it how many menus down its menu is (0: the menu, 1: a
     // submenu open beside it), so an open submenu's rows are elements of the one tree.
     private const int SubUiaShift = 16;
     private const int SubUiaMask = (1 << SubUiaShift) - 1;
 
-    /// <summary>§NEW-U4: how many menus down this one is: 0 the menu itself.</summary>
+    /// <summary>§781: how many menus down this one is: 0 the menu itself.</summary>
     private int UiaDepth => parent is null ? 0 : parent.UiaDepth + 1;
 
-    /// <summary>§NEW-U4: the open menu element <paramref name="id"/> is a row of; null where that submenu is shut.</summary>
+    /// <summary>§781: the open menu element <paramref name="id"/> is a row of; null where that submenu is shut.</summary>
     private Flyout? UiaMenu(int id)
     {
         var menu = this;
@@ -3985,7 +3985,7 @@ public sealed unsafe partial class Flyout : IDisposable
         return menu;
     }
 
-    /// <summary>§NEW-U4: a screen reader told where the keys are in the menu, whichever of its open menus they are in.</summary>
+    /// <summary>§781: a screen reader told where the keys are in the menu, whichever of its open menus they are in.</summary>
     private void UiaKeysMoved()
     {
         var root = Root;
@@ -3998,7 +3998,7 @@ public sealed unsafe partial class Flyout : IDisposable
     /// <summary>narrator: the tree a screen reader is given now, for a test.</summary>
     internal UiaTree AccessTree => BuildUia();
 
-    /// <summary>Tests: the element the menu's keys or pointer are on (§NEW-U4: a submenu's row while the keys are in it), its window in front or not; -1 for none.</summary>
+    /// <summary>Tests: the element the menu's keys or pointer are on (§781: a submenu's row while the keys are in it), its window in front or not; -1 for none.</summary>
     internal int UiaKeyed
     {
         get
@@ -4018,7 +4018,7 @@ public sealed unsafe partial class Flyout : IDisposable
     }
 
     /// <summary>
-    /// narrator: this menu's rows as elements; §NEW-U4 under the row whose submenu stands open beside it, that submenu's.
+    /// narrator: this menu's rows as elements; §781 under the row whose submenu stands open beside it, that submenu's.
     /// <paramref name="focused"/>: the row the keys or the pointer are on, in the submenu they are in; -1 for none.
     /// </summary>
     private List<UiaNode> UiaRows(out int focused)
@@ -4026,7 +4026,7 @@ public sealed unsafe partial class Flyout : IDisposable
         var origin = host.Origin;
         var grid = IsGrid;
         var depth = UiaDepth << SubUiaShift;
-        // §NEW-U4: a submenu's rows show in its own panel, not the menu's (UiaTree.Offscreen).
+        // §781: a submenu's rows show in its own panel, not the menu's (UiaTree.Offscreen).
         RECT? room = parent is null ? null : host.PanelOnScreen;
         var inside = -1;
         var children = new List<UiaNode>(rows.Count + 1);
@@ -4057,7 +4057,7 @@ public sealed unsafe partial class Flyout : IDisposable
             // §523: a tile among rows is an item of its run's list (a grid of them alone is the menu's own list).
             var tile = !grid && IsTile(item);
             // §517: a section's heading read as the text it is, over its rows.
-            // §NEW-U4: a row that opens a submenu beside it expands and collapses, as a menu's item with one does.
+            // §781: a row that opens a submenu beside it expands and collapses, as a menu's item with one does.
             var opens = !Configures && item.Children is { Count: > 0 } && !item.Header;
             var node = new UiaNode(depth + index + 1, back ? S.DockPageBack : item.Text, item.Header ? UiaRole.Text : grid || tile ? UiaRole.ListItem : item.Primary || back ? UiaRole.Button : item.Control is FlyoutField ? UiaRole.Edit : UiaRole.MenuItem, new RECT
             {
@@ -4073,7 +4073,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 Focusable = item.Enabled && !item.Header,
                 Status = string.Join(", ", new[] { item.Value?.Text, item.Detail }.Where(part => !string.IsNullOrWhiteSpace(part))) is { Length: > 0 } said ? said : null,
                 Help = item.Opens,
-                // §NEW-U2: its shortcut is its accelerator key, as the row shows it.
+                // §779: its shortcut is its accelerator key, as the row shows it.
                 Accelerator = item.Shortcut,
                 AutomationId = item.Id != 0 ? $"Item{item.Id}" : "",
                 Password = item.Control is FlyoutField { Masked: true },
@@ -4124,7 +4124,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 {
                     break;
                 }
-                // §NEW-U4: collapsed, a row whose submenu stands open shuts it, the keys on the row.
+                // §781: collapsed, a row whose submenu stands open shuts it, the keys on the row.
                 if (!Configures && index == submenuFor && submenu is { IsOpen: true })
                 {
                     CloseSubmenu();
@@ -4149,7 +4149,7 @@ public sealed unsafe partial class Flyout : IDisposable
                 }
                 break;
             case UiaAct.Focus:
-                // §NEW-U4: in a submenu, the keys are in it from now on.
+                // §781: in a submenu, the keys are in it from now on.
                 if (parent is not null)
                 {
                     parent.keysInSubmenu = true;

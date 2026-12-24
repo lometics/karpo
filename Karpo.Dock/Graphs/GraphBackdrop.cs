@@ -26,21 +26,21 @@ internal static unsafe class GraphBackdrop
     /// <summary>
     /// How much of the graph shows under the words: enough to read as the same graph running on,
     /// faint enough that a line crossing a figure is a tint behind it and not a stroke through it.
-    /// §NEW-E2: the most of it — less where the words would not read on it (<see cref="Under"/>).
+    /// §726: the most of it — less where the words would not read on it (<see cref="Under"/>).
     /// </summary>
     public const float UnderWords = 0.28f;
 
-    /// <summary>§NEW-E2: the steps <see cref="Under"/> gives way by.</summary>
+    /// <summary>§726: the steps <see cref="Under"/> gives way by.</summary>
     private const float UnderStep = 0.02f;
 
-    /// <summary>§NEW-E2: the strengths between none and all of it a graph's pixel is weighed at: a line's edge, its fill.</summary>
+    /// <summary>§726: the strengths between none and all of it a graph's pixel is weighed at: a line's edge, its fill.</summary>
     internal const int Shades = 16;
 
-    /// <summary>§NEW-E2: what the words read at over the graph, at least: WCAG AA and what a pixel's rounding takes of it.</summary>
+    /// <summary>§726: what the words read at over the graph, at least: WCAG AA and what a pixel's rounding takes of it.</summary>
     internal const double Reads = ToneRules.TextContrast + 0.05;
 
     /// <summary>
-    /// §NEW-E2 (the green "+0.36%" on a share's green chart read at 3:1): how much of a graph in <paramref name="graph"/>'s
+    /// §726 (the green "+0.36%" on a share's green chart read at 3:1): how much of a graph in <paramref name="graph"/>'s
     /// inks shows under words in <paramref name="words"/>' standing on <paramref name="grounds"/>: <see cref="UnderWords"/>
     /// where every one of them still reads at <see cref="Reads"/> on the graph's strongest pixel there, else the most that
     /// leaves them that — or what they read at on the ground bare, where that is less (§462's rule for a pattern: it gives
@@ -59,7 +59,7 @@ internal static unsafe class GraphBackdrop
     }
 
     /// <summary>
-    /// §NEW-E2: the least any of <paramref name="words"/> reads at over <paramref name="graph"/> shown at
+    /// §726: the least any of <paramref name="words"/> reads at over <paramref name="graph"/> shown at
     /// <paramref name="under"/> on <paramref name="grounds"/>, past what it has to (<see cref="Reads"/>, or what it reads at
     /// bare where that is less): negative where one does not.
     /// </summary>
@@ -85,7 +85,7 @@ internal static unsafe class GraphBackdrop
     }
 
     /// <summary>
-    /// §NEW-E2: <paramref name="ink"/> (a share's green or red) as words over <paramref name="graph"/> shown at
+    /// §726: <paramref name="ink"/> (a share's green or red) as words over <paramref name="graph"/> shown at
     /// <paramref name="under"/> on <paramref name="grounds"/> read in it at <see cref="Reads"/>: as it is where it does, else
     /// mixed towards white on a dark ground, black on a light one, the least that does (<see cref="ToneRules.Readable"/>).
     /// </summary>
@@ -108,7 +108,7 @@ internal static unsafe class GraphBackdrop
         return new DXGI_RGBA(read.R / 255f, read.G / 255f, read.B / 255f, ink.a);
     }
 
-    /// <summary>§NEW-E2: <paramref name="ink"/> at <paramref name="share"/> of its strength over the opaque <paramref name="under"/>, as a pixel has it.</summary>
+    /// <summary>§726: <paramref name="ink"/> at <paramref name="share"/> of its strength over the opaque <paramref name="under"/>, as a pixel has it.</summary>
     internal static Argb Seen(DXGI_RGBA ink, float share, Argb under)
     {
         var alpha = Math.Clamp(ink.a * share, 0, 1);
@@ -116,13 +116,13 @@ internal static unsafe class GraphBackdrop
         return new Argb(255, Of(ink.r, under.R, alpha), Of(ink.g, under.G, alpha), Of(ink.b, under.B, alpha));
     }
 
-    /// <summary>§NEW-E2: the grounds of the look last asked for (<see cref="Grounds(in Look)"/>): a graph is drawn every second, a look dressed once.</summary>
+    /// <summary>§726: the grounds of the look last asked for (<see cref="Grounds(in Look)"/>): a graph is drawn every second, a look dressed once.</summary>
     private sealed record Worn(Dressing Dressing, bool Mode, Argb[] Grounds);
 
     private static Worn? worn;
 
     /// <summary>
-    /// §NEW-E2: what a widget's words on a bar drawn in <paramref name="look"/> stand on (<see cref="ToneRules.PlateSurfaces"/>:
+    /// §726: what a widget's words on a bar drawn in <paramref name="look"/> stand on (<see cref="ToneRules.PlateSurfaces"/>:
     /// its card, the bar under a faint one or none); the system's window in high contrast.
     /// </summary>
     internal static Argb[] Grounds(in Look look)
@@ -141,7 +141,7 @@ internal static unsafe class GraphBackdrop
     }
 
     /// <summary>
-    /// §NEW-E2: what a list's line's words stand on in <paramref name="style"/>: the background its look gives a folder's
+    /// §726: what a list's line's words stand on in <paramref name="style"/>: the background its look gives a folder's
     /// lines (<see cref="FolderFlyout.LineFill"/>; a see-through one over the panel's ground, which stands for the desktop's
     /// blur), §462 under its pattern's ink too; else the panel's ground, and a card of it.
     /// </summary>
@@ -177,7 +177,7 @@ internal static unsafe class GraphBackdrop
     /// The graph across <paramref name="box"/>, drawn by <paramref name="draw"/>, faded where the
     /// words stand: each of <paramref name="words"/> is a stretch of the box — across it, or down
     /// it where <paramref name="down"/> — in px of the surface, over which the graph shows at
-    /// <paramref name="under"/> (<see cref="UnderWords"/>, §NEW-E2 less where the words ask it: <see cref="Under"/>),
+    /// <paramref name="under"/> (<see cref="UnderWords"/>, §726 less where the words ask it: <see cref="Under"/>),
     /// coming back to full <paramref name="soft"/> px past either end.
     /// Clipped to the box, its corners rounded by <paramref name="radius"/>.
     /// </summary>

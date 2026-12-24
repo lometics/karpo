@@ -63,7 +63,7 @@ internal abstract unsafe class CellIsland : IIsland
     /// <summary>Tests only: the cells drawn or drawn again whole, over the island's life (§359: a rebuild that changed nothing draws none).</summary>
     internal int Paints { get; private set; }
 
-    /// <summary>Tests only: how often its cells' lengths were worked out, over the island's life (§NEW-P4).</summary>
+    /// <summary>Tests only: how often its cells' lengths were worked out, over the island's life (§796).</summary>
     internal int Allots { get; private set; }
 
     // Per style, the cell lengths the dock was last told, to notice when new
@@ -417,7 +417,7 @@ internal abstract unsafe class CellIsland : IIsland
         PaintDrawn(dc, box, style, surface);
     }
 
-    /// <summary>The widget's own drawing greyed (§247, §327). Apart from <see cref="PaintOn"/>, as <see cref="PaintCellGreyed"/> is from its own (§NEW-P5).</summary>
+    /// <summary>The widget's own drawing greyed (§247, §327). Apart from <see cref="PaintOn"/>, as <see cref="PaintCellGreyed"/> is from its own (§797).</summary>
     private void PaintDrawnGreyed(ID2D1DeviceContext* dc, D2D_RECT_F box, TileStyle greyed, WidgetSurface surface) =>
         Unavailable.Paint(dc, greyed.Look, drawn => PaintDrawn(drawn, box, greyed, surface));
 
@@ -665,7 +665,7 @@ internal abstract unsafe class CellIsland : IIsland
     protected internal virtual int? OwnKeyedTarget => null;
 
     /// <summary>
-    /// narrator (§NEW-U3): for a line that walks its own keys, what they are on now as a screen reader says it — its
+    /// narrator (§780): for a line that walks its own keys, what they are on now as a screen reader says it — its
     /// name, what it is, its state; the folder gives it its id and its place. Null where the line does not say: the
     /// folder then names what its keys are on (<see cref="OwnKeyedTarget"/>) as it names a stop, by its tooltip or
     /// what the line says there.
@@ -673,7 +673,7 @@ internal abstract unsafe class CellIsland : IIsland
     protected internal virtual UiaNode? OwnKeyedSaid() => null;
 
     /// <summary>
-    /// narrator (§NEW-U8): what target <paramref name="target"/> of its click (0: the line whole) is to a screen
+    /// narrator (§785): what target <paramref name="target"/> of its click (0: the line whole) is to a screen
     /// reader, in a folder on <paramref name="screen"/>'s display, where that is more than a button named as it reads
     /// — a switch and where it stands, a slider and its level, a button drawn as a glyph alone; the folder gives it
     /// its id and its place. Null for a button named by its tooltip or its words.
@@ -1002,7 +1002,7 @@ internal abstract unsafe class CellIsland : IIsland
     }
 
     /// <summary>
-    /// §NEW-I2 (§22, backlog 35): a press went down elsewhere in the folder — on another line, on its own room —: a
+    /// §788 (§22, backlog 35): a press went down elsewhere in the folder — on another line, on its own room —: a
     /// line with a control of its own that has the keys (a page's text box) lets them go, as a click away from a text
     /// box does. Nothing by default.
     /// </summary>
@@ -1168,7 +1168,7 @@ internal abstract unsafe class CellIsland : IIsland
             CloseAll(surfaces);
         }
         previous.Clear();
-        // §NEW-P1: a rebuild that asked for every style kept, which nearly every one does, makes nothing here.
+        // §793: a rebuild that asked for every style kept, which nearly every one does, makes nothing here.
         List<IslandStyle>? gone = null;
         foreach (var style in kept.Keys)
         {
@@ -1203,7 +1203,7 @@ internal abstract unsafe class CellIsland : IIsland
         return Surface(index, style, width, height);
     }
 
-    /// <summary>§NEW-P4: cell <paramref name="index"/>'s surface at the size <see cref="CellSize"/> gave it, measured once by whoever asks.</summary>
+    /// <summary>§796: cell <paramref name="index"/>'s surface at the size <see cref="CellSize"/> gave it, measured once by whoever asks.</summary>
     private CompositionDrawingSurface Surface(int index, in IslandStyle style, float width, float height)
     {
         if ((uint)index >= (uint)Count)
@@ -1419,7 +1419,7 @@ internal abstract unsafe class CellIsland : IIsland
         {
             foreach (var (style, surfaces) in kept)
             {
-                // §NEW-P4: a style the dock was told of has the lengths it was told, as Moved has just found: not measured again per cell.
+                // §796: a style the dock was told of has the lengths it was told, as Moved has just found: not measured again per cell.
                 var known = told.TryGetValue(style, out var cells);
                 for (int index = 0; index < surfaces.Length && index < Count; index++)
                 {
@@ -1624,7 +1624,7 @@ internal abstract unsafe class CellIsland : IIsland
     }
 
     /// <summary>
-    /// A cell greyed (§247). Apart from <see cref="PaintBar"/>, §NEW-P5: what a closure takes hold of is made where its
+    /// A cell greyed (§247). Apart from <see cref="PaintBar"/>, §797: what a closure takes hold of is made where its
     /// method begins, so every cell drawn as itself made one too, its whole style in it, and never used it.
     /// </summary>
     private void PaintCellGreyed(ID2D1DeviceContext* dc, int index, IslandStyle greyed, float width, float height) =>

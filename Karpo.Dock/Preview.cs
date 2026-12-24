@@ -1311,11 +1311,11 @@ public sealed unsafe class Preview : IDisposable
     /// <summary>The window card <paramref name="card"/> shows (a tab's own, for a tab's card); null past the last.</summary>
     public HWND? CardWindow(int card) => card >= 0 && card < cards.Count ? cards[card].Source : null;
 
-    /// <summary>narrator (§NEW-U9): what card <paramref name="card"/> is headed: its app's thumbnail tooltip, else its window's title; "" past the last.</summary>
+    /// <summary>narrator (§786): what card <paramref name="card"/> is headed: its app's thumbnail tooltip, else its window's title; "" past the last.</summary>
     public string CardTitle(int card) =>
         card >= 0 && card < cards.Count ? cards[card].Tooltip ?? (card < Windows.Count ? Windows[card].Title : "") : "";
 
-    /// <summary>narrator (§NEW-U9): <paramref name="box"/> of the popup's own px, on the screen; empty while it is hidden.</summary>
+    /// <summary>narrator (§786): <paramref name="box"/> of the popup's own px, on the screen; empty while it is hidden.</summary>
     internal RECT OnScreen(RECT box)
     {
         var origin = default(POINT);
