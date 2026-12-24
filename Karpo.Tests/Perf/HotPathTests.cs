@@ -103,6 +103,33 @@ public sealed unsafe class HotPathTests
         });
 
     /// <summary>
+    /// §NEW-P5: a cell drawn as itself makes nothing of its own — "one delegate for every paint, so a redraw allocates
+    /// nothing" (CellIsland). The closure of the greyed drawing (§247) was made at every drawing, the whole style in it,
+    /// whether the widget was greyed or not.
+    /// </summary>
+    [UiFact]
+    public void ACellDrawnAsItselfMakesNothing() =>
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var island = new Still(gfx);
+            var style = Style();
+            var (made, painted) = (0L, 0);
+            Offscreen.Bitmap(48, 48, dc =>
+            {
+                island.PaintBar(dc, 0, style, 48, 48);
+                painted = island.Painted;
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                for (var again = 0; again < 200; again++)
+                {
+                    island.PaintBar(dc, 0, style, 48, 48);
+                }
+                made = GC.GetAllocatedBytesForCurrentThread() - before;
+            }, _ => { });
+            Assert.Equal(painted + 200, island.Painted);
+            Assert.True(made < 200 * 32, $"{made} bytes made by 200 drawings");
+        });
+
+    /// <summary>
     /// §NEW-P3: a face's own description is looked up by its id every time anything asks what the face is
     /// (<see cref="FolderFace.Info"/>) — several times a face at every reading and drawing. It walked the list of every
     /// face, a closure, a delegate and an enumerator made for the walk; now it is one look in a table, and makes nothing.

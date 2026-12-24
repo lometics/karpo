@@ -411,12 +411,15 @@ internal abstract unsafe class CellIsland : IIsland
         // Not on this PC (§247), or there only because the folder is arranged (§327): greyed, as a face is.
         if (UnavailableOn(style.Screen) is not null || HiddenAtRest)
         {
-            var greyed = style;
-            Unavailable.Paint(dc, style.Look, drawn => PaintDrawn(drawn, box, greyed, surface));
+            PaintDrawnGreyed(dc, box, style, surface);
             return;
         }
         PaintDrawn(dc, box, style, surface);
     }
+
+    /// <summary>The widget's own drawing greyed (§247, §327). Apart from <see cref="PaintOn"/>, as <see cref="PaintCellGreyed"/> is from its own (§NEW-P5).</summary>
+    private void PaintDrawnGreyed(ID2D1DeviceContext* dc, D2D_RECT_F box, TileStyle greyed, WidgetSurface surface) =>
+        Unavailable.Paint(dc, greyed.Look, drawn => PaintDrawn(drawn, box, greyed, surface));
 
     /// <summary>The widget's own drawing in <paramref name="box"/>: its card, or its bar cells where the card has no room for one (<see cref="PaintOn"/>).</summary>
     private void PaintDrawn(ID2D1DeviceContext* dc, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)
@@ -1605,12 +1608,18 @@ internal abstract unsafe class CellIsland : IIsland
         }
         if (UnavailableOn(style.Screen) is not null)
         {
-            var greyed = style;
-            Unavailable.Paint(dc, style.Look, drawn => PaintCell(drawn, index, greyed, width, height));
+            PaintCellGreyed(dc, index, style, width, height);
             return;
         }
         PaintCell(dc, index, style, width, height);
     }
+
+    /// <summary>
+    /// A cell greyed (§247). Apart from <see cref="PaintBar"/>, §NEW-P5: what a closure takes hold of is made where its
+    /// method begins, so every cell drawn as itself made one too, its whole style in it, and never used it.
+    /// </summary>
+    private void PaintCellGreyed(ID2D1DeviceContext* dc, int index, IslandStyle greyed, float width, float height) =>
+        Unavailable.Paint(dc, greyed.Look, drawn => PaintCell(drawn, index, greyed, width, height));
 }
 
 /// <summary>
