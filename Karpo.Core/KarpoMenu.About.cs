@@ -61,6 +61,12 @@ public static partial class KarpoMenu
     /// <summary>§579: About Karpo's heading's key: a section of the page of its own (KarpoMenu.Rows).</summary>
     public const string AboutHeading = "Heading.About";
 
+    /// <summary>
+    /// §722: the product's name as the Store, Windows' own lists and About say it: "Karpo" and the major version it is sold
+    /// as. The package's DisplayName and the listings' titles are the same (ProductNameTests); a sentence says "Karpo".
+    /// </summary>
+    public const string ProductName = "Karpo 1"; // not-ui: the name
+
     /// <summary>§579: About Karpo's section: Karpo and its maker (see the top of the file); none where Karpo's own isn't given.</summary>
     public static IReadOnlyList<OptionRow> About(Config config, KarpoServices services)
     {
@@ -70,7 +76,7 @@ public static partial class KarpoMenu
         }
         return
         [
-            new OptionRow(AboutRow, OptionRowKind.Note, "Karpo") // not-ui: the name
+            new OptionRow(AboutRow, OptionRowKind.Note, ProductName) // not-ui: the name
             {
                 Glyph = GlyphAbout,
                 Picture = LogoPicture,

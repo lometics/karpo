@@ -120,7 +120,7 @@ any edge are left to the description.
 ## Before the first submission
 
 1. **The account.** Karpo is published from the person's own, verified developer account (publisher "Nathan Walser"), decided on 2026-11-22 while Lometics GmbH's company account waits for its verification. Microsoft documents no way to turn an individual account into a company one, and no way to move an app between accounts but a support request: ask them in writing before counting on a move. The account still needs its **tax and payout details** before the add-on can charge anything.
-2. **The name "Karpo"** is reserved: Partner Center's product "Karpo", Store ID `9MXKV2VWR2CP`, identity `NathanWalser.Karpo`. (A product "Karpos" beside it was a slip of the name; it holds nothing.) The name must match the package's `DisplayName`.
+2. **The names "Karpo" and "Karpo 1"** are reserved (the second on 2026-12-28, docs/widgets.md §722): Partner Center's product "Karpo", Store ID `9MXKV2VWR2CP`, identity `NathanWalser.Karpo`. (A product "Karpos" beside it was a slip of the name; it holds nothing.) The listing's name must match the package's `DisplayName`, now "Karpo 1".
 3. **The package** is made by `scripts/package.ps1 -Version 1.0.0` (docs/widgets.md §710), or by the release workflow from a tag (`.github/workflows/release.yml`): `artifacts/package/Karpo_1.0.0_x64.msix`, unsigned, since the Store signs what it publishes. What it holds:
    - Partner Center's identity (`package/AppxManifest.xml`): Package/Identity/Name, Publisher and PublisherDisplayName.
    - The languages it supports, all 40, by their listings' tags. A listing language must be one the package declares.
@@ -171,7 +171,7 @@ with the folder it names (`artifacts/store/import/karpo-store`). It fills, per l
 
 | Field | From | Limit |
 | --- | --- | --- |
-| Product name | `title` (choose the reserved name) | |
+| Product name | `title` (choose the reserved name "Karpo 1") | |
 | Description | `description` (lines joined) | 10,000 |
 | Short description | `shortDescription` | 1,000; the first 270 show |
 | What's new in this version | empty for the first release | 1,500 |
@@ -199,7 +199,7 @@ language before submitting. Short, sort and voice titles are Xbox fields: leave 
 
 - **Product type:** Durable. **Product ID:** `karpo-pro`. **Lifetime:** Forever.
 - **Content type:** Electronic software download.
-- **Price:** $4.99 (the person, 2026-11-22: "you should price it at 5usd"). The site (karpo.app) says the same in every language.
+- **Price:** $9.99 (the person, 2026-12-28: "actually lets make it 9.99$"; $4.99 before). The site (karpo.app) says the same in every language.
 - **Listing, per language:** `addOn.title` (100), `addOn.description` (200), icon `pro-300x300.png`.
 - **Keywords:** `addOn.keywords` (10 × 30).
 
@@ -264,6 +264,6 @@ Pictures tried before any is chosen for the listing: `concepts.json` (each one's
 - **2026-12-05: Karpo 1.0.3 handed in** in its place (the same submission, the package replaced), from the GitHub
   release `v1.0.3`: Windows 11's list of eight keys and two folders instead of everything, and the five points the
   review asked for answered (`docs/unvirtualized-resources.md`, docs/widgets.md §718).
-- **Karpo Pro** (`karpo-pro`, $4.99) is filled in and waits: Partner Center takes an add-on only once its app is
+- **Karpo Pro** (`karpo-pro`, $9.99) is filled in and waits: Partner Center takes an add-on only once its app is
   published, and asks for the account's tax and payout details before anything is sold. Its listing is English only.
 - After certification: Publish now, then submit the add-on. A later version is a tag (`CONTRIBUTING.md`, "Releases").

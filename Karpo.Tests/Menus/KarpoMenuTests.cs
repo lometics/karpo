@@ -97,7 +97,7 @@ public sealed class KarpoMenuTests
         Assert.Equal(S.WidgetCommonMinutes(15), Said(S.SettingsOnlineSection));
         Assert.NotNull(Said(S.CoreHolidaysName));
         // §579: the version Karpo's own row's, About Karpo no level any more.
-        Assert.Contains("1.4.2", items.Single(item => item.Note && item.Text == "Karpo").Detail, StringComparison.Ordinal);
+        Assert.Contains("1.4.2", items.Single(item => item.Note && item.Text == "Karpo 1").Detail, StringComparison.Ordinal);
         Assert.NotNull(Said(S.SettingsLicenseProTitle));
         Assert.Null(Said(S.DockSettingsBackup));
     }
@@ -292,7 +292,7 @@ public sealed class KarpoMenuTests
                 "h:" + S.SettingsSectionsServices, S.CoreHolidaysName, S.SettingsOnlineSection,
                 "h:" + S.SettingsSectionsKarpo, S.SettingsLicenseProTitle, S.DockSettingsBackup,
                 // §579: About Karpo a section of its own.
-                "h:" + S.DockSettingsAbout, "Karpo", "Lometics GmbH", KarpoMenu.MakerSiteName,
+                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName,
             ],
             items.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
         Assert.Equal(KarpoMenu.UpdateRow, OptionMenu.PickOf(picks, items[6].Id)?.Key);

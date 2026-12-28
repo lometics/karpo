@@ -43724,3 +43724,24 @@ same two lines, put in Karpo's formal register in German, Czech, Ukrainian, Roma
 
 Tests: `SignInPageTests` (the mark, the lines, the warning, right to left, encoding, nothing fetched). Looked at as
 headless Chrome renders in light, dark and Arabic.
+
+## §722 Karpo 1, and Karpo Pro at $9.99 (2026-12-28)
+
+The person: "in the end you should also rename karpo to be named Karpo 1", and of the price: "actually lets make it 9.99$".
+
+The product is named "Karpo 1" wherever its name stands alone as a name: the package's `DisplayName`, its entry in Start
+and in Windows' startup apps (`package/AppxManifest.xml`), the listings' titles in every language (`store/listing`), and
+About's row (`KarpoMenu.ProductName`). A sentence still says "Karpo", and the add-on is still "Karpo Pro".
+
+What Windows or the Store knows Karpo by does not change, or an update would be another app: the identity
+`NathanWalser.Karpo`, the application id, the startup task's id, `Karpo.exe`, and the `Karpo` folders in AppData.
+
+The name is reserved in Partner Center. A listing's name must be a `DisplayName` of its package, so the Store shows it
+with the version that has it and not before; karpo.app follows then.
+
+Karpo Pro is $9.99 (§138, §716 said $4.99), in Partner Center and on karpo.app.
+
+The Store's bar picture (`store/panorama.mjs`, "tour") cut its two pieces 12 px over the bar, so a strip of the
+wallpaper stood along their tops; they start at the bar's own edge now. The pictures are drawn again with the next listing.
+
+Tests: `ProductNameTests` (the package, every listing and About say one name; the identity stays).

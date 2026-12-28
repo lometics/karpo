@@ -27,7 +27,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Karpo</DisplayName>
+    <DisplayName>Karpo 1</DisplayName>
     <PublisherDisplayName>Nathan Walser</PublisherDisplayName>
     <Logo>Images\StoreLogo.png</Logo>
     <!--
@@ -128,7 +128,7 @@
   <Applications>
     <Application Id="Karpo" Executable="Karpo.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Karpo"
+        DisplayName="Karpo 1"
         Description="The Windows taskbar, with your day in it."
         BackgroundColor="transparent"
         Square150x150Logo="Images\Square150x150Logo.png"
@@ -145,7 +145,7 @@
           person turns it off in Karpo or in Settings › Apps › Startup, and Windows keeps their choice.
         -->
         <desktop:Extension Category="windows.startupTask" Executable="Karpo.exe" EntryPoint="Windows.FullTrustApplication">
-          <desktop:StartupTask TaskId="KarpoStartup" Enabled="true" DisplayName="Karpo" />
+          <desktop:StartupTask TaskId="KarpoStartup" Enabled="true" DisplayName="Karpo 1" />
         </desktop:Extension>
         <!-- "karpo" from Win+R or a terminal, with its switches (- -quit): a package has no folder on the PATH. -->
         <uap5:Extension Category="windows.appExecutionAlias" Executable="Karpo.exe" EntryPoint="Windows.FullTrustApplication">

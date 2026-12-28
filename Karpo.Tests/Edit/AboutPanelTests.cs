@@ -20,7 +20,7 @@ public sealed class AboutPanelTests
         var layout = new PanelLayout(new SettingsPanelTests.Words(), Scale,
             new PanelInput(0, SettingsPanelTests.Content(), PanelPage.Karpo, new HashSet<string>()), PanelLayout.SizeOf(Scale, 20000));
         var lines = layout.Blocks.SelectMany(block => block.Lines).ToList();
-        var karpo = lines.Single(line => line.Row.Text == "Karpo");
+        var karpo = lines.Single(line => line.Row.Text == "Karpo 1");
         var line = lines.Single(each => each.Row.Text == "Lometics GmbH");
         Assert.DoesNotContain(lines, each => each.Row.Text == KarpoMenu.MakerSiteName);
         Assert.Equal((PanelRowKind.Note, S.SettingsAboutMakerDescription), (line.Row.Kind, line.Row.Second));

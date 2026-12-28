@@ -67,7 +67,7 @@ export const frames = [
       {
         shot: "bar",
         lens: 0,
-        crop: { x: 0, y: 1572, w: 1250, h: 156 },
+        crop: { x: 0, y: 1584, w: 1250, h: 144 },
         x: 250,
         y: 400,
         w: 940,
@@ -77,7 +77,7 @@ export const frames = [
       {
         shot: "bar",
         lens: 0,
-        crop: { x: 1860, y: 1572, w: 1212, h: 156 },
+        crop: { x: 1860, y: 1584, w: 1212, h: 144 },
         x: 750,
         y: 690,
         w: 911,

@@ -151,7 +151,7 @@ public sealed class KarpoMenuProTests
         // §579: a section's rows, no level.
         Assert.All(rows, row => Assert.Null(row.Group));
         var karpo = rows[0];
-        Assert.Equal((OptionRowKind.Note, "Karpo", KarpoMenu.LogoPicture), (karpo.Kind, karpo.Title, karpo.Picture));
+        Assert.Equal((OptionRowKind.Note, "Karpo 1", KarpoMenu.LogoPicture), (karpo.Kind, karpo.Title, karpo.Picture));
         // §579: one line under its name, as a card's second line is.
         Assert.Equal(S.SettingsAboutVersion("1.4.2") + " · .NET 10.0.1", karpo.Why);
         // §638: Lometics a note as Karpo is, its name over its line — no town ("based in Switzerland") —, its site a button
@@ -202,7 +202,7 @@ public sealed class KarpoMenuProTests
         Assert.All(backup, item => Assert.Equal(OptionPickKind.Act, OptionMenu.PickOf(picks, item.Id)?.Kind));
 
         var about = items.SkipWhile(item => !(item.Header && item.Text == S.DockSettingsAbout)).Skip(1).ToList();
-        Assert.Equal(["Karpo", "Lometics GmbH", KarpoMenu.MakerSiteName], about.Select(item => item.Text));
+        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName], about.Select(item => item.Text));
         Assert.True(about[1].Note);
         Assert.True(about[2].Beside);
         Assert.IsType<FlyoutIcon.Picture>(about[0].Icon);
