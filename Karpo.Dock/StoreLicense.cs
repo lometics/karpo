@@ -11,6 +11,9 @@
 // (GetAppLicenseAsync) and the person's collection (GetUserCollectionAsync). And a purchase dialog that ended "bought" is
 // its word already. What follows from the answers is LicenseLedger's (Karpo.Core\Licensing.cs), which the tests hold.
 //
+// §806: what an end without Pro means is PurchaseRules' (Karpo.Core\PurchaseRules.cs), of the Store's word, the error it came
+// with and whether the Store app is here at all (StoreAppState).
+//
 // A copy without package identity never touches the Store: it is a developer build, unrestricted
 // (LicenseRules.Decide), or the free version with KARPO_LICENSE=free. Unless it was built for the Store
 // (scripts\package.ps1 marks it, LicenseRules.ChannelMetadata): the Store's exe run outside its package
@@ -41,6 +44,12 @@ public sealed class StoreLicense : IDisposable
     private readonly LicenseLedger ledger;
     private volatile LicenseStatus status;
     private bool disposed;
+
+    /// <summary>§806: the Store's last answer, and the error where it gave none (an HRESULT, 0 for none).</summary>
+    private (StoreAnswer Answer, int Code) last;
+
+    /// <summary>§806: how long an unfinished purchase waits for the Store's answer to whether Pro is owned after all, before it is said.</summary>
+    private static readonly TimeSpan AskedAfterWithin = TimeSpan.FromSeconds(20);
 
     /// <param name="packaged">Whether the process has package identity (<see cref="PackageIdentity.IsPackaged"/>).</param>
     /// <param name="actsFree">A developer build told to act as the free version (<see cref="LicenseRules.Variable"/>).</param>
@@ -115,53 +124,102 @@ public sealed class StoreLicense : IDisposable
             // On the pool: the caller may be a window's thread, and the Store's answer may come at once.
             return refreshing = Task.Run(() => Troubles.Guard("license: refresh", async () =>
             {
-                var answer = await AskAsync().ConfigureAwait(false);
+                var (answer, code) = await AskAsync().ConfigureAwait(false);
+                lock (gate)
+                {
+                    last = (answer, code);
+                }
                 Settle(book => book.Answered(answer, Clock.RealOffsetUtc()));
             }));
         }
+    }
+
+    /// <summary>§806: Restore a purchase: the Store asked again, and null where it has Pro for this person, else why not (<see cref="PurchaseRules.Restored"/>).</summary>
+    public async Task<PurchaseResult?> RestoreAsync()
+    {
+        if (!packaged)
+        {
+            return new PurchaseResult(PurchaseOutcome.Unavailable);
+        }
+        await RefreshAsync().ConfigureAwait(false);
+        (StoreAnswer Answer, int Code) said;
+        lock (gate)
+        {
+            said = last;
+        }
+        var app = StoreAppState.Read();
+        var found = PurchaseRules.Restored(status, said.Answer, app, said.Code);
+        Troubles.Write($"license: restore: the Store {said.Answer}, its app {app}: {(found is { } why ? $"{why.Outcome} {why.CodeText}".TrimEnd() : "Pro owned")}");
+        return found;
     }
 
     /// <summary>
     /// The Store's purchase dialog for Pro, owned by the window <paramref name="owner"/>: a desktop app
     /// hands the Store a window before it shows anything (IInitializeWithWindow). §801: bought, or owned
     /// already, is the Store's word: Pro is on before this returns. The Store is asked again
-    /// afterwards, whatever came of it, and nobody waits for that.
+    /// afterwards, whatever came of it; §806: an end without Pro waits for that answer, which may be that Pro is owned.
+    /// Without the Store app, or with it turned off, nothing is tried: the Store would only answer "not purchased".
     /// </summary>
-    public async Task<PurchaseOutcome> PurchaseProAsync(nint owner)
+    public async Task<PurchaseResult> PurchaseProAsync(nint owner)
     {
         if (!packaged)
         {
-            return PurchaseOutcome.Unavailable;
+            return new PurchaseResult(PurchaseOutcome.Unavailable);
         }
         if (!LicenseRules.IsStoreId(StoreIds.ProAddOn))
         {
             Troubles.Write("license: the Pro add-on's Store id is still the placeholder; nothing offered");
-            return PurchaseOutcome.NotConfigured;
+            return new PurchaseResult(PurchaseOutcome.NotConfigured);
         }
+        if (PurchaseRules.Refuses(StoreAppState.Read()) is { } refusal)
+        {
+            Troubles.Write($"license: no purchase tried: {refusal}");
+            return new PurchaseResult(refusal);
+        }
+        var ended = await AskToBuyAsync(owner).ConfigureAwait(false);
+        Settle(book => (book.Purchased(ended.Outcome, Clock.RealOffsetUtc()) ? LicenseRecord.Write : LicenseRecord.Keep, false));
+        var asked = RefreshAsync();
+        if (LicenseRules.IsOwned(ended.Outcome))
+        {
+            return ended;
+        }
+        try
+        {
+            await asked.WaitAsync(AskedAfterWithin).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            Troubles.Write("license: the Store did not say in time whether Pro is owned");
+        }
+        return PurchaseRules.AskedAfter(ended, status);
+    }
+
+    /// <summary>§806: the Store's purchase window over <paramref name="owner"/>, and what its end means. Asked on the caller's thread, the window's.</summary>
+    private async Task<PurchaseResult> AskToBuyAsync(nint owner)
+    {
         try
         {
             var context = Context();
             WinRT.Interop.InitializeWithWindow.Initialize(context, owner);
             var result = await context.RequestPurchaseAsync(StoreIds.ProAddOn);
-            var outcome = result.Status switch
+            var said = result.Status switch
             {
-                StorePurchaseStatus.Succeeded => PurchaseOutcome.Purchased,
-                StorePurchaseStatus.AlreadyPurchased => PurchaseOutcome.AlreadyOwned,
-                StorePurchaseStatus.NotPurchased => PurchaseOutcome.Cancelled,
-                StorePurchaseStatus.NetworkError => PurchaseOutcome.NetworkError,
-                _ => PurchaseOutcome.ServerError,
+                StorePurchaseStatus.Succeeded => StoreSaid.Succeeded,
+                StorePurchaseStatus.AlreadyPurchased => StoreSaid.AlreadyPurchased,
+                StorePurchaseStatus.NotPurchased => StoreSaid.NotPurchased,
+                StorePurchaseStatus.NetworkError => StoreSaid.NetworkError,
+                _ => StoreSaid.ServerError,
             };
+            var ended = PurchaseRules.Judge(said, result.ExtendedError?.HResult ?? 0);
             Troubles.Write(result.ExtendedError is { } error
-                ? $"license: purchase ended {result.Status}: {Troubles.Describe(error)}"
-                : $"license: purchase ended {result.Status}");
-            Settle(book => (book.Purchased(outcome, Clock.RealOffsetUtc()) ? LicenseRecord.Write : LicenseRecord.Keep, false));
-            _ = RefreshAsync();
-            return outcome;
+                ? $"license: purchase ended {result.Status} ({ended.Outcome} {ended.CodeText}): {Troubles.Describe(error)}"
+                : $"license: purchase ended {result.Status} ({ended.Outcome})");
+            return ended;
         }
         catch (Exception error)
         {
             Troubles.Report("license: purchase", error);
-            return PurchaseOutcome.Unavailable;
+            return PurchaseRules.Judge(StoreSaid.Nothing, error.HResult);
         }
     }
 
@@ -226,14 +284,20 @@ public sealed class StoreLicense : IDisposable
         Troubles.Guard("license: change", () => _ = RefreshAsync());
 
     /// <summary>§801: the Store asked both ways (<see cref="LicenseRules.Answer"/>); the collection only where the licences don't have Pro.</summary>
-    private async Task<StoreAnswer> AskAsync()
+    private async Task<(StoreAnswer Answer, int Code)> AskAsync()
     {
-        var licensed = await LicensedAsync().ConfigureAwait(false);
-        return LicenseRules.Answer(licensed, licensed == true ? null : await CollectedAsync().ConfigureAwait(false));
+        var (licensed, code) = await LicensedAsync().ConfigureAwait(false);
+        if (licensed == true)
+        {
+            return (StoreAnswer.Owned, 0);
+        }
+        var (collected, second) = await CollectedAsync().ConfigureAwait(false);
+        var answer = LicenseRules.Answer(licensed, collected);
+        return (answer, answer != StoreAnswer.Unavailable ? 0 : second != 0 ? second : code);
     }
 
-    /// <summary>Whether the app's licence holds an active one of the add-on; null where the Store didn't say.</summary>
-    private async Task<bool?> LicensedAsync()
+    /// <summary>Whether the app's licence holds an active one of the add-on; null where the Store didn't say, with its error.</summary>
+    private async Task<(bool? Owned, int Code)> LicensedAsync()
     {
         try
         {
@@ -241,22 +305,22 @@ public sealed class StoreLicense : IDisposable
             if (licence is null)
             {
                 Troubles.Write("license: the Store gave no app licence");
-                return null;
+                return (null, 0);
             }
             var addOns = licence.AddOnLicenses.Values.Select(each => (each.SkuStoreId, each.IsActive)).ToList();
             var owned = LicenseRules.OwnsAddOn(addOns, StoreIds.ProAddOn);
             Troubles.Write($"license: app active {licence.IsActive}, {addOns.Count} add-on licence(s), Pro {(owned ? "owned" : "not owned")}");
-            return owned;
+            return (owned, 0);
         }
         catch (Exception error)
         {
             Troubles.Note("license: asking the Store", error);
-            return null;
+            return (null, error.HResult);
         }
     }
 
-    /// <summary>§801: whether the add-on is in the person's collection (what they own of this app's); null where the Store didn't say.</summary>
-    private async Task<bool?> CollectedAsync()
+    /// <summary>§801: whether the add-on is in the person's collection (what they own of this app's); null where the Store didn't say, with its error.</summary>
+    private async Task<(bool? Owned, int Code)> CollectedAsync()
     {
         try
         {
@@ -265,17 +329,17 @@ public sealed class StoreLicense : IDisposable
             if (result.ExtendedError is { } error)
             {
                 Troubles.Note("license: the Store gave no collection", error);
-                return null;
+                return (null, error.HResult);
             }
             var owned = LicenseRules.IsStoreId(StoreIds.ProAddOn)
                 && result.Products.TryGetValue(StoreIds.ProAddOn, out var product) && product.IsInUserCollection;
             Troubles.Write($"license: {result.Products.Count} add-on(s) in the collection, Pro {(owned ? "owned" : "not owned")}");
-            return owned;
+            return (owned, 0);
         }
         catch (Exception error)
         {
             Troubles.Note("license: asking the Store for the collection", error);
-            return null;
+            return (null, error.HResult);
         }
     }
 

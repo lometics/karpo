@@ -45613,3 +45613,33 @@ beside it, which opens the changelog on the website (`KarpoMenu.ChangelogSite`),
 language.
 
 Tests: `KarpoMenuProTests.AboutKarpoShowsTheVersionAndOpensTheCredits`.
+
+## §806 A purchase that did not end in Pro says why (2026-12-29)
+
+The person: "one of my users didnt have the microsoft store installed and themia and probably also karpo were not able to
+properly detect that and just always said that the purchase was cancelled. fix that. also add proper guidance on which accounts
+are possible to purchase themia on [...] and also improve error handling for buying themia pro or karpo pro drastically. handle
+all the errors properly and give proper feedback to the user".
+
+The Store answers `NotPurchased` alike for a person who closed its window, for an account it lets buy nothing and, without the
+Microsoft Store app, at once. Karpo said "Nothing was bought." for each. As Themia has it now ([S-24775], [S-24776] there), the
+rules in `Karpo.Core\PurchaseRules.cs`, the words `LicenseView`'s:
+
+- **No Store app**: whether it is installed for this person (`GetPackagesByPackageFamily`) and whether a policy turned it off
+  (`RemoveWindowsStore`) is asked before a purchase (`StoreAppState`); then none is tried, and the page says which of the two it
+  is and what to do (`wsreset -i` brings the app back).
+- **Not finished**, never cancelled: nothing was charged, and if the window was not closed by the person, the account probably
+  can't buy. The Store is asked again first (20 s at most); if it has Pro for this account after all, "You already own Karpo Pro",
+  and Pro is on.
+- **The error is read** with the Store's word, a call that failed too: no one signed in, no connection, the Store's own failure, the
+  window that couldn't be opened. Its code stands after the words ("(0x80072EE7)") and in the log.
+- **What helps** stands under it as buttons: Open Microsoft Store (`ms-windows-store://home`), not where there is none to open, and
+  Contact support, a mail.
+- **Restore a purchase** says that no Pro was found for the account signed in to the Store, or that the Store couldn't be asked and
+  why; before, both read "Free version". Only the last of the two troubles is shown; each row is greyed while it is under way.
+- **Which account can buy** always stands under Get Karpo Pro: a personal Microsoft account; work and school accounts usually
+  can't, and it is the account signed in to the Microsoft Store that counts.
+
+Tests: `PurchaseRulesTests`, `LicensingTests`, `KarpoMenuProTests.ATroubleWithProIsSaidUnderWhatWasClickedWithWhatHelps`; pictures
+`LicensePictures.WhyAPurchaseDidNotEndInPro`. **Not tried**: a real purchase, a PC without the Store app or with the policy, a work
+account, and what error the Store gives with each: they take the Store's package.

@@ -3,8 +3,25 @@
 // words, now the edit bar's ⚙ › Karpo Pro's (KarpoMenu.Pro.cs). The rules are Licensing.cs'
 // (LicenseRules, LicenseCount, LicenseGate); this is their words. §545: and the settings panel's side-list footer, how much
 // is placed against the limits (Footer): the free version a meter for each, Pro (or a developer build) what there is.
+// §806: why a purchase or a restore did not end in Pro, and what helps there (ProTrouble); the rules are PurchaseRules'.
 
 namespace Karpo.Core;
+
+/// <summary>§806: what helps after a purchase or a restore that did not end in Pro, a button each.</summary>
+public enum ProHelp
+{
+    /// <summary>The Microsoft Store opened, where one signs in and updates it.</summary>
+    OpenStore,
+
+    /// <summary>A mail to the support.</summary>
+    Support,
+}
+
+/// <summary>§806: a purchase or a restore that did not end in Pro, in words.</summary>
+/// <param name="Title">What did not happen.</param>
+/// <param name="Why">Why, what to do, and the error's code where there is one.</param>
+/// <param name="Helps">What helps, a button each.</param>
+public sealed record ProTrouble(string Title, string Why, IReadOnlyList<ProHelp> Helps);
 
 public static class LicenseView
 {
@@ -70,15 +87,38 @@ public static class LicenseView
         : hasStore ? S.SettingsLicenseNotOnSale
         : S.SettingsLicenseStoreMissing;
 
-    /// <summary>How a purchase ended, in words.</summary>
-    public static string Purchase(PurchaseOutcome outcome) => outcome switch
+    /// <summary>§806: why a purchase did not end in Pro; null where it did.</summary>
+    public static ProTrouble? Purchase(PurchaseResult ended) =>
+        LicenseRules.IsOwned(ended.Outcome) ? null : new ProTrouble(S.SettingsLicenseNotCompleted, Reason(ended), Helps(ended.Outcome));
+
+    /// <summary>§806: why Restore a purchase brought no Pro, of what <see cref="PurchaseRules.Restored"/> found; null where it did.</summary>
+    public static ProTrouble? Restored(PurchaseResult? found) => found switch
     {
-        PurchaseOutcome.Purchased => S.SettingsLicensePurchased,
-        PurchaseOutcome.AlreadyOwned => S.SettingsLicenseAlreadyOwned,
-        PurchaseOutcome.Cancelled => S.SettingsLicenseCancelled,
-        PurchaseOutcome.NetworkError => S.SettingsLicenseNetworkError,
-        PurchaseOutcome.ServerError => S.SettingsLicenseServerError,
-        PurchaseOutcome.NotConfigured => S.SettingsLicenseNotOnSale,
-        _ => S.SettingsLicenseStoreMissing,
+        null => null,
+        { Outcome: PurchaseOutcome.NotFinished } none => new ProTrouble(S.SettingsLicenseRestoreNone, S.SettingsLicenseRestoreNoneDetail, Helps(none.Outcome)),
+        { } failed => new ProTrouble(S.SettingsLicenseRestoreFailed, Reason(failed), Helps(failed.Outcome)),
     };
+
+    private static string Reason(PurchaseResult ended)
+    {
+        var why = ended.Outcome switch
+        {
+            PurchaseOutcome.NotFinished => S.SettingsLicenseNotFinished,
+            PurchaseOutcome.NotSignedIn => S.SettingsLicenseNotSignedIn,
+            PurchaseOutcome.NetworkError => S.SettingsLicenseNetworkError,
+            PurchaseOutcome.ServerError => S.SettingsLicenseServerError,
+            PurchaseOutcome.StoreNotInstalled => S.SettingsLicenseStoreNotInstalled,
+            PurchaseOutcome.StoreBlocked => S.SettingsLicenseStoreBlocked,
+            PurchaseOutcome.NotOpened => S.SettingsLicenseNotOpened,
+            PurchaseOutcome.NotConfigured => S.SettingsLicenseNotOnSale,
+            _ => S.SettingsLicenseStoreMissing,
+        };
+        return ended.CodeText is { } code ? $"{why} ({code})" : why; // not-ui
+    }
+
+    /// <summary>The Store is no help where there is none to open.</summary>
+    private static IReadOnlyList<ProHelp> Helps(PurchaseOutcome outcome) =>
+        outcome is PurchaseOutcome.StoreNotInstalled or PurchaseOutcome.StoreBlocked or PurchaseOutcome.NotConfigured or PurchaseOutcome.Unavailable
+            ? [ProHelp.Support]
+            : [ProHelp.OpenStore, ProHelp.Support];
 }

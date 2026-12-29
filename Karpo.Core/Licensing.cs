@@ -98,22 +98,6 @@ public sealed record LicenseStatus(LicenseTier Tier, LicenseBasis Basis, DateTim
     public bool IsLimited => Tier == LicenseTier.Free;
 }
 
-/// <summary>How a Store purchase ended, as the License page says it.</summary>
-public enum PurchaseOutcome
-{
-    Purchased,
-    AlreadyOwned,
-    Cancelled,
-    NetworkError,
-    ServerError,
-
-    /// <summary>The add-on's Store id is still the placeholder (<see cref="StoreIds.ProAddOn"/>).</summary>
-    NotConfigured,
-
-    /// <summary>No Store here (a developer build) or the Store could not start the purchase.</summary>
-    Unavailable,
-}
-
 /// <summary>
 /// Karpo's ids in the Microsoft Store.
 /// <para>

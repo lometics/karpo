@@ -205,7 +205,11 @@ public sealed class LicensingTests
     }
 
     [Theory]
-    [InlineData(PurchaseOutcome.Cancelled)]
+    [InlineData(PurchaseOutcome.NotFinished)]
+    [InlineData(PurchaseOutcome.NotSignedIn)]
+    [InlineData(PurchaseOutcome.StoreNotInstalled)]
+    [InlineData(PurchaseOutcome.StoreBlocked)]
+    [InlineData(PurchaseOutcome.NotOpened)]
     [InlineData(PurchaseOutcome.NetworkError)]
     [InlineData(PurchaseOutcome.ServerError)]
     [InlineData(PurchaseOutcome.NotConfigured)]
@@ -247,7 +251,7 @@ public sealed class LicensingTests
 
     /// <summary>
     /// A purchase is thanked for once, on ⚙ › Karpo Pro, whether the dialog closed edit mode or the Store confirmed Pro before the
-    /// dialog had ended; a cancelled one not at all, but for what was confirmed meanwhile.
+    /// dialog had ended; one that was not finished not at all, but for what was confirmed meanwhile.
     /// </summary>
     [Fact]
     public void APurchaseIsCelebratedOnceOnItsPage()
@@ -259,10 +263,10 @@ public sealed class LicensingTests
         Assert.Equal(Thanks.None, thanks.Owed(editing: true, fullScreen: false));
 
         thanks.Buying();
-        Assert.Equal(Thanks.None, thanks.Bought(PurchaseOutcome.Cancelled, editing: true, fullScreen: false));
+        Assert.Equal(Thanks.None, thanks.Bought(PurchaseOutcome.NotFinished, editing: true, fullScreen: false));
         thanks.Buying();
         Assert.Equal(Thanks.None, thanks.Confirmed(editing: true, fullScreen: false));
-        Assert.Equal(Thanks.Page, thanks.Bought(PurchaseOutcome.Cancelled, editing: true, fullScreen: false));
+        Assert.Equal(Thanks.Page, thanks.Bought(PurchaseOutcome.NotFinished, editing: true, fullScreen: false));
     }
 
     /// <summary>Pro confirmed without a purchase here: on the page in edit mode, at the bar at rest, and past a full screen app as edit mode next begins; once.</summary>

@@ -3,7 +3,8 @@
 // (license-refusal-<look>-<scale>.png). What the rows are is LicenseRowsTests'; §576 the add list at the
 // limit is the add page's (SettingsPanelSheets). §801: and Pro just turned on: the thank-you at the bar
 // (license-thanks-<look>-<scale>.png) and ⚙ › Karpo Pro under its confetti, held at a moment of the burst
-// (panel-723-thanks-<look>-<scale>.png); that it is thrown once, goes by itself, and not with animations off.
+// (panel-723-thanks-<look>-<scale>.png); that it is thrown once, goes by itself, and not with animations off. §806: ⚙ › Karpo Pro
+// before a purchase, and after ones and a restore that did not end in Pro (panel-806-<what>-<look>-<scale>.png).
 //
 // Needs Direct2D and a window station: KARPO_UI_TESTS=1.
 
@@ -115,13 +116,50 @@ public sealed unsafe class LicensePictures
         });
     }
 
+    /// <summary>§806: which account can buy; why a purchase or a restore did not end in Pro, in whole, and what helps.</summary>
+    [UiFact]
+    public void WhyAPurchaseDidNotEndInPro()
+    {
+        var free = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
+        var shots = new (string Name, Func<KarpoLicence, KarpoLicence> With)[]
+        {
+            ("before", licence => licence),
+            ("unfinished", licence => licence with { Purchased = new PurchaseResult(PurchaseOutcome.NotFinished) }),
+            ("offline", licence => licence with { Purchased = new PurchaseResult(PurchaseOutcome.NetworkError, unchecked((int)0x80072EE7)) }),
+            ("no-store", licence => licence with { Purchased = new PurchaseResult(PurchaseOutcome.StoreNotInstalled) }),
+            ("restore-none", licence => licence with { Asked = LicenseView.Restored(new PurchaseResult(PurchaseOutcome.NotFinished)) }),
+        };
+        WindowShots.OnHiddenDesktop("license-trouble", (gfx, instance) =>
+        {
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    foreach (var (name, with) in shots)
+                    {
+                        var look = AddListPictures.LookFor(dark) with { Animations = false };
+                        var display = new RectI(0, 0, (int)(1280 * scale), (int)(900 * scale));
+                        using var deck = new EditDeck(gfx, instance, 0);
+                        var content = Page(free, thanked: false, with);
+                        var landing = PanelRows.All(content.Of(PanelPage.Karpo)!.Rows).Single(row => row.Text == (name == "restore-none" ? S.SettingsLicenseRestoreNone : S.SettingsLicenseAccountHeader));
+                        deck.Show(gfx, look, scale, new EditDeckRoom(display, 0, (int)(48 * scale)), EditDeckState.Plain, content, PanelPage.Karpo);
+                        deck.Land(PanelPage.Karpo, landing.Key);
+                        WindowShots.Settle();
+                        Assert.True(WindowShots.Save(deck.FlyoutHwnd, $"panel-806-{name}-{(dark ? "dark" : "light")}-{(int)(scale * 100)}.png"), "the panel came back blank");
+                    }
+                }
+            }
+        });
+    }
+
     /// <summary>The Karpo page of a copy that just became Pro.</summary>
     private static SettingsContent Bought() => Page(new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), thanked: true);
 
-    private static SettingsContent Page(LicenseStatus status, bool thanked)
+    private static SettingsContent Page(LicenseStatus status, bool thanked, Func<KarpoLicence, KarpoLicence>? with = null)
     {
         var services = Menus.MenuCorpus.Services();
-        services = services with { Licence = services.Licence! with { Status = status, Thanked = thanked } };
+        var licence = services.Licence! with { Status = status, Thanked = thanked };
+        services = services with { Licence = with is null ? licence : with(licence) };
         return new SettingsContent([PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo),
             Karpo.Dock.Dock.SettingsItems(Menus.MenuCorpus.Fresh(), services, []))]);
     }

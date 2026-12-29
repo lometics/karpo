@@ -9,6 +9,8 @@
 // open over its bar, saying thank you under one burst of confetti; Pro first confirmed otherwise says so there in edit mode,
 // else in a small flyout at the bar. While the copy is the free version the Store is asked again as edit mode begins, as a page
 // the limit shows on opens (OpenPanel) and as an add is refused.
+//
+// §806: a purchase or a restore that did not end in Pro says why and what helps on ⚙ › Karpo Pro, the last of the two alone.
 
 using Karpo.Core;
 
@@ -170,11 +172,14 @@ public sealed unsafe partial class Dock
     /// <summary>§339: Pro's price asked of the Store already.</summary>
     private bool proPriceAsked;
 
-    /// <summary>§339: how ⚙'s Get Karpo Pro last ended, in words; null for not since the dock started.</summary>
-    private string? proPurchased;
+    /// <summary>§806: a purchase, or a restore, under way.</summary>
+    private bool proBuying, proAsking;
 
-    /// <summary>§339: how ⚙'s Restore a purchase last went, in words; null for not asked.</summary>
-    private string? proAsked;
+    /// <summary>§339: how ⚙'s Get Karpo Pro last ended; null for not since the dock started, or a restore asked since.</summary>
+    private PurchaseResult? proPurchased;
+
+    /// <summary>§806: why ⚙'s Restore a purchase last brought no Pro; null for not asked, or a purchase tried since.</summary>
+    private ProTrouble? proAsked;
 
     /// <summary>
     /// §339: ⚙ › Karpo Pro's licence: the Store's as this process has it now (<see cref="license"/>, which
@@ -197,8 +202,10 @@ public sealed unsafe partial class Dock
         return new KarpoLicence(license.Status, license.HasStore, license.CanPurchase, BuyPro, AskStoreAgain)
         {
             Price = proPrice,
+            Buying = proBuying,
             Purchased = proPurchased,
             Thanked = proThanked,
+            Asking = proAsking,
             Asked = proAsked,
         };
     }
@@ -210,28 +217,40 @@ public sealed unsafe partial class Dock
     /// </summary>
     private void BuyPro() => Later(() =>
     {
+        // §806: one purchase at a time: a second click finds the first one's window.
+        if (proBuying)
+        {
+            return;
+        }
         CloseFlyout();
         var display = panelOn;
+        (proBuying, proPurchased, proAsked) = (true, null, null);
+        LicenseChanged();
         thanks.Buying();
         // Asked from this thread, the dock's (the Store's dialog wants the window's); it answers on another.
         _ = license.PurchaseProAsync((nint)SettingsOwner).ContinueWith(
             ended => OnDock(() =>
             {
-                proPurchased = LicenseView.Purchase(ended.Result);
+                (proBuying, proPurchased) = (false, ended.IsCompletedSuccessfully ? ended.Result : new PurchaseResult(PurchaseOutcome.NotOpened));
                 LicenseChanged();
-                Thank(thanks.Bought(ended.Result, editor is not null, FullScreenInFront), display);
+                Thank(thanks.Bought(proPurchased.Value.Outcome, editor is not null, FullScreenInFront), display);
             }),
-            TaskContinuationOptions.OnlyOnRanToCompletion);
+            TaskScheduler.Default);
     });
 
-    /// <summary>§339: Restore a purchase from ⚙: the Store asked again; "Checking the license" until it answers, then what this copy is.</summary>
+    /// <summary>§339: Restore a purchase from ⚙: the Store asked again; "Checking the license" until it answers, §806: then why no Pro came of it, if none did.</summary>
     private void AskStoreAgain()
     {
-        proAsked = S.SettingsLicenseCheckingTitle;
-        _ = license.RefreshAsync().ContinueWith(
-            _ => OnDock(() =>
+        if (proAsking)
+        {
+            return;
+        }
+        (proAsking, proPurchased, proAsked) = (true, null, null);
+        LicenseChanged();
+        _ = license.RestoreAsync().ContinueWith(
+            found => OnDock(() =>
             {
-                proAsked = LicenseView.Title(license.Status);
+                (proAsking, proAsked) = (false, LicenseView.Restored(found.IsCompletedSuccessfully ? found.Result : new PurchaseResult(PurchaseOutcome.NetworkError)));
                 LicenseChanged();
             }),
             TaskScheduler.Default);

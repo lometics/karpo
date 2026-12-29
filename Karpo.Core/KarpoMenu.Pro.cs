@@ -5,10 +5,11 @@
 //  - **What this copy is** — Free, Pro, Developer, checking, the offline grace — and why, a note.
 //  - **What is in use**, as gauges (§804): the layouts ("1 of 2") and each layout's widgets ("12 of 20"), and what
 //    counts as a widget, a note; with Pro two full ones of no limit ("12 · Unlimited").
-//  - **Get Karpo Pro**, with the Store's price once it is known: the Store's own dialog over the bar, how
-//    the purchase ended under it afterwards; greyed with why where Pro can't be bought here.
+//  - **Get Karpo Pro**, with the Store's price once it is known: the Store's own dialog over the bar; greyed
+//    with why where Pro can't be bought here. §806: a purchase that did not end in Pro is a note under it, why in
+//    whole and what helps as buttons (LicenseView.Purchase); then which account can buy, a note that always stands.
 //  - **A thank-you** in the state's place once Pro turned on (§801), until the dock starts again.
-//  - **Restore a purchase**: the Store asked again, how it went under it.
+//  - **Restore a purchase**: the Store asked again; §806: no Pro found, or the Store not asked, a note under it too.
 //
 // The Store's rows are where the page had its Microsoft Store section: not for a developer build, and
 // Get Karpo Pro not where Pro is had. Its row on ⚙ says what this copy is at its end.
@@ -25,14 +26,20 @@ public sealed record KarpoLicence(LicenseStatus Status, bool HasStore, bool CanP
     /// <summary>Pro's price as the Store shows it to this person ("CHF 10.00"), once known; null for none yet.</summary>
     public string? Price { get; init; }
 
-    /// <summary>How the last purchase ended, in words (LicenseView.Purchase); null for none since the dock started.</summary>
-    public string? Purchased { get; init; }
+    /// <summary>§806: the Store's purchase window stands, or the Store is asked what came of it: not bought twice.</summary>
+    public bool Buying { get; init; }
+
+    /// <summary>How the last purchase ended; null for none since the dock started, or a restore asked for after it.</summary>
+    public PurchaseResult? Purchased { get; init; }
 
     /// <summary>§801: Pro turned on since the dock started: its state's row says thank you.</summary>
     public bool Thanked { get; init; }
 
-    /// <summary>How asking the Store again went, in words; null for not asked.</summary>
-    public string? Asked { get; init; }
+    /// <summary>§806: the Store is being asked again.</summary>
+    public bool Asking { get; init; }
+
+    /// <summary>§806: why asking the Store again brought no Pro (LicenseView.Restored); null for not asked, or Pro.</summary>
+    public ProTrouble? Asked { get; init; }
 }
 
 /// <summary>§339: the licence's part of what ⚙ is given.</summary>
@@ -59,6 +66,24 @@ public static partial class KarpoMenu
     /// <summary>Restore a purchase's row.</summary>
     public const string RestoreRow = "ProRestore";
 
+    /// <summary>§806: which account can buy: its row.</summary>
+    public const string ProAccountRow = "ProAccount";
+
+    /// <summary>§806: why a purchase or a restore did not end in Pro: its row, and what helps.</summary>
+    public const string ProTroubleRow = "ProTrouble";
+
+    /// <summary>§806: Open Microsoft Store's row, under <see cref="ProTroubleRow"/>.</summary>
+    public const string ProStoreRow = "ProStore";
+
+    /// <summary>§806: Contact support's row, under <see cref="ProTroubleRow"/>.</summary>
+    public const string ProSupportRow = "ProSupport";
+
+    /// <summary>§806: the Microsoft Store, opened.</summary>
+    public const string StoreAddress = "ms-windows-store://home"; // not-ui
+
+    /// <summary>§806: a mail to the support (CONTRIBUTING.md's address).</summary>
+    public const string SupportAddress = "mailto:support@lometics.com"; // not-ui
+
     // Segoe Fluent Icons: the shop bag (the License page's and the add list's "Get Karpo Pro"), InfoSolid (Info, E946,
     // is drawn as Explorer's Properties in a menu, ExplorerIcons), Completed, Refresh.
     private const string GlyphShop = "\uE719";
@@ -83,7 +108,7 @@ public static partial class KarpoMenu
         List<OptionRow> rows =
         [
             // §801: as Pro turns on, the thank-you in its place, and what was got with it.
-            new OptionRow(ProStatusRow, OptionRowKind.Note, thanks ? S.SettingsLicensePurchased : LicenseView.Title(status))
+            new OptionRow(ProStatusRow, OptionRowKind.Note, thanks ? (licence.Purchased is { Outcome: PurchaseOutcome.AlreadyOwned } ? S.SettingsLicenseAlreadyOwned : S.SettingsLicensePurchased) : LicenseView.Title(status))
             {
                 Glyph = status.IsLimited ? GlyphInfo : GlyphPro,
                 Why = thanks ? S.SettingsLicensePitch : LicenseView.Detail(status, until => RegionFormats.FollowedDate(until.LocalDateTime, @long: false) ?? until.LocalDateTime.ToShortDateString()),
@@ -115,27 +140,65 @@ public static partial class KarpoMenu
                 rows.Add(new OptionRow(GetProRow, OptionRowKind.Action, licence.Price is { Length: > 0 } price ? S.SettingsLicenseBuyPrice(price) : S.CoreLicenseGetPro)
                 {
                     Glyph = GlyphShop,
-                    Enabled = licence.CanPurchase,
-                    Why = licence.Purchased ?? LicenseView.Pitch(licence.CanPurchase, licence.HasStore),
+                    Enabled = licence.CanPurchase && !licence.Buying,
+                    Why = licence.Buying ? S.SettingsLicenseCheckingDetail : LicenseView.Pitch(licence.CanPurchase, licence.HasStore),
                     Set = _ =>
                     {
                         licence.Purchase();
                         return false;
                     },
                 });
+                if (!licence.Buying && licence.Purchased is { } ended && LicenseView.Purchase(ended) is { } failed)
+                {
+                    rows.AddRange(Trouble(failed, services));
+                }
+                if (licence.CanPurchase)
+                {
+                    rows.Add(new OptionRow(ProAccountRow, OptionRowKind.Note, S.SettingsLicenseAccountHeader)
+                    {
+                        Glyph = OptionGlyphs.Contact,
+                        Why = S.SettingsLicenseAccountDescription,
+                    });
+                }
             }
             rows.Add(new OptionRow(RestoreRow, OptionRowKind.Action, S.SettingsLicenseRestoreHeader)
             {
                 Glyph = GlyphRefresh,
-                Enabled = licence.HasStore,
-                Why = licence.Asked ?? S.SettingsLicenseRestoreDescription,
+                Enabled = licence.HasStore && !licence.Asking,
+                Why = licence.Asking ? S.SettingsLicenseCheckingTitle : S.SettingsLicenseRestoreDescription,
                 Set = _ =>
                 {
                     licence.Refresh();
                     return false;
                 },
             });
+            // Pro confirmed since (bought in the Store app meanwhile): nothing is wrong any more.
+            if (!licence.Asking && licence.Asked is { } none && status.Basis != LicenseBasis.StorePro)
+            {
+                rows.AddRange(Trouble(none, services));
+            }
         }
         return [.. rows.Select(In)];
+    }
+
+    /// <summary>§806: <paramref name="trouble"/>, a note that says it whole, and what helps, a button each.</summary>
+    private static IEnumerable<OptionRow> Trouble(ProTrouble trouble, KarpoServices services)
+    {
+        yield return new OptionRow(ProTroubleRow, OptionRowKind.Note, trouble.Title) { Glyph = OptionGlyphs.Warning, Why = trouble.Why };
+        foreach (var help in trouble.Helps)
+        {
+            var (key, title, glyph, address) = help == ProHelp.OpenStore
+                ? (ProStoreRow, S.SettingsLicenseOpenStore, GlyphShop, StoreAddress)
+                : (ProSupportRow, S.SettingsLicenseContactSupport, OptionGlyphs.Mail, SupportAddress);
+            yield return new OptionRow(key, OptionRowKind.Action, title)
+            {
+                Glyph = glyph,
+                Set = _ =>
+                {
+                    services.Open(address);
+                    return false;
+                },
+            };
+        }
     }
 }

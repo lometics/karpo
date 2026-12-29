@@ -4,7 +4,7 @@
 //
 //  - **Karpo Pro** is the License page: what this copy is and why, each layout's widgets and the layouts
 //    of the free version's where its limits apply, what counts, Get Karpo Pro (with the price, greyed with
-//    why where it can't be bought, how the purchase ended under it) and Restore a purchase; a developer
+//    why where it can't be bought, §806 which account can buy) and Restore a purchase, why either brought no Pro under it; a developer
 //    build its state alone, Pro no Get Karpo Pro.
 //  - **Back up and reset** is the About page's file and Reset: export, import, the file's place, the two
 //    resets asked first with the page's words; how each ended under its row and at the level's end.
@@ -53,7 +53,7 @@ public sealed class KarpoMenuProTests
         var rows = KarpoMenu.Pro(config, With(licence));
 
         Assert.Equal(
-            [KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.ProCountsRow, KarpoMenu.GetProRow, KarpoMenu.RestoreRow],
+            [KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.ProCountsRow, KarpoMenu.GetProRow, KarpoMenu.ProAccountRow, KarpoMenu.RestoreRow],
             rows.Select(row => row.Key));
         // §517 (R4): the licence at its row's end.
         Assert.All(rows, row => Assert.Equal((S.SettingsLicenseProTitle, (string?)S.SettingsLicenseFreeTitle), (row.Group, row.GroupSummary)));
@@ -65,7 +65,10 @@ public sealed class KarpoMenuProTests
         Assert.Contains(S.SettingsLicenseCountsFree, rows[2].Why, StringComparison.Ordinal);
         Assert.All(rows.Take(3), row => Assert.Equal(OptionRowKind.Note, row.Kind));
 
-        var (getPro, restore) = (rows[3], rows[4]);
+        // §806: which account can buy stands at the purchase before anything went wrong.
+        Assert.Equal((OptionRowKind.Note, S.SettingsLicenseAccountHeader, S.SettingsLicenseAccountDescription), (rows[4].Kind, rows[4].Title, rows[4].Why));
+
+        var (getPro, restore) = (rows[3], rows[5]);
         Assert.Equal((S.SettingsLicenseBuyPrice("CHF 9.00"), true, S.SettingsLicensePitch), (getPro.Title, getPro.Enabled, getPro.Why));
         Assert.Equal((S.SettingsLicenseRestoreHeader, true, S.SettingsLicenseRestoreDescription), (restore.Title, restore.Enabled, restore.Why));
         Assert.Null(getPro.Ask);
@@ -75,8 +78,8 @@ public sealed class KarpoMenuProTests
     }
 
     /// <summary>
-    /// Where Pro can't be bought here Get Karpo Pro stands greyed with why (not on sale yet, no Store); how
-    /// a purchase and an ask ended stand under their rows; Pro has no Get Karpo Pro, its gauges of no limit; a developer
+    /// Where Pro can't be bought here Get Karpo Pro stands greyed with why (not on sale yet, no Store), and no
+    /// account to buy with; Pro has no Get Karpo Pro, its gauges of no limit; a developer
     /// build its state alone; no licence given, no Karpo Pro at all.
     /// </summary>
     [Fact]
@@ -87,15 +90,50 @@ public sealed class KarpoMenuProTests
 
         var notOnSale = KarpoMenu.Pro(config, With(Licence(Free, sale: false))).Single(row => row.Key == KarpoMenu.GetProRow);
         Assert.Equal((S.CoreLicenseGetPro, false, S.SettingsLicenseNotOnSale), (notOnSale.Title, notOnSale.Enabled, notOnSale.Why));
-        var told = KarpoMenu.Pro(config, With(Licence(Free) with { Purchased = S.SettingsLicenseCancelled, Asked = S.SettingsLicenseFreeTitle }));
-        Assert.Equal(S.SettingsLicenseCancelled, told.Single(row => row.Key == KarpoMenu.GetProRow).Why);
-        Assert.Equal(S.SettingsLicenseFreeTitle, told.Single(row => row.Key == KarpoMenu.RestoreRow).Why);
+        Assert.DoesNotContain(KarpoMenu.Pro(config, With(Licence(Free, sale: false))), row => row.Key == KarpoMenu.ProAccountRow);
 
         Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], KarpoMenu.Pro(config, With(Licence(Pro))).Select(row => row.Key));
         Assert.Equal(LicenseView.Title(Pro), KarpoMenu.Pro(config, With(Licence(Pro)))[0].GroupSummary);
         var developer = Assert.Single(KarpoMenu.Pro(config, With(Licence(LicenseStatus.Developer, store: false, sale: false))));
         Assert.Equal((S.SettingsLicenseDeveloperTitle, S.SettingsLicenseDeveloperDetail), (developer.Title, developer.Why));
         Assert.Empty(KarpoMenu.Pro(config, With()));
+    }
+
+    /// <summary>
+    /// §806: a purchase that did not end in Pro is a note under Get Karpo Pro that says why, with what helps under it — the Store
+    /// and the support, the support alone where there is no Store to open —, never "cancelled"; a restore's under its own row.
+    /// Neither while it is under way (its row greyed), nor once Pro is there.
+    /// </summary>
+    [Fact]
+    public void ATroubleWithProIsSaidUnderWhatWasClickedWithWhatHelps()
+    {
+        List<string> opened = [];
+        var config = TwoLayouts();
+        var licence = new KarpoLicence(Free, true, true, () => { }, () => { });
+        List<OptionRow> After(KarpoLicence with, string row) => [.. KarpoMenu.Pro(config, With(with, open: opened.Add)).SkipWhile(each => each.Key != row).Skip(1)];
+
+        var unfinished = After(licence with { Purchased = new PurchaseResult(PurchaseOutcome.NotFinished) }, KarpoMenu.GetProRow);
+        Assert.Equal([KarpoMenu.ProTroubleRow, KarpoMenu.ProStoreRow, KarpoMenu.ProSupportRow, KarpoMenu.ProAccountRow, KarpoMenu.RestoreRow], unfinished.Select(row => row.Key));
+        Assert.Equal((OptionRowKind.Note, S.SettingsLicenseNotCompleted, S.SettingsLicenseNotFinished), (unfinished[0].Kind, unfinished[0].Title, unfinished[0].Why));
+        // A picture of its own each: an act without one is drawn as a removal.
+        Assert.All(unfinished.Skip(1).Take(2), row => Assert.False(string.IsNullOrEmpty(row.Glyph)));
+        Assert.False(Act(unfinished[1]));
+        Assert.False(Act(unfinished[2]));
+        Assert.Equal(["ms-windows-store://home", "mailto:support@lometics.com"], opened);
+
+        var missing = After(licence with { Purchased = new PurchaseResult(PurchaseOutcome.StoreNotInstalled) }, KarpoMenu.GetProRow);
+        Assert.Equal([KarpoMenu.ProTroubleRow, KarpoMenu.ProSupportRow, KarpoMenu.ProAccountRow, KarpoMenu.RestoreRow], missing.Select(row => row.Key));
+
+        var none = licence with { Asked = LicenseView.Restored(new PurchaseResult(PurchaseOutcome.NotFinished)) };
+        Assert.Equal([KarpoMenu.ProTroubleRow, KarpoMenu.ProStoreRow, KarpoMenu.ProSupportRow], After(none, KarpoMenu.RestoreRow).Select(row => row.Key));
+        Assert.Equal(S.SettingsLicenseRestoreNone, After(none, KarpoMenu.RestoreRow)[0].Title);
+        Assert.Empty(After(none with { Status = Pro }, KarpoMenu.RestoreRow));
+
+        var asking = KarpoMenu.Pro(config, With(none with { Asking = true }));
+        Assert.Equal((KarpoMenu.RestoreRow, false, S.SettingsLicenseCheckingTitle), (asking[^1].Key, asking[^1].Enabled, asking[^1].Why));
+        var buying = KarpoMenu.Pro(config, With(licence with { Buying = true, Purchased = new PurchaseResult(PurchaseOutcome.NetworkError) }));
+        Assert.False(buying.Single(row => row.Key == KarpoMenu.GetProRow).Enabled);
+        Assert.DoesNotContain(buying, row => row.Key == KarpoMenu.ProTroubleRow);
     }
 
     /// <summary>§801: once Pro turned on its state's row says thank you and what was got, its end still "Karpo Pro"; a copy that is not Pro never does.</summary>
@@ -109,6 +147,8 @@ public sealed class KarpoMenuProTests
         Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], rows.Select(row => row.Key));
         Assert.Equal((S.SettingsLicensePurchased, S.SettingsLicensePitch, S.SettingsLicenseProTitle), (rows[0].Title, rows[0].Why, rows[0].GroupSummary));
         Assert.Equal(S.SettingsLicenseFreeTitle, KarpoMenu.Pro(config, With(Licence(Free)))[0].Title);
+        // §806: owned before, on another PC say: said so.
+        Assert.Equal(S.SettingsLicenseAlreadyOwned, KarpoMenu.Pro(config, With(Licence(Pro) with { Purchased = new PurchaseResult(PurchaseOutcome.AlreadyOwned) }))[0].Title);
     }
 
     /// <summary>
