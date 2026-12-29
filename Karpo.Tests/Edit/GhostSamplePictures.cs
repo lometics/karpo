@@ -96,9 +96,7 @@ public sealed unsafe partial class SceneTreeTests
                 var content = SettingsPanelTests.Content(dark: look.Dark);
                 deck.Memory = new PanelMemory();
                 deck.Show(gfx, look, dpi / 96f, deck.Room!, deck.State ?? PictureState(), content with { Pages = [.. content.Pages, page] }, PanelPage.Add, null);
-                // §727: of Popular's spares the page has only as many as fill its last row, so a tile that stands on it.
-                var stands = deck.Layout!.Blocks.SelectMany(block => block.Lines).Select(each => each.Row.Key).ToHashSet(StringComparer.Ordinal);
-                var picks = PanelRows.All(page.Rows).Where(each => each is { Kind: PanelRowKind.Pick, Greyed: false } && stands.Contains(each.Key)).ToList();
+                var picks = PanelRows.All(page.Rows).Where(each => each is { Kind: PanelRowKind.Pick, Greyed: false }).ToList();
                 var row = picks.FirstOrDefault(each => each.Text == hovered) ?? picks[0];
                 deck.Land(PanelPage.Add, row.Key, light: false);
                 var tile = deck.Layout!.Blocks.SelectMany(block => block.Lines).First(each => each.Row.Key == row.Key);

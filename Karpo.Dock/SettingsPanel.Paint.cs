@@ -212,6 +212,11 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         {
             BackHead();
         }
+        // §808: the gallery's tabs over its page, standing as it scrolls under them.
+        if (layout.Standing is { } standing)
+        {
+            Tabs(standing, layout.OnPanel(standing.Rect));
+        }
         var view = layout.Viewport;
         var clip = PopupPaint.Rect(view.X, view.Y, view.Width, view.Height);
         dc->PushAxisAlignedClip(&clip, D2D1_ANTIALIAS_MODE.D2D1_ANTIALIAS_MODE_ALIASED);
@@ -423,6 +428,10 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
             // §592: a tab strip on the page's ground, no card.
             if (block.Row.Kind == PanelRowKind.Tabs && block.Lines is [var strip])
             {
+                if (ReferenceEquals(strip, layout.Standing))
+                {
+                    continue;
+                }
                 Tabs(strip, r);
                 continue;
             }
@@ -1359,7 +1368,7 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
 
 /// <summary>
 /// §520: the panel's widths measured with Gfx's text, as it is drawn; §571 a preview's folder's lines as its sample lays them
-/// out over Windows' look <paramref name="windows"/> (LookPreviews.LinesDip).
+/// out over Windows' look <paramref name="windows"/> (LookPreviews.PanelDip).
 /// </summary>
 internal sealed class GfxPanelText(Gfx gfx, Look windows) : IPanelText
 {
@@ -1367,5 +1376,5 @@ internal sealed class GfxPanelText(Gfx gfx, Look windows) : IPanelText
 
     public float Tall(string text, float px, float width) => PopupPaint.WrappedTall(gfx, text, px, Weight.Regular, width);
 
-    public float LinesDip(LookShown shows, float scale) => LookPreviews.LinesDip(gfx, shows, windows, scale);
+    public Vector2 PanelDip(LookShown shows, float scale) => LookPreviews.PanelDip(gfx, shows, windows, scale);
 }

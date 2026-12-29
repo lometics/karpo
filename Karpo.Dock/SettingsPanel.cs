@@ -489,40 +489,93 @@ internal static class PanelRows
     };
 
     /// <summary>
-    /// §575: the add list's rows (<paramref name="items"/>, AddList.Rows) as the Add page's in the place <paramref name="at"/>:
-    /// each section a heading, each folder of the tree an expander of its rows, each widget a card a click adds
-    /// (<see cref="PanelRowKind.Pick"/>), greyed with why; for words typed (<paramref name="typed"/>), the widgets that match,
-    /// flat, each saying where it is in the tree (AddList.Results). §586 a tile's and a folder's value how many of it the
-    /// layout has (<see cref="FlyoutItem.Placed"/>), nothing for none.
+    /// §575, §808: the add list's rows (<paramref name="items"/>, AddList.Rows) as the Add page's in the place <paramref name="at"/>,
+    /// a gallery as Themia's: one strip of tabs (<see cref="PanelTabs"/>) — Popular, then the tree's few (<see cref="AddTree.Tabs"/>),
+    /// each subject under its heading, a widget two of them hold once, in the later —, each widget of a tab a
+    /// tile picturing it that a click adds (<see cref="PanelRowKind.Pick"/>), greyed with why; a pick no subject holds in the
+    /// tree's own last tab (<see cref="AddTree.More"/>). For words typed (<paramref name="typed"/>), the widgets that match, flat,
+    /// each saying where it is in the tree (AddList.Results). §586 a tile's value how many of it the layout has
+    /// (<see cref="FlyoutItem.Placed"/>), nothing for none.
     /// </summary>
     public static List<PanelRow> Picks(IReadOnlyList<FlyoutItem> items, string at, string typed = "")
     {
         if (typed.Trim().Length > 0)
         {
-            return [.. AddList.Results(items, typed).Select(item => new PanelRow(PanelRowKind.Pick, item, at + "/" + item.Id.ToString(CultureInfo.InvariantCulture)) { Value = PlacedOf(item) })];
+            // The best match first still: its run, the small ones or the folders, over the other.
+            var found = AddList.Results(items, typed);
+            var small = found.Count > 0 && IsSmall(found[0]);
+            return [.. found.OrderBy(item => IsSmall(item) == small ? 0 : 1).Select(item => new PanelRow(PanelRowKind.Pick, item, at + "/" + item.Id.ToString(CultureInfo.InvariantCulture)) { Value = PlacedOf(item) })];
         }
-        List<PanelRow> rows = [];
-        string? heading = null;
-        Dictionary<string, int> seen = new(StringComparer.Ordinal);
-        foreach (var item in items)
+        List<(string Name, List<(string Subject, List<FlyoutItem> Picks)> Parts)> tabs = [];
+        List<FlyoutItem> loose = [];
+        for (var index = 0; index < items.Count; index++)
         {
-            if (item.Separator)
+            if (!items[index].Header)
             {
                 continue;
             }
-            // Under its section's heading, as a page's row (Popular's and Browse's Clock two rows).
-            var place = item.Header || heading is null ? at : at + "/" + heading;
-            var key = KeyOf(place, item.Text, Nth(seen, place + "/" + item.Text));
-            if (item.Header)
+            var under = items.Skip(index + 1).TakeWhile(item => !item.Header).Where(item => !item.Separator).ToList();
+            var subjects = under.Where(item => item.Children is not null).ToList();
+            // A column of picks alone (Popular) is a tab; one of subjects (Browse) the tree's tabs of them.
+            if (subjects.Count == 0)
             {
-                heading = item.Text;
+                tabs.Add((items[index].Text, [("", under)]));
+                continue;
             }
-            rows.Add(item.Header ? new PanelRow(PanelRowKind.Heading, item, key)
-                : item.Children is { Count: > 0 } children ? new PanelRow(PanelRowKind.Expander, item, key) { Rows = Picks(children, key), Value = PlacedOf(item) }
-                : new PanelRow(PanelRowKind.Pick, item, key) { Value = PlacedOf(item) });
+            foreach (var tab in AddTree.Tabs)
+            {
+                HashSet<uint> had = [];
+                List<(string Subject, List<FlyoutItem> Picks)> parts = [];
+                foreach (var shelf in tab.Rows.OfType<AddShelf>().Reverse())
+                {
+                    if (subjects.Find(subject => subject.Text == shelf.Title) is { } subject)
+                    {
+                        _ = subjects.Remove(subject);
+                        parts.Insert(0, (subject.Text, [.. AddList.Picks(subject.Children!).Where(item => had.Add(item.Id))]));
+                    }
+                }
+                if (parts.Count > 0)
+                {
+                    tabs.Add((tab.Title, parts));
+                }
+            }
+            loose.AddRange(subjects.SelectMany(subject => AddList.Picks(subject.Children!)));
+            loose.AddRange(under.Where(item => item.Children is null));
         }
-        return rows;
+        if (loose.Count > 0)
+        {
+            tabs.Add((AddTree.More.Title, [("", loose)]));
+        }
+        List<PanelRow> made = [];
+        foreach (var (name, parts) in tabs)
+        {
+            var key = KeyOf(at, PanelTabs.Mark + name, 0);
+            List<PanelRow> rows = [];
+            foreach (var (subject, picks) in parts.Where(part => part.Picks.Count > 0))
+            {
+                var place = key;
+                // A tab of one subject says its name itself.
+                if (parts.Count > 1)
+                {
+                    place = KeyOf(key, subject, 0);
+                    rows.Add(new PanelRow(PanelRowKind.Heading, new FlyoutItem(0, subject, Header: true), place));
+                }
+                Dictionary<string, int> seen = new(StringComparer.Ordinal);
+                rows.AddRange(SmallFirst(picks).Select(item => new PanelRow(PanelRowKind.Pick, item, KeyOf(place, item.Text, Nth(seen, item.Text))) { Value = PlacedOf(item) }));
+            }
+            made.Add(new PanelRow(PanelRowKind.Tab, new FlyoutItem(0, name), key) { Rows = rows });
+        }
+        return PanelTabs.Of(made, at);
     }
+
+    /// <summary>
+    /// §808: a tab's widgets as the gallery sets them out: the bar's single widgets, small, over the ready-made folders, each run in
+    /// its order — so both are in sight as the tab opens, and no small one stands in a folder's wide column. A folder's page, all
+    /// lines, as it is.
+    /// </summary>
+    private static IEnumerable<FlyoutItem> SmallFirst(IEnumerable<FlyoutItem> picks) => picks.OrderBy(item => IsSmall(item) ? 0 : 1);
+
+    private static bool IsSmall(FlyoutItem item) => item.Shows?.Piece is { Open: null };
 
     /// <summary>§586: how many of an add page's row the layout has, as its value says it; nothing for none.</summary>
     private static string? PlacedOf(FlyoutItem item) => item.Placed > 0 ? item.Placed.ToString(CultureInfo.InvariantCulture) : null;

@@ -19,7 +19,7 @@
 //           the bar grown out: across the whole room, flush on the bar, its far side's outline, a seam between columns.
 //
 // A sample's room holds what it draws, whole (§571): a bar's thickness, a menu's plan, a folder's lines as tall as the open
-// folder lays them out (LookPreviews.LinesDip: measured once a look, Windows' look and scale), never a guessed height.
+// folder lays them out (LookPreviews.PanelDip: measured once a look, Windows' look and scale), never a guessed height.
 //
 // What a sample shows stands in for anything of this PC's or the network's (LookStand): the clock stands still at 9:41
 // today, a calendar shows two made-up events; nothing else it draws reads anything. §613 (the person, 2026-11-09: "it should
@@ -59,9 +59,12 @@ internal enum LookSample
     /// across a desktop <see cref="LookPreview.ItselfWideDip"/> wide and drawn as small as the tile's picture is.
     /// </summary>
     Itself,
+
+    /// <summary>§808: a widget of the add page's gallery at its true size (LookShown.Piece): on a piece of its bar, its folder open over it.</summary>
+    Piece,
 }
 
-/// <summary>§536: which sample a look gets, how tall its card is, what it shows and stands in for (see the top of the file). Pure: a folder's lines measured by its caller (§571, IPanelText.LinesDip).</summary>
+/// <summary>§536: which sample a look gets, how tall its card is, what it shows and stands in for (see the top of the file). Pure: a folder's lines measured by its caller (§571, IPanelText.PanelDip).</summary>
 internal static class LookPreview
 {
     /// <summary>The preview's line: 12 over its Caption's 16 and 4 under it, its sample's room, 12 under that; 16 in at the sides.</summary>
@@ -190,6 +193,10 @@ internal static class LookPreview
             ? [.. windows.GroupBy(window => window.App).Select(app => (app.Key, app.Count(), (string?)null))]
             : [.. windows.Select(window => (window.App, 1, (string?)window.Title))];
 
+    /// <summary>§808: the app buttons a gallery's picture of the open apps stands for (<paramref name="layout"/>'s one widget): the sample's windows, an app each; none for another widget.</summary>
+    public static List<(string App, int Count, string? Label)>? AppsIn(TaskbarLayout layout) =>
+        layout.Islands.Any(item => item.Kind == BarKind.Apps) ? Buttons(WindowStandIns, combined: true) : null;
+
     /// <summary>§678: the mark a bar hidden till pointed at leaves on a screen's picture: a short line along the middle of <paramref name="edge"/>.</summary>
     public static RectF HandleOf(RectF desktop, Edge edge, float thick)
     {
@@ -209,7 +216,28 @@ internal static class LookPreview
     /// a layout's own bar itself.
     /// </summary>
     public static LookSample SampleOf(LookShown shows) =>
-        shows.Itself ? LookSample.Itself : shows.Menu is not null ? LookSample.Menu : LookSample.Whole;
+        shows.Piece is not null ? LookSample.Piece : shows.Itself ? LookSample.Itself : shows.Menu is not null ? LookSample.Menu : LookSample.Whole;
+
+    /// <summary>
+    /// §808: how a gallery's picture of <paramref name="shows"/> stands in a tile <paramref name="wideDip"/> wide, its folder's
+    /// lines <paramref name="panel"/> (DIP) at their true size: how much smaller than true it is drawn (1: true) — only where the
+    /// lines are wider than the tile (a folder of several lists) or it would stand taller than <see cref="PieceMostDip"/> —,
+    /// and how tall the picture is so (DIP). A widget of the bar alone: its bar under a little desktop.
+    /// </summary>
+    public static (float Shrink, float TallDip) PieceAt(LookShown shows, Vector2 panel, float wideDip)
+    {
+        var bar = shows.Piece!.Barred ? BarDip(shows.Layout) : 0;
+        if (shows.Piece.Open is null || panel.X < 1 || panel.Y < 1)
+        {
+            return (1, (2 * AroundDip) + bar);
+        }
+        var tall = AroundDip + panel.Y + (bar > 0 ? OpenGapDip + bar : AroundDip);
+        var shrink = MathF.Min(1, MathF.Min((wideDip - (2 * AroundDip)) / panel.X, PieceMostDip / tall));
+        return (shrink, tall * shrink);
+    }
+
+    /// <summary>§808: the tallest a gallery's picture stands (DIP): a folder of the calendar's kind whole, a page of news shrunk to it.</summary>
+    public const float PieceMostDip = 480;
 
     /// <summary>How thick a sample draws <paramref name="layout"/>'s bar (DIP): its own size, at most <see cref="BarMostDip"/>.</summary>
     public static int BarDip(TaskbarLayout layout) => Math.Clamp(layout.Size, Config.MinHeight, (int)BarMostDip);
@@ -223,7 +251,7 @@ internal static class LookPreview
     public static float BoxDip(LookShown shows, IPanelText measure, float scale) => SampleOf(shows) switch
     {
         LookSample.Menu => MenuSample.Plan(MenuOf(shows)).Height + (2 * AroundDip),
-        _ => AroundDip + measure.LinesDip(shows, scale) + OpenGapDip + BarDip(shows.Layout),
+        _ => AroundDip + measure.PanelDip(shows, scale).Y + OpenGapDip + BarDip(shows.Layout),
     };
 
     /// <summary>
@@ -366,13 +394,17 @@ internal sealed class LookStand : IDisposable
     private readonly Clock.StillClock clock;
     private readonly CalendarStore? calendar;
     private readonly Samples.Scope samples;
+    private readonly IDisposable? picture;
 
-    public LookStand()
+    /// <summary><paramref name="gallery"/>: §808 also what only a running PC has, a widget of the add page's gallery being made (Samples.Pictures.cs).</summary>
+    public LookStand(bool gallery = false)
     {
         clock = Clock.Still(At);
         calendar = CalendarIsland.Made;
         CalendarIsland.Made = Samples.PreviewCalendar();
         samples = Samples.Show();
+        // Last: its times are the still clock's.
+        picture = gallery ? Samples.Picture() : null;
     }
 
     /// <summary>The day the samples' clock stands on: today.</summary>
@@ -383,6 +415,7 @@ internal sealed class LookStand : IDisposable
 
     public void Dispose()
     {
+        picture?.Dispose();
         samples.Dispose();
         CalendarIsland.Made = calendar;
         clock.Dispose();
@@ -458,8 +491,8 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     }
 
     /// <summary>
-    /// §613: the desktop's pictures last composed for a sample, by what they are made of (the room's whole picture, and the
-    /// strip under its bar with the margin the blur reads): decoded once, so a value changed draws the sample again without
+    /// §613: the desktop's pictures last composed for a sample, by what they are made of (the room's whole picture; the strip under
+    /// its bar with the margin the blur reads is cut from it, §808 <see cref="Part"/>): decoded once, so a value changed draws the sample again without
     /// reading the file again. One room at a time.
     /// </summary>
     private readonly Dictionary<WallpaperKey, Pixels?> composed = [];
@@ -467,7 +500,16 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     private readonly Dictionary<string, Shown> shown = new(StringComparer.Ordinal);
 
     /// <summary>Each look's key as it was worked out once (<see cref="LookPreview.KeyOf"/>), by the very rows' look.</summary>
-    private readonly ConditionalWeakTable<LookShown, string> keys = [];
+    private readonly ConditionalWeakTable<LookShown, Tuple<KeyFrom, string>> keys = [];
+
+    /// <summary>§808: what a look's key was worked out of beside the look: a picture kept across pages (the gallery's) is asked at another size, over another desktop.</summary>
+    private sealed record KeyFrom(Look Windows, float Scale, Vector2 Size, DateOnly Day, WallpaperSource? Wallpaper);
+
+    /// <summary>§808: how long a frame draws the gallery's pictures (ms) before it lets the window's messages through; one at least.</summary>
+    private const double SliceMs = 10;
+
+    /// <summary>§808: whether pictures of the gallery are still to be drawn: asked to be placed again (<see cref="Place"/>) at the next frame.</summary>
+    public bool Pending { get; private set; }
 
     private ContainerVisual? layer;
     private InsetClip? clip;
@@ -495,30 +537,30 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     /// <summary>Tests (§613): whether each sample stands on the desktop's picture (not the gradient), by its preview's key on the page.</summary>
     internal IReadOnlyDictionary<string, bool> OnWallpaper => shown.ToDictionary(each => each.Key, each => each.Value.Wallpaper is not null, StringComparer.Ordinal);
 
-    /// <summary>§571: each look's lines as measured (<see cref="LinesDip"/>): what they were measured from, and how tall they stand (DIP).</summary>
-    private static readonly ConditionalWeakTable<LookShown, Tuple<string, float>> measured = [];
+    /// <summary>§571: each look's lines as measured (<see cref="PanelDip"/>): what they were measured from, and how tall they stand (DIP).</summary>
+    private static readonly ConditionalWeakTable<LookShown, Tuple<string, Vector2>> measured = [];
 
     /// <summary>
-    /// §571: how tall <paramref name="shows"/>' folder's lines stand (DIP) as the open folder lays them out (<see cref="Laid"/>,
+    /// §571, §808: how wide and tall <paramref name="shows"/>' folder's lines stand (DIP) as the open folder lays them out (<see cref="Laid"/>,
     /// the very plan the whole look's sample draws) over Windows' look <paramref name="windows"/> at <paramref name="scale"/>:
     /// what the sample's room holds (LookPreview.BoxDip). Measured once a look (the rows are made again at every change, so a
     /// new LookShown is a new look) and again only for another Windows' look or scale: a scroll measures nothing. 0 where
     /// nothing came of it, as the sample is then the checker alone.
     /// </summary>
-    internal static float LinesDip(Gfx gfx, LookShown shows, Look windows, float scale)
+    internal static Vector2 PanelDip(Gfx gfx, LookShown shows, Look windows, float scale)
     {
         var key = LookPreview.KeyOf(shows, windows, scale, Vector2.Zero);
         if (measured.TryGetValue(shows, out var was) && was.Item1 == key)
         {
             return was.Item2;
         }
-        var dip = 0f;
+        var dip = Vector2.Zero;
         try
         {
-            using var stand = new LookStand();
+            using var stand = new LookStand(shows.Piece is not null);
             var (folder, _, plan) = Laid(gfx, shows, Worn(shows, windows), scale);
             Close(folder);
-            dip = MathF.Ceiling(plan.Height / scale);
+            dip = new Vector2(MathF.Ceiling(plan.Width / scale), MathF.Ceiling(plan.Height / scale));
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
@@ -559,14 +601,20 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
             var (cut, insets) = Cut(layout);
             layer.Size = cut;
             (clip!.LeftInset, clip.TopInset, clip.RightInset, clip.BottomInset) = insets;
-            foreach (var line in layout.Blocks.SelectMany(block => block.Lines))
+            // §808: the gallery's pictures those in sight first, the rest after them, over as many frames as they take.
+            var since = System.Diagnostics.Stopwatch.GetTimestamp();
+            var drawn = Drawn;
+            Pending = false;
+            bool InSight(PanelLine line) => layout.OnPanel(line.Rect) is var at && at.Bottom > layout.Viewport.Y && at.Y < layout.Viewport.Bottom;
+            foreach (var line in layout.Blocks.SelectMany(block => block.Lines).OrderBy(line => line.Row.Picture?.Piece is null || InSight(line) ? 0 : 1))
             {
                 // §628: a tile's picture of what it makes is a sample as a preview's is.
                 if ((line.Row.Shows ?? line.Row.Picture) is not { } shows)
                 {
                     continue;
                 }
-                Show(line.Row.Key, shows, layout.OnPanel(layout.PreviewBox(line)));
+                Show(line.Row.Key, shows, layout.OnPanel(layout.PreviewBox(line)),
+                    later: shows.Piece is not null && Drawn > drawn && System.Diagnostics.Stopwatch.GetElapsedTime(since).TotalMilliseconds > SliceMs);
             }
             // §675: an inline picker's choices pictured, each the sample of what it draws over its tile.
             foreach (var line in layout.Blocks.SelectMany(block => block.Lines).Where(line => line.Row.Kind == PanelRowKind.PickerBody))
@@ -580,16 +628,27 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
             }
         }
         // One sample in its room (panel px), drawn again only for another look or size; §682 cut to a scrolling picker's band.
-        void Show(string at, LookShown shows, RectF box, RectF? band = null)
+        void Show(string at, LookShown shows, RectF box, RectF? band = null, bool later = false)
         {
             var size = new Vector2(MathF.Round(box.Width), MathF.Round(box.Height));
             if (size.X < 1 || size.Y < 1)
             {
                 return;
             }
-            var key = keys.GetValue(shows, each => LookPreview.KeyOf(each, windows, layout.Scale, size, wallpaper));
+            var from = new KeyFrom(windows, layout.Scale, size, LookStand.Day, wallpaper);
+            if (!keys.TryGetValue(shows, out var known) || known.Item1 != from)
+            {
+                keys.AddOrUpdate(shows, known = Tuple.Create(from, LookPreview.KeyOf(shows, windows, layout.Scale, size, wallpaper)));
+            }
+            var key = known.Item2;
             if (!shown.TryGetValue(at, out var sample) || sample.Key != key)
             {
+                // §808: its room stands empty till a next frame draws it; one of an old look goes with it.
+                if (later)
+                {
+                    Pending = true;
+                    return;
+                }
                 sample?.Dispose();
                 sample = Make(shows, windows, layout.Scale, size, key, wallpaper);
                 shown[at] = sample;
@@ -670,8 +729,8 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
         visual.Clip = cut;
         sample.Owned.Add(shape);
         sample.Owned.Add(cut);
-        using var stand = new LookStand();
-        Draw(sample, visual, shows, look, scale, size, wallpaper);
+        using var stand = new LookStand(shows.Piece is not null);
+        Draw(sample, visual, shows, windows, look, scale, size, wallpaper);
         return sample;
     }
 
@@ -680,12 +739,14 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     /// (the Appearance as the bars wear it, §613 in the taskbar's mode): the desktop it stands on, then what it shows, then the
     /// mode's badge.
     /// </summary>
-    private void Draw(Shown sample, ContainerVisual into, LookShown shows, Look look, float scale, Vector2 size, WallpaperSource? wallpaper)
+    private void Draw(Shown sample, ContainerVisual into, LookShown shows, Look windows, Look look, float scale, Vector2 size, WallpaperSource? wallpaper)
     {
         float P(float dip) => Px(dip, scale);
-        var room = new RectI(0, 0, (int)size.X, (int)size.Y);
+        var sight = new RectI(0, 0, (int)size.X, (int)size.Y);
+        // §808: the gallery's pictures, each as tall as its widget, all the foot of one desktop.
+        var room = shows.Piece is null ? sight : sight with { Top = sight.Bottom - (int)MathF.Max(size.Y, P(LookPreview.PieceMostDip)) };
         // §613: the desktop's picture filling the room, sharp; where none can be read, the mode's quiet gradient.
-        if (wallpaper is { } source && Picture(source, room, room, 0) is { } whole)
+        if (wallpaper is { } source && Picture(source, room, sight, 0) is { } whole)
         {
             sample.Wallpaper = WallpaperStrips.Blurred(gfx, whole, 0, 0, null);
             Sprite(sample, into, Vector2.Zero, size, sample.Wallpaper);
@@ -709,6 +770,21 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
                 case LookSample.Itself when shows.Sketch != BarSketch.None:
                     Sketch(sample, into, shows, look, size, wallpaper, room);
                     break;
+                // §808: the widget at its true size: its bar at the room's foot, its folder open over it.
+                case LookSample.Piece:
+                {
+                    var piece = shows.Piece!;
+                    var panel = piece.Open is null ? default : PanelDip(gfx, shows, windows, scale);
+                    var drawnAt = scale * LookPreview.PieceAt(shows, panel, size.X / scale).Shrink;
+                    var foot = piece.Barred
+                        ? Bar(sample, into, shows, shows.Layout.Islands, look, drawnAt, size, wallpaper, room, apps: LookPreview.AppsIn(shows.Layout))?.Y ?? size.Y - Px(LookPreview.BarDip(shows.Layout), drawnAt)
+                        : size.Y - Px(LookPreview.AroundDip - LookPreview.OpenGapDip, drawnAt);
+                    if (piece.Open is not null)
+                    {
+                        Opened(sample, into, shows, look, scale, size, foot, drawnAt / scale);
+                    }
+                    break;
+                }
                 case LookSample.Itself:
                     Bar(sample, into, shows, shows.Layout.Islands, look, shows.Zoomed ? size.Y / LookPreview.BarDip(shows.Layout) : size.X / LookPreview.ItselfWideDip, size, wallpaper, room);
                     break;
@@ -725,37 +801,9 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
                     }
                     // §592: the bar and its widgets at the room's foot; §613 the folder at its end open in the room's middle,
                     // whole (§571), standing off the bar as a folder does.
-                    var gap = P(LookPreview.OpenGapDip);
-                    var bar = Bar(sample, into, shows, LookPreview.BarStandIns(), look, scale, size, wallpaper, room)?.Y;
-                    var (surface, plan) = Lines(sample, shows, look, scale);
-                    if (bar is { } top && plan is { } laid && surface is not null)
+                    if (Bar(sample, into, shows, LookPreview.BarStandIns(), look, scale, size, wallpaper, room)?.Y is { } top)
                     {
-                        var x = MathF.Max(P(8), MathF.Round((size.X - laid.Width) / 2));
-                        var at = new Vector2(x, top - gap - laid.Height);
-                        // §649, §651: attached, on its ground: the bar grown out, across the whole room, from the bar's top to its
-                        // lines' — flush on the bar —, its far side's line the outline, its columns parted by seams.
-                        if (LookPreview.GroundOf(look, shows.Layout) is { } ground)
-                        {
-                            at = at with { Y = top - laid.Height };
-                            var ink = Color.FromArgb(ground.A, ground.R, ground.G, ground.B);
-                            var area = new Vector2(size.X, laid.Height);
-                            var theme = FlyoutTheme.Folder(look.Flyout(ground));
-                            var stroke = MathF.Max(1, MathF.Round(theme.StrokeDip * scale));
-                            sample.Ground = new RectF(0, at.Y, area.X, area.Y);
-                            Sprite(sample, into, new Vector2(0, at.Y), area, dc =>
-                            {
-                                PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, area.X, area.Y), 0, PopupPaint.Ink(ink));
-                                foreach (var (left, right) in laid.Seams)
-                                {
-                                    PopupPaint.Fill(dc, PopupPaint.Rect(at.X + left, 0, right - left, area.Y), 0, PopupPaint.Ink(FolderFlyout.RuleInk(theme)));
-                                }
-                                if (theme.Stroke.A > 0)
-                                {
-                                    PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, area.X, stroke), 0, PopupPaint.Ink(theme.Stroke));
-                                }
-                            });
-                        }
-                        Lined(sample, into, at, laid, surface);
+                        Opened(sample, into, shows, look, scale, size, top);
                     }
                     break;
                 }
@@ -784,13 +832,59 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     }
 
     /// <summary>
+    /// <paramref name="shows"/>' folder standing open in the middle of <paramref name="size"/> px, its foot at
+    /// <paramref name="top"/> (its bar's top) as a folder stands off its bar.
+    /// </summary>
+    private void Opened(Shown sample, ContainerVisual into, LookShown shows, Look look, float scale, Vector2 size, float top, float shrink = 1)
+    {
+        float P(float dip) => Px(dip, scale * shrink);
+        var (surface, plan) = Lines(sample, shows, look, scale, shrink);
+        if (plan is not { } laid || surface is null)
+        {
+            return;
+        }
+        var stands = Vector2.Round(new Vector2(laid.Width, laid.Height) * shrink);
+        var x = MathF.Max(P(8), MathF.Round((size.X - stands.X) / 2));
+        var at = new Vector2(x, top - P(LookPreview.OpenGapDip) - stands.Y);
+        // §649, §651: attached, on its ground: the bar grown out, across the whole room, from the bar's top to its
+        // lines' — flush on the bar —, its far side's line the outline, its columns parted by seams.
+        if (GroundOf(look, shows) is { } ground)
+        {
+            at = at with { Y = top - stands.Y };
+            var ink = Color.FromArgb(ground.A, ground.R, ground.G, ground.B);
+            var area = new Vector2(size.X, stands.Y);
+            var theme = FlyoutTheme.Folder(look.Flyout(ground));
+            var stroke = MathF.Max(1, MathF.Round(theme.StrokeDip * scale));
+            sample.Ground = new RectF(0, at.Y, area.X, area.Y);
+            Sprite(sample, into, new Vector2(0, at.Y), area, dc =>
+            {
+                PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, area.X, area.Y), 0, PopupPaint.Ink(ink));
+                foreach (var (left, right) in laid.Seams)
+                {
+                    PopupPaint.Fill(dc, PopupPaint.Rect(at.X + (left * shrink), 0, (right - left) * shrink, area.Y), 0, PopupPaint.Ink(FolderFlyout.RuleInk(theme)));
+                }
+                if (theme.Stroke.A > 0)
+                {
+                    PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, area.X, stroke), 0, PopupPaint.Ink(theme.Stroke));
+                }
+            });
+        }
+        Lined(sample, into, at, stands, surface);
+    }
+
+    /// <summary>§649: the ground <paramref name="shows"/>' folder stands attached on (<see cref="LookPreview.GroundOf"/>); §808 none for one over no bar.</summary>
+    private static Argb? GroundOf(Look look, LookShown shows) => shows.Piece is { Barred: false } ? null : LookPreview.GroundOf(look, shows.Layout);
+
+    /// <summary>
     /// §613: the desktop's picture <paramref name="source"/> filling <paramref name="room"/> (px) as Windows' Fill does, the part
     /// under <paramref name="strip"/> and <paramref name="margin"/> round it (WallpaperStrips.Compose: decoded at the size it is
-    /// drawn, only that part read); composed once a room (<see cref="composed"/>). Null where it cannot be read.
+    /// drawn); composed once a room (<see cref="composed"/>). Null where it cannot be read.
     /// </summary>
     private Pixels? Picture(WallpaperSource source, RectI room, RectI strip, int margin)
     {
-        var key = new WallpaperKey(source with { Fit = WallpaperFit.Fill }, room, room, strip, margin);
+        // The whole room once, wherever it stands; every part of it cut from that (§808: the gallery's many pictures of one desktop).
+        var whole = new RectI(0, 0, room.Width, room.Height);
+        var key = new WallpaperKey(source with { Fit = WallpaperFit.Fill }, whole, whole, whole, 0);
         if (!composed.TryGetValue(key, out var pixels))
         {
             if (composed.Count >= 4)
@@ -808,7 +902,29 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
             }
             composed[key] = pixels;
         }
-        return pixels;
+        return pixels is null ? null : Part(pixels, new RectI(strip.Left - room.Left, strip.Top - room.Top, strip.Right - room.Left, strip.Bottom - room.Top), margin);
+    }
+
+    /// <summary><paramref name="whole"/>'s part under <paramref name="strip"/> and <paramref name="margin"/> px round it, its edge pixels on past its edges; Pure.</summary>
+    internal static Pixels Part(Pixels whole, RectI strip, int margin)
+    {
+        if (margin == 0 && strip == new RectI(0, 0, whole.Width, whole.Height))
+        {
+            return whole;
+        }
+        var (width, height) = (Math.Max(1, strip.Width) + (2 * margin), Math.Max(1, strip.Height) + (2 * margin));
+        var from = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(whole.Data);
+        var data = new byte[width * height * 4];
+        var to = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(data.AsSpan());
+        for (var y = 0; y < height; y++)
+        {
+            var row = from.Slice(Math.Clamp(strip.Top - margin + y, 0, whole.Height - 1) * whole.Width, whole.Width);
+            for (var x = 0; x < width; x++)
+            {
+                to[(y * width) + x] = row[Math.Clamp(strip.Left - margin + x, 0, whole.Width - 1)];
+            }
+        }
+        return new Pixels { Data = data, Width = width, Height = height };
     }
 
     /// <summary>§613: the mode's quiet gradient over <paramref name="size"/> px, top to foot, where no desktop's picture can be read.</summary>
@@ -879,7 +995,7 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
                 labels.Add(label);
             }
         }
-        var content = new Content { Islands = islands, Tiles = tiles, TileParts = owners, Labels = labels };
+        var content = new Content { Islands = islands, Tiles = tiles, TileParts = owners, Labels = labels, Tray = Trayed(shows, items, dpi, config) };
         var area = new RECT { left = 0, top = 0, right = (int)room.X, bottom = (int)room.Y };
         var laid = new Layout(gfx, dpi, area, area, at, config, look, specs, content);
         var holder = gfx.Compositor.CreateContainerVisual();
@@ -905,6 +1021,18 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
             scene.Backdrop(LiquidGlass.Behind(strip.Data, strip.Width, strip.Height, margin));
         }
         return new RectF(laid.X + panel.X, laid.Y + panel.Y, panel.Width, panel.Height);
+    }
+
+    /// <summary>§808: the icons a gallery's picture of the tray shows (Samples.TrayApps), at the bar's own size for them; null for any other picture, whose tray is empty.</summary>
+    private static List<TrayIcon>? Trayed(LookShown shows, List<BarItem> items, uint dpi, Config config)
+    {
+        if (shows.Piece is null || !items.Any(item => item.Kind == BarKind.Tray))
+        {
+            return null;
+        }
+        var windir = Environment.GetEnvironmentVariable("WINDIR") ?? @"C:\Windows";
+        var px = (int)MathF.Ceiling(Layout.TrayIconPx(dpi, config));
+        return [.. Samples.TrayApps.Select((app, at) => new TrayIcon($"sample/{at}", HWND.NULL, (uint)at, Guid.Empty, 0, 4, Resolved(Path.Combine(windir, app))?.Icon(px), "", Hidden: false))];
     }
 
     /// <summary>
@@ -1259,17 +1387,17 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     /// The section's lines in their folder (<see cref="LookPreview.PanelOf"/>), opened and laid out as the open folder lays them
     /// out (FolderFlyout's plan, each line in the Appearance's Widgets in folders; §514 open, a flyout, its outline the
     /// Flyouts'): the folder (its caller closes it, <see cref="Close"/>), the flyout's look and the plan. One plan, measured
-    /// (<see cref="LinesDip"/>) and drawn (<see cref="Lines"/>) alike.
+    /// (<see cref="PanelDip"/>) and drawn (<see cref="Lines"/>) alike.
     /// </summary>
     private static (FolderIsland Folder, Look Worn, FolderPlan Plan) Laid(Gfx gfx, LookShown shows, Look look, float scale)
     {
-        var holder = LookPreview.PanelOf();
+        var holder = shows.Piece?.Open ?? LookPreview.PanelOf();
         var folder = new FolderIsland(Config.IslandKey("preview", holder.Id), holder, gfx, shows.Config);
         try
         {
             folder.Opened(gfx);
             // §649: attached on its ground where the Appearance says one (LookPreview.GroundOf), as the open folder wears it.
-            var ground = LookPreview.GroundOf(look, shows.Layout);
+            var ground = GroundOf(look, shows);
             var worn = look.Flyout(ground);
             var natural = FolderFlyout.Natural(folder.Tiles, folder.Laid, scale, worn);
             var plan = FolderFlyout.Build(worn, scale, folder.View, folder.Laid, [.. folder.Tiles.Select(tile => tile.Cell)], 100_000,
@@ -1292,9 +1420,10 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
 
     /// <summary>
     /// The section's lines (<see cref="Laid"/>) drawn as the open folder draws them (FolderFlyout's painters, the panel's rim
-    /// the flyout's outline): the surface and the plan; none where nothing came of it.
+    /// the flyout's outline), §808 the whole drawing <paramref name="shrink"/> its size — laid out at its true one, so each line
+    /// shows what it shows there —: the surface and the plan; none where nothing came of it.
     /// </summary>
-    private (CompositionDrawingSurface? Surface, FolderPlan? Plan) Lines(Shown sample, LookShown shows, Look look, float scale)
+    private (CompositionDrawingSurface? Surface, FolderPlan? Plan) Lines(Shown sample, LookShown shows, Look look, float scale, float shrink)
     {
         var (folder, worn, plan) = Laid(gfx, shows, look, scale);
         sample.Islands.Add(folder);
@@ -1302,16 +1431,15 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
         {
             return (null, null);
         }
-        var flat = LookPreview.GroundOf(look, shows.Layout) is not null;
-        var surface = gfx.Draw(plan.Width, plan.Height, dc => PaintLines(dc, folder, plan, worn, scale, flat));
+        var flat = GroundOf(look, shows) is not null;
+        var surface = gfx.Draw(MathF.Round(plan.Width * shrink), MathF.Round(plan.Height * shrink), dc => Shrunk(dc, shrink, () => PaintLines(dc, folder, plan, worn, scale, flat)));
         sample.Owned.Add(surface);
         return (surface, plan);
     }
 
-    /// <summary>A sample's lines (<paramref name="surface"/>, <paramref name="plan"/>'s size) at <paramref name="at"/> in its room, where they stand kept.</summary>
-    private void Lined(Shown sample, ContainerVisual into, Vector2 at, FolderPlan plan, CompositionDrawingSurface surface)
+    /// <summary>A sample's lines (<paramref name="surface"/>, <paramref name="size"/> px) at <paramref name="at"/> in its room, where they stand kept.</summary>
+    private void Lined(Shown sample, ContainerVisual into, Vector2 at, Vector2 size, CompositionDrawingSurface surface)
     {
-        var size = new Vector2(plan.Width, plan.Height);
         Sprite(sample, into, at, size, surface);
         sample.Lines = new RectF(at.X, at.Y, size.X, size.Y);
     }
@@ -1436,6 +1564,23 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
                 PopupPaint.Stroke(dc, PopupPaint.Rect(piece.left + inset, piece.top + inset, piece.right - piece.left - stroke, piece.bottom - piece.top - stroke),
                     MathF.Max(0, plan.Radius - inset), stroke, PopupPaint.Ink(theme.Stroke));
             }
+        }
+    }
+
+    /// <summary>§808: <paramref name="paint"/> drawn <paramref name="by"/> its size.</summary>
+    private static void Shrunk(ID2D1DeviceContext* dc, float by, Action paint)
+    {
+        D2D_MATRIX_3X2_F was;
+        dc->GetTransform(&was);
+        var drawn = D2D_MATRIX_3X2_F.Scale(by, by, default) * was;
+        dc->SetTransform(&drawn);
+        try
+        {
+            paint();
+        }
+        finally
+        {
+            dc->SetTransform(&was);
         }
     }
 

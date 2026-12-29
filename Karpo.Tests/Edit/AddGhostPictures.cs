@@ -148,13 +148,13 @@ public sealed unsafe partial class SceneTreeTests
     /// <summary>The add page of <paramref name="type"/>'s widgets at the top of the bar, as wide, <paramref name="hovered"/>'s tile under the pointer.</summary>
     private static void AddPage(Gfx gfx, uint dpi, EditDeck deck, Look look, WidgetType type, string? hovered, EditDeckState? state = null, RECT? clear = null)
     {
-        var (rows, _, _) = AddList.Rows(type, turns: false, 1000);
-        var at = PanelPage.Add.ToString();
-        var page = new PanelPageView(PanelPage.Add, S.DockEditAdd, PanelRows.GlyphOf(PanelPage.Add), PanelRows.Picks(rows, at), []) { Filter = typed => PanelRows.Picks(rows, at, typed) };
+        // §808: every widget with its picture, all of them drawn, so what a test compares stands still.
+        var page = SettingsPanelTests.AddPage(on: type, config: new Config());
         var content = SettingsPanelTests.Content(dark: look.Dark);
         deck.Memory = new PanelMemory();
         deck.Show(gfx, look, dpi / 96f, deck.Room!, state ?? deck.State ?? PictureState(), content with { Pages = [.. content.Pages, page] }, PanelPage.Add, clear);
         HungFromTheBar(deck);
+        deck.DrawPictures();
         if (hovered is null)
         {
             return;
@@ -162,6 +162,7 @@ public sealed unsafe partial class SceneTreeTests
         // Its folder of the add tree opened, it in sight (EditDeck.Land).
         var row = PanelRows.All(page.Rows).First(each => each is { Kind: PanelRowKind.Pick, Greyed: false } && each.Text == hovered);
         deck.Land(PanelPage.Add, row.Key, light: false);
+        deck.DrawPictures();
         var tile = deck.Layout!.Blocks.SelectMany(block => block.Lines).First(each => each.Row.Key == row.Key);
         _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, EditDeckClickTests.At(deck, deck.Layout.OnPanel(tile.Rect).Center, flyout: true));
         Assert.Equal(tile.Row.Item.Id, deck.Proposed);

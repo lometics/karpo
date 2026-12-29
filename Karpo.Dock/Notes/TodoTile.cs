@@ -160,6 +160,7 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     /// ghost's (made showing the samples) whose list holds nothing, the samples' (<see cref="Samples.Tasks"/>), never written.
     /// </summary>
     internal TodoList? List => Remote ? null
+        : Pictured ? Samples.Tasks()
         : Book.Current.List(Settings.Todo?.List) is var own && Sampled && own is not { Items.Count: > 0 } ? Samples.Tasks() : own;
 
     internal TodoView View => ToDo is { } shown ? Of(shown) : TodoView.Of(List);

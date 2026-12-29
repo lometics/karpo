@@ -85,6 +85,13 @@ public enum BarSketch
 }
 
 /// <summary>
+/// §808: what a picture of the add page's gallery shows of a widget: the folder standing open (<paramref name="Open"/>: a
+/// ready-made folder; the folder a folder's one line stands in; null for a widget of the bar alone), and whether the bar is
+/// under it (<paramref name="Barred"/>: not under a folder's line, which stands on no bar).
+/// </summary>
+public sealed record GalleryPiece(BarItem? Open, bool Barred);
+
+/// <summary>
 /// §536: the look rows edit, as the settings panel previews it over them: <paramref name="Config"/>'s Appearance (§567), §592
 /// the whole of it at once, on a bar of <paramref name="Layout"/>'s kind and size. The live objects of the config the rows were
 /// made of, so the preview reads every value as it is now — a colour being mixed too (§523), whose rows are made again of the
@@ -121,6 +128,12 @@ public sealed record LookShown(Config Config, TaskbarLayout Layout)
     public string? Display { get; init; }
 
     /// <summary>
+    /// §808 A widget of the add page's gallery at its true size on the desktop (Itself with it): <see cref="Layout"/>'s one
+    /// widget on a piece of its bar, a folder standing open over it; null for any other.
+    /// </summary>
+    public GalleryPiece? Piece { get; init; }
+
+    /// <summary>
     /// Every value the preview is drawn from, as words: the Appearance, the bar's kind and size; §551 a menu's entries, the layouts it offers and which is shown, whether the bars
     /// are locked; §628 a layout's own bar its widgets, each its kind, its section and what a pin opens. The same words, the same picture.
     /// </summary>
@@ -129,10 +142,11 @@ public sealed record LookShown(Config Config, TaskbarLayout Layout)
             ? string.Join(';', entries.Select(entry => string.Join(',', entry.Kind, entry.Action, entry.Name, entry.Target, entry.Arguments, entry.Icon)))
                 + "|" + string.Join(';', Config.Layouts.Select(layout => string.Join(',', layout.Id, layout.Name, layout.Icon)))
                 + "|" + Layout.Id + "|" + Config.LockTaskbar
-            : Zoomed ? string.Join(';', Layout.Islands.Select(island => System.Text.Json.JsonSerializer.Serialize(island, ConfigJson.Default.BarItem)))
+            : Zoomed || Piece is not null ? string.Join(';', Layout.Islands.Select(island => System.Text.Json.JsonSerializer.Serialize(island, ConfigJson.Default.BarItem)))
             : Itself ? string.Join(';', Layout.Islands.Select(island => string.Join(',', island.Kind, island.Section, island.Pin?.Target, island.Folder?.Face?.Kind)))
             : "",
         Zoomed,
+        Piece is { } piece ? piece.Barred + (piece.Open is { } open ? System.Text.Json.JsonSerializer.Serialize(open, ConfigJson.Default.BarItem) : "") : "",
         Sketch == BarSketch.None ? "" : string.Join(',', Sketch, Display, Display is { } display ? $"{Config.EdgeOfScreen(display)},{Config.ScreenFor(display).Enabled}" : "",
             Layout.Show, Layout.Id, Layout.Combine, Layout.AllDesktops, Layout.OpenOnHover, Config.Animation),
         Layout.Type,

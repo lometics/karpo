@@ -495,7 +495,33 @@ public sealed unsafe partial class Dock
         // how many of it the layout added into has, on its bar and in its folders.
         var placed = AddCounts.Placed(config.IslandsFor(window.Screen.Id));
         var (rows, entries, presets) = AddList.Rows(type, QuickSettings.Services.RotationSwitch.ScreenTurns, CMD_ADD_WIDGET, placed);
-        return (new Pending(Topic.Library, window) { Library = entries, Presets = presets, Spot = spot }, Licensed(rows, entries, presets, spot));
+        rows = AddList.Pictured(Licensed(rows, entries, presets, spot), id => AddPicture(spot, type, id, entries, presets));
+        return (new Pending(Topic.Library, window) { Library = entries, Presets = presets, Spot = spot }, rows);
+    }
+
+    /// <summary>
+    /// §808: the gallery's pictures as last worked out, by command, and what they were drawn from: kept while that stands, so a
+    /// page made again (every change makes it again) draws none anew.
+    /// </summary>
+    private (string From, PresetMachine Machine, Dictionary<uint, LookShown?> Of)? addPictures;
+
+    /// <summary>§808: the gallery's picture of the pick of command <paramref name="id"/> for the place <paramref name="spot"/> (AddList.PictureOf).</summary>
+    private LookShown? AddPicture(AddSpot spot, WidgetType type, uint id, IReadOnlyList<CatalogueEntry> library, IReadOnlyList<Preset> presets)
+    {
+        if (config.LayoutOf(spot.Owner) is not { } layout)
+        {
+            return null;
+        }
+        var from = string.Join('|', type, layout.Type, layout.Size, Strings.Language, Config.AppearanceSaid(config));
+        if (addPictures is not { } kept || kept.From != from)
+        {
+            addPictures = kept = (from, Machine(), []);
+        }
+        if (!kept.Of.TryGetValue(id, out var picture))
+        {
+            kept.Of[id] = picture = AddList.PictureOf(config, layout, id, CMD_ADD_WIDGET, library, presets, kept.Machine);
+        }
+        return picture;
     }
 
     /// <summary>§529: where the widget keyed <paramref name="key"/> stands, its header's line: on its layout's taskbar or dock, in a folder there or not.</summary>

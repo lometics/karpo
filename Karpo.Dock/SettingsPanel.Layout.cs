@@ -186,6 +186,9 @@ internal static class PanelMetrics
     /// </summary>
     public const float PictureTileLeast = 400;
 
+    /// <summary>§808: a tile of the add page's gallery at its narrowest: a folder's list at its true size, a little desktop round it.</summary>
+    public const float PieceTileLeast = 340;
+
     // --- A page under another's entry (§628) -------------------------------------------------------
 
     /// <summary>
@@ -350,8 +353,8 @@ internal interface IPanelText
     /// <summary>§604: how tall <paramref name="text"/> at <paramref name="px"/> stands wrapped at <paramref name="width"/>, every line of it shown, its own line breaks kept.</summary>
     float Tall(string text, float px, float width);
 
-    /// <summary>§571: how tall <paramref name="shows"/>' folder's lines stand (DIP) as the open folder lays them out at <paramref name="scale"/>: what its preview's room holds (LookPreview.BoxDip).</summary>
-    float LinesDip(LookShown shows, float scale);
+    /// <summary>§571, §808: how wide and tall <paramref name="shows"/>' folder's lines stand (DIP) as the open folder lays them out at <paramref name="scale"/>: what its picture's room holds (LookPreview).</summary>
+    Vector2 PanelDip(LookShown shows, float scale);
 }
 
 /// <summary>A button of the bar: what it is, where it stands (bar px), its words and glyph; §575 an entry's page, and whether it shows its icon alone.</summary>
@@ -441,12 +444,27 @@ internal sealed partial class PanelLayout
             BackHead = new RectF(gutter, gutter, wide - (2 * gutter), P(PanelMetrics.BackHead));
             top = BackHead.Bottom;
         }
-        LayPage(shown, input.Open ?? new HashSet<string>(), wide, top > 0 ? P(PanelMetrics.Gap) : gutter);
+        // §808: under the search, the gallery's tabs, standing too: only the chosen one's widgets scroll.
+        var tabs = shown.Filter is not null && shown.RowsFor(input.Filter) is [{ Kind: PanelRowKind.Tabs } first, ..] ? first : null;
+        var strip = default(RectF);
+        if (tabs is not null)
+        {
+            strip = new RectF(gutter, top + P(PanelMetrics.Gap), wide - (2 * gutter), Tall(tabs, gutter, wide - (2 * gutter)));
+            top = strip.Bottom;
+        }
+        LayPage(shown, input.Open ?? new HashSet<string>(), wide, top > 0 ? P(PanelMetrics.Gap) : gutter, tabs);
         var tall = MathF.Max(top + P(PanelMetrics.OneLine), MathF.Min(top + ContentHeight, room.Y > 0 ? room.Y : float.MaxValue));
         Viewport = new RectF(0, top, wide, tall - top);
         FlyoutSize = new Vector2(wide, tall);
         MostScroll = MathF.Max(0, ContentHeight - Viewport.Height);
         Scroll = Math.Clamp(input.Scroll, 0, MostScroll);
+        if (tabs is not null)
+        {
+            // In the page's px as everything on it, so far up as the page is scrolled down.
+            var at = strip with { X = strip.X - Viewport.X, Y = strip.Y - Viewport.Y + Scroll };
+            Standing = new PanelLine(tabs, at, Inner: false);
+            Blocks.Insert(0, new PanelBlock(tabs, at, [Standing]));
+        }
     }
 
     public float Scale { get; }
@@ -486,6 +504,9 @@ internal sealed partial class PanelLayout
 
     /// <summary>§575: the add list's own search box at its flyout's top (flyout px); empty for a page without one.</summary>
     public RectF Filter { get; }
+
+    /// <summary>§808: the add page's strip of tabs, over its page as its search is (it does not scroll); null for a page whose strip scrolls with it, or with none.</summary>
+    public PanelLine? Standing { get; }
 
     /// <summary>
     /// §628: a page under another's entry (<see cref="PanelRows.IsUnder"/>) its head at its flyout's top (flyout px): one plate
@@ -684,7 +705,8 @@ internal sealed partial class PanelLayout
     /// each group 24 after what stands before it (the head, the last card of the group before), its heading 8 over its cards,
     /// the cards 4 apart; a gutter under the last. §575 the add list's rows those for what is typed in its own search.
     /// </summary>
-    private void LayPage(PanelPageView page, IReadOnlySet<string> open, float wide, float top)
+    /// <param name="standing">§808: the strip that stands over the page (<see cref="Standing"/>), laid by the caller.</param>
+    private void LayPage(PanelPageView page, IReadOnlySet<string> open, float wide, float top, PanelRow? standing = null)
     {
         var left = P(PanelMetrics.Gutter);
         var right = wide - P(PanelMetrics.Gutter);
@@ -724,13 +746,17 @@ internal sealed partial class PanelLayout
             // §592: the strip on the page's ground, no card: 8 under what stands before it, 8 over the chosen tab's cards.
             if (row.Kind == PanelRowKind.Tabs)
             {
-                y += first ? 0 : P(PanelMetrics.Gap);
-                first = false;
-                var strip = new RectF(left, y, w, Tall(row, left, w));
                 foreach (var tab in row.Rows)
                 {
                     rows[tab.Key] = tab;
                 }
+                if (row.Key == standing?.Key)
+                {
+                    continue;
+                }
+                y += first ? 0 : P(PanelMetrics.Gap);
+                first = false;
+                var strip = new RectF(left, y, w, Tall(row, left, w));
                 Blocks.Add(new PanelBlock(row, strip, [new PanelLine(row, strip, Inner: false)]));
                 y = strip.Bottom;
                 gap = P(PanelMetrics.Gap);
@@ -752,12 +778,13 @@ internal sealed partial class PanelLayout
             if (row.Kind == PanelRowKind.Pick || row.Foot)
             {
                 var foot = row.Foot;
-                var run = shown.Skip(index).TakeWhile(each => foot ? each.Foot : each.Kind == PanelRowKind.Pick).ToList();
+                var run = shown.Skip(index).TakeWhile(each => foot ? each.Foot
+                    // §808: the gallery's small ones and its folders each columns of their own.
+                    : each.Kind == PanelRowKind.Pick && each.Picture?.Piece?.Open is null == row.Picture?.Piece?.Open is null).ToList();
                 y += foot && !first ? MathF.Max(gap, P(PanelMetrics.Gap)) : gap;
                 first = false;
                 // §599: a row that only acts at the end of the page's lines, where a card's controls end.
-                // §727: of the tiles' spares (Popular's) as many as fill their last row.
-                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(Filled(run, Across(run, w)), left, w, y);
+                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(run, left, w, y);
                 foreach (var (each, rect) in laid)
                 {
                     rows[each.Key] = each;
@@ -804,17 +831,6 @@ internal sealed partial class PanelLayout
             for (var at = 0; at < inside.Count; at++)
             {
                 var inner = inside[at];
-                // §578: an add page's folder's widgets tiles in its card, on its rows' ground, a space round them.
-                if (inner.Kind == PanelRowKind.Pick)
-                {
-                    var run = inside.Skip(at).TakeWhile(each => each.Kind == PanelRowKind.Pick).ToList();
-                    var pad = P(PanelMetrics.Gap);
-                    var tiles = Tiles(run, left + pad, w - (2 * pad), under + pad);
-                    lines.AddRange(tiles.Select(each => new PanelLine(each.Row, each.Rect, Inner: true, Tile: true)));
-                    under = tiles.Max(each => each.Rect.Bottom) + pad;
-                    at += run.Count - 1;
-                    continue;
-                }
                 Line(inner, nested: true);
             }
             foreach (var line in lines)
@@ -842,67 +858,70 @@ internal sealed partial class PanelLayout
     /// <summary>
     /// §578 (the person, 2026-11-09: "add widgets flyout is structured to sparsely … maybe also place items beside each
     /// other"): <paramref name="run"/>'s widgets as tiles from (<paramref name="x"/>, <paramref name="y"/>) across
-    /// <paramref name="w"/> px, row by row: as many side by side as 200 DIP each fit (§593: across the edit bar's width), sharing the width, 4 apart
-    /// either way; 40 DIP tall, 52 where one of them says more under its name (why it is greyed, where it is), §604 as tall as
-    /// the most any of them says there, wrapped at its room. Page px.
+    /// <paramref name="w"/> px, sharing the width in columns (<see cref="Across"/>), 4 apart either way; 40 DIP tall, 52 where one
+    /// says more under its name (why it is greyed, where it is), §604 as much taller as it says there, wrapped at its room.
+    /// §808 (the person, 2026-12-29: "build the karpo widget gallery similar to how themia's is built"): a tile picturing its
+    /// widget as tall as its picture, each in the column that ends highest so far (the first of those alike), so no hole stands
+    /// between two; tiles of words, and the layouts' (§628), all as tall as the tallest, which is rows. Page px.
     /// </summary>
     public List<(PanelRow Row, RectF Rect)> Tiles(IReadOnlyList<PanelRow> run, float x, float w, float y)
     {
         var tight = P(PanelMetrics.Tight);
-        var pictured = run.Any(row => row.Picture is not null);
         var columns = Across(run, w);
         var each = MathF.Floor((w - ((columns - 1) * tight)) / columns);
-        var over = pictured ? P(PanelMetrics.Gap) + PictureTall(each - (2 * P(PanelMetrics.Gap))) : 0;
-        RectF At(int at, float tall) => new(x + (at % columns * (each + tight)), y + (at / columns * (tall + tight)), each, tall);
-        var tall = over + run.Select((row, at) => row.Second is null ? P(PanelMetrics.Tile)
-            : MathF.Max(P(PanelMetrics.TileTwoLines), P(PanelMetrics.Gap) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, At(at, 0), Inner: false, Tile: true)) + P(PanelMetrics.Gap))).DefaultIfEmpty(0).Max();
-        return [.. run.Select((row, at) => (row, At(at, tall)))];
+        float Of(PanelRow row) =>
+            (row.Picture is { } shows ? P(PanelMetrics.Gap) + PictureTall(shows, each - (2 * P(PanelMetrics.Gap))) : 0)
+            + (row.Second is null ? P(PanelMetrics.Tile)
+                : MathF.Max(P(PanelMetrics.TileTwoLines), P(PanelMetrics.Gap) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, new RectF(x, y, each, 0), Inner: false, Tile: true)) + P(PanelMetrics.Gap)));
+        var tall = run.Select(Of).ToList();
+        var most = tall.DefaultIfEmpty(0).Max();
+        var ends = Enumerable.Repeat(y, columns).ToArray();
+        List<(PanelRow, RectF)> laid = [];
+        for (var at = 0; at < run.Count; at++)
+        {
+            var column = Array.IndexOf(ends, ends.Min());
+            var rect = new RectF(x + (column * (each + tight)), ends[column], each, run[at].Picture?.Piece is null ? most : tall[at]);
+            laid.Add((run[at], rect));
+            ends[column] = rect.Bottom + tight;
+        }
+        return laid;
     }
 
     /// <summary>
     /// §578, §593: how many of <paramref name="run"/>'s tiles stand side by side across <paramref name="w"/> px. §628: tiles
     /// that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their words
-    /// (PictureOf).
+    /// (PictureOf); §808 the gallery's as wide as a folder's list at its
+    /// true size, where one stands open among them; widgets of the bar alone as narrow as tiles of words.
     /// </summary>
     internal int Across(IReadOnlyList<PanelRow> run, float w)
     {
         var tight = P(PanelMetrics.Tight);
-        var least = P(run.Any(row => row.Picture is not null) ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast);
+        var least = P(run.Any(row => row.Picture?.Piece?.Open is not null) ? PanelMetrics.PieceTileLeast
+            : run.Any(row => row.Picture?.Piece is not null) ? PanelMetrics.TileLeast
+            : run.Any(row => row.Picture is not null) ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast);
         return Math.Max(1, (int)MathF.Floor((w + tight) / (least + tight)));
     }
 
     /// <summary>
-    /// §727: <paramref name="run"/> as its tiles stand <paramref name="across"/> to a row: of its spares
-    /// (<see cref="FlyoutItem.Spare"/>, Popular's) the first that fill its last row (<see cref="AddTree.Filling"/>), the
-    /// rest of them not there; a run with none as it is.
-    /// </summary>
-    internal static IReadOnlyList<PanelRow> Filled(IReadOnlyList<PanelRow> run, int across)
-    {
-        var spares = run.Count(row => row.Item.Spare);
-        if (spares == 0)
-        {
-            return run;
-        }
-        var kept = AddTree.Filling(run.Count - spares, spares, across);
-        return [.. run.Where(row => !row.Item.Spare || kept-- > 0)];
-    }
-
-    /// <summary>
     /// §628: how tall a tile's picture of a bar stands at <paramref name="wide"/> px: as a strip of a desktop the bar stands at the
-    /// foot of (LookPreview.ItselfWideDip by ItselfTallDip), scaled to its width.
+    /// foot of (LookPreview.ItselfWideDip by ItselfTallDip), scaled to its width; §808 a gallery's as tall as its widget at its
+    /// true size and the room round it (<see cref="LookPreview.PieceAt"/>).
     /// </summary>
-    public static float PictureTall(float wide) => MathF.Round(MathF.Max(0, wide) * LookPreview.ItselfTallDip / LookPreview.ItselfWideDip);
+    public float PictureTall(LookShown shows, float wide) =>
+        shows.Piece is { } piece
+            ? MathF.Round(LookPreview.PieceAt(shows, piece.Open is null ? default : text.PanelDip(shows, Scale), wide / Scale).TallDip * Scale)
+            : MathF.Round(MathF.Max(0, wide) * LookPreview.ItselfTallDip / LookPreview.ItselfWideDip);
 
     /// <summary>§628: where a tile's picture stands (page px): 8 in from its top and sides; empty for a tile of words alone.</summary>
     public RectF PictureOf(PanelLine line)
     {
-        if (!line.Tile || line.Row.Picture is null)
+        if (!line.Tile || line.Row.Picture is not { } shows)
         {
             return default;
         }
         var pad = P(PanelMetrics.Gap);
         var w = line.Rect.Width - (2 * pad);
-        return new RectF(line.Rect.X + pad, line.Rect.Y + pad, w, PictureTall(w));
+        return new RectF(line.Rect.X + pad, line.Rect.Y + pad, w, PictureTall(shows, w));
     }
 
     /// <summary>§628: a tile's line of words (page px): under its picture, the tile's words as a tile of words alone has them; the line itself for every other.</summary>
@@ -1051,15 +1070,13 @@ internal sealed partial class PanelLayout
     /// <summary>
     /// The height of <paramref name="row"/>'s line from <paramref name="left"/> across <paramref name="w"/> px: 48 for one line;
     /// 60 for its name over a Caption line, §604 as much taller as its second line says more lines, wrapped at the room its
-    /// words have there — a line as tall as its words, so none is drawn over another; §536 a preview as tall as its sample asks;
-    /// §578 a folder of the add page (an expander of widgets) as tall as its tiles, 40.
+    /// words have there — a line as tall as its words, so none is drawn over another; §536 a preview as tall as its sample asks.
     /// </summary>
     public float Tall(PanelRow row, float left, float w) =>
         row.Shows is { } shows ? P(row.Bare ? LookPreview.BoxDip(shows, text, Scale) : LookPreview.TallDip(shows, text, Scale))
         : row.Kind == PanelRowKind.PickerBody ? PickerTall(row, left, w)
         : row.Kind == PanelRowKind.Gauges ? GaugesTall(row)
-        : row.Kind == PanelRowKind.Tabs ? P(PanelMetrics.Tabs)
-        : row is { Kind: PanelRowKind.Expander, Tall: false, Rows.Count: > 0 } && row.Rows.All(each => each.Kind is PanelRowKind.Pick or PanelRowKind.Expander) ? P(PanelMetrics.Tile)
+        : row.Kind == PanelRowKind.Tabs ? MathF.Max(P(PanelMetrics.Tabs), TabsAt(new PanelLine(row, new RectF(left, 0, w, 0), Inner: false)).Select(tab => tab.Rect.Bottom).DefaultIfEmpty(0).Max())
         : !row.Tall ? P(PanelMetrics.OneLine)
         : MathF.Max(P(PanelMetrics.TwoLines), P(PanelMetrics.Label) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, new RectF(left, 0, w, 0), Inner: false)) + P(PanelMetrics.Label));
 
@@ -1126,24 +1143,24 @@ internal sealed partial class PanelLayout
     /// <summary>
     /// §592: where tab strip <paramref name="line"/>'s tabs stand (page px), each with whether its words are cut short: from the
     /// cards' start, each its words (Body Strong, as the chosen one's are drawn, so none moves as it is chosen) and 12 either side,
-    /// as tall as the strip (the pill at their foot), 4 apart; narrowed alike where they would run past the strip's end.
+    /// as tall as a strip (the pill at their foot), 4 apart; §808 on to the next line where the strip's end is reached (the
+    /// gallery's many), one wider than the strip alone cut.
     /// </summary>
     public List<(PanelRow Tab, RectF Rect, bool Cut)> TabsAt(PanelLine line)
     {
-        var tabs = line.Row.Rows;
-        var tight = P(PanelMetrics.Tight);
-        var wide = tabs.Select(tab => P(PanelMetrics.Label) + MathF.Ceiling(text.Width(tab.Text, P(PanelMetrics.Body), strong: true)) + P(PanelMetrics.Label)).ToList();
         // §673: the strip's button (the palette's reset) at its right end, a gutter off the last tab.
-        var button = line.Row.Button is null ? 0 : BesideWide(line) + P(PanelMetrics.Gutter);
-        var room = line.Rect.Width - button - (tight * Math.Max(0, tabs.Count - 1));
-        var share = wide.Sum() > room ? room / wide.Sum() : 1;
+        var room = line.Rect.Width - (line.Row.Button is null ? 0 : BesideWide(line) + P(PanelMetrics.Gutter));
         List<(PanelRow, RectF, bool)> laid = [];
-        var x = line.Rect.X;
-        for (var at = 0; at < tabs.Count; at++)
+        var (x, y) = (0f, 0f);
+        foreach (var tab in line.Row.Rows)
         {
-            var w = MathF.Floor(wide[at] * share);
-            laid.Add((tabs[at], new RectF(x, line.Rect.Y, w, line.Rect.Height), share < 1));
-            x += w + tight;
+            var wide = P(PanelMetrics.Label) + MathF.Ceiling(text.Width(tab.Text, P(PanelMetrics.Body), strong: true)) + P(PanelMetrics.Label);
+            if (x > 0 && x + wide > room)
+            {
+                (x, y) = (0, y + P(PanelMetrics.Tabs));
+            }
+            laid.Add((tab, new RectF(line.Rect.X + x, line.Rect.Y + y, MathF.Min(wide, room), P(PanelMetrics.Tabs)), wide > room));
+            x += wide + P(PanelMetrics.Tight);
         }
         return laid;
     }
@@ -1566,12 +1583,13 @@ internal sealed partial class PanelLayout
         {
             return new PanelHit(PanelHitKind.Back);
         }
-        if (!Viewport.Contains(point.X, point.Y))
-        {
-            return PanelHit.None;
-        }
         var x = point.X - Viewport.X;
         var y = point.Y - Viewport.Y + Scroll;
+        if (!Viewport.Contains(point.X, point.Y))
+        {
+            // §808: over the page, the gallery's tabs.
+            return Standing is { } tabs ? Controls(tabs).FirstOrDefault(each => each.Rect.Contains(x, y)).Hit : PanelHit.None;
+        }
         foreach (var (item, rect) in Actions)
         {
             if (rect.Contains(x, y))
@@ -1730,8 +1748,8 @@ internal sealed partial class PanelLayout
         {
             return PanelHit.None;
         }
-        // The search and the way back do not scroll: they stay over everything.
-        RectF Still(RectF rect, PanelHit hit) => rect.IsEmpty || hit.Kind is PanelHitKind.Filter or PanelHitKind.Back ? rect : rect with { Y = rect.Y + Scroll };
+        // The search, the way back and §808 the gallery's tabs do not scroll: they stay over everything.
+        RectF Still(RectF rect, PanelHit hit) => rect.IsEmpty || hit.Kind is PanelHitKind.Filter or PanelHitKind.Back || (hit.Kind == PanelHitKind.Tab && Standing is not null) ? rect : rect with { Y = rect.Y + Scroll };
         // Past the end of a body that scrolls the arrows leave it: none of its own cells, which its band shows from anywhere.
         var rects = stops.Select(stop => body is not null && stop.Key == from.Key ? default : Still(RectOf(stop), stop)).ToList();
         rects[at] = Still(RectOf(from), from);

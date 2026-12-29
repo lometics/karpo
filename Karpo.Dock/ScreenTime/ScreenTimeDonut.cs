@@ -146,7 +146,7 @@ internal sealed unsafe class ScreenTimeDonut : CellIsland, IListContent, ILineTa
         : base(key, island, gfx) => Configure(island, config);
 
     /// <summary>Where the days come from: the tracker's, or a test's stand-in.</summary>
-    internal Func<ScreenTimeSnapshot> Source { get; set; } = ScreenTimeTracker.Shared.Snapshot;
+    internal Func<ScreenTimeSnapshot> Source { get; set; } = ScreenTimeFaceDrawing.Stand ?? ScreenTimeTracker.Shared.Snapshot;
 
     /// <summary>A minute: today's ring grows while somebody looks at it.</summary>
     public override int IntervalMs => 60_000;

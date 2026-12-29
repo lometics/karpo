@@ -136,8 +136,8 @@ public static class AddList
 
         FlyoutItem Made(AddRow row) => row switch
         {
-            AddPick { Entry: { } entry } pick => Row(entry, ids[pick.Key], turns) with { Words = pick.Again ? null : CatalogueSearch.WordsOf(entry), Badge = BadgeOf(pick), Spare = pick.Spare },
-            AddPick { Preset: { } preset } pick => new FlyoutItem(ids[pick.Key], preset.Title, new FlyoutIcon.Glyph(preset.Glyph), Words: pick.Again ? null : Presets.WordsOf(preset)) { Badge = BadgeOf(pick), Spare = pick.Spare },
+            AddPick { Entry: { } entry } pick => Row(entry, ids[pick.Key], turns) with { Words = pick.Again ? null : CatalogueSearch.WordsOf(entry), Badge = BadgeOf(pick) },
+            AddPick { Preset: { } preset } pick => new FlyoutItem(ids[pick.Key], preset.Title, new FlyoutIcon.Glyph(preset.Glyph), Words: pick.Again ? null : Presets.WordsOf(preset)) { Badge = BadgeOf(pick) },
             AddFolder folder => new FlyoutItem(folders++, folder.Shelf.Title, new FlyoutIcon.Glyph(folder.Shelf.Glyph), Children: [.. folder.Rows.Select(Item)], Words: [.. folder.Shelf.EnglishWords]),
             _ => new FlyoutItem(0, "", Separator: true),
         };
@@ -149,6 +149,48 @@ public static class AddList
             items.AddRange(section.Rows.Select(Item));
         }
         return (items, entries, presets);
+    }
+
+    /// <summary>
+    /// §808: <paramref name="items"/> (<see cref="Rows"/>) each with its picture for the gallery (<see cref="FlyoutItem.Shows"/>,
+    /// <paramref name="picture"/> of its command), a folder's rows theirs; headings and lines as they are.
+    /// </summary>
+    public static List<FlyoutItem> Pictured(IEnumerable<FlyoutItem> items, Func<uint, LookShown?> picture) =>
+        [.. items.Select(item => item.Header || item.Separator ? item
+            : item.Children is { } children ? item with { Children = Pictured(children, picture) }
+            : item with { Shows = picture(item.Id) })];
+
+    /// <summary>
+    /// §808: what the gallery shows of the pick of command <paramref name="id"/> (as <see cref="Into"/> reads it): the widget made
+    /// as its click makes it, set up with the samples where it needs it (<see cref="Samples.Dress"/>), on a piece of a bar of
+    /// <paramref name="layout"/>'s kind and size in <paramref name="config"/>'s Appearance — a ready-made folder standing open over
+    /// its face, a folder's line in a folder of its own. Null for a command of neither.
+    /// </summary>
+    public static LookShown? PictureOf(Config config, TaskbarLayout layout, uint id, uint firstId, IReadOnlyList<CatalogueEntry> library, IReadOnlyList<Preset> presets, PresetMachine machine)
+    {
+        if (id < firstId || id - firstId >= (uint)(library.Count + presets.Count))
+        {
+            return null;
+        }
+        var at = (int)(id - firstId);
+        LookShown Of(List<BarItem> bar, BarItem? open, bool barred) =>
+            new(config, Dock.Strip(layout, bar)) { Itself = true, Piece = new GalleryPiece(open, barred) };
+        if (at >= library.Count)
+        {
+            var folder = Presets.Folder(presets[at - library.Count], machine);
+            Samples.Dress(folder);
+            return Of([folder], folder, barred: true);
+        }
+        var row = library[at];
+        var holder = row.Type == WidgetType.Bar ? null : BarKind.FolderList.New();
+        List<BarItem> list = holder is null ? [] : [holder];
+        var place = holder is null ? new AddSpot("", default) : AddSpot.InFolder("", holder.Id, null);
+        if (Add(list, place, row) is not { } path)
+        {
+            return null;
+        }
+        Samples.Dress(Folders.Find(list, path));
+        return holder is null ? Of(list, null, barred: true) : Of([], holder, barred: false);
     }
 
     /// <summary>

@@ -135,24 +135,12 @@ public sealed unsafe partial class SceneTreeTests
             }
             return null;
         }
-        int Lines() => deck.Layout!.Blocks.Sum(block => block.Lines.Count);
         var tiles = 0;
         var over = deck.Layout!.Blocks.SelectMany(block => block.Lines).Select(line => (Line: line, At: Over(line.Rect))).Where(each => each.At is not null).ToList();
         foreach (var (tile, at) in over.Where(each => each.Line.Row is { Kind: PanelRowKind.Pick, Greyed: false }))
         {
             _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, EditDeckClickTests.At(deck, at!.Value, flyout: true));
             Assert.Equal(tile.Row.Item.Id, deck.Proposed);
-            tiles++;
-        }
-        if (over.FirstOrDefault(each => each.Line.Row.Kind == PanelRowKind.Expander) is ({ } head, { } middle))
-        {
-            var before = Lines();
-            for (var press = 0; press < 2; press++)
-            {
-                _ = deck.Message(deck.FlyoutHwnd, WM.WM_LBUTTONDOWN, 1, EditDeckClickTests.At(deck, middle, flyout: true));
-                _ = deck.Message(deck.FlyoutHwnd, WM.WM_LBUTTONUP, 0, EditDeckClickTests.At(deck, middle, flyout: true));
-                Assert.True(press == 0 ? Lines() > before : Lines() == before, $"{head.Row.Text} over the ghost, clicked {press + 1}: {Lines()} lines, {before} before");
-            }
             tiles++;
         }
         // The pick the picture shows under the pointer again.

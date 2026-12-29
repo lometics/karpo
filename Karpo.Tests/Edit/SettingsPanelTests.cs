@@ -31,7 +31,7 @@ public sealed class SettingsPanelTests
         /// <summary>§571: a folder's lines this tall (DIP), whatever their look: a stand-in for the plan the open folder lays out.</summary>
         internal const float Lines = 280;
 
-        public float LinesDip(LookShown shows, float scale) => Lines;
+        public System.Numerics.Vector2 PanelDip(LookShown shows, float scale) => new(300, Lines);
 
         /// <summary>
         /// §604: words wrapped at <paramref name="width"/> as DirectWrite wraps them, each line of their own kept (a line break
@@ -896,143 +896,210 @@ public sealed class SettingsPanelTests
     /// <summary>§575: the name of the add tree's first widget that can be added: words its search finds.</summary>
     internal static string AddWord => AddList.Picks(AddList.Rows(WidgetType.Bar, turns: false, 1000).Items).First(item => item.Enabled).Text;
 
+    /// <summary>The layout the gallery's pictures are of: a taskbar as Karpo's own first is.</summary>
+    internal static TaskbarLayout Bar { get; } = new() { Id = "gallery" };
+
+    /// <summary>A PC of a battery and one drive, which a ready-made folder is made for.</summary>
+    internal static PresetMachine Machine => new(HasBattery: true, FixedDrives: []);
+
     /// <summary>
     /// §575: "+ Add"'s page as the dock builds it (Dock.AddOf): <paramref name="on"/>'s add tree (§590: the bar's or a
     /// folder's), its search its filter; §586 with a layout's counts.
     /// </summary>
-    internal static PanelPageView AddPage(IReadOnlyDictionary<string, int>? placed = null, WidgetType on = WidgetType.Bar)
+    internal static PanelPageView AddPage(IReadOnlyDictionary<string, int>? placed = null, WidgetType on = WidgetType.Bar, Config? config = null)
     {
-        var (rows, _, _) = AddList.Rows(on, turns: false, 1000, placed);
+        var (rows, entries, presets) = AddList.Rows(on, turns: false, 1000, placed);
+        var look = config ?? new Config();
+        rows = AddList.Pictured(rows, id => AddList.PictureOf(look, Bar, id, 1000, entries, presets, Machine));
         var at = PanelPage.Add.ToString();
         return new PanelPageView(PanelPage.Add, S.DockEditAdd, PanelRows.GlyphOf(PanelPage.Add), PanelRows.Picks(rows, at), []) { Filter = typed => PanelRows.Picks(rows, at, typed) };
     }
 
     /// <summary>
-    /// §575 (the person, 2026-11-08: "the add menu should also be adjusted so its style aligns with the style of the other
-    /// settings pages"): the add list a page as every other: each section of the add tree a heading, each of its folders an
-    /// expander of its rows, each widget a card the whole of which a click adds (its row's command); its own search at the
-    /// flyout's top, a stop of the keys, what is typed listing the widgets that match, flat, each saying where it is. Every
-    /// widget of the tree is one of its cards.
-    /// </summary>
-    [Fact]
-    public void TheAddListIsAPageOfItsOwn()
-    {
-        var page = AddPage();
-        var (items, _, _) = AddList.Rows(WidgetType.Bar, turns: false, 1000);
-        Assert.Equal(items.Where(item => item.Header).Select(item => item.Text), page.Rows.Where(row => row.Kind == PanelRowKind.Heading).Select(row => row.Text));
-        Assert.All(PanelRows.All(page.Rows), row => Assert.Contains(row.Kind, new[] { PanelRowKind.Heading, PanelRowKind.Expander, PanelRowKind.Pick }));
-        Assert.Equal(AddList.Picks(items).Select(item => item.Id).Order(), PanelRows.All(page.Rows).Where(row => row.Kind == PanelRowKind.Pick).Select(row => row.Item.Id).Order());
-        Assert.Equal(PanelRows.All(page.Rows).Count(), PanelRows.All(page.Rows).Select(row => row.Key).Distinct().Count());
-        var open = PanelRows.All(page.Rows).Where(row => row.Kind == PanelRowKind.Expander).Select(row => row.Key).ToHashSet();
-        var content = new SettingsContent([page]);
-        var layout = new PanelLayout(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, open), PanelLayout.SizeOf(Scale, 1548));
-        // §593: as wide as the bar, whatever opened it.
-        Assert.Equal(layout.Size.X, layout.FlyoutSize.X);
-        Assert.Equal(new RectF(Px(16), Px(16), layout.Size.X - Px(32), Px(32)), layout.Filter);
-        Assert.Equal(layout.Filter.Bottom, layout.Viewport.Y);
-        // Add's entry marked open, §593 whatever opened the page (§576 to §592 not where a "+" did, hung from it).
-        Assert.True(layout.Opened(new PanelHit(PanelHitKind.Add)));
-        Assert.Equal(new PanelHit(PanelHitKind.Filter), layout.HitIn(layout.Filter.Center));
-        Assert.Equal(PanelHitKind.Filter, layout.Stops().First(stop => !PanelLayout.OnBar(stop.Kind)).Kind);
-        // A widget's card: the whole of it its click, its row's command.
-        var clock = layout.Blocks.SelectMany(block => block.Lines).First(line => line.Row.Kind == PanelRowKind.Pick && !line.Row.Greyed);
-        var (hit, rect) = Assert.Single(layout.Controls(clock));
-        Assert.Equal((PanelHitKind.Act, clock.Row.Item.Id, clock.Rect), (hit.Kind, hit.Id, rect));
-        // Words typed: the widgets that match, flat, where each is under its name.
-        var typed = new PanelLayout(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, Filter: AddWord), PanelLayout.SizeOf(Scale, 1548));
-        var found = typed.Blocks.Select(block => block.Row).ToList();
-        Assert.NotEmpty(found);
-        Assert.All(found, row => Assert.Equal((PanelRowKind.Pick, true), (row.Kind, row.Detail is not null)));
-        Assert.Equal(AddList.Results(items, AddWord).Select(item => item.Id), found.Select(row => row.Item.Id));
-    }
-
-    /// <summary>
-    /// §578 (the person, 2026-11-09: "add widgets flyout is structured to sparsely, try to make it more dense, maybe also place
-    /// items beside each other"): the add page's widgets tiles, side by side, 4 apart either way, 40 DIP tall — each its own
-    /// card the whole of which a click adds, a stop of the keys in reading order —; a folder's widgets tiles in its card, 8 in
-    /// from its sides, on its rows' ground; the words typed list them as tiles too, 52 tall for where each is under its name.
-    /// §593 as many as 200 DIP each fit across the page, as wide as the edit bar (§578 to §592 three across a flyout's 548 DIP);
-    /// a narrower one fewer.
-    /// </summary>
-    [Fact]
-    public void TheAddPagesWidgetsAreTilesSideBySide()
-    {
-        var page = AddPage();
-        var open = PanelRows.All(page.Rows).Where(row => row.Kind == PanelRowKind.Expander).Select(row => row.Key).ToHashSet();
-        var content = new SettingsContent([.. Entries().Pages, page]);
-        var layout = new PanelLayout(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, open), PanelLayout.SizeOf(Scale, 1548));
-        Assert.Equal(layout.Size.X, layout.FlyoutSize.X);
-        var w = layout.Size.X - (2 * Px(16));
-        var across = (int)MathF.Floor((w + Px(4)) / (Px(200) + Px(4)));
-        Assert.True(across >= 4, $"{across} across {w} px");
-        var each = MathF.Floor((w - ((across - 1) * Px(4))) / across);
-        // The page's own (Popular): each a card of its own, as many to a row as fit.
-        var popular = layout.Blocks.Where(block => block.Lines is [{ Tile: true, Inner: false }]).Select(block => block.Lines[0]).ToList();
-        Assert.True(popular.Count > across);
-        Assert.All(popular, tile => Assert.Equal((each, Px(40)), (tile.Rect.Width, tile.Rect.Height)));
-        Assert.Equal(Enumerable.Range(0, across).Select(at => Px(16) + (at * (each + Px(4)))), popular.Take(across).Select(tile => tile.Rect.X));
-        Assert.All(popular.Take(across), tile => Assert.Equal(popular[0].Rect.Y, tile.Rect.Y));
-        Assert.Equal((Px(16), popular[0].Rect.Bottom + Px(4)), (popular[across].Rect.X, popular[across].Rect.Y));
-        // A folder's (Browse's): tiles in its card, 8 in, on its rows' ground.
-        var folder = layout.Blocks.First(block => block.Lines.Count > 1 && block.Lines.Skip(1).All(line => line.Tile));
-        Assert.Equal(Px(40), folder.Lines[0].Rect.Height);
-        Assert.All(layout.Blocks.Where(block => block.Row.Kind == PanelRowKind.Expander), block => Assert.Equal(Px(40), block.Lines[0].Rect.Height));
-        var inside = folder.Lines.Skip(1).ToList();
-        Assert.All(inside, tile => Assert.True(tile.Inner));
-        Assert.Equal((folder.Rect.X + Px(8), folder.Lines[0].Rect.Bottom + Px(8)), (inside[0].Rect.X, inside[0].Rect.Y));
-        Assert.Equal(folder.Rect.Bottom - Px(8), inside.Max(tile => tile.Rect.Bottom));
-        Assert.All(inside, tile => Assert.True(tile.Rect.Right <= folder.Rect.Right - Px(8)));
-        // Each the whole of it its click, a stop of the keys in reading order; its icon 12 in, its name 12 after it.
-        var stops = layout.Stops().Where(stop => stop.Kind == PanelHitKind.Act).Select(stop => stop.Key).ToList();
-        Assert.Equal(layout.Blocks.SelectMany(block => block.Lines).Where(line => line.Tile).Select(line => line.Row.Key), stops);
-        var first = popular[0];
-        Assert.Equal(new PanelHit(PanelHitKind.Act, first.Row.Item.Id, Key: first.Row.Key), layout.HitIn(layout.OnPanel(first.Rect).Center));
-        Assert.Equal((first.Rect.X + Px(12) + (Px(16) / 2), first.Rect.X + Px(40)), (layout.IconX(first), layout.NameX(first)));
-        // Typed: the matches tiles, two lines tall.
-        var typed = new PanelLayout(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, Filter: AddWord), PanelLayout.SizeOf(Scale, 1548));
-        Assert.All(typed.Blocks.SelectMany(block => block.Lines), tile => Assert.Equal((true, Px(52)), (tile.Tile, tile.Rect.Height)));
-        // Narrower: as many as 200 DIP each fit.
-        var rows = page.Rows.Where(row => row.Kind == PanelRowKind.Pick).ToList();
-        Assert.Equal(2, layout.Tiles(rows, 0, Px(420), 0).Select(tile => tile.Rect.Y).TakeWhile(y => y == 0).Count());
-        Assert.Single(layout.Tiles(rows, 0, Px(400), 0).Select(tile => tile.Rect.Y).TakeWhile(y => y == 0));
-    }
-
-    /// <summary>
-    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's rows of tiles are whole
-    /// however many fit across the page — the bar's page and a folder's, the edit bar as wide as its words make it and held
-    /// to a narrower display's, at 100 and 150 % —: its handful all there, in order, the first of its spares that fill the
-    /// last row after them, what a bar or a folder is arranged with last. A spare not shown is no tile and no stop of the
-    /// keys.
+    /// §808 (the person, 2026-12-29: "build the karpo widget gallery similar to how themia's is built"): the add list a page of its
+    /// own, a gallery: one strip of a few tabs — Popular, then the tree's ("way to many tabs"), a subject under its heading —, each widget of a tab a tile the whole of
+    /// which a click adds (its row's command), every widget of the tree in one, each picturing what its click puts in; its own
+    /// search at the flyout's top, the tabs under it, both standing as the page scrolls; what is typed listing the widgets that
+    /// match, flat, each saying where it is.
     /// </summary>
     [Theory]
     [InlineData(WidgetType.Bar)]
     [InlineData(WidgetType.List)]
-    public void PopularsTilesFillTheirRows(WidgetType on)
+    public void TheAddListIsAGalleryOfItsOwn(WidgetType on)
+    {
+        var page = AddPage(on: on);
+        var (items, _, _) = AddList.Rows(on, turns: false, 1000);
+        var strip = Assert.Single(page.Rows);
+        Assert.Equal(PanelRowKind.Tabs, strip.Kind);
+        var subjects = items.Where(item => item.Children is not null).Select(item => item.Text).ToList();
+        Assert.Equal([S.CoreAddTreePopularTitle, .. AddTree.Tabs.Select(tab => tab.Title)], strip.Rows.Select(tab => tab.Text));
+        var headings = strip.Rows.SelectMany(tab => tab.Rows).Where(row => row.Kind == PanelRowKind.Heading).Select(row => row.Text).ToList();
+        Assert.Empty(headings.Except(subjects));
+        // Each widget of the tree in a tab, once in it.
+        var picks = strip.Rows.SelectMany(tab => tab.Rows).Where(row => row.Kind != PanelRowKind.Heading).ToList();
+        Assert.Equal(AddList.Picks(items).Select(item => item.Id).Distinct().Order(), picks.Select(row => row.Item.Id).Distinct().Order());
+        Assert.All(strip.Rows, tab => Assert.Distinct(tab.Rows.Where(row => row.Kind == PanelRowKind.Pick).Select(row => row.Item.Id)));
+        Assert.All(picks, row => Assert.Equal((PanelRowKind.Pick, true), (row.Kind, row.Picture?.Piece is not null)));
+        // A widget of the bar on a piece of it, a ready-made folder open over it; a folder's line in a folder, no bar.
+        Assert.All(picks, row => Assert.Equal(on == WidgetType.Bar, row.Picture!.Piece!.Barred));
+        Assert.Contains(picks, row => row.Picture!.Piece!.Open is not null);
+        Assert.Equal(PanelRows.All(page.Rows).Count(), PanelRows.All(page.Rows).Select(row => row.Key).Distinct().Count());
+        var content = new SettingsContent([page]);
+        PanelLayout At(float scroll, string typed = "", string? tab = null) =>
+            new(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, tab is null ? null : new HashSet<string> { tab }, scroll, Filter: typed), PanelLayout.SizeOf(Scale, 1548));
+        var layout = At(0);
+        // §593: as wide as the bar, whatever opened it.
+        Assert.Equal(layout.Size.X, layout.FlyoutSize.X);
+        Assert.Equal(new RectF(Px(16), Px(16), layout.Size.X - Px(32), Px(32)), layout.Filter);
+        // The tabs 8 under the search, over the page; Popular first, another chosen in its place.
+        var tabs = layout.OnPanel(layout.Standing!.Rect);
+        Assert.Equal((Px(16), layout.Filter.Bottom + Px(8), layout.Viewport.Y), (tabs.X, tabs.Y, tabs.Bottom));
+        Assert.Equal(strip.Rows[0].Rows.Select(row => row.Key), layout.Blocks.Skip(1).Select(block => block.Row.Key));
+        Assert.Equal(strip.Rows[2].Rows.Select(row => row.Key), At(0, tab: strip.Rows[2].Key).Blocks.Skip(1).Select(block => block.Row.Key));
+        // Scrolled, the tiles move, the search and the tabs do not — and are pressed where they stand.
+        var down = At(200);
+        Assert.Equal(200, down.Scroll);
+        Assert.Single(layout.Blocks, block => block.Row.Kind == PanelRowKind.Tabs);
+        Assert.Equal(tabs, down.OnPanel(down.Standing!.Rect));
+        Assert.Equal(layout.OnPanel(layout.Blocks[1].Rect).Y - 200, down.OnPanel(down.Blocks[1].Rect).Y);
+        foreach (var each in new[] { layout, down })
+        {
+            var third = each.Controls(each.Standing!)[2];
+            Assert.Equal(third.Hit, each.HitIn(each.OnPanel(third.Rect).Center));
+            Assert.Equal(strip.Rows[2].Key, third.Hit.Key);
+        }
+        // Add's entry marked open, §593 whatever opened the page.
+        Assert.True(layout.Opened(new PanelHit(PanelHitKind.Add)));
+        Assert.Equal(new PanelHit(PanelHitKind.Filter), layout.HitIn(layout.Filter.Center));
+        // The keys: the search, the chosen tab, each tile.
+        var stops = layout.Stops().Where(stop => !PanelLayout.OnBar(stop.Kind)).ToList();
+        Assert.Equal([PanelHitKind.Filter, PanelHitKind.Tab], stops.Take(2).Select(stop => stop.Kind));
+        Assert.Equal(strip.Rows[0].Rows.Select(row => row.Key), stops.Skip(2).Select(stop => stop.Key));
+        // A widget's tile: the whole of it its click, its row's command.
+        var clock = layout.Blocks.SelectMany(block => block.Lines).First(line => line.Row.Kind == PanelRowKind.Pick && !line.Row.Greyed);
+        var (hit, rect) = Assert.Single(layout.Controls(clock));
+        Assert.Equal((PanelHitKind.Act, clock.Row.Item.Id, clock.Rect), (hit.Kind, hit.Id, rect));
+        // Words typed: the widgets that match, flat, where each is under its name, pictured too; no tabs over them.
+        var typed = At(0, AddWord);
+        Assert.Null(typed.Standing);
+        var found = typed.Blocks.Select(block => block.Row).ToList();
+        Assert.NotEmpty(found);
+        Assert.All(found, row => Assert.Equal((PanelRowKind.Pick, true, true), (row.Kind, row.Detail is not null, row.Picture is not null)));
+        // The best match first, its run over the other, each in the search's order.
+        var order = AddList.Results(items, AddWord).Select(item => item.Id).ToList();
+        Assert.Equal(order[0], found[0].Item.Id);
+        Assert.Equal(order.Order(), found.Select(row => row.Item.Id).Order());
+        bool Same(PanelRow row) => row.Picture!.Piece!.Open is null == found[0].Picture!.Piece!.Open is null;
+        Assert.Equal(found.OrderBy(row => Same(row) ? 0 : 1).ThenBy(row => order.IndexOf(row.Item.Id)), found);
+    }
+
+    /// <summary>
+    /// §808: the gallery's tiles stand in columns sharing the page's width, 4 apart, each under the column that ended highest, the bar's single
+    /// widgets, small, in columns of their own over the ready-made folders', so
+    /// none overlaps another and no hole stands between two of a column; each as tall as its picture and its words; as many
+    /// columns as 340 DIP each fit — 200 where no folder stands open among them —, one on a page narrower than that. Wherever the edit bar is held narrower too, at 100 and 150 %.
+    /// </summary>
+    [Theory]
+    [InlineData(WidgetType.Bar)]
+    [InlineData(WidgetType.List)]
+    public void TheGallerysTilesStandInColumnsWithoutHoles(WidgetType on)
     {
         var page = AddPage(on: on);
         var content = new SettingsContent([.. Entries().Pages, page]);
-        var picks = page.Rows.SkipWhile(row => row.Kind == PanelRowKind.Heading).TakeWhile(row => row.Kind == PanelRowKind.Pick).ToList();
-        var held = picks.Where(row => !row.Item.Spare).Select(row => row.Key).ToList();
-        var spares = picks.Where(row => row.Item.Spare).Select(row => row.Key).ToList();
-        Assert.False(picks[^1].Item.Spare);
         HashSet<int> across = [];
         foreach (var scale in new[] { 1f, 1.5f })
         {
-            foreach (var widest in new[] { 0f, 1700, 1500, 1300, 1100, 900, 700, 500 })
+            foreach (var widest in new[] { 0f, 1700, 1300, 900, 600 })
             {
-                var layout = new PanelLayout(new Words(), scale, new PanelInput(0, content, PanelPage.Add), PanelLayout.SizeOf(scale, 1548, widest * scale));
-                var popular = layout.Blocks.Where(block => block.Lines is [{ Tile: true, Inner: false }]).Select(block => block.Lines[0]).ToList();
-                var rows = popular.GroupBy(tile => tile.Rect.Y).Select(row => row.Count()).ToList();
-                across.Add(rows[0]);
-                Assert.True(rows.All(count => count == rows[0]), $"{on}, {widest} DIP at {scale}: rows of {string.Join(", ", rows)}");
-                Assert.Equal(held, popular.Where(tile => !tile.Row.Item.Spare).Select(tile => tile.Row.Key));
-                var shown = popular.Where(tile => tile.Row.Item.Spare).Select(tile => tile.Row.Key).ToList();
-                Assert.Equal(spares.Take(shown.Count), shown);
-                Assert.Equal(picks[^1].Key, popular[^1].Row.Key);
-                Assert.DoesNotContain(layout.Stops(), stop => spares.Skip(shown.Count).Contains(stop.Key));
+                foreach (var tab in page.Rows[0].Rows)
+                {
+                    var layout = new PanelLayout(new Words(), scale, new PanelInput(0, content, PanelPage.Add, new HashSet<string> { tab.Key }), PanelLayout.SizeOf(scale, 1548, widest * scale));
+                    // A line of tabs where the bar is as wide as it likes.
+                    Assert.True(widest > 0 || layout.Standing!.Rect.Height <= layout.P(48), $"the tabs {layout.Standing!.Rect.Height} px");
+                    var tiles = layout.Blocks.Skip(1).Where(block => block.Row.Kind == PanelRowKind.Pick).Select(block => Assert.Single(block.Lines)).ToList();
+                    Assert.Equal(tab.Rows.Count(row => row.Kind == PanelRowKind.Pick), tiles.Count);
+                    var tight = layout.P(4);
+                    var w = layout.FlyoutSize.X - (2 * layout.P(16));
+                    // The runs: a subject's small ones, its folders.
+                    List<List<PanelLine>> runs = [];
+                    PanelRow? last = null;
+                    foreach (var block in layout.Blocks.Skip(1))
+                    {
+                        if (block.Row.Kind != PanelRowKind.Pick)
+                        {
+                            last = null;
+                            continue;
+                        }
+                        if (last is null || Small(last) != Small(block.Row))
+                        {
+                            Assert.False(last is not null && Small(block.Row), "a small one after a folder");
+                            runs.Add([]);
+                        }
+                        runs[^1].Add(block.Lines[0]);
+                        last = block.Row;
+                    }
+                    float under = 0;
+                    foreach (var run in runs)
+                    {
+                        var least = Small(run[0].Row) ? 200 : 340;
+                        var columns = run.GroupBy(tile => tile.Rect.X).OrderBy(column => column.Key).Select(column => column.ToList()).ToList();
+                        Assert.Equal(Math.Min(Math.Max(1, (int)MathF.Floor((w + tight) / (layout.P(least) + tight))), run.Count), columns.Count);
+                        across.Add(columns.Count);
+                        foreach (var column in columns)
+                        {
+                            Assert.Equal(run[0].Rect.Y, column[0].Rect.Y);
+                            Assert.All(column.Zip(column.Skip(1)), pair => Assert.Equal(pair.First.Rect.Bottom + tight, pair.Second.Rect.Y));
+                        }
+                        Assert.All(columns.Zip(columns.Skip(1)), pair => Assert.Equal(pair.First[0].Rect.Right + tight, pair.Second[0].Rect.X));
+                        Assert.True(run[0].Rect.Y >= under, "over the run before it");
+                        under = run.Max(tile => tile.Rect.Bottom);
+                    }
+                    foreach (var tile in tiles)
+                    {
+                        var picture = layout.PictureOf(tile);
+                        Assert.Equal((tile.Rect.X + layout.P(8), tile.Rect.Y + layout.P(8), tile.Rect.Width - (2 * layout.P(8))), (picture.X, picture.Y, picture.Width));
+                        Assert.InRange(picture.Height, layout.P(24), layout.P(LookPreview.PieceMostDip) + 1);
+                        Assert.True(layout.WordsOf(tile).Rect.Height >= layout.P(40), $"{tile.Row.Text}: no room for its name");
+                    }
+                }
             }
         }
         Assert.True(across.Count >= 3, $"only {string.Join(", ", across)} across");
+
+        static bool Small(PanelRow row) => row.Picture!.Piece!.Open is null;
+    }
+
+    /// <summary>
+    /// §808: a widget stands in its picture at its true size; a folder of several lists wider than its tile, or one taller than a
+    /// picture may be, as much smaller as it takes — never larger —, whole, the room round it in proportion.
+    /// </summary>
+    [Fact]
+    public void APictureIsTrueToSizeWhereItFits()
+    {
+        LookShown Of(BarItem? open, bool barred) => new(new Config(), new TaskbarLayout { Id = "a", Size = 48 }) { Itself = true, Piece = new GalleryPiece(open, barred) };
+        var folder = BarKind.FolderList.New();
+        Assert.Equal((1f, 72f), LookPreview.PieceAt(Of(null, true), default, 340));
+        Assert.Equal((1f, 12f + 200 + 8 + 48), LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 200), 340));
+        Assert.Equal((1f, 12f + 60 + 12), LookPreview.PieceAt(Of(folder, false), new System.Numerics.Vector2(300, 60), 340));
+        Assert.Equal((0.5f, 134f), LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(632, 200), 340));
+        var (shrink, tall) = LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 1000), 340);
+        Assert.True(shrink < 1);
+        Assert.Equal(LookPreview.PieceMostDip, tall, 3);
+        // A folder that has nothing to show: its face on the bar.
+        Assert.Equal((1f, 72f), LookPreview.PieceAt(Of(folder, true), default, 340));
+    }
+
+    /// <summary>§808: a part of the desktop's one picture is that picture's own pixels there, its edge pixels past its edges.</summary>
+    [Fact]
+    public void APartOfTheDesktopIsCutFromIt()
+    {
+        var whole = new Pixels { Width = 3, Height = 2, Data = [.. Enumerable.Range(1, 6).SelectMany(at => new byte[] { (byte)at, 0, 0, 255 })] };
+        static int[] Blues(Pixels of) => [.. of.Data.Where((_, at) => at % 4 == 0).Select(each => (int)each)];
+        Assert.Same(whole, LookPreviews.Part(whole, new RectI(0, 0, 3, 2), 0));
+        Assert.Equal([5, 6], Blues(LookPreviews.Part(whole, new RectI(1, 1, 3, 2), 0)));
+        var round = LookPreviews.Part(whole, new RectI(2, 1, 3, 2), 1);
+        Assert.Equal((3, 3), (round.Width, round.Height));
+        Assert.Equal([2, 3, 3, 5, 6, 6, 5, 6, 6], Blues(round));
     }
 
     /// <summary>

@@ -127,7 +127,7 @@ internal sealed unsafe class ScreenTimeLine : CellIsland, IListContent, IListScr
     internal ScreenTimePart Which { get; }
 
     /// <summary>Where the days come from: the tracker's, or a test's stand-in.</summary>
-    internal Func<ScreenTimeSnapshot> Source { get; set; } = ScreenTimeTracker.Shared.Snapshot;
+    internal Func<ScreenTimeSnapshot> Source { get; set; } = ScreenTimeFaceDrawing.Stand ?? ScreenTimeTracker.Shared.Snapshot;
 
     /// <summary>A minute: the total is a number that grows while somebody looks at it.</summary>
     public override int IntervalMs => 60_000;

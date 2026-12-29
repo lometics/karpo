@@ -77,7 +77,8 @@ read again in the pointer audit of 2026-12-24 (§787 to §792); their state is o
   with its icon and name. One list, which may use several columns when needed. Since 2026-10-05 the
   list has no spacer: the bar's three sections replace it.
   Status, 2026-12-23: **Done** — §7, §7b; since §136, §576, §578 and §593 it is one add page of
-  tiles, grouped by subject, at the edit bar.
+  tiles, grouped by subject, at the edit bar. Asked for again 2026-12-29: since §808 that page is a gallery, each tile picturing
+  its widget.
 - **1. Settings, Remove and Duplicate only in edit mode.** These rows appear in a widget's
   right-click menu only while the taskbar is in edit mode.
   Status, 2026-12-23: **Done** — §7b, settled by §257 ("should only appear in edit mode"); Duplicate

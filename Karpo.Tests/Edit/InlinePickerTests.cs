@@ -311,6 +311,6 @@ public sealed unsafe class InlinePickerTests
 
         public float Tall(string text, float px, float width) => px * 1.4f;
 
-        public float LinesDip(LookShown shows, float scale) => 120;
+        public Vector2 PanelDip(LookShown shows, float scale) => new(300, 120);
     }
 }

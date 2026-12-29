@@ -204,9 +204,6 @@ public sealed record FlyoutItem(
 
     /// <summary>§595: a thing's badge after its name (OptionThing.Badge, the default layout's "Default"): the settings panel draws it; null for none.</summary>
     public string? Badge { get; init; }
-
-    /// <summary>§727: the add page's — one of Popular's spares (AddLeaf.Spare): a tile only where it fills the last row.</summary>
-    public bool Spare { get; init; }
 }
 
 public enum FlyoutEventKind

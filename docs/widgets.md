@@ -45663,3 +45663,33 @@ The logos keep their colours, light, dark and in high contrast, as the sites' do
 
 Tests: `ServiceLogoTests`, `AccountsPageTests.AccountsWearTheirServicesLogos`, `MailShowFromTests.AnAccountsLineWearsItsServicesLogo`;
 pictures `ServiceLogoPictures`, `SceneTreeTests.MailPickSheets`.
+
+## §808 The add page is a gallery (2026-12-29)
+
+The person: "build the karpo widget gallery similar to how themia's is built", and of its first tabs, one a subject: "way to many
+tabs". The add page (§576, §578, §593) stays where it was, under the edit bar and as wide; what it shows is new:
+
+- **A few tabs in one line** under the search (`AddTree.Tabs`): Popular, Time and weather, Controls, System, Notes and files,
+  Taskbar. Each holds subjects of the add tree under their headings; a widget two subjects of a tab hold stands in the later one
+  alone. The search and the tabs stand while the page scrolls (`PanelLayout.Standing`), and a tab opens at its top. The folders
+  that opened in the page (§578) are gone.
+- **Every widget is a picture of itself** (`GalleryPiece`, `AddList.PictureOf`, `LookSample.Piece`), drawn by Karpo in this bar's
+  look over the desktop's own wallpaper: a widget of the bar on a piece of the bar, a ready-made folder open over its button, a
+  folder's line in a folder. True to size, smaller only where it is wider than its tile or taller than 480 DIP.
+- **Columns without holes** (`PanelLayout.Tiles`): each tile goes under the column that ends highest. The bar's single widgets are
+  small and stand before the ready-made folders, in columns of their own (200 DIP at least, a folder's 340). §727's spares, which
+  filled a last row, are gone.
+- **Samples, not the person's data** (§635): the gallery's pictures also have a track playing, a minute of readings, tray and
+  status icons, or those tiles were empty, and made-up notifications, copies, notes, tasks, screen time, networks and devices
+  (`Samples.Picture`). The ghost and a widget put in show the PC's own, as before. What names nobody stays the PC's: its
+  processor and its drives. A battery the PC doesn't have is still drawn greyed.
+- **The page doesn't wait for its pictures**: they are drawn about 10 ms a frame, the ones in sight first (`LookPreviews.Pending`).
+  Only the open tab's folders are measured, once a look. The wallpaper is read once and cut (`LookPreviews.Part`).
+
+What a click, a hover, the counts (§586), the badges and the greyed reasons do is unchanged. Typed words list what matches, flat,
+the best match first, each a picture too.
+
+Tests: `SettingsPanelTests.TheAddListIsAGalleryOfItsOwn`, `TheGallerysTilesStandInColumnsWithoutHoles`,
+`APictureIsTrueToSizeWhereItFits`, `APartOfTheDesktopIsCutFromIt`, `AddTreeTests.EverySubjectStandsInOneOfAFewTabs`,
+`EditDeckClickTests` (a tab clicked); pictures `SceneTreeTests.TheAddPagesGalleryPicturesEveryWidget`. **Not tried**: the page in
+a running Karpo on a real taskbar, and how fast the published build opens it.

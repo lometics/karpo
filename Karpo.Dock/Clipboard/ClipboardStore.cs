@@ -64,6 +64,12 @@ internal sealed class ClipboardStore
         signal = new StoreSignal(() => Changed?.Invoke());
     }
 
+    /// <summary>§808: whether it holds what it was given (<see cref="Holding"/>) and hears nothing.</summary>
+    private bool given;
+
+    /// <summary>§808: a store of <paramref name="items"/> alone, for a picture: it never asks the clipboard.</summary>
+    internal static ClipboardStore Holding(IReadOnlyList<ClipView> items) => new(ClipboardSystem.Shared) { given = true, Source = ClipSource.Windows, Items = items };
+
     /// <summary>The store the dock uses, made on first use.</summary>
     public static ClipboardStore Shared => SharedStore.Value;
 
@@ -135,7 +141,7 @@ internal sealed class ClipboardStore
     /// <summary>Starts or stops hearing the clipboard (for a test, without a widget).</summary>
     internal void Listen(bool on)
     {
-        if (Listening == on)
+        if (given || Listening == on)
         {
             return;
         }
@@ -210,6 +216,10 @@ internal sealed class ClipboardStore
     /// </summary>
     public void Refresh()
     {
+        if (given)
+        {
+            return;
+        }
         windowsOn = system.HistoryEnabled;
         if (!windowsOn)
         {

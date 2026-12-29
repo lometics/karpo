@@ -57,7 +57,7 @@ public sealed class AddCountsTests
 
     /// <summary>
     /// The add page's rows carry the counts: a widget's its kind's, the same where Popular shows it again; a folder of the
-    /// tree the sum of its kinds; none, nothing — and the page's tiles and heads say them as their value.
+    /// tree the sum of its kinds; none, nothing — and the page's tiles say them as their value.
     /// </summary>
     [Fact]
     public void TheAddPageSaysTheCountsOnItsTilesAndFolders()
@@ -84,14 +84,14 @@ public sealed class AddCountsTests
         Assert.Contains(folders, item => item.Placed == 0);
 
         var rows = PanelRows.Picks(items, "Add");
-        var shown = rows.SelectMany(row => row.Rows.Prepend(row)).ToList();
-        Assert.All(shown.Where(row => row.Kind is PanelRowKind.Pick or PanelRowKind.Expander),
+        var shown = PanelRows.All(rows).ToList();
+        Assert.All(shown.Where(row => row.Kind == PanelRowKind.Pick),
             row => Assert.Equal(row.Item.Placed > 0 ? row.Item.Placed.ToString(System.Globalization.CultureInfo.InvariantCulture) : null, row.Value));
         // The words typed list the tiles with their counts too.
         Assert.All(PanelRows.Picks(items, "Add", "clock").Where(row => row.Item.Text == clocks[0].Text), row => Assert.Equal("2", row.Value));
         // Without a layout's counts, nothing is said.
         var (bare, _, _) = AddList.Rows(WidgetType.List, turns: false, First);
-        Assert.All(PanelRows.Picks(bare, "Add").SelectMany(row => row.Rows.Prepend(row)), row => Assert.Null(row.Value));
+        Assert.All(PanelRows.All(PanelRows.Picks(bare, "Add")), row => Assert.Null(row.Value));
     }
 
     /// <summary>A layout: keep awake twice and energy saver on the bar, a folder holding two clocks, the weather now and keep awake.</summary>

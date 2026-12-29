@@ -1217,6 +1217,9 @@ public sealed unsafe class EditDeck : IDisposable
     /// </summary>
     private const nuint RevealTimer = 5;
 
+    /// <summary>§808: the next slice of the gallery's pictures (<see cref="LookPreviews.Pending"/>).</summary>
+    private const nuint PicturesTimer = 9;
+
     private const float RevealMs = 250;
 
     /// <summary>§801: the burst of confetti over the flyout is over: let go of.</summary>
@@ -1791,6 +1794,9 @@ public sealed unsafe class EditDeck : IDisposable
                 }
                 Paint();
                 return (default, true);
+            case WM.WM_TIMER when (nuint)wParam == PicturesTimer:
+                Pictures();
+                return (default, true);
             case WM.WM_TIMER when (nuint)wParam == RevealTimer:
                 Revealing();
                 return (default, true);
@@ -2064,7 +2070,7 @@ public sealed unsafe class EditDeck : IDisposable
             filter.Blur();
         }
         Blink();
-        if (layout is { } now && !hit.IsNone && now.LineOf(hit.Key) is { } line)
+        if (layout is { } now && !hit.IsNone && now.LineOf(hit.Key) is { } line && !ReferenceEquals(line, now.Standing))
         {
             var at = line.Rect;
             // §746: a cell of a picker's body that scrolls comes into its band, and the page brings the cell itself into
@@ -2235,6 +2241,11 @@ public sealed unsafe class EditDeck : IDisposable
                 return default;
             // §592: a tab chosen, kept for the run of the app; the keys, on its strip, go with it.
             case PanelHitKind.Tab:
+                // §808: another of the gallery's tabs from its top.
+                if (layout?.Standing is not null)
+                {
+                    scroll = 0;
+                }
                 Memory.Open([hit.Key]);
                 if (focus.Kind == PanelHitKind.Tab)
                 {
@@ -2893,6 +2904,39 @@ public sealed unsafe class EditDeck : IDisposable
         }
     }
 
+    /// <summary>
+    /// §536: the samples of the page open placed over it, drawn where they are new; §808 the gallery's a frame's worth, the rest at
+    /// the next (<see cref="PicturesTimer"/>), so the page stands at once and its messages come first.
+    /// </summary>
+    private void Pictures()
+    {
+        if (!drop.IsOpen || dropDrawn is not { } shown || layout is not { IsOpen: true } now || placed is not { } at)
+        {
+            _ = KillTimer(drop.Hwnd, PicturesTimer);
+            return;
+        }
+        previews ??= new LookPreviews(at.Gfx);
+        previews.Place(drop.Content, shown.Sprite, now, at.Look, Wallpaper?.Invoke());
+        if (previews.Pending)
+        {
+            _ = SetTimer(drop.Hwnd, PicturesTimer, USER_TIMER_MINIMUM, null);
+        }
+        else
+        {
+            _ = KillTimer(drop.Hwnd, PicturesTimer);
+        }
+    }
+
+    /// <summary>Tests: every picture of the page open drawn now, however many frames it would take.</summary>
+    internal void DrawPictures()
+    {
+        do
+        {
+            Pictures();
+        }
+        while (previews?.Pending == true);
+    }
+
     /// <summary>The bar's surface and the flyout's drawn again from the layout, the pointer's and the keys' marks on them.</summary>
     private void Paint()
     {
@@ -2916,8 +2960,7 @@ public sealed unsafe class EditDeck : IDisposable
         // §536: the looks' samples over the flyout where their rooms are, in the same commit: drawn once a look, moved as it scrolls.
         if (drop.IsOpen && dropDrawn is { } shown && now.IsOpen)
         {
-            previews ??= new LookPreviews(at.Gfx);
-            previews.Place(drop.Content, shown.Sprite, now, at.Look, Wallpaper?.Invoke());
+            Pictures();
             // §804: the gauges of no limit their rainbow, over the page as the samples are.
             rainbows ??= new GaugeRainbows(at.Gfx.Compositor);
             rainbows.Place(drop.Content, shown.Sprite, now, at.Look.Motion.On);

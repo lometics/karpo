@@ -277,7 +277,7 @@ public sealed class LookPreviewTests
 
         public float Tall(string text, float px, float width) => new SettingsPanelTests.Words().Tall(text, px, width);
 
-        public float LinesDip(LookShown shows, float scale) => Lines;
+        public Vector2 PanelDip(LookShown shows, float scale) => new(300, Lines);
     }
 
     /// <summary>
@@ -454,5 +454,32 @@ public sealed class LookPreviewTests
         Assert.Equal((UiaRole.Image, S.DockEditPreviewOf(S.SettingsAppearanceHeader)), (image.Role, image.Name));
 
         Assert.Equal(at, layout.RectOf(image.Hit));
+    }
+
+    /// <summary>§808: a picture of the gallery shows samples in place of the person's notifications, copies and screen time; what stood before stands again after.</summary>
+    [Fact]
+    public void AGallerysPictureReadsNothingOfThePersons()
+    {
+        using (new LookStand(gallery: true))
+        {
+            Assert.True(Samples.Pictured);
+            var told = NotificationPartTile.Stand!;
+            var user = new object();
+            told.Use(user);
+            Assert.Equal(["Anna Keller", "Team meeting", "Lena Brunner", "New memories"], told.Items.Select(item => item.Title));
+            Assert.Equal(LookStand.At.AddMinutes(-3), told.Items[0].Arrived);
+            told.Release(user);
+            var copies = ClipboardLine.StoreNow;
+            copies.Refresh();
+            copies.Listen(true);
+            Assert.Equal((3, false, false), (copies.Items.Count, copies.Loading, copies.Listening));
+            var days = ScreenTimeFaceDrawing.Stand!();
+            Assert.Equal((LookStand.Day, TimeSpan.FromHours(2.75)), (days.Today, days.Log.TotalOn(days.Today)));
+        }
+        Assert.False(Samples.Pictured);
+        Assert.Null(NotificationPartTile.Stand);
+        Assert.Null(ClipboardLine.Stand);
+        Assert.Null(ScreenTimeFaceDrawing.Stand);
+        Assert.Null(MediaIsland.Stand);
     }
 }

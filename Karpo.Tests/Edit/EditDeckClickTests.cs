@@ -188,20 +188,31 @@ public sealed unsafe class EditDeckClickTests
             Assert.Equal(PanelPage.Add, deck.Page);
             // §593: hung from the whole bar, as wide.
             SceneTreeTests.HungFromTheBar(deck);
-            // §593: a tile under the pointer is the pick the dock shows a ghost of; a folder's head none, the pointer gone none.
+            // §593: a tile under the pointer is the pick the dock shows a ghost of; a tab none, the pointer gone none.
             List<uint> proposed = [];
             deck.Proposing = proposed.Add;
             var lines = deck.Layout!.Blocks.SelectMany(block => block.Lines).ToList();
             var tile = lines.First(line => line.Row is { Kind: PanelRowKind.Pick, Greyed: false });
             _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, At(deck, deck.Layout.OnPanel(tile.Rect).Center, flyout: true));
             Assert.Equal(tile.Row.Item.Id, deck.Proposed);
-            var head = lines.First(line => line.Row.Kind == PanelRowKind.Expander);
-            _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, At(deck, deck.Layout.OnPanel(head.Rect).Center, flyout: true));
+            var tabs = deck.Layout.Controls(deck.Layout.Standing!);
+            _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, At(deck, deck.Layout.OnPanel(tabs[1].Rect).Center, flyout: true));
             Assert.Equal(0u, deck.Proposed);
             _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, At(deck, deck.Layout.OnPanel(tile.Rect).Center, flyout: true));
             _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSELEAVE, 0, 0);
             Assert.Equal(0u, deck.Proposed);
             Assert.Equal([tile.Row.Item.Id, 0u, tile.Row.Item.Id, 0u], proposed);
+            Assert.True(deck.Typing);
+            // §808: a tab clicked shows its widgets from their top; the first again.
+            _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEWHEEL, unchecked((nuint)(-120 << 16)), 0);
+            _ = Click(deck, tabs[1].Hit);
+            var second = deck.Layout.Standing!.Row.Rows[1];
+            Assert.Equal((1, 0f), (deck.Layout.Chosen(deck.Layout.Standing!.Row), deck.Layout.Scroll));
+            Assert.Equal(second.Rows.Select(row => row.Key), deck.Layout.Blocks.Skip(1).Select(block => block.Row.Key));
+            _ = Click(deck, tabs[0].Hit);
+            Assert.Equal(0, deck.Layout.Chosen(deck.Layout.Standing!.Row));
+            // The keys are the tab's; the search clicked has them again.
+            _ = Click(deck, new PanelHit(PanelHitKind.Filter));
             Assert.True(deck.Typing);
             Type(deck, SettingsPanelTests.AddWord);
             Assert.Equal(SettingsPanelTests.AddWord, deck.Filtered);

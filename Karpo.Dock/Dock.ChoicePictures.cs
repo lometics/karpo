@@ -201,7 +201,7 @@ public sealed unsafe partial class Dock
     internal static LookShown StandIns(Config of, TaskbarLayout layout) => new(of, Strip(layout, LookPreview.BarStandIns())) { Itself = true, Zoomed = true };
 
     /// <summary>§675: a bar of <paramref name="layout"/>'s kind and size (§679 and behaviour) holding <paramref name="items"/> alone, in its middle.</summary>
-    private static TaskbarLayout Strip(TaskbarLayout layout, List<BarItem> items)
+    internal static TaskbarLayout Strip(TaskbarLayout layout, List<BarItem> items)
     {
         foreach (var item in items)
         {

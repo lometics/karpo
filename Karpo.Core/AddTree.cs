@@ -83,9 +83,6 @@ public enum AddWhat
 /// </summary>
 public sealed record AddLeaf(AddWhat What, string Id, bool Again = false) : AddNode
 {
-    /// <summary>§727: one of Popular's spares (<see cref="AddTree.Popular"/>): shown only where it fills the tiles' last row.</summary>
-    public bool Spare { get; init; }
-
     /// <summary>What it names across the pages: a widget's word on its page, a premade widget's or a preset's id.</summary>
     public string KeyOn(WidgetType page) => What switch
     {
@@ -107,9 +104,6 @@ public abstract record AddRow;
 /// </summary>
 public sealed record AddPick(CatalogueEntry? Entry, Preset? Preset, bool Again, string Key) : AddRow
 {
-    /// <summary>§727: as <see cref="AddLeaf.Spare"/>.</summary>
-    public bool Spare { get; init; }
-
     public string Title => Entry?.Title ?? Preset!.Title;
 
     public string Glyph => Entry?.Glyph ?? Preset!.Glyph;
@@ -134,8 +128,6 @@ public static class AddTree
     private static AddLeaf P(string id) => new(AddWhat.Preset, id);
 
     private static AddLeaf Again(AddLeaf leaf) => leaf with { Again = true };
-
-    private static AddLeaf Spare(AddLeaf leaf) => leaf with { Again = true, Spare = true };
 
     private static readonly AddLine Line = new();
 
@@ -165,9 +157,8 @@ public static class AddTree
     /// <summary>
     /// The first column: what most people add first, each again where it is at home (the person:
     /// "fixed list"), then what a bar or a folder is arranged with — a folder, a folder's heading and
-    /// its separator — whose home this is. §727 (nine tiles five to a row left a hole at the second row's end): between
-    /// them its spares, what people add next, in that order, again from their homes too: the page shows as many of them as
-    /// fill its tiles' last row (<see cref="Filling"/>), none where the handful fills it.
+    /// its separator — whose home this is. §808 the gallery's columns end where they end: §727's spares, tiles that filled the
+    /// last row of a grid, are gone.
     /// </summary>
     public static readonly AddShelf Popular = Shelf("popular", "",
         Again(P(Presets.ClockId)), Again(W("clock")),
@@ -180,27 +171,7 @@ public static class AddTree
         Again(W("note")), Again(W("todo")),
         Again(W("pin")),
         Line,
-        Spare(P(Presets.QuickPanelId)), Spare(W("toggles")),
-        Spare(P(Presets.BluetoothId)), Spare(W("bluetooth")),
-        Spare(P(Presets.NotificationsId)), Spare(W("notificationsList")),
-        Spare(P(Presets.TimerId)), Spare(W("timer")),
-        Spare(P(Presets.CpuId)), Spare(W("cpu")),
-        Spare(P(Presets.MailId)), Spare(W("mail")),
-        Spare(P(Presets.MarketId)), Spare(W("markets")),
-        Spare(W("brightness")),
-        Line,
         W("folderList"), W("heading"), W("divider"));
-
-    /// <summary>
-    /// §727: how many of <paramref name="spares"/> spares a run of tiles shows after its <paramref name="held"/> others,
-    /// <paramref name="across"/> to a row: as many as fill its last row; none where that row is full, or where they would
-    /// not fill it.
-    /// </summary>
-    public static int Filling(int held, int spares, int across)
-    {
-        var wanted = across <= 0 ? 0 : (across - (held % across)) % across;
-        return wanted <= spares ? wanted : 0;
-    }
 
     /// <summary>
     /// The second column: every subject, a folder each, in the order a new person looks for them. §490 (the person,
@@ -316,6 +287,22 @@ public static class AddTree
             Line,
             W("touchKeyboard"), W("virtualTouchpad"), W("penMenu")));
 
+    /// <summary>
+    /// §808 (the person, 2026-12-29, of a tab a subject: "way to many tabs"): Browse's subjects as the gallery's tabs have them, a
+    /// few tabs in one line, each subject under its heading in its tab. Every subject in one (AddTreeTests).
+    /// </summary>
+    public static readonly IReadOnlyList<AddShelf> Tabs =
+    [
+        Tab("tabTime", "time", "weather"),
+        Tab("tabControls", "quick", "sound", "connections", "screen", "accessibility"),
+        Tab("tabSystem", "system", "power"),
+        Tab("tabFiles", "notes", "files"),
+        Tab("tabTaskbar", "taskbar", "windowsMenus"),
+    ];
+
+    private static AddShelf Tab(string id, params string[] subjects) =>
+        Shelf(id, "", [.. subjects.Select(subject => Browse.Rows.OfType<AddShelf>().Single(shelf => shelf.Id == subject))]);
+
     /// <summary>The list's top: its two columns.</summary>
     public static readonly AddShelf[] Sections = [Popular, Browse];
 
@@ -410,7 +397,7 @@ public static class AddTree
                     {
                         placed.Add(pick.Key);
                     }
-                    rows.Add(pick with { Again = leaf.Again, Spare = leaf.Spare });
+                    rows.Add(pick with { Again = leaf.Again });
                     break;
                 case AddLine:
                     rows.Add(new AddRule());

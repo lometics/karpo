@@ -216,6 +216,17 @@ public sealed class NotificationStore
         this.checkMs = checkMs;
     }
 
+    /// <summary>§808: whether it holds what it was given (<see cref="Holding"/>) and reads nothing.</summary>
+    private bool given;
+
+    /// <summary>§808: a store of <paramref name="rows"/> alone, for a picture: it reads, watches and writes nothing of this PC's.</summary>
+    internal static NotificationStore Holding(IReadOnlyList<WpnRow> rows, Func<string, (string Name, Pixels? Icon)> resolve)
+    {
+        var made = new NotificationStore("", "", null, resolve) { given = true, state = NotificationState.Load(null), read = new WpnRead(true, rows) };
+        made.Recompute();
+        return made;
+    }
+
     /// <summary>
     /// The store the dock uses: <b>this thread's</b>, made the first time the thread asks. In the dock
     /// that is the one thread there is, so every island, folder card and flyout there shares one
@@ -469,6 +480,10 @@ public sealed class NotificationStore
 
     private void Start()
     {
+        if (given)
+        {
+            return;
+        }
         state ??= NotificationState.Load(ReadState());
         lock (gate)
         {

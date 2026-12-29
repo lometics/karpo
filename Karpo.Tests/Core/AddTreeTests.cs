@@ -200,52 +200,7 @@ public sealed class AddTreeTests
         var popular = AddTree.On(page)[0].Rows.TakeWhile(row => row is not AddRule).ToList();
         Assert.InRange(popular.Count, 6, 10);
         Assert.All(popular, row => Assert.True(Assert.IsType<AddPick>(row).Again));
-        // §727: none of the handful a spare; it stands whatever fits across.
-        Assert.All(popular, row => Assert.False(((AddPick)row).Spare));
     }
-
-    /// <summary>
-    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's spares are a run of
-    /// their own between its handful and what a bar or a folder is arranged with, each again from its home, none of them
-    /// one the handful has — and enough of them to fill the last row of tiles up to eight across, whatever fits.
-    /// </summary>
-    [Theory]
-    [MemberData(nameof(Pages))]
-    public void PopularsSparesFillItsLastRow(WidgetType page)
-    {
-        var popular = AddTree.On(page)[0].Rows.OfType<AddPick>().ToList();
-        var spares = popular.Where(pick => pick.Spare).ToList();
-        Assert.True(spares.Count >= 7, $"{spares.Count} spares");
-        Assert.All(spares, pick => Assert.True(pick.Again, pick.Key));
-        var first = popular.FindIndex(pick => pick.Spare);
-        Assert.All(popular.Take(first), pick => Assert.True(pick is { Again: true, Spare: false }, pick.Key));
-        Assert.All(popular.Skip(first + spares.Count), pick => Assert.True(pick is { Again: false, Spare: false }, pick.Key));
-        Assert.Equal(popular.Count, popular.Select(pick => pick.Key).Distinct(StringComparer.Ordinal).Count());
-        // Only Popular has them.
-        Assert.DoesNotContain(AddTree.Picks(AddTree.On(page)[1].Rows), pick => pick.Spare);
-        var held = popular.Count - spares.Count;
-        for (var across = 1; across <= 8; across++)
-        {
-            var shown = AddTree.Filling(held, spares.Count, across);
-            Assert.InRange(shown, 0, across - 1);
-            Assert.True((held + shown) % across == 0, $"{held} and {shown} spares, {across} across");
-        }
-    }
-
-    /// <summary>§727: as many spares as fill the last row; none where it is full already, or where they would not fill it.</summary>
-    [Theory]
-    [InlineData(9, 8, 5, 1)]
-    [InlineData(10, 8, 5, 0)]
-    [InlineData(11, 8, 5, 4)]
-    [InlineData(9, 8, 4, 3)]
-    [InlineData(9, 8, 3, 0)]
-    [InlineData(9, 8, 1, 0)]
-    [InlineData(9, 8, 8, 7)]
-    [InlineData(9, 2, 6, 0)]
-    [InlineData(9, 0, 5, 0)]
-    [InlineData(9, 8, 0, 0)]
-    public void SparesFillTheLastRowOrStayAway(int held, int spares, int across, int shown) =>
-        Assert.Equal(shown, AddTree.Filling(held, spares, across));
 
     /// <summary>
     /// §728 (the add page's Battery and Quick settings both read as a pill): Quick settings' icon is a switch with its
@@ -288,4 +243,12 @@ public sealed class AddTreeTests
 
     private static IEnumerable<AddLeaf> Leaves(IEnumerable<AddShelf> shelves) =>
         Shelves(shelves).SelectMany(shelf => shelf.Rows.OfType<AddLeaf>());
+
+    /// <summary>§808 ("way to many tabs"): every subject of the tree in one tab of the gallery, five tabs of them at the most.</summary>
+    [Fact]
+    public void EverySubjectStandsInOneOfAFewTabs()
+    {
+        Assert.InRange(AddTree.Tabs.Count, 1, 5);
+        Assert.Equal(AddTree.Browse.Rows.OfType<AddShelf>().Select(shelf => shelf.Id).Order(), AddTree.Tabs.SelectMany(tab => tab.Rows).Cast<AddShelf>().Select(shelf => shelf.Id).Order());
+    }
 }

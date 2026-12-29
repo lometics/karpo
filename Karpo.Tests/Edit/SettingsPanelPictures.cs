@@ -77,9 +77,9 @@ public sealed unsafe partial class SceneTreeTests
             BarKind.Volume.New(), BarKind.WifiSwitch.New(), BarKind.KeepAwake.New(), BarKind.KeepAwake.New(), folder]);
     }
 
-    /// <summary>§586: the key of the first folder of the counted add page whose head and two of whose tiles say a count.</summary>
-    private static string CountedOpen() => SettingsPanelTests.AddPage(Counted()).Rows
-        .First(row => row is { Kind: PanelRowKind.Expander, Value: not null } && row.Rows.Count(each => each.Value is not null) >= 2).Key;
+    /// <summary>§586: the key of the first tab of the counted add page after Popular two of whose tiles say a count.</summary>
+    private static string CountedOpen() => SettingsPanelTests.AddPage(Counted()).Rows[0].Rows.Skip(1)
+        .First(tab => tab.Rows.Count(each => each.Value is not null) >= 2).Key;
 
     /// <summary>
     /// §532: the taskbar menu of the pictures: Taskbar settings; a heading, "Tools", over File Explorer, Terminal and a shortcut to
@@ -141,19 +141,17 @@ public sealed unsafe partial class SceneTreeTests
         new("taskbar", PanelPage.Taskbar, Light: true),
         // §575: "+ Add"'s flyout.
         new("add", PanelPage.Add, Light: true),
-        // §578: a folder of the add tree open, its widgets tiles in its card.
-        new("add-open", PanelPage.Add, SettingsPanelTests.AddPage().Rows.First(row => row.Kind == PanelRowKind.Expander).Key, Light: true),
         // §576: the add page of a bar's "+", that "+" pressed, the place it adds at marked; §593 at the edit bar's top, as wide.
         new("plus", PanelPage.Add, Light: true) { Plus = true },
-        // §586: the add page counting what the layout has: each tile its widget's, each shut folder its widgets' sum; one open.
+        // §586: the add page counting what the layout has: each tile its widget's; another tab.
         new("add-counts", PanelPage.Add, Light: true) { Counts = true },
         new("add-counts-open", PanelPage.Add, CountedOpen(), Light: true) { Counts = true },
         // §584: on a display 1280 DIP wide, the Karpo flyout pushed in at its left, its beak still over Karpo.
         new("edge", PanelPage.Karpo, Light: true) { Dips = new Vector2(1280f, 800f) },
-        // §590: Weather and news open, a folder's add page (the weather's three widgets, the air's four) and the bar's.
+        // §590: Weather and news chosen, a folder's add page (the weather's three widgets, the air's four) and the bar's.
         new("add-weather", PanelPage.Add, WeatherShelf(WidgetType.List), Light: true) { AddOn = WidgetType.List },
         new("add-weather-bar", PanelPage.Add, WeatherShelf(WidgetType.Bar), Light: true),
-        // §603: System info open, a folder's add page (the graphs, screen time today and its history before the ring and the apps).
+        // §603: System info chosen, a folder's add page (the graphs, screen time today and its history before the ring and the apps).
         new("add-system", PanelPage.Add, Shelf(S.CoreAddTreeSystemTitle, WidgetType.List), Light: true) { AddOn = WidgetType.List },
     ];
 
@@ -162,7 +160,7 @@ public sealed unsafe partial class SceneTreeTests
 
     /// <summary>The key of the add page's subject <paramref name="title"/>, on <paramref name="on"/>'s page.</summary>
     private static string Shelf(string title, WidgetType on) =>
-        SettingsPanelTests.AddPage(on: on).Rows.First(row => row.Kind == PanelRowKind.Expander && row.Text == title).Key;
+        SettingsPanelTests.AddPage(on: on).Rows[0].Rows.First(tab => tab.Text == title || tab.Rows.Any(row => row.Kind == PanelRowKind.Heading && row.Text == title)).Key;
 
     [UiFact]
     public void SettingsPanelSheets()

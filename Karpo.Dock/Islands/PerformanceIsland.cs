@@ -103,6 +103,10 @@ internal sealed unsafe class PerformanceIsland : CellIsland, IListContent
         showsFacts = Info.Facts;
         this.sources = sources;
         Configure(island, config);
+        if (Pictured)
+        {
+            Karpo.Dock.Samples.Reading(this, metric);
+        }
     }
 
     /// <summary>The source this graph draws: every graph of its reading and device draws the same one, at any pace.</summary>

@@ -60,6 +60,9 @@ internal abstract unsafe class CellIsland : IIsland
     /// </summary>
     internal bool Sampled { get; } = Samples.On;
 
+    /// <summary>§808: made for a picture of the add page's gallery (Samples.Pictured): it shows the samples even where the person has data of their own.</summary>
+    internal bool Pictured { get; } = Samples.Pictured;
+
     /// <summary>Tests only: the cells drawn or drawn again whole, over the island's life (§359: a rebuild that changed nothing draws none).</summary>
     internal int Paints { get; private set; }
 

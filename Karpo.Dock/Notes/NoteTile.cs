@@ -88,7 +88,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
     /// The note this line shows: its own, else the notebook's first; null where there is none. §643: a ghost's (made showing the
     /// samples) whose note is empty or none, the samples' (<see cref="Samples.Note"/>), never written.
     /// </summary>
-    internal Note? Note => Book.Current.Note(Settings.Note?.Note) is var own && Sampled && string.IsNullOrWhiteSpace(own?.Body) ? Samples.Note() : own;
+    internal Note? Note => Pictured ? Samples.Note() : Book.Current.Note(Settings.Note?.Note) is var own && Sampled && string.IsNullOrWhiteSpace(own?.Body) ? Samples.Note() : own;
 
     internal bool Typing => typing;
 
