@@ -44,12 +44,15 @@ public static class SourceParts
             {
                 continue;
             }
+            var kindOf = AccountRows.Option(account.Kind);
+            var service = ServiceLogo.Of(kindOf) is { } logo ? new ServiceMark(logo, OptionAccountRows.KindName(kindOf)) : null;
             SourcePart Part(string key, string shown, bool read, bool byDefault = true)
             {
                 var synced = account.Syncs(key);
                 return new SourcePart(WidgetSources.Key(account.Address, key), shown, name, byDefault)
                 {
                     GroupDetail = string.Equals(name, account.Address, StringComparison.OrdinalIgnoreCase) ? null : account.Address,
+                    GroupService = service,
                     GroupColour = inboxes?[SourceColours.Key(account.Id, SyncKeys.Inbox)].Colour,
                     Sync = !synced ? SourceSync.Off : read ? SourceSync.Synced : SourceSync.Reading,
                     SyncOn = !synced && syncOn is not null ? () => syncOn(account.Id, key) : null,

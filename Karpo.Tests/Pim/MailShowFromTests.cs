@@ -116,6 +116,32 @@ public sealed class MailShowFromTests
         Assert.Null(row.Children!.Single(child => child.Note && child.Text == Work).Detail);
     }
 
+    /// <summary>
+    /// §807: an account's line wears its service's logo in its icon's place; where its rows' colour stands there (a mail
+    /// account's), the logo is at the line's end, never in the colour's stead. A server's account has none.
+    /// </summary>
+    [Fact]
+    public void AnAccountsLineWearsItsServicesLogo()
+    {
+        var logo = new ServiceMark("google.png", S.SettingsAccountsGoogleHeader);
+        FlyoutItem Head(WidgetItem item, string? colour, ServiceMark? service)
+        {
+            SourcePart[] parts =
+            [
+                new(Key(Ann, "one"), "One", "Ann Smith") { GroupColour = colour, GroupService = service },
+                new(Key(Work, "two"), "Two", Work) { GroupColour = colour },
+            ];
+            return OptionMenu.Rows(OptionRows.Of(item, new OptionDevices { Parts = parts }), [], pictures: MenuPictures.Of).Single(row => row.Text == S.DockMenuShowFromTitle).Children![0];
+        }
+        var contacts = Head(ListKind.Contacts.New(), null, logo);
+        Assert.Equal(MenuPictures.Of("google.png"), contacts.Icon);
+        Assert.Empty(contacts.Marks);
+        var mail = Head(ListKind.Mail.New(), "#0078D4", logo);
+        Assert.Equal(Argb.Parse("#0078D4"), Assert.IsType<FlyoutTile>(mail.Icon).Color);
+        Assert.Equal([(MenuPictures.Of("google.png")!, S.SettingsAccountsGoogleHeader)], mail.Marks);
+        Assert.Null(Head(ListKind.Contacts.New(), null, null).Icon);
+    }
+
     [Fact]
     public async Task SeveralAccountsInboxesAndFoldersArePickedTogether()
     {

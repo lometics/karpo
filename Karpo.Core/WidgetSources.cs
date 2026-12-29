@@ -42,6 +42,9 @@ public sealed record SourcePart(string Key, string Name, string Group, bool Defa
     /// <summary>§644: its group's colour, <c>#RRGGBB</c> (a mail account's inbox's, which its rows wear on the bar); null for none.</summary>
     public string? GroupColour { get; init; }
 
+    /// <summary>§807: the logo of the service its group's account is at (<see cref="ServiceLogo"/>), by its file and what it is called; null for a server's, or no account's.</summary>
+    public ServiceMark? GroupService { get; init; }
+
     /// <summary>§644: whether its account syncs it, and has read it since (⚙ › Accounts, accounts.json).</summary>
     public SourceSync Sync { get; init; }
 
@@ -189,13 +192,17 @@ public static class WidgetSources
             // §644: each account a line of its own over its parts — its name, its address under it, its colour where its rows
             // wear one (a mail account's inbox's) —, a line to read in the menu and a row of Show from's card on the settings
             // page alike (§445 had a heading, which the page's card leaves out).
+            // §807: the logo of the service it is at in its icon's place; where its rows' colour stands there, at the line's end.
             if (headed)
             {
                 var first = group.First();
+                LookSwatch? colour = Argb.Parse(first.GroupColour) is { } worn ? new LookSwatch(worn, null, null) : null;
                 rows.Add(In(new OptionRow(Row + "#" + group.Key, OptionRowKind.Note, group.Key == HolidaysGroup ? S.CoreHolidaysName : group.Key)
                 {
                     Why = first.GroupDetail,
-                    Swatch = Argb.Parse(first.GroupColour) is { } colour ? new LookSwatch(colour, null, null) : null,
+                    Swatch = colour,
+                    Picture = colour is null ? first.GroupService?.File : null,
+                    Marks = colour is not null && first.GroupService is { } service ? [service] : [],
                 }));
             }
             foreach (var part in group)

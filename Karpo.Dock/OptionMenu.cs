@@ -233,6 +233,8 @@ internal static class OptionMenu
             option.Swatch is { } own ? SwatchOf(own)
             : option.Chosen >= 0 && option.Chosen < option.ChoiceSwatches.Count ? SwatchOf(option.ChoiceSwatches[option.Chosen])
             : option.Picture is { } named && pictures?.Invoke(named) is { } picture ? picture : IconOf(option.Glyph);
+        IReadOnlyList<(FlyoutIcon, string)> Marks(OptionRow option) =>
+            [.. option.Marks.Select(mark => (Icon: pictures?.Invoke(mark.File), mark.Name)).Where(mark => mark.Icon is not null).Select(mark => (mark.Icon!, mark.Name))];
         var items = new List<FlyoutItem>();
         uint Next(OptionPickKind kind, string key = "", int value = 0)
         {
@@ -339,7 +341,7 @@ internal static class OptionMenu
                 }
                 // §343, §361: things whose level stands in the menu itself (the layouts in Display ▾): its rows on this level.
                 case OptionRowKind.Things when option.Owned is { } owned && option.Inline:
-                    items.AddRange(OwnedLevel(option, owned, picks, face, faceKind, Next));
+                    items.AddRange(OwnedLevel(option, owned, picks, face, faceKind, Next, pictures));
                     break;
                 // §317, §324: the person's own things — a line's notes or lists, the holiday calendars, the
                 // accounts —: one row, its level the way to add one over each thing (OwnedLevel).
@@ -348,7 +350,7 @@ internal static class OptionMenu
                     var row = Next(OptionPickKind.None, option.Key);
                     // §585: its line under its name and the look it shows (the taskbar menu's: every layout's, the menu itself,
                     // the settings panel's preview at its expander's top).
-                    items.Add(new FlyoutItem(row, option.Title, Icon(option), Detail: option.Detail, Children: OwnedLevel(option, owned, picks, face, faceKind, Next), Value: ValueOf(option),
+                    items.Add(new FlyoutItem(row, option.Title, Icon(option), Detail: option.Detail, Children: OwnedLevel(option, owned, picks, face, faceKind, Next, pictures), Value: ValueOf(option),
                         PickOne: option.Kind == OptionRowKind.Choice, Shows: option.Shows));
                     break;
                 }
@@ -476,7 +478,7 @@ internal static class OptionMenu
                     }
                     // §592: the look it edits (an Appearance tab's), for the settings panel's preview over its tabs.
                     items.Add(new FlyoutItem(row, option.Title, Icon(option), Detail: option.Detail, Children: Rows(option.Level, picks, face, faceKind, pictures, option.Form, names, target), Value: value,
-                        PickOne: Kinds(option), Shows: option.Shows));
+                        PickOne: Kinds(option), Shows: option.Shows) { Marks = Marks(option) });
                     break;
                 }
                 // §338: a heading over the rows after it (an account's calendars, its mail); one without words a
@@ -492,7 +494,7 @@ internal static class OptionMenu
                     break;
                 // §339: words to read: its why wrapped whole under it, what it comes to at its end, nothing to pick.
                 case OptionRowKind.Note:
-                    items.Add(new FlyoutItem(Next(OptionPickKind.None, option.Key), option.Title, Icon(option), Detail: option.Why, Value: option.Summary is { Length: > 0 } said ? new FlyoutValue(said) : null, Note: true) { Gauges = option.Gauges });
+                    items.Add(new FlyoutItem(Next(OptionPickKind.None, option.Key), option.Title, Icon(option), Detail: option.Why, Value: option.Summary is { Length: > 0 } said ? new FlyoutValue(said) : null, Note: true) { Gauges = option.Gauges, Marks = Marks(option) });
                     break;
                 // §351: the way to the level that owns it: the arrow out at its end, what it opens said to a screen reader.
                 case OptionRowKind.Link:
@@ -531,7 +533,7 @@ internal static class OptionMenu
     /// (<see cref="OptionThing.Pick"/>, a display's None) does that on a click, the menu staying; among
     /// things put in order, one that is not moved stands in their columns, no grip, never dragged.
     /// </summary>
-    private static List<FlyoutItem> OwnedLevel(OptionRow option, OptionOwned owned, List<OptionPick> picks, int face, string faceKind, Func<OptionPickKind, string, int, uint> next)
+    private static List<FlyoutItem> OwnedLevel(OptionRow option, OptionOwned owned, List<OptionPick> picks, int face, string faceKind, Func<OptionPickKind, string, int, uint> next, Func<string, FlyoutIcon?>? pictures)
     {
         List<FlyoutItem> level = [];
         var choice = option.Kind == OptionRowKind.Choice;
@@ -594,7 +596,7 @@ internal static class OptionMenu
             level.Add(new FlyoutItem(
                 pick,
                 thing.Title,
-                thing.Swatch is { } swatch ? SwatchOf(swatch) : IconOf(thing.Glyph),
+                thing.Swatch is { } swatch ? SwatchOf(swatch) : thing.Picture is { } named && pictures?.Invoke(named) is { } picture ? picture : IconOf(thing.Glyph),
                 Detail: thing.Summary,
                 Checked: choice ? at == option.Chosen : thing.Ticked,
                 Children: own,

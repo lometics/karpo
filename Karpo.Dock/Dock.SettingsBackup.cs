@@ -72,7 +72,8 @@ public sealed unsafe partial class Dock
 /// <summary>
 /// §339: the pictures ⚙'s rows draw by name (OptionRow.Picture): Karpo's logo (assets\logo\karpo-64.png) and
 /// Lometics' mark (assets\branding\lometics-128.png, the About page's SVG drawn at 128 px), inside the exe; §337, §597:
-/// and the sites' logos a choice of Online names (OptionRow.ChoicePictures, SiteLogo's file, assets\site-logos).
+/// and the sites' logos a choice of Online names (OptionRow.ChoicePictures, SiteLogo's file, assets\site-logos); §807: and
+/// the services' accounts are at (ServiceLogo's file, assets\service-logos).
 /// </summary>
 internal static class MenuPictures
 {
@@ -82,30 +83,34 @@ internal static class MenuPictures
     private static readonly Lazy<Pixels?> Logo = new(() => Read("Karpo.Dock.Logo.png", Size));
     private static readonly Lazy<Pixels?> Publisher = new(() => Read("Karpo.Dock.Publisher.png", Size));
 
-    // The sites' logos, decoded once each; one at a time (a lock): the tests build the pages on several threads at once, and
-    // a logo decoded on two at once came out none.
+    // The sites' and the services' logos, decoded once each; one at a time (a lock): the tests build the pages on several
+    // threads at once, and a logo decoded on two at once came out none. §807: Karpo's own logo and Lometics' mark too (Read), and one that came out
+    // none is read again the next time, not none for as long as the dock runs.
     private static readonly Dictionary<string, Pixels?> sites = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// The picture <paramref name="name"/> names (<see cref="KarpoMenu.LogoPicture"/>, <see cref="KarpoMenu.PublisherPicture"/>,
-    /// a site's logo by its file); null for another's, or one that won't read, so the choice wears its glyph.
+    /// a site's or a service's logo by its file); null for another's, or one that won't read, so the choice wears its glyph.
     /// </summary>
     public static FlyoutIcon? Of(string name) => (name switch
     {
         KarpoMenu.LogoPicture => Logo.Value,
         KarpoMenu.PublisherPicture => Publisher.Value,
-        _ => Site(name),
+        _ => ServiceLogo.All.Contains(name) ? Carried(ServiceLogo.Folder, name, Size) : Carried(SiteLogo.Folder, name, SiteLogo.Sizes[^1]),
     }) is { } pixels ? new FlyoutIcon.Picture(pixels) : null;
 
-    /// <summary>The site's logo <paramref name="file"/> (SiteLogo's), decoded once at its biggest size.</summary>
-    private static Pixels? Site(string file)
+    /// <summary>The logo <paramref name="file"/> the exe carries under <paramref name="folder"/>, decoded once, <paramref name="size"/> px at most.</summary>
+    private static Pixels? Carried(string folder, string file, int size)
     {
         lock (sites)
         {
             if (!sites.TryGetValue(file, out var pixels))
             {
-                pixels = Read(SiteLogo.Folder + "." + file, SiteLogo.Sizes[^1]);
-                sites[file] = pixels;
+                pixels = Read(folder + "." + file, size);
+                if (pixels is not null)
+                {
+                    sites[file] = pixels;
+                }
             }
             return pixels;
         }
@@ -120,6 +125,9 @@ internal static class MenuPictures
         }
         using var bytes = new MemoryStream();
         stream.CopyTo(bytes);
-        return Favicons.FaviconImage.Decode(bytes.ToArray(), size);
+        lock (sites)
+        {
+            return Favicons.FaviconImage.Decode(bytes.ToArray(), size);
+        }
     }
 }

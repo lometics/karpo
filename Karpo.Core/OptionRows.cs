@@ -322,6 +322,9 @@ public sealed partial record OptionRow(string Key, OptionRowKind Kind, string Ti
     /// <summary>§804: a <see cref="OptionRowKind.Note"/>'s gauges, side by side in its words' place on the settings panel; empty for none.</summary>
     public IReadOnlyList<UsageGauge> Gauges { get; init; } = [];
 
+    /// <summary>§807: services' marks at its end on the settings panel (those set up as a mail server); empty for none.</summary>
+    public IReadOnlyList<ServiceMark> Marks { get; init; } = [];
+
     /// <summary>
     /// §240: a toggle that heads a search's own level, by the search's <see cref="Key"/>, rather than
     /// standing on its own: "Use my device's location" over a place's search, which stands greyed
@@ -501,6 +504,9 @@ public sealed record OptionThing(string Title, string Glyph)
 
     /// <summary>§429: its look as a swatch in its icon's place (a style's); null for its glyph.</summary>
     public LookSwatch? Swatch { get; init; }
+
+    /// <summary>§807: the picture in its icon's place, by its name (<see cref="OptionRow.Picture"/>): the logo of the service an account is at; null for its glyph.</summary>
+    public string? Picture { get; init; }
 
     /// <summary>Where it comes from, a heading over the run of things from there ("On this PC", an account); null where they come from one place.</summary>
     public string? Heading { get; init; }

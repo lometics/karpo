@@ -187,7 +187,9 @@ public sealed unsafe partial class Dock
 
     /// <summary>tray: the picture of the live icon <paramref name="identity"/> names, as the bar draws it, for its row of the tray's menu; null for none.</summary>
     private FlyoutIcon? TrayPicture(string identity) =>
-        (tray?.Icons ?? []).FirstOrDefault(icon => string.Equals(icon.Identity, identity, StringComparison.OrdinalIgnoreCase))?.Icon is { } pixels
+        // §807: a widget's page names the services its accounts are at the same way.
+        ServiceLogo.All.Contains(identity) ? MenuPictures.Of(identity)
+        : (tray?.Icons ?? []).FirstOrDefault(icon => string.Equals(icon.Identity, identity, StringComparison.OrdinalIgnoreCase))?.Icon is { } pixels
             ? new FlyoutIcon.Picture(pixels)
             : null;
 

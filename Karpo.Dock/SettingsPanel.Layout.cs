@@ -1477,6 +1477,11 @@ internal sealed partial class PanelLayout
         {
             own -= P(PanelMetrics.Label) + MathF.Min(MathF.Ceiling(text.Width(said, P(PanelMetrics.Caption))), P(PanelMetrics.ControlWide));
         }
+        // §807: its services' marks before that, 12 off: its name and its line never run under them.
+        if (line.Row.Item.Marks.Count > 0)
+        {
+            own -= P(PanelMetrics.Label) + MarksWide(line.Row);
+        }
         // §610, §613: a button standing beside its control (the palette's reset, a value's): the column from it where it stands
         // before (a dropdown's, a number's); a colour's stands in the value column, as the colour's words do. §638 any pair: the
         // column from the line's first control (a font's family, its weight beside it).
@@ -1488,6 +1493,9 @@ internal sealed partial class PanelLayout
         // button all the same, the button between them).
         return line.Row.Pair is null && line.Row.Theirs.Count > 0 ? MathF.Min(own, Controls(line).Where(each => each.Hit.Kind != PanelHitKind.Handle).Min(each => each.Rect.X)) : own;
     }
+
+    /// <summary>§807: how wide a row's services' marks stand side by side (px): an icon's size each, 8 apart.</summary>
+    public float MarksWide(PanelRow row) => (row.Item.Marks.Count * (P(PanelMetrics.Icon) + P(PanelMetrics.Gap))) - P(PanelMetrics.Gap);
 
     /// <summary>§548: how wide <paramref name="line"/>'s name and second line may run (px): to a gutter before its control column, never under 40 DIP.</summary>
     public float NameRoom(PanelLine line) => MathF.Max(P(PanelMetrics.NameLeast), line.Tile ? ControlEnd(line) - PlacedWide(line) - NameX(line) : ControlLeft(line) - P(PanelMetrics.Gutter) - NameX(line));

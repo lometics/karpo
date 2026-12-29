@@ -156,6 +156,9 @@ public sealed record FlyoutItem(
     /// <summary>§804: a note's gauges, which the settings panel draws in its place; empty for none.</summary>
     public IReadOnlyList<Karpo.Core.UsageGauge> Gauges { get; init; } = [];
 
+    /// <summary>§807: services' marks, which the settings panel draws at its row's end, each with its name; empty for none.</summary>
+    public IReadOnlyList<(FlyoutIcon Icon, string Name)> Marks { get; init; } = [];
+
     /// <summary>§529: a <see cref="Mixed"/> row's widgets' own rows, each named for its widget, set on it alone; null for none.</summary>
     public IReadOnlyList<FlyoutItem>? Theirs { get; init; }
 

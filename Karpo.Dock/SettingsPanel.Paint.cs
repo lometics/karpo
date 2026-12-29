@@ -130,6 +130,17 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         }
     }
 
+    /// <summary>§807: <paramref name="row"/>'s services' marks, the last ending at <paramref name="right"/> (PanelLayout.MarksWide).</summary>
+    private void Marks(PanelRow row, float right, float mid)
+    {
+        var x = right - layout.MarksWide(row) + (P(PanelMetrics.Icon) / 2);
+        foreach (var (icon, _) in row.Item.Marks)
+        {
+            Icon(icon, x, mid, theme.Text);
+            x += P(PanelMetrics.Icon) + P(PanelMetrics.Gap);
+        }
+    }
+
     /// <summary>
     /// The focus ring round <paramref name="r"/>, while the keys move it (§520 decision 11): WinUI's system focus visual,
     /// §544 both its rings — 2 DIP of FocusStrokeColorOuter, then 1 DIP of FocusStrokeColorInner against the control (its
@@ -725,7 +736,8 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         // §578: a tile its widget's icon, in its card's start. §644: a line of a card in its icon's column only its own colour
         // (an account's line in Show from: its inbox's), never a glyph.
         // §685: a group's head in a card (an account's Calendars, Mail) its glyph too.
-        if (!line.Inner || line.Tile || row is { Kind: PanelRowKind.Note, Item.Icon: FlyoutTile } || row.Kind == PanelRowKind.Heading)
+        // §807: or the logo of the service it is at.
+        if (!line.Inner || line.Tile || row is { Kind: PanelRowKind.Note, Item.Icon: FlyoutTile or FlyoutIcon.Picture } || row.Kind == PanelRowKind.Heading)
         {
             Icon(row.Item.Icon is FlyoutTile && row.Kind == PanelRowKind.Color ? null : row.Item.Icon, layout.IconX(line) - line.Rect.X + at.X, mid, ink);
         }
@@ -1061,6 +1073,8 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
                 {
                     TextBefore(summary, start - label, mid, PanelMetrics.Caption, theme.TextSecondary, P(PanelMetrics.ControlWide));
                 }
+                // §807: open or shut alike: whose accounts are set up here.
+                Marks(row, start - label, mid);
                 break;
             }
             case PanelRowKind.Link:
@@ -1080,6 +1094,9 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
                 }
                 break;
             }
+            case PanelRowKind.Note when row.Item.Marks.Count > 0:
+                Marks(row, right, mid);
+                break;
             case PanelRowKind.Note when row.Value is { } said:
                 TextBefore(said, right, mid, PanelMetrics.Caption, theme.TextSecondary, P(PanelMetrics.ControlWide));
                 break;

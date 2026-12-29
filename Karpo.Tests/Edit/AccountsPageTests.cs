@@ -137,6 +137,43 @@ public sealed class AccountsPageTests
     }
 
     /// <summary>
+    /// §807: an account signed in to at Microsoft or Google wears its logo, and so does the way to add one; a server's account
+    /// its glyph. The mail's and the CalDAV server's ways to add one show the services set up there at their ends, before the
+    /// chevron, their name and line never under them, open or shut; a screen reader hears their names.
+    /// </summary>
+    [Fact]
+    public void AccountsWearTheirServicesLogos()
+    {
+        var page = ServiceLogoPictures.Accounts();
+        PanelRow Row(string text) => page.Rows.Single(row => row.Text == text);
+        var (microsoft, google) = (MenuPictures.Of("microsoft.png"), MenuPictures.Of("google.png"));
+        Assert.Equal([microsoft, google], new[] { "me@outlook.com", "Ann Smith" }.Select(name => Row(name).Item.Icon));
+        Assert.Equal([microsoft, google], new[] { S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle }.Select(name => Row(name).Item.Icon));
+        Assert.Equal(OptionGlyphs.Mail, Assert.IsType<FlyoutIcon.Glyph>(Row("me@example.com").Item.Icon).Code);
+
+        foreach (var (name, kind) in new[] { (S.SettingsAccountsAddMail, OptionAccountKind.Mail), (S.SettingsAccountsAddDav, OptionAccountKind.Dav) })
+        {
+            var row = Row(name);
+            Assert.Equal(ServiceLogo.Marks(kind).Select(mark => mark.Name), row.Item.Marks.Select(mark => mark.Name));
+            foreach (var open in new[] { false, true })
+            {
+                var layout = new PanelLayout(new SettingsPanelTests.Words(), Scale,
+                    new PanelInput(0, new SettingsContent([page]), PanelPage.Accounts, open ? new HashSet<string> { row.Key } : new HashSet<string>()), PanelLayout.SizeOf(Scale, 4000));
+                var head = layout.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Key == row.Key);
+                Assert.Equal(open, layout.StandsOpen(head.Row));
+                var count = row.Item.Marks.Count;
+                Assert.Equal((count * Px(PanelMetrics.Icon)) + ((count - 1) * Px(PanelMetrics.Gap)), layout.MarksWide(head.Row), 3);
+                var chevron = head.Rect.X + head.Rect.Width - Px(PanelMetrics.ChevronRoom);
+                Assert.True(layout.NameX(head) + layout.NameRoom(head) <= chevron - layout.MarksWide(head.Row) - Px(PanelMetrics.Label));
+                var heard = Flat(DeckUia.Tree(layout, new TerraFX.Interop.Windows.RECT { right = 900, bottom = 900 }, PanelHit.None, bar: false).Root).Single(node => node.Name == name);
+                Assert.EndsWith(string.Join(", ", ServiceLogo.Marks(kind).Select(mark => mark.Name)), heard.Help, StringComparison.Ordinal);
+            }
+        }
+
+        static IEnumerable<UiaNode> Flat(UiaNode node) => [node, .. node.Children.SelectMany(Flat)];
+    }
+
+    /// <summary>
     /// No row of the accounts lost moving to their page: every key the accounts' rows have (each account's Sign in again and
     /// Remove, each part's switch and colour, a Microsoft account added, every field of the forms) is sent by a control of
     /// the page; and none by the Karpo page any more.

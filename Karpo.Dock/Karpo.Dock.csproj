@@ -52,6 +52,8 @@
       (Karpo.Core\SiteLogo.cs, MenuPictures), carried in the exe so nothing beside it is needed.
     -->
     <EmbeddedResource Include="..\assets\site-logos\*.png" LogicalName="SiteLogos.%(Filename)%(Extension)" />
+    <!-- docs\widgets.md §807: the services accounts are at (Karpo.Core\ServiceLogo.cs, MenuPictures), the same way. -->
+    <EmbeddedResource Include="..\assets\service-logos\*.png" LogicalName="ServiceLogos.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup Condition="'$(KarpoChannel)' != ''">
     <!--

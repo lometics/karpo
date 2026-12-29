@@ -3,7 +3,7 @@
 // itself. e.g. inbox from two accounts or similar."), as Karpo draws it, dark and light, to KARPO_PNG_DIR:
 //
 //  - mailpick-page-<dark|light>.png: the widget's settings page on the display EditPlacePictures.EditedDisplay stands up
-//    (1920 × 1300 DIP at 150 %), Show from landed on and so open: Ann Smith's line (her address, her inbox's colour)
+//    (1920 × 1300 DIP at 150 %), Show from landed on and so open: Ann Smith's line (her address, her inbox's colour, §807 her service's logo at its end)
 //    over her inbox, her archive, Inbox / Projects just picked ("Syncing…") and Sent Items not synced; the work account's
 //    line over its inbox and its two folders not synced;
 //  - mailpick-menu-<dark|light>.png: the same in the widget's menu, its Show from level.
@@ -30,7 +30,7 @@ public sealed unsafe partial class SceneTreeTests
     private static List<SourcePart> MailPickParts()
     {
         SourcePart Ann(string key, string name, bool inbox = false, SourceSync sync = SourceSync.Synced) =>
-            new(WidgetSources.Key(MailPickAnn, key), name, "Ann Smith", inbox) { GroupDetail = MailPickAnn, GroupColour = "#0078D4", Sync = sync };
+            new(WidgetSources.Key(MailPickAnn, key), name, "Ann Smith", inbox) { GroupDetail = MailPickAnn, GroupService = new ServiceMark("microsoft.png", S.SettingsAccountsMicrosoftHeader), GroupColour = "#0078D4", Sync = sync };
         SourcePart Work(string key, string name, bool inbox = false, SourceSync sync = SourceSync.Synced) =>
             new(WidgetSources.Key(MailPickWork, key), name, MailPickWork, inbox) { GroupColour = "#038387", Sync = sync };
         return
@@ -70,7 +70,7 @@ public sealed unsafe partial class SceneTreeTests
 
                 // The widget's page, Show from landed on: open.
                 List<OptionPick> picks = [];
-                List<FlyoutItem> items = [.. TheDock.WidgetRowsFor(line), .. OptionMenu.Settings(line, picks, devices, place, FolderSide.Face, roomCells: LineHeight.Most)];
+                List<FlyoutItem> items = [.. TheDock.WidgetRowsFor(line), .. OptionMenu.Settings(line, picks, devices, place, FolderSide.Face, roomCells: LineHeight.Most, pictures: MenuPictures.Of)];
                 var page = PanelGroups.Page(PanelPage.Widget, IslandEdits.Kind(line), line.Info?.Glyph ?? "", items,
                     header: PanelRows.HeaderOf([(line.Info?.Glyph ?? "", IslandEdits.Kind(line))], PanelRows.PlaceOf(LayoutType.Taskbar, true)));
                 var land = PanelRows.All(page.Rows).Single(row => row.Text == S.DockMenuShowFromTitle).Key;

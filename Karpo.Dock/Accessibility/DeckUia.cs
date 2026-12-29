@@ -170,7 +170,10 @@ internal static class DeckUia
                     : row?.Value,
                 // §529: a group's sentence whole, cut short as it may be drawn. §610 a button beside a dropdown (the palette's
                 // reset) nothing more: its whole name is its name.
-                Help = row is { Kind: PanelRowKind.Action } && !ReferenceEquals(row, line?.Row) ? null : row?.Sentence ?? row?.Detail,
+                // §807: the services whose marks stand at a head's end, by their names.
+                Help = row is { Kind: PanelRowKind.Action } && !ReferenceEquals(row, line?.Row) ? null
+                    : row is { Item.Marks: { Count: > 0 } services } ? string.Join(", ", services.Select(mark => mark.Name).Prepend(row.Detail).OfType<string>())
+                    : row?.Sentence ?? row?.Detail,
                 AutomationId = $"Panel.{hit.Kind}.{(hit.Kind == PanelHitKind.Nav ? hit.Page.ToString() : hit.Key)}.{hit.Index}",
                 // §552: a group's head (a widget's What it shows, a folder's face) a heading under the page's.
                 Heading = hit.Kind == PanelHitKind.Head && line?.Row.Kind == PanelRowKind.Group ? 2 : 0,

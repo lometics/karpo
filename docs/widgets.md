@@ -45643,3 +45643,23 @@ rules in `Karpo.Core\PurchaseRules.cs`, the words `LicenseView`'s:
 Tests: `PurchaseRulesTests`, `LicensingTests`, `KarpoMenuProTests.ATroubleWithProIsSaidUnderWhatWasClickedWithWhatHelps`; pictures
 `LicensePictures.WhyAPurchaseDidNotEndInPro`. **Not tried**: a real purchase, a PC without the Store app or with the policy, a work
 account, and what error the Store gives with each: they take the Store's package.
+
+## §807 Accounts wear their services' logos, as Themia's do (2026-12-29)
+
+The person: "add the account icons like the are in themia to karpo as well". ⚙ › Accounts drew a person for a Microsoft account
+and a globe for a Google one (§687: no logo drawn by hand). They are Themia's now, the same pictures (`assets\service-logos`,
+inside the exe, its README says where each is from; `ServiceLogo` says who wears which):
+
+- **An account** signed in to at Microsoft or Google wears its logo, and so does the button's row that adds one. A server's own
+  account keeps its glyph: which service it is of isn't known for sure.
+- **Add a mail account** and **Add a CalDAV account** show at their ends the services set up there: Gmail, iCloud, Yahoo Mail, GMX
+  and Fastmail; iCloud, Nextcloud, Fastmail and Synology (`FlyoutItem.Marks`). The name and its line keep clear of them
+  (`PanelLayout.MarksWide`), and a screen reader hears their names after the line.
+- **Show from** in a widget's settings, where accounts are picked: an account's line wears its logo in its icon's place. A mail
+  account's has its inbox's colour there (§644), which its rows wear on the bar, so its logo is at the line's end. Themia has no
+  such list.
+
+The logos keep their colours, light, dark and in high contrast, as the sites' do (§337).
+
+Tests: `ServiceLogoTests`, `AccountsPageTests.AccountsWearTheirServicesLogos`, `MailShowFromTests.AnAccountsLineWearsItsServicesLogo`;
+pictures `ServiceLogoPictures`, `SceneTreeTests.MailPickSheets`.

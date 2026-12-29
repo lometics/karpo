@@ -263,7 +263,7 @@ public static class OptionAccountRows
         _ => S.SettingsAccountsAddDav,
     };
 
-    /// <summary>A kind's icon: §687 a Google account the globe, as no logo is drawn by hand.</summary>
+    /// <summary>A kind's icon, where no logo is drawn (§807: ServiceLogo's; a server's account has none).</summary>
     public static string GlyphOf(OptionAccountKind kind) => kind switch
     {
         OptionAccountKind.Microsoft => OptionGlyphs.Contact,
@@ -293,6 +293,7 @@ public static class OptionAccountRows
         var mine = accounts.All;
         var things = mine.Select(account => new OptionThing(account.Shown, GlyphOf(account.Kind))
         {
+            Picture = ServiceLogo.Of(account.Kind),
             // §445: by its name, its address under it; by its address, its kind.
             Summary = account.Shown == account.Address ? KindName(account.Kind) : account.Address,
             // §638 (the person, 2026-11-09: "the accounts when collapsed should show the amount of items totally synced"):
@@ -368,6 +369,7 @@ public static class OptionAccountRows
             ? new OptionRow(Form + kind, OptionRowKind.Level, AddName(kind))
             {
                 Glyph = GlyphOf(kind),
+                Marks = ServiceLogo.Marks(kind),
                 Slot = OptionSlot.Subject,
                 Detail = KindDescription(kind),
                 Level = FormRows(form, accounts.Forms),
@@ -376,6 +378,7 @@ public static class OptionAccountRows
             : new OptionRow(Add + kind, OptionRowKind.Action, AddName(kind))
             {
                 Glyph = GlyphOf(kind),
+                Picture = ServiceLogo.Of(kind),
                 Slot = OptionSlot.Subject,
                 Detail = KindDescription(kind),
                 Enabled = accounts.CanSignIn(kind),
