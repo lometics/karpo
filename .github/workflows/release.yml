@@ -1,4 +1,4 @@
-# A release of Karpo: the Microsoft Store's package, built from a tag (CONTRIBUTING.md, "Releases";
+# A release of Karpo: the Microsoft Store's package, built from a tag (docs/releasing.md;
 # docs\widgets.md §710).
 #
 #   git tag v1.0.1 && git push origin v1.0.1
@@ -91,7 +91,7 @@ jobs:
   #   variable STORE_SUBMIT = true
   #   secrets  STORE_TENANT_ID, STORE_SELLER_ID, STORE_CLIENT_ID, STORE_CLIENT_SECRET
   # which are a Microsoft Entra application's, added in Partner Center › Account settings › User
-  # management › Microsoft Entra applications with the Manager role (CONTRIBUTING.md, "Releases").
+  # management › Microsoft Entra applications with the Manager role (docs/releasing.md).
   store:
     needs: package
     if: github.ref_type == 'tag' && vars.STORE_SUBMIT == 'true'

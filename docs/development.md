@@ -1,7 +1,7 @@
 # Building and running Karpo from source
 
-For what Karpo is, see the [README](../README.md); for how changes and releases are made, see
-[CONTRIBUTING.md](../CONTRIBUTING.md). This page is for building Karpo, running it from a checkout, and
+For what Karpo is, see the [README](../README.md); for how a change gets in,
+[CONTRIBUTING.md](../CONTRIBUTING.md); for releases, [releasing.md](releasing.md). This page is for building Karpo, running it from a checkout, and
 finding your way around the repository.
 
 Karpo is written in C# and costs next to nothing while you aren't looking at it.
@@ -51,6 +51,13 @@ dotnet test Karpo.Tests
   worktree, on four threads (`Karpo.Tests\UiTurn.cs`, `ui.runsettings`). A run
   that waits for its turn says so only at `--logger "console;verbosity=detailed"`;
   `%TEMP%\karpo-tests-ui-run.lock` names the run that has it.
+
+### A change's words
+
+- Every text a person reads is a key in `Karpo.Core\Strings\en.json` **and in every other language file**: the build
+  refuses a language that lacks one (`docs\widgets.md`, "Adding a string").
+- A change in what Karpo does gets its entry at the end of `docs\widgets.md`: the next number, `## §NNN Title (date)`,
+  saying what was asked, what changed and how it is tested. The commit's subject ends with that number.
 
 ### Checks
 

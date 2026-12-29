@@ -266,4 +266,4 @@ Pictures tried before any is chosen for the listing: `concepts.json` (each one's
   review asked for answered (`docs/unvirtualized-resources.md`, docs/widgets.md §718).
 - **Karpo Pro** (`karpo-pro`, $9.99) is filled in and waits: Partner Center takes an add-on only once its app is
   published, and asks for the account's tax and payout details before anything is sold. Its listing is English only.
-- After certification: Publish now, then submit the add-on. A later version is a tag (`CONTRIBUTING.md`, "Releases").
+- After certification: Publish now, then submit the add-on. A later version is a tag (`docs/releasing.md`).
