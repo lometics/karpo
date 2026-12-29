@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo를 지원해 주셔서 감사합니다. 제한이 없습니다.",
   "settings.license.grace.detail": "Microsoft Store에 연결할 수 없습니다. Store에서 그 전에 확인하지 않으면 Karpo Pro는 {date}까지 유지됩니다.",
   "settings.license.unavailable.detail": "Microsoft Store에 연결할 수 없어 당분간 무료 버전의 제한이 적용됩니다.",
-  "settings.license.usage.layoutWidgets": "이 레이아웃의 위젯",
+  "settings.license.usage.widgets": "위젯",
+  "settings.license.usage.unlimited": "{count:int} · 무제한",
   "settings.license.usage.layouts": "레이아웃",
   "settings.license.usage.of": "{limit}개 중 {count}개",
   "settings.license.counts.header": "위젯으로 계산되는 항목",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "전국",
 
   "settings.about.version": "버전 {version}",
+  "settings.about.rate": "Karpo 평가하기",
   "settings.about.maker.description": "Karpo를 만드는 회사, 스위스 소재",
   "settings.about.quit.header": "Karpo 끝내기",
   "settings.about.quit.description": "독을 닫고 작업 표시줄을 되돌립니다",

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Thank you for supporting Karpo. Nothing is limited.",
   "settings.license.grace.detail": "The Microsoft Store can't be reached. Karpo Pro stays until {date}, unless the Store confirms it before then.",
   "settings.license.unavailable.detail": "The Microsoft Store can't be reached, so the free version's limits apply for now.",
-  "settings.license.usage.layoutWidgets": "Widgets on this layout",
+  "settings.license.usage.widgets": "Widgets",
+  "settings.license.usage.unlimited": "{count:int} · Unlimited",
   "settings.license.usage.layouts": "Layouts",
   "settings.license.usage.of": "{count:int} of {limit:int}",
   "settings.license.counts.header": "What counts as a widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Whole country",
 
   "settings.about.version": "Version {version}",
+  "settings.about.rate": "Rate Karpo",
   "settings.about.maker.description": "The company behind Karpo, based in Switzerland",
   "settings.about.quit.header": "Quit Karpo",
   "settings.about.quit.description": "Closes the dock and gives the taskbar back",

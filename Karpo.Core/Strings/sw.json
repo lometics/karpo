@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Asante kwa kuiunga mkono Karpo. Hakuna kinachowekewa kikomo.",
   "settings.license.grace.detail": "Microsoft Store haiwezi kufikiwa. Karpo Pro inabaki hadi {date}, isipokuwa Store iithibitishe kabla ya hapo.",
   "settings.license.unavailable.detail": "Microsoft Store haiwezi kufikiwa, kwa hivyo vikomo vya toleo la bure vinatumika kwa sasa.",
-  "settings.license.usage.layoutWidgets": "Wijeti kwenye mpangilio huu",
+  "settings.license.usage.widgets": "Wijeti",
+  "settings.license.usage.unlimited": "{count:int} · Bila kikomo",
   "settings.license.usage.layouts": "Mipangilio",
   "settings.license.usage.of": "{count:int} kati ya {limit:int}",
   "settings.license.counts.header": "Kinachohesabiwa kama wijeti",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Nchi nzima",
 
   "settings.about.version": "Toleo {version}",
+  "settings.about.rate": "Kadiria Karpo",
   "settings.about.maker.description": "Kampuni iliyo nyuma ya Karpo, yenye makao yake Uswisi",
   "settings.about.quit.header": "Funga Karpo",
   "settings.about.quit.description": "Hufunga gati na kurudisha upau wa kazi",

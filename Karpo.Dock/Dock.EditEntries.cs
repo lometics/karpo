@@ -106,8 +106,8 @@ internal static class EditEntries
 /// </summary>
 internal static unsafe class SecondStart
 {
-    /// <summary>The starts made by Windows or by Karpo itself, which ask nothing: the Run entry's, the logon task's, the guard's.</summary>
-    internal static readonly string[] Automatic = [StartupRegistration.Argument, StartupRegistration.TaskArgument, Restarts.Switch, DockGuard.Switch];
+    /// <summary>The starts made by Windows or by Karpo itself, which ask nothing: the Run entry's, the logon task's, the guard's, Windows' after an update (§725).</summary>
+    internal static readonly string[] Automatic = [StartupRegistration.Argument, StartupRegistration.TaskArgument, Restarts.Switch, DockGuard.Switch, StoreUpdateRules.Switch];
 
     /// <summary>"karpo.settings", registered: what the dock's host hears a second start by.</summary>
     public static uint Message

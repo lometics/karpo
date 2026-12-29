@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Vă mulțumim că susțineți Karpo. Nimic nu e limitat.",
   "settings.license.grace.detail": "Microsoft Store nu poate fi accesat. Karpo Pro rămâne până la {date}, dacă Store nu îl confirmă înainte.",
   "settings.license.unavailable.detail": "Microsoft Store nu poate fi accesat, așa că deocamdată se aplică limitele versiunii gratuite.",
-  "settings.license.usage.layoutWidgets": "Widgeturi în acest aspect",
+  "settings.license.usage.widgets": "Widgeturi",
+  "settings.license.usage.unlimited": "{count:int} · Nelimitat",
   "settings.license.usage.layouts": "Aspecte",
   "settings.license.usage.of": "{count:int} din {limit:int}",
   "settings.license.counts.header": "Ce se numără ca widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Întreaga țară",
 
   "settings.about.version": "Versiunea {version}",
+  "settings.about.rate": "Evaluează Karpo",
   "settings.about.maker.description": "Compania din spatele Karpo, cu sediul în Elveția",
   "settings.about.quit.header": "Ieșire din Karpo",
   "settings.about.quit.description": "Închide dockul și redă bara de activități",

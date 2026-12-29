@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo کی حمایت کا شکریہ۔ کچھ بھی محدود نہیں۔",
   "settings.license.grace.detail": "Microsoft Store تک رسائی نہیں ہو سکتی۔ Karpo Pro {date} تک رہے گا، جب تک Store اس سے پہلے تصدیق نہ کر دے۔",
   "settings.license.unavailable.detail": "Microsoft Store تک رسائی نہیں ہو سکتی، اس لیے فی الحال مفت ورژن کی حدیں لاگو ہیں۔",
-  "settings.license.usage.layoutWidgets": "اس لے آؤٹ پر ویجیٹس",
+  "settings.license.usage.widgets": "ویجیٹس",
+  "settings.license.usage.unlimited": "{count:int} · لامحدود",
   "settings.license.usage.layouts": "لے آؤٹس",
   "settings.license.usage.of": "{limit:int} میں سے {count:int}",
   "settings.license.counts.header": "کیا ویجیٹ شمار ہوتا ہے",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "پورا ملک",
 
   "settings.about.version": "ورژن {version}",
+  "settings.about.rate": "Karpo کو ریٹ کریں",
   "settings.about.maker.description": "Karpo بنانے والی کمپنی، سوئٹزرلینڈ میں قائم",
   "settings.about.quit.header": "Karpo بند کریں",
   "settings.about.quit.description": "ڈاک بند کرتا ہے اور ٹاسک بار واپس دیتا ہے",

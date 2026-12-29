@@ -685,6 +685,11 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
             Preview(line, at);
             return;
         }
+        if (row.Kind == PanelRowKind.Gauges)
+        {
+            Gauges(line, at);
+            return;
+        }
         // §628: a tile's picture over its words: its room's ground and rim, the sample over it (LookPreviews); its words in the
         // line under it, as a tile of words alone has them.
         if (layout.PictureOf(line) is { IsEmpty: false } picture)

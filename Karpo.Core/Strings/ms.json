@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Terima kasih kerana menyokong Karpo. Tiada apa-apa yang dihadkan.",
   "settings.license.grace.detail": "Microsoft Store tidak dapat dicapai. Karpo Pro kekal sehingga {date}, melainkan Store mengesahkannya sebelum itu.",
   "settings.license.unavailable.detail": "Microsoft Store tidak dapat dicapai, jadi had versi percuma digunakan buat masa ini.",
-  "settings.license.usage.layoutWidgets": "Widget pada tataletak ini",
+  "settings.license.usage.widgets": "Widget",
+  "settings.license.usage.unlimited": "{count:int} · Tanpa had",
   "settings.license.usage.layouts": "Tataletak",
   "settings.license.usage.of": "{count:int} daripada {limit:int}",
   "settings.license.counts.header": "Apa yang dikira sebagai widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Seluruh negara",
 
   "settings.about.version": "Versi {version}",
+  "settings.about.rate": "Nilai Karpo",
   "settings.about.maker.description": "Syarikat di sebalik Karpo, berpangkalan di Switzerland",
   "settings.about.quit.header": "Keluar dari Karpo",
   "settings.about.quit.description": "Menutup dok dan mengembalikan bar tugas",

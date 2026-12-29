@@ -1444,6 +1444,8 @@ public sealed unsafe class EditDeck : IDisposable
         // §536: the looks' samples, their widgets and bars, go with edit mode.
         previews?.Dispose();
         previews = null;
+        rainbows?.Dispose();
+        rainbows = null;
         tip.Hide();
         sights = [];
         seeThrough.Clear();
@@ -2475,6 +2477,8 @@ public sealed unsafe class EditDeck : IDisposable
         Uia.Forget(drop.Hwnd);
         previews?.Dispose();
         previews = null;
+        rainbows?.Dispose();
+        rainbows = null;
         EndConfetti();
         Release(ref barDrawn);
         seeThrough.Dispose();
@@ -2621,6 +2625,8 @@ public sealed unsafe class EditDeck : IDisposable
             dropFrom = default;
             previews?.Dispose();
             previews = null;
+            rainbows?.Dispose();
+            rainbows = null;
             seeThrough.Clear();
             EndConfetti();
             drop.Hide();
@@ -2728,6 +2734,9 @@ public sealed unsafe class EditDeck : IDisposable
         {
             previews ??= new LookPreviews(at.Gfx);
             previews.Place(drop.Content, shown.Sprite, now, at.Look, Wallpaper?.Invoke());
+            // §726: the gauges of no limit their rainbow, over the page as the samples are.
+            rainbows ??= new GaugeRainbows(at.Gfx.Compositor);
+            rainbows.Place(drop.Content, shown.Sprite, now, at.Look.Motion.On);
             // §723: the flyout's surface made again (its page grown) stands over nothing of the burst.
             if (confetti is not null && !ReferenceEquals(confettiOver, shown.Sprite))
             {
@@ -2769,6 +2778,12 @@ public sealed unsafe class EditDeck : IDisposable
 
     /// <summary>§536: the looks' samples over the page (LookPreviews); made as the first one shows.</summary>
     private LookPreviews? previews;
+
+    /// <summary>§726: the rainbows of the Pro page's gauges.</summary>
+    private GaugeRainbows? rainbows;
+
+    /// <summary>§726, tests: <see cref="rainbows"/>.</summary>
+    internal GaugeRainbows? Rainbows => rainbows;
 
     /// <summary>
     /// §629 (the person, 2026-11-09: "the add widget modal should be semi transparent in case the ghost preview is directly behind

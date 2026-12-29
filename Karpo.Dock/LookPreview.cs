@@ -1480,7 +1480,7 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
         return sprite;
     }
 
-    private static void Quietly(Action act)
+    internal static void Quietly(Action act)
     {
         try
         {

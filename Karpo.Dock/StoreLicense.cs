@@ -165,7 +165,7 @@ public sealed class StoreLicense : IDisposable
         }
     }
 
-    /// <summary>Pro's price as the Store shows it to this person ("CHF 9.00"), or null where it can't say.</summary>
+    /// <summary>Pro's price as the Store shows it to this person ("CHF 10.00"), or null where it can't say.</summary>
     public async Task<string?> ProPriceAsync()
     {
         if (!CanPurchase)

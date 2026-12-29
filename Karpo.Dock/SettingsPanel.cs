@@ -153,6 +153,9 @@ internal enum PanelRowKind
     /// </summary>
     Picker,
 
+    /// <summary>§726: what is used of the free version, or held with Pro, a gauge each side by side (SettingsPanel.Gauges.cs): nothing to press.</summary>
+    Gauges,
+
     /// <summary>§670: an inline picker's cells (PanelLayout.PickerCells): its choices, its swatches or tiles, its mixer.</summary>
     PickerBody,
 }
@@ -689,7 +692,7 @@ internal static class PanelRows
         }
         if (item.Note)
         {
-            return Make(PanelRowKind.Note);
+            return Make(item.Gauges.Count > 0 ? PanelRowKind.Gauges : PanelRowKind.Note);
         }
         // §529: a link with words to say (a calendar's accounts) a line of them, the link at its end; §689 one whose words are its
         // second line (an error's why: FlyoutItem.Under) a link as any.

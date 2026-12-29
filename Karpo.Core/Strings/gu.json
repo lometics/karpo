@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo ને ટેકો આપવા બદલ આભાર. કંઈ મર્યાદિત નથી.",
   "settings.license.grace.detail": "Microsoft Store સુધી પહોંચી શકાતું નથી. Store તે પહેલાં પુષ્ટિ ન કરે તો પણ Karpo Pro {date} સુધી રહેશે.",
   "settings.license.unavailable.detail": "Microsoft Store સુધી પહોંચી શકાતું નથી, તેથી હાલ પૂરતી મફત સંસ્કરણની મર્યાદાઓ લાગુ પડે છે.",
-  "settings.license.usage.layoutWidgets": "આ લેઆઉટ પરનાં વિજેટ",
+  "settings.license.usage.widgets": "વિજેટ",
+  "settings.license.usage.unlimited": "{count:int} · અમર્યાદિત",
   "settings.license.usage.layouts": "લેઆઉટ",
   "settings.license.usage.of": "{limit:int} માંથી {count:int}",
   "settings.license.counts.header": "વિજેટ તરીકે શું ગણાય છે",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "આખો દેશ",
 
   "settings.about.version": "સંસ્કરણ {version}",
+  "settings.about.rate": "Karpoને રેટિંગ આપો",
   "settings.about.maker.description": "Karpo બનાવતી કંપની, સ્વિત્ઝર્લૅન્ડ સ્થિત",
   "settings.about.quit.header": "Karpo બંધ કરો",
   "settings.about.quit.description": "ડૉક બંધ કરે છે અને ટાસ્કબાર પાછો આપે છે",

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpoን ስለደገፉ እናመሰግናለን። ምንም አይገደብም።",
   "settings.license.grace.detail": "Microsoft Store ሊደረስበት አይችልም። Store ከዚያ በፊት ካላረጋገጠው በስተቀር Karpo Pro እስከ {date} ይቆያል።",
   "settings.license.unavailable.detail": "Microsoft Store ሊደረስበት ስለማይችል ለጊዜው የነጻው ስሪት ገደቦች ይተገበራሉ።",
-  "settings.license.usage.layoutWidgets": "በዚህ አቀማመጥ ላይ ያሉ ዊጀቶች",
+  "settings.license.usage.widgets": "ዊጀቶች",
+  "settings.license.usage.unlimited": "{count:int} · ያልተገደበ",
   "settings.license.usage.layouts": "አቀማመጦች",
   "settings.license.usage.of": "{count:int} ከ{limit:int}",
   "settings.license.counts.header": "እንደ ዊጀት የሚቆጠረው",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "መላው አገር",
 
   "settings.about.version": "ስሪት {version}",
+  "settings.about.rate": "ለKarpo ደረጃ ይስጡ",
   "settings.about.maker.description": "ከKarpo ጀርባ ያለው ኩባንያ፣ መቀመጫውን በስዊዘርላንድ ያደረገ",
   "settings.about.quit.header": "ከKarpo ውጣ",
   "settings.about.quit.description": "አሞሌውን ዘግቶ የተግባር አሞሌውን ይመልሳል",

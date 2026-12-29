@@ -73,6 +73,30 @@ internal static unsafe class PopupPaint
         }
     }
 
+    /// <summary>§726: <paramref name="way"/> stroked <paramref name="width"/> px thick, its ends and joins round.</summary>
+    public static void Way(ID2D1DeviceContext* dc, ID2D1Geometry* way, float width, DXGI_RGBA color)
+    {
+        ID2D1Factory* factory = null;
+        ID2D1StrokeStyle* round = null;
+        dc->GetFactory(&factory);
+        var brush = Gfx.Brush(dc, color);
+        try
+        {
+            var properties = new D2D1_STROKE_STYLE_PROPERTIES
+            {
+                startCap = D2D1_CAP_STYLE.D2D1_CAP_STYLE_ROUND, endCap = D2D1_CAP_STYLE.D2D1_CAP_STYLE_ROUND, lineJoin = D2D1_LINE_JOIN.D2D1_LINE_JOIN_ROUND,
+            };
+            ComUtil.Check(factory->CreateStrokeStyle(&properties, null, 0, &round));
+            dc->DrawGeometry(way, (ID2D1Brush*)brush, width, round);
+        }
+        finally
+        {
+            brush->Release();
+            ComUtil.Release(ref round);
+            ComUtil.Release(ref factory);
+        }
+    }
+
     /// <summary>A rounded outline inside <paramref name="rect"/>: the stroke doesn't reach past it.</summary>
     public static void Stroke(ID2D1DeviceContext* dc, D2D_RECT_F rect, float radius, float width, DXGI_RGBA color)
     {

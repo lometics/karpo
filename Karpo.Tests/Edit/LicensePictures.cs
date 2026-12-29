@@ -87,11 +87,41 @@ public sealed unsafe class LicensePictures
         });
     }
 
+    /// <summary>§726: ⚙ › Karpo Pro's gauges: the free version's as far as is used, Pro's full in their rainbow, drawn whether it moves or not (panel-726-gauges-<tier>-<look>-<scale>.png).</summary>
+    [UiFact]
+    public void TheGaugesOfWhatIsUsed()
+    {
+        WindowShots.OnHiddenDesktop("license-gauges", (gfx, instance) =>
+        {
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    foreach (var pro in new[] { false, true })
+                    {
+                        var look = AddListPictures.LookFor(dark) with { Animations = false };
+                        var display = new RectI(0, 0, (int)(1280 * scale), (int)(900 * scale));
+                        using var deck = new EditDeck(gfx, instance, 0);
+                        var content = Page(new LicenseStatus(pro ? LicenseTier.Pro : LicenseTier.Free, pro ? LicenseBasis.StorePro : LicenseBasis.StoreFree), thanked: false);
+                        var gauges = PanelRows.All(content.Of(PanelPage.Karpo)!.Rows).Single(row => row.Kind == PanelRowKind.Gauges);
+                        deck.Show(gfx, look, scale, new EditDeckRoom(display, 0, (int)(48 * scale)), EditDeckState.Plain, content, PanelPage.Karpo);
+                        deck.Land(PanelPage.Karpo, gauges.Key);
+                        WindowShots.Settle();
+                        Assert.Equal(pro ? 2 : 0, deck.Rainbows!.Count);
+                        Assert.True(WindowShots.Save(deck.FlyoutHwnd, $"panel-726-gauges-{(pro ? "pro" : "free")}-{(dark ? "dark" : "light")}-{(int)(scale * 100)}.png"), "the panel came back blank");
+                    }
+                }
+            }
+        });
+    }
+
     /// <summary>The Karpo page of a copy that just became Pro.</summary>
-    private static SettingsContent Bought()
+    private static SettingsContent Bought() => Page(new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), thanked: true);
+
+    private static SettingsContent Page(LicenseStatus status, bool thanked)
     {
         var services = Menus.MenuCorpus.Services();
-        services = services with { Licence = services.Licence! with { Status = new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), Thanked = true } };
+        services = services with { Licence = services.Licence! with { Status = status, Thanked = thanked } };
         return new SettingsContent([PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo),
             Karpo.Dock.Dock.SettingsItems(Menus.MenuCorpus.Fresh(), services, []))]);
     }

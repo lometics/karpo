@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo-কে সমর্থন করার জন্য ধন্যবাদ। কিছুই সীমিত নয়।",
   "settings.license.grace.detail": "Microsoft Store-এ পৌঁছানো যাচ্ছে না। Karpo Pro {date} পর্যন্ত থাকবে, যদি না Store তার আগে নিশ্চিত করে।",
   "settings.license.unavailable.detail": "Microsoft Store-এ পৌঁছানো যাচ্ছে না, তাই আপাতত ফ্রি সংস্করণের সীমা প্রযোজ্য।",
-  "settings.license.usage.layoutWidgets": "এই লেআউটের উইজেট",
+  "settings.license.usage.widgets": "উইজেট",
+  "settings.license.usage.unlimited": "{count:int} · সীমাহীন",
   "settings.license.usage.layouts": "লেআউট",
   "settings.license.usage.of": "{limit:int}টির মধ্যে {count:int}টি",
   "settings.license.counts.header": "কী উইজেট হিসেবে গণ্য",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "পুরো দেশ",
 
   "settings.about.version": "সংস্করণ {version}",
+  "settings.about.rate": "Karpo-কে রেটিং দিন",
   "settings.about.maker.description": "Karpo-এর নির্মাতা প্রতিষ্ঠান, সুইজারল্যান্ডে অবস্থিত",
   "settings.about.quit.header": "Karpo থেকে প্রস্থান করুন",
   "settings.about.quit.description": "ডক বন্ধ করে টাস্কবার ফিরিয়ে দেয়",

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo ಅನ್ನು ಬೆಂಬಲಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ. ಯಾವುದಕ್ಕೂ ಮಿತಿ ಇಲ್ಲ.",
   "settings.license.grace.detail": "Microsoft Store ತಲುಪಲು ಆಗುತ್ತಿಲ್ಲ. Store ಅದಕ್ಕಿಂತ ಮೊದಲು ದೃಢೀಕರಿಸದಿದ್ದರೆ, Karpo Pro {date} ವರೆಗೆ ಇರುತ್ತದೆ.",
   "settings.license.unavailable.detail": "Microsoft Store ತಲುಪಲು ಆಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಸದ್ಯಕ್ಕೆ ಉಚಿತ ಆವೃತ್ತಿಯ ಮಿತಿಗಳು ಅನ್ವಯಿಸುತ್ತವೆ.",
-  "settings.license.usage.layoutWidgets": "ಈ ಲೇಔಟ್‌ನಲ್ಲಿರುವ ವಿಜೆಟ್‌ಗಳು",
+  "settings.license.usage.widgets": "ವಿಜೆಟ್‌ಗಳು",
+  "settings.license.usage.unlimited": "{count:int} · ಅನಿಯಮಿತ",
   "settings.license.usage.layouts": "ಲೇಔಟ್‌ಗಳು",
   "settings.license.usage.of": "{limit:int} ರಲ್ಲಿ {count:int}",
   "settings.license.counts.header": "ಯಾವುದು ವಿಜೆಟ್ ಎಂದು ಎಣಿಕೆಯಾಗುತ್ತದೆ",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "ಇಡೀ ದೇಶ",
 
   "settings.about.version": "ಆವೃತ್ತಿ {version}",
+  "settings.about.rate": "Karpo ಗೆ ರೇಟಿಂಗ್ ನೀಡಿ",
   "settings.about.maker.description": "Karpo ಅನ್ನು ರೂಪಿಸಿದ ಕಂಪನಿ, ಸ್ವಿಟ್ಜರ್ಲೆಂಡ್‌ನಲ್ಲಿದೆ",
   "settings.about.quit.header": "Karpo ನಿಂದ ನಿರ್ಗಮಿಸು",
   "settings.about.quit.description": "ಡಾಕ್ ಮುಚ್ಚುತ್ತದೆ ಮತ್ತು ಕಾರ್ಯಪಟ್ಟಿಯನ್ನು ಮರಳಿ ಕೊಡುತ್ತದೆ",

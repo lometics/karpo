@@ -32,5 +32,8 @@ public static class DockHost
 
         /// <summary>The edit bar's ⚙ Settings menu's Quit Karpo (§335), the dock's own, posted to its host.</summary>
         Menu = 0x4B510003,
+
+        /// <summary>§725: Windows, which closes Karpo to put an update in and starts it again itself; the dock posts it to its host.</summary>
+        Update = 0x4B510004,
     }
 }

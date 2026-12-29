@@ -53,20 +53,19 @@ public sealed class KarpoMenuProTests
         var rows = KarpoMenu.Pro(config, With(licence));
 
         Assert.Equal(
-            [KarpoMenu.ProStatusRow, KarpoMenu.ProLayoutRow + "home", KarpoMenu.ProLayoutRow + "work", KarpoMenu.ProLayoutsRow, KarpoMenu.ProCountsRow, KarpoMenu.GetProRow, KarpoMenu.RestoreRow],
+            [KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.ProCountsRow, KarpoMenu.GetProRow, KarpoMenu.RestoreRow],
             rows.Select(row => row.Key));
         // §517 (R4): the licence at its row's end.
         Assert.All(rows, row => Assert.Equal((S.SettingsLicenseProTitle, (string?)S.SettingsLicenseFreeTitle), (row.Group, row.GroupSummary)));
         Assert.Equal((OptionRowKind.Note, S.SettingsLicenseFreeTitle), (rows[0].Kind, rows[0].Title));
         Assert.Equal(LicenseView.Detail(Free, _ => ""), rows[0].Why);
-        Assert.Equal(["Home", "Work"], rows.Skip(1).Take(2).Select(row => row.Title));
-        Assert.Equal(
-            [LicenseView.Of(2, LicenseRules.FreeWidgets), LicenseView.Of(0, LicenseRules.FreeWidgets), LicenseView.Of(2, LicenseRules.FreeLayouts)],
-            rows.Skip(1).Take(3).Select(row => row.Summary));
-        Assert.Contains(S.SettingsLicenseCountsFree, rows[4].Why, StringComparison.Ordinal);
-        Assert.All(rows.Take(5), row => Assert.Equal(OptionRowKind.Note, row.Kind));
+        // §726: the layouts, then each one's widgets; said in words too.
+        Assert.Equal(LicenseView.Usage(config, Free), rows[1].Gauges);
+        Assert.All(rows[1].Gauges, gauge => Assert.Contains(gauge.Text + " " + gauge.Value, rows[1].Title, StringComparison.Ordinal));
+        Assert.Contains(S.SettingsLicenseCountsFree, rows[2].Why, StringComparison.Ordinal);
+        Assert.All(rows.Take(3), row => Assert.Equal(OptionRowKind.Note, row.Kind));
 
-        var (getPro, restore) = (rows[5], rows[6]);
+        var (getPro, restore) = (rows[3], rows[4]);
         Assert.Equal((S.SettingsLicenseBuyPrice("CHF 9.00"), true, S.SettingsLicensePitch), (getPro.Title, getPro.Enabled, getPro.Why));
         Assert.Equal((S.SettingsLicenseRestoreHeader, true, S.SettingsLicenseRestoreDescription), (restore.Title, restore.Enabled, restore.Why));
         Assert.Null(getPro.Ask);
@@ -77,7 +76,7 @@ public sealed class KarpoMenuProTests
 
     /// <summary>
     /// Where Pro can't be bought here Get Karpo Pro stands greyed with why (not on sale yet, no Store); how
-    /// a purchase and an ask ended stand under their rows; Pro has no Get Karpo Pro and no usage; a developer
+    /// a purchase and an ask ended stand under their rows; Pro has no Get Karpo Pro, its gauges of no limit; a developer
     /// build its state alone; no licence given, no Karpo Pro at all.
     /// </summary>
     [Fact]
@@ -92,7 +91,7 @@ public sealed class KarpoMenuProTests
         Assert.Equal(S.SettingsLicenseCancelled, told.Single(row => row.Key == KarpoMenu.GetProRow).Why);
         Assert.Equal(S.SettingsLicenseFreeTitle, told.Single(row => row.Key == KarpoMenu.RestoreRow).Why);
 
-        Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.RestoreRow], KarpoMenu.Pro(config, With(Licence(Pro))).Select(row => row.Key));
+        Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], KarpoMenu.Pro(config, With(Licence(Pro))).Select(row => row.Key));
         Assert.Equal(LicenseView.Title(Pro), KarpoMenu.Pro(config, With(Licence(Pro)))[0].GroupSummary);
         var developer = Assert.Single(KarpoMenu.Pro(config, With(Licence(LicenseStatus.Developer, store: false, sale: false))));
         Assert.Equal((S.SettingsLicenseDeveloperTitle, S.SettingsLicenseDeveloperDetail), (developer.Title, developer.Why));
@@ -107,7 +106,7 @@ public sealed class KarpoMenuProTests
         KarpoLicence Licence(LicenseStatus status) => new(status, true, true, () => { }, () => { }) { Thanked = true };
 
         var rows = KarpoMenu.Pro(config, With(Licence(Pro)));
-        Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.RestoreRow], rows.Select(row => row.Key));
+        Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], rows.Select(row => row.Key));
         Assert.Equal((S.SettingsLicensePurchased, S.SettingsLicensePitch, S.SettingsLicenseProTitle), (rows[0].Title, rows[0].Why, rows[0].GroupSummary));
         Assert.Equal(S.SettingsLicenseFreeTitle, KarpoMenu.Pro(config, With(Licence(Free)))[0].Title);
     }
@@ -160,7 +159,7 @@ public sealed class KarpoMenuProTests
         List<string> opened = [];
         var rows = KarpoMenu.About(new Config(), With(about: new KarpoAbout("1.4.2", ".NET 10.0.1"), open: opened.Add));
 
-        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow], rows.Select(row => row.Key));
+        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.Select(row => row.Key));
         // §579: a section's rows, no level.
         Assert.All(rows, row => Assert.Null(row.Group));
         var karpo = rows[0];
@@ -173,8 +172,12 @@ public sealed class KarpoMenuProTests
         Assert.Equal("The company behind Karpo, based in Switzerland", Strings.EnglishOf(S.SettingsAboutMakerDescription) ?? S.SettingsAboutMakerDescription);
         Assert.Equal((OptionRowKind.Action, KarpoMenu.MakerSiteName, true), (rows[2].Kind, rows[2].Title, rows[2].Beside));
 
-        Assert.All(rows.Skip(2), row => Assert.False(Act(row)));
-        Assert.Equal([KarpoMenu.MakerSite], opened);
+        // §724: Rate Karpo a note, the Store its button.
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutRate), (rows[3].Kind, rows[3].Title));
+        Assert.Equal((OptionRowKind.Action, KarpoMenu.RateStoreName, true), (rows[4].Kind, rows[4].Title, rows[4].Beside));
+
+        Assert.All([rows[2], rows[4]], row => Assert.False(Act(row)));
+        Assert.Equal([KarpoMenu.MakerSite, "ms-windows-store://review/?ProductId=9MXKV2VWR2CP"], opened);
         Assert.Empty(KarpoMenu.About(new Config(), With()));
     }
 
@@ -195,7 +198,7 @@ public sealed class KarpoMenuProTests
             KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.KarpoHeading).Skip(1).TakeWhile(row => row.Kind != OptionRowKind.Heading).Select(row => row.Group).Distinct());
         // §579: About Karpo a section of its own after it, its rows cards.
         Assert.Equal(
-            [KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow],
+            [KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow],
             KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.AboutHeading).Skip(1).Select(row => row.Key));
 
         List<OptionPick> picks = [];
@@ -206,7 +209,7 @@ public sealed class KarpoMenuProTests
         var status = pro.Children![0];
         Assert.True(status is { Note: true, Enabled: true });
         Assert.Equal(LicenseView.Detail(Free, _ => ""), status.Detail);
-        Assert.Equal(LicenseView.Of(2, LicenseRules.FreeWidgets), pro.Children[1].Value?.Text);
+        Assert.Equal(LicenseView.Usage(TwoLayouts(), Free), pro.Children[1].Gauges);
         Assert.Equal(OptionPickKind.None, OptionMenu.PickOf(picks, status.Id)?.Kind);
         Assert.True(pro.Children.Single(item => item.Text == S.CoreLicenseGetPro).Stays);
 
@@ -215,7 +218,7 @@ public sealed class KarpoMenuProTests
         Assert.All(backup, item => Assert.Equal(OptionPickKind.Act, OptionMenu.PickOf(picks, item.Id)?.Kind));
 
         var about = items.SkipWhile(item => !(item.Header && item.Text == S.DockSettingsAbout)).Skip(1).ToList();
-        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName], about.Select(item => item.Text));
+        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName], about.Select(item => item.Text));
         Assert.True(about[1].Note);
         Assert.True(about[2].Beside);
         Assert.IsType<FlyoutIcon.Picture>(about[0].Icon);

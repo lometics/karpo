@@ -1030,6 +1030,7 @@ internal sealed partial class PanelLayout
     public float Tall(PanelRow row, float left, float w) =>
         row.Shows is { } shows ? P(row.Bare ? LookPreview.BoxDip(shows, text, Scale) : LookPreview.TallDip(shows, text, Scale))
         : row.Kind == PanelRowKind.PickerBody ? PickerTall(row, left, w)
+        : row.Kind == PanelRowKind.Gauges ? GaugesTall(row)
         : row.Kind == PanelRowKind.Tabs ? P(PanelMetrics.Tabs)
         : row is { Kind: PanelRowKind.Expander, Tall: false, Rows.Count: > 0 } && row.Rows.All(each => each.Kind is PanelRowKind.Pick or PanelRowKind.Expander) ? P(PanelMetrics.Tile)
         : !row.Tall ? P(PanelMetrics.OneLine)
@@ -1072,8 +1073,8 @@ internal sealed partial class PanelLayout
             return PictureOf(line);
         }
         var r = line.Rect;
-        // §671: a bare preview its whole line.
-        if (line.Row.Bare)
+        // §671: a bare preview its whole line; §726 the gauges theirs.
+        if (line.Row.Bare || line.Row.Kind == PanelRowKind.Gauges)
         {
             return r;
         }

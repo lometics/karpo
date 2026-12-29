@@ -492,7 +492,7 @@ internal static class OptionMenu
                     break;
                 // §339: words to read: its why wrapped whole under it, what it comes to at its end, nothing to pick.
                 case OptionRowKind.Note:
-                    items.Add(new FlyoutItem(Next(OptionPickKind.None, option.Key), option.Title, Icon(option), Detail: option.Why, Value: option.Summary is { Length: > 0 } said ? new FlyoutValue(said) : null, Note: true));
+                    items.Add(new FlyoutItem(Next(OptionPickKind.None, option.Key), option.Title, Icon(option), Detail: option.Why, Value: option.Summary is { Length: > 0 } said ? new FlyoutValue(said) : null, Note: true) { Gauges = option.Gauges });
                     break;
                 // §351: the way to the level that owns it: the arrow out at its end, what it opens said to a screen reader.
                 case OptionRowKind.Link:

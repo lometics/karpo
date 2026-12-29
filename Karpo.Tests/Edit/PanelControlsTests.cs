@@ -96,7 +96,7 @@ public sealed class PanelControlsTests
         }
         if (item.Note)
         {
-            return PanelRowKind.Note;
+            return item.Gauges.Count > 0 ? PanelRowKind.Gauges : PanelRowKind.Note;
         }
         // §529: a link with words to say (a calendar's accounts) a line of them, the link at its end.
         if (item.Opens is not null)

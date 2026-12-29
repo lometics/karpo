@@ -319,6 +319,9 @@ public sealed partial record OptionRow(string Key, OptionRowKind Kind, string Ti
     /// </summary>
     public string? GroupSummary { get; init; }
 
+    /// <summary>§726: a <see cref="OptionRowKind.Note"/>'s gauges, side by side in its words' place on the settings panel; empty for none.</summary>
+    public IReadOnlyList<UsageGauge> Gauges { get; init; } = [];
+
     /// <summary>
     /// §240: a toggle that heads a search's own level, by the search's <see cref="Key"/>, rather than
     /// standing on its own: "Use my device's location" over a place's search, which stands greyed

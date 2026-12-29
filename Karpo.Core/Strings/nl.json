@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Bedankt dat je Karpo steunt. Niets is beperkt.",
   "settings.license.grace.detail": "De Microsoft Store is niet bereikbaar. Karpo Pro blijft actief tot {date}, tenzij de Store het eerder bevestigt.",
   "settings.license.unavailable.detail": "De Microsoft Store is niet bereikbaar, dus voorlopig gelden de limieten van de gratis versie.",
-  "settings.license.usage.layoutWidgets": "Widgets in deze indeling",
+  "settings.license.usage.widgets": "Widgets",
+  "settings.license.usage.unlimited": "{count:int} · Onbeperkt",
   "settings.license.usage.layouts": "Indelingen",
   "settings.license.usage.of": "{count} van {limit}",
   "settings.license.counts.header": "Wat telt als widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Heel het land",
 
   "settings.about.version": "Versie {version}",
+  "settings.about.rate": "Karpo beoordelen",
   "settings.about.maker.description": "Het bedrijf achter Karpo, gevestigd in Zwitserland",
   "settings.about.quit.header": "Karpo afsluiten",
   "settings.about.quit.description": "Sluit de balk van Karpo en geeft de Windows-taakbalk terug",

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Cảm ơn bạn đã ủng hộ Karpo. Không giới hạn gì.",
   "settings.license.grace.detail": "Không thể kết nối Microsoft Store. Karpo Pro vẫn giữ đến {date}, trừ khi Store xác nhận trước đó.",
   "settings.license.unavailable.detail": "Không thể kết nối Microsoft Store, nên tạm thời áp dụng giới hạn của bản miễn phí.",
-  "settings.license.usage.layoutWidgets": "Tiện ích trên bố cục này",
+  "settings.license.usage.widgets": "Tiện ích",
+  "settings.license.usage.unlimited": "{count:int} · Không giới hạn",
   "settings.license.usage.layouts": "Bố cục",
   "settings.license.usage.of": "{count:int}/{limit:int}",
   "settings.license.counts.header": "Thế nào được tính là tiện ích",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Cả nước",
 
   "settings.about.version": "Phiên bản {version}",
+  "settings.about.rate": "Đánh giá Karpo",
   "settings.about.maker.description": "Công ty đứng sau Karpo, có trụ sở tại Thụy Sĩ",
   "settings.about.quit.header": "Thoát Karpo",
   "settings.about.quit.description": "Đóng dock và trả lại thanh tác vụ",

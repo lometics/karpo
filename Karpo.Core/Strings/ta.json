@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo-வை ஆதரித்ததற்கு நன்றி. எதற்கும் வரம்பு இல்லை.",
   "settings.license.grace.detail": "Microsoft Store-ஐ அடைய முடியவில்லை. Store அதற்கு முன் உறுதிசெய்யாவிட்டாலும், Karpo Pro {date} வரை இருக்கும்.",
   "settings.license.unavailable.detail": "Microsoft Store-ஐ அடைய முடியவில்லை, எனவே இப்போதைக்கு இலவசப் பதிப்பின் வரம்புகள் பொருந்தும்.",
-  "settings.license.usage.layoutWidgets": "இந்தத் தளவமைப்பில் உள்ள விட்ஜெட்டுகள்",
+  "settings.license.usage.widgets": "விட்ஜெட்கள்",
+  "settings.license.usage.unlimited": "{count:int} · வரம்பற்றது",
   "settings.license.usage.layouts": "தளவமைப்புகள்",
   "settings.license.usage.of": "{limit:int} இல் {count:int}",
   "settings.license.counts.header": "எது விட்ஜெட்டாகக் கணக்கிடப்படும்",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "முழு நாடு",
 
   "settings.about.version": "பதிப்பு {version}",
+  "settings.about.rate": "Karpo-ஐ மதிப்பிடுங்கள்",
   "settings.about.maker.description": "Karpo-வை உருவாக்கும் நிறுவனம், சுவிட்சர்லாந்தில் உள்ளது",
   "settings.about.quit.header": "Karpo-விலிருந்து வெளியேறு",
   "settings.about.quit.description": "டாக்கை மூடிப் பணிப்பட்டியைத் திருப்பித் தரும்",

@@ -4,6 +4,7 @@
 //  - **Karpo**, its logo (the dock's picture of assets\logo, LogoPicture), the version and the runtime
 //    under it: a note.
 //  - **Lometics GmbH**, its mark (PublisherPicture) and one line under it, where the company is; opens lometics.com.
+//  - **Rate Karpo** (§724), a star; its button opens Karpo's rating in the Microsoft Store app.
 //
 // §630 (the person, 2026-11-09: "remove open meteo callout in the about section"): no data source here. Open-Meteo's
 // CC BY 4.0 credit stands where its data is set, under a weather widget's Place (OptionFields.Place).
@@ -44,6 +45,17 @@ public static partial class KarpoMenu
     /// <summary>§638: what Lometics' site's button says: where it leads, the same in every language.</summary>
     public const string MakerSiteName = "lometics.com"; // not-ui: an address
 
+    /// <summary>§724: Rate Karpo's row.</summary>
+    public const string RateRow = "AboutRate";
+
+    /// <summary>§724: the Store's button, beside its row.</summary>
+    public const string RateStoreRow = "AboutRateStore";
+
+    /// <summary>§724: what the Store's button says: its name, the same in every language.</summary>
+    public const string RateStoreName = "Microsoft Store"; // not-ui: the name
+
+    /// <summary>§724: Karpo's rating dialog in the Microsoft Store app.</summary>
+    public const string RateAddress = "ms-windows-store://review/?ProductId=9MXKV2VWR2CP";
 
     /// <summary>What a menu draws Karpo's logo by (<see cref="OptionRow.Picture"/>): the dock's picture of assets\logo.</summary>
     public const string LogoPicture = "karpo:logo";
@@ -57,6 +69,10 @@ public static partial class KarpoMenu
 
     // Segoe Fluent Icons: InfoSolid (Info, E946, is drawn as Explorer's Properties in a menu, ExplorerIcons).
     private const string GlyphAbout = "\uF167";
+
+    // FavoriteStar: a rating.
+    private const string GlyphStar = "\uE734";
+    private const string GlyphOpen = "\uE8A7";
 
     /// <summary>§579: About Karpo's heading's key: a section of the page of its own (KarpoMenu.Rows).</summary>
     public const string AboutHeading = "Heading.About";
@@ -98,6 +114,17 @@ public static partial class KarpoMenu
                 Set = _ =>
                 {
                     services.Open(MakerSite);
+                    return false;
+                },
+            },
+            new OptionRow(RateRow, OptionRowKind.Note, S.SettingsAboutRate) { Glyph = GlyphStar },
+            new OptionRow(RateStoreRow, OptionRowKind.Action, RateStoreName)
+            {
+                Glyph = GlyphOpen,
+                Beside = true,
+                Set = _ =>
+                {
+                    services.Open(RateAddress);
                     return false;
                 },
             },

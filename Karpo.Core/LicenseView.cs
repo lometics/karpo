@@ -32,8 +32,8 @@ public static class LicenseView
         _ => S.SettingsLicenseFreeDetail(widgets: LicenseRules.FreeWidgets, layouts: LicenseRules.FreeLayouts),
     };
 
-    /// <summary>Whether the page shows what of the free version is in use: only where its limits apply.</summary>
-    public static bool ShowsUsage(LicenseStatus status) => status.IsLimited;
+    /// <summary>§726: whether the page has its gauges: where the free version's limits apply, and with Pro, which has none; a developer build has neither.</summary>
+    public static bool ShowsUsage(LicenseStatus status) => status.IsLimited || (status.Tier == LicenseTier.Pro && status.Basis != LicenseBasis.DeveloperBuild);
 
     /// <summary>Whether the page has its Microsoft Store section: not for a developer build that acts as nothing but itself.</summary>
     public static bool ShowsStore(LicenseStatus status) => status.Basis != LicenseBasis.DeveloperBuild;
@@ -41,9 +41,25 @@ public static class LicenseView
     /// <summary>Whether it offers Pro: everywhere but where Pro is had.</summary>
     public static bool OffersPro(LicenseStatus status) => status.Tier != LicenseTier.Pro;
 
-    /// <summary>Each layout's name and how many widgets it shows as the free version counts them, in the file's order.</summary>
-    public static List<(string Name, int Widgets)> Usage(Config config) =>
-        [.. config.Layouts.Where(layout => layout is not null).Select(layout => (layout.Name, LicenseCount.Widgets(layout)))];
+    /// <summary>
+    /// §726: what is in use, a gauge each: the layouts, then the widgets, which the limit counts on each layout by itself — of the
+    /// one layout "Widgets", of several "Home · Widgets" each. With Pro two, all the widgets in one, full and of no limit.
+    /// </summary>
+    public static IReadOnlyList<UsageGauge> Usage(Config config, LicenseStatus status)
+    {
+        var layouts = config.Layouts.Where(layout => layout is not null).ToList();
+        if (!status.IsLimited)
+        {
+            UsageGauge Free(string of, int count) => new(of, S.SettingsLicenseUsageUnlimited(count: count), 1, Unlimited: true);
+            return [Free(S.SettingsLicenseUsageLayouts, layouts.Count), Free(S.SettingsLicenseUsageWidgets, layouts.Sum(LicenseCount.Widgets))];
+        }
+        static UsageGauge Limited(string of, int count, int limit) => new(of, Of(count, limit), Math.Min(1, (double)count / limit));
+        return
+        [
+            Limited(S.SettingsLicenseUsageLayouts, layouts.Count, LicenseRules.FreeLayouts),
+            .. layouts.Select(layout => Limited(layouts.Count == 1 ? S.SettingsLicenseUsageWidgets : layout.Name + " · " + S.SettingsLicenseUsageWidgets, LicenseCount.Widgets(layout), LicenseRules.FreeWidgets) with { Short = layouts.Count == 1 ? null : layout.Name }),
+        ];
+    }
 
     /// <summary>"12 of 20".</summary>
     public static string Of(int count, int limit) => S.SettingsLicenseUsageOf(count: count, limit: limit);

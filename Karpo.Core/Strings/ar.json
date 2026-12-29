@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "شكرًا لدعمك Karpo. لا قيود على شيء.",
   "settings.license.grace.detail": "يتعذّر الوصول إلى Microsoft Store. يبقى Karpo Pro حتى {date}، ما لم يؤكده المتجر قبل ذلك.",
   "settings.license.unavailable.detail": "يتعذّر الوصول إلى Microsoft Store، لذا تسري قيود الإصدار المجاني حاليًا.",
-  "settings.license.usage.layoutWidgets": "الأدوات في هذا التخطيط",
+  "settings.license.usage.widgets": "الأدوات",
+  "settings.license.usage.unlimited": "{count:int} · بلا حد",
   "settings.license.usage.layouts": "التخطيطات",
   "settings.license.usage.of": "{count:int} من {limit:int}",
   "settings.license.counts.header": "ما يُحتسب أداة",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "الدولة بأكملها",
 
   "settings.about.version": "الإصدار {version}",
+  "settings.about.rate": "قيّم Karpo",
   "settings.about.maker.description": "الشركة المطوّرة لـ Karpo، ومقرها سويسرا",
   "settings.about.quit.header": "إنهاء Karpo",
   "settings.about.quit.description": "يغلق الشريط ويعيد شريط المهام",

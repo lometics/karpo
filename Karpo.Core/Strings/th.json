@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "ขอบคุณที่สนับสนุน Karpo ไม่มีขีดจำกัดใดๆ",
   "settings.license.grace.detail": "ไม่สามารถเข้าถึง Microsoft Store ได้ Karpo Pro จะยังคงอยู่จนถึง {date} เว้นแต่ Store จะยืนยันก่อนหน้านั้น",
   "settings.license.unavailable.detail": "ไม่สามารถเข้าถึง Microsoft Store ได้ จึงใช้ขีดจำกัดของเวอร์ชันฟรีไปก่อน",
-  "settings.license.usage.layoutWidgets": "วิดเจ็ตในเค้าโครงนี้",
+  "settings.license.usage.widgets": "วิดเจ็ต",
+  "settings.license.usage.unlimited": "{count:int} · ไม่จำกัด",
   "settings.license.usage.layouts": "เค้าโครง",
   "settings.license.usage.of": "{count:int} จาก {limit:int}",
   "settings.license.counts.header": "สิ่งที่นับเป็นวิดเจ็ต",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "ทั้งประเทศ",
 
   "settings.about.version": "เวอร์ชัน {version}",
+  "settings.about.rate": "ให้คะแนน Karpo",
   "settings.about.maker.description": "บริษัทผู้สร้าง Karpo ตั้งอยู่ในสวิตเซอร์แลนด์",
   "settings.about.quit.header": "ออกจาก Karpo",
   "settings.about.quit.description": "ปิด dock และคืนแถบงานกลับมา",

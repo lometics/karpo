@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Ẹ ṣé tí ẹ ń ṣe àtìlẹ́yìn fún Karpo. Kò sí ohun tí a dí lọ́wọ́.",
   "settings.license.grace.detail": "A kò lè dé Microsoft Store. Karpo Pro yóò wà títí di {date}, àyàfi tí Store bá fìdí rẹ̀ múlẹ̀ ṣáájú ìgbà náà.",
   "settings.license.unavailable.detail": "A kò lè dé Microsoft Store, nítorí náà ààlà ẹ̀dà ọ̀fẹ́ ló ń ṣiṣẹ́ fún báyìí.",
-  "settings.license.usage.layoutWidgets": "Àwọn wíjẹ́ẹ̀tì lórí ìtò yìí",
+  "settings.license.usage.widgets": "Àwọn wíjẹ́ẹ̀tì",
+  "settings.license.usage.unlimited": "{count:int} · Láìní òdiwọ̀n",
   "settings.license.usage.layouts": "Àwọn ìtò",
   "settings.license.usage.of": "{count:int} nínú {limit:int}",
   "settings.license.counts.header": "Ohun tí a kà sí wíjẹ́ẹ̀tì",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Gbogbo orílẹ̀-èdè",
 
   "settings.about.version": "Ẹ̀dà {version}",
+  "settings.about.rate": "Ṣe ìdíyelé Karpo",
   "settings.about.maker.description": "Ilé-iṣẹ́ tó ń ṣe Karpo, tó fìdí kalẹ̀ sí Swítsàlandì",
   "settings.about.quit.header": "Jáde kúrò nínú Karpo",
   "settings.about.quit.description": "Ó pa ibùdó dé, ó sì dá ọ̀pá iṣẹ́ padà",

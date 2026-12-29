@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Mun gode da tallafa wa Karpo. Babu abin da aka iyakance.",
   "settings.license.grace.detail": "Ba za a iya isa ga Microsoft Store ba. Karpo Pro yana nan har zuwa {date}, sai dai idan Store ya tabbatar da shi kafin lokacin.",
   "settings.license.unavailable.detail": "Ba za a iya isa ga Microsoft Store ba, don haka iyakokin juyin kyauta suna aiki a yanzu.",
-  "settings.license.usage.layoutWidgets": "Widget a wannan tsari",
+  "settings.license.usage.widgets": "Widget",
+  "settings.license.usage.unlimited": "{count:int} · Marar iyaka",
   "settings.license.usage.layouts": "Tsare-tsare",
   "settings.license.usage.of": "{count:int} cikin {limit:int}",
   "settings.license.counts.header": "Abin da ake ƙidaya a matsayin widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Dukan ƙasa",
 
   "settings.about.version": "Juyi {version}",
+  "settings.about.rate": "Ba Karpo maki",
   "settings.about.maker.description": "Kamfanin da ke bayan Karpo, mai hedkwata a Suwizalan",
   "settings.about.quit.header": "Rufe Karpo",
   "settings.about.quit.description": "Yana rufe sandar ya mayar da sandar ɗawainiya",

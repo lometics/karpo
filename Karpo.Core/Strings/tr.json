@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo'yu desteklediğiniz için teşekkürler. Hiçbir şey sınırlı değil.",
   "settings.license.grace.detail": "Microsoft Store'a ulaşılamıyor. Mağaza daha önce onaylamazsa Karpo Pro {date} tarihine kadar geçerli kalır.",
   "settings.license.unavailable.detail": "Microsoft Store'a ulaşılamıyor, bu yüzden şimdilik ücretsiz sürümün sınırları geçerli.",
-  "settings.license.usage.layoutWidgets": "Bu düzendeki pencere öğeleri",
+  "settings.license.usage.widgets": "Pencere öğeleri",
+  "settings.license.usage.unlimited": "{count:int} · Sınırsız",
   "settings.license.usage.layouts": "Düzenler",
   "settings.license.usage.of": "{count:int} / {limit:int}",
   "settings.license.counts.header": "Pencere öğesi olarak sayılanlar",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Tüm ülke",
 
   "settings.about.version": "Sürüm {version}",
+  "settings.about.rate": "Karpo uygulamasını değerlendir",
   "settings.about.maker.description": "Karpo'yu geliştiren şirket, İsviçre merkezli",
   "settings.about.quit.header": "Karpo'dan çık",
   "settings.about.quit.description": "Dock'u kapatır ve görev çubuğunu geri verir",

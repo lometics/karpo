@@ -49,7 +49,22 @@ public sealed class LicenseViewTests
             ],
         };
 
-        Assert.Equal([("Work", 1), ("Play", 0)], LicenseView.Usage(config));
+        var free = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
+        Assert.Equal(
+            [
+                new UsageGauge(S.SettingsLicenseUsageLayouts, LicenseView.Of(2, LicenseRules.FreeLayouts), 1),
+                new UsageGauge("Work · " + S.SettingsLicenseUsageWidgets, LicenseView.Of(1, LicenseRules.FreeWidgets), 1.0 / LicenseRules.FreeWidgets) { Short = "Work" },
+                new UsageGauge("Play · " + S.SettingsLicenseUsageWidgets, LicenseView.Of(0, LicenseRules.FreeWidgets), 0) { Short = "Play" },
+            ],
+            LicenseView.Usage(config, free));
+        // §726: one layout needs no name; with Pro two gauges, full and of no limit.
+        Assert.Equal(S.SettingsLicenseUsageWidgets, LicenseView.Usage(new Config { Layouts = [config.Layouts[0]] }, free)[1].Text);
+        Assert.Equal(
+            [
+                new UsageGauge(S.SettingsLicenseUsageLayouts, S.SettingsLicenseUsageUnlimited(count: 2), 1, Unlimited: true),
+                new UsageGauge(S.SettingsLicenseUsageWidgets, S.SettingsLicenseUsageUnlimited(count: 1), 1, Unlimited: true),
+            ],
+            LicenseView.Usage(config, new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro)));
         Assert.Equal(S.SettingsLicenseUsageOf(count: 12, limit: 20), LicenseView.Of(12, 20));
     }
 

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo ကို ပံ့ပိုးပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။ ဘာမှ ကန့်သတ်မထားပါ။",
   "settings.license.grace.detail": "Microsoft Store သို့ မရောက်နိုင်ပါ။ Store က ထိုမတိုင်မီ အတည်မပြုလျှင် Karpo Pro သည် {date} အထိ ဆက်ရှိမည်။",
   "settings.license.unavailable.detail": "Microsoft Store သို့ မရောက်နိုင်သဖြင့် ယခုအတွက် အခမဲ့ဗားရှင်း၏ ကန့်သတ်ချက်များ သက်ရောက်သည်။",
-  "settings.license.usage.layoutWidgets": "ဤအပြင်အဆင်ရှိ ဝစ်ဂျက်များ",
+  "settings.license.usage.widgets": "ဝစ်ဂျက်များ",
+  "settings.license.usage.unlimited": "{count:int} · အကန့်အသတ်မဲ့",
   "settings.license.usage.layouts": "အပြင်အဆင်များ",
   "settings.license.usage.of": "{limit:int} ခုအနက် {count:int}",
   "settings.license.counts.header": "ဝစ်ဂျက်အဖြစ် ရေတွက်သည့်အရာ",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "နိုင်ငံ တစ်ခုလုံး",
 
   "settings.about.version": "ဗားရှင်း {version}",
+  "settings.about.rate": "Karpo ကို အဆင့်သတ်မှတ်ရန်",
   "settings.about.maker.description": "Karpo ကို ဖန်တီးသော ကုမ္ပဏီ၊ ဆွစ်ဇာလန်နိုင်ငံတွင် အခြေစိုက်သည်",
   "settings.about.quit.header": "Karpo မှ ထွက်ရန်",
   "settings.about.quit.description": "dock ကို ပိတ်ပြီး တာ့စ်ဘားကို ပြန်ပေးသည်",

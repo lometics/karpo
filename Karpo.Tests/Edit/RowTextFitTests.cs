@@ -95,7 +95,7 @@ public sealed class RowTextFitTests
                         }
                         continue;
                     }
-                    foreach (var line in block.Lines.Where(line => line.Row.Kind is not (PanelRowKind.Tabs or PanelRowKind.Preview) && !line.Row.Foot))
+                    foreach (var line in block.Lines.Where(line => line.Row.Kind is not (PanelRowKind.Tabs or PanelRowKind.Preview or PanelRowKind.Gauges) && !line.Row.Foot))
                     {
                         var row = line.Row;
                         var name = row.Kind is PanelRowKind.Action or PanelRowKind.Words || row.Adds ? row.Detail ?? "" : row.Text;

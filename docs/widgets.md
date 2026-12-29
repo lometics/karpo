@@ -12148,7 +12148,7 @@ ignores the variable.
 this copy is and why (Developer build, Free version, Checking, Karpo Pro, Pro while the Store can't
 be reached until a date); where the limits apply, "What you use" — a card per layout with its widgets
 "n of 20" over a bar (amber when full), the layouts "n of 2", and what counts as a widget; then
-"Microsoft Store": Karpo Pro with its price as the Store gives it ("Get Karpo Pro · CHF 9.00"), the
+"Microsoft Store": Karpo Pro with its price as the Store gives it ("Get Karpo Pro · CHF 10.00"), the
 Store's own purchase dialog owned by the settings window, and "Restore a purchase" › "Check again".
 It follows the licence live. Words: `Logic\LicenseView.cs`.
 
@@ -43786,3 +43786,48 @@ Tests: `LicensingTests` (the two answers, bought and not taken back, first once,
 `ConfettiTests`, `KarpoMenuProTests.ProJustTurnedOnSaysThankYou`, `LicenseRowsTests.TheThankYouLeadsToKarpoPro`,
 `LicensePictures` (drawn: the page under its confetti, the flyout; the burst goes with its page, and none without animations).
 **Not tried**: a real purchase and a real collection, which take the Store's package.
+
+## §724 Rate Karpo, in About Karpo (2026-12-29)
+
+The person: "link rate app to microsoft store in both themia and karpo at the right location in the about page / section".
+
+About Karpo's last row, under Lometics: **Rate Karpo**, its button "Microsoft Store" beside it, which opens Karpo's rating in
+the Store app (`KarpoMenu.RateAddress`), as Themia's About does. One new word, "Rate Karpo", in every language.
+
+Tests: `KarpoMenuProTests.AboutKarpoShowsTheVersionAndOpensTheCredits`.
+
+## §725 The Store's updates go in while Karpo runs (2026-12-29)
+
+The person, of Themia: "does the updating of themia work without problem while it is running? because themia will basically be
+running all the time this needs to work very smoothly, same for karpo", and "store says app was in use when it wanted to update".
+
+The Store puts nothing into an app that runs, and Karpo always runs. Measured with a small packaged app on Windows 11 26300: an
+update of a running app fails with 0x80073D02; one that may close it sends the windows `WM_QUERYENDSESSION` and `WM_ENDSESSION`
+with `ENDSESSION_CLOSEAPP`, waits for every process of the package, 30 s for one without a window, and starts the new version
+where the app registered for it.
+
+- **The Store's copy asks for its own update** (`StoreUpdateRules`, `Dock.Updates.cs`): 5 minutes after the start, then every 6
+  hours, silently, and only where the person lets the Store update apps. Downloaded, it goes in once Karpo ran 90 s (Windows
+  starts none again that ran less than 60), nothing is being edited, and nobody is at the PC: the session locked, or no input for
+  5 minutes and nothing in full screen.
+- **Closed for it**, the dock quits by its one way out (`DockHost.QuitBy.Update`): Windows' taskbar back, config.json written. Its
+  guard reads a quit and ends at once; before, it read an end from outside and started the old version into the update.
+- **Windows starts the new one** (`RegisterApplicationRestart`, `--updated`), which opens no settings (`SecondStart.Automatic`).
+  An update the person starts in the Store app closes and starts Karpo the same way.
+
+Tests: `StoreUpdateRulesTests`, `GuardPolicyTests`, `DockExitTests`, `ClosingTests`, `EditEntriesTests`. **Not tried**: a real
+update of Karpo, which takes the next version in the Store.
+
+## §726 Karpo Pro's gauges, as Themia has them (2026-12-29)
+
+The person: "for karpo add similar look to how themia implements it with the pro licence and the gauges". ⚙ › Karpo Pro said each
+layout's widgets and the layouts a line each; it has Themia's gauges ([S-3571], [S-23621] there) in their place:
+
+- **The free version**: the layouts ("1 of 2") and each layout's widgets ("12 of 20"), an arch each side by side, filled as far as
+  is used, a full one in Windows' caution colour (`LicenseView.Usage`, `UsageGauge`, `GaugeArch`). One layout's gauge is "Widgets",
+  several's "Home · Widgets", the layout's name alone where that has no room. Four stand in pairs, more in threes.
+- **Karpo Pro**: two, the layouts and all their widgets, each its count and "Unlimited", full of a rainbow of seven hues that passes
+  along it once in 14 s, moved by the compositor alone (`GaugeRainbows`), still with animations off. A developer build has none.
+- A screen reader hears them as one image, its figures its name; a menu would show the same words.
+
+Tests: `GaugeArchTests`, `LicenseViewTests`, `KarpoMenuProTests`; pictures `LicensePictures.TheGaugesOfWhatIsUsed`.

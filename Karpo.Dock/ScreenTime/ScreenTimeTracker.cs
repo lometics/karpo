@@ -402,7 +402,7 @@ internal sealed unsafe class ScreenTimeTracker
     [global::System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
     private static extern int GetApplicationUserModelId(HANDLE process, uint* length, char* aumid);
 
-    private static DateTime LastInput(DateTime now)
+    internal static DateTime LastInput(DateTime now)
     {
         var info = new LASTINPUTINFO { cbSize = (uint)sizeof(LASTINPUTINFO) };
         if (!GetLastInputInfo(&info))
@@ -415,7 +415,7 @@ internal sealed unsafe class ScreenTimeTracker
         return now - TimeSpan.FromMilliseconds(idleMs);
     }
 
-    private static bool SessionLocked()
+    internal static bool SessionLocked()
     {
         WTSINFOEXW* info = null;
         uint bytes;

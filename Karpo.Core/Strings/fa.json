@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "از حمایت شما از Karpo سپاسگزاریم. هیچ محدودیتی نیست.",
   "settings.license.grace.detail": "دسترسی به Microsoft Store ممکن نیست. Karpo Pro تا {date} باقی می‌ماند، مگر اینکه Store پیش از آن تأییدش کند.",
   "settings.license.unavailable.detail": "دسترسی به Microsoft Store ممکن نیست، پس فعلاً محدودیت‌های نسخهٔ رایگان اعمال می‌شود.",
-  "settings.license.usage.layoutWidgets": "ابزارک‌های این چیدمان",
+  "settings.license.usage.widgets": "ویجت‌ها",
+  "settings.license.usage.unlimited": "{count:int} · نامحدود",
   "settings.license.usage.layouts": "چیدمان‌ها",
   "settings.license.usage.of": "{count:int} از {limit:int}",
   "settings.license.counts.header": "چه چیزی ابزارک به شمار می‌آید",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "کل کشور",
 
   "settings.about.version": "نسخهٔ {version}",
+  "settings.about.rate": "امتیاز دادن به Karpo",
   "settings.about.maker.description": "شرکت سازندهٔ Karpo، مستقر در سوئیس",
   "settings.about.quit.header": "خروج از Karpo",
   "settings.about.quit.description": "dock را می‌بندد و نوار وظیفه را بازمی‌گرداند",

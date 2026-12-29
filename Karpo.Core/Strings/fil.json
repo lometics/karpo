@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Salamat sa pagsuporta sa Karpo. Walang limitasyon.",
   "settings.license.grace.detail": "Hindi maabot ang Microsoft Store. Mananatili ang Karpo Pro hanggang {date}, maliban kung makumpirma ito ng Store bago noon.",
   "settings.license.unavailable.detail": "Hindi maabot ang Microsoft Store, kaya ang mga limitasyon ng libreng bersyon muna ang ipinapatupad.",
-  "settings.license.usage.layoutWidgets": "Mga widget sa layout na ito",
+  "settings.license.usage.widgets": "Mga widget",
+  "settings.license.usage.unlimited": "{count:int} · Walang limitasyon",
   "settings.license.usage.layouts": "Mga layout",
   "settings.license.usage.of": "{count:int} sa {limit:int}",
   "settings.license.counts.header": "Ano ang binibilang bilang widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Buong bansa",
 
   "settings.about.version": "Bersyon {version}",
+  "settings.about.rate": "I-rate ang Karpo",
   "settings.about.maker.description": "Ang kumpanya sa likod ng Karpo, nakabase sa Switzerland",
   "settings.about.quit.header": "Isara ang Karpo",
   "settings.about.quit.description": "Isinasara ang dock at ibinabalik ang taskbar",

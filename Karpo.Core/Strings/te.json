@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpoకు మద్దతు ఇచ్చినందుకు ధన్యవాదాలు. దేనికీ పరిమితి లేదు.",
   "settings.license.grace.detail": "Microsoft Storeను చేరుకోలేము. Store అంతకు ముందు ధృవీకరించకపోయినా, Karpo Pro {date} వరకు ఉంటుంది.",
   "settings.license.unavailable.detail": "Microsoft Storeను చేరుకోలేము, కాబట్టి ప్రస్తుతానికి ఉచిత వెర్షన్ పరిమితులు వర్తిస్తాయి.",
-  "settings.license.usage.layoutWidgets": "ఈ లేఅవుట్‌లోని విడ్జెట్‌లు",
+  "settings.license.usage.widgets": "విడ్జెట్‌లు",
+  "settings.license.usage.unlimited": "{count:int} · అపరిమితం",
   "settings.license.usage.layouts": "లేఅవుట్‌లు",
   "settings.license.usage.of": "{limit:int}లో {count:int}",
   "settings.license.counts.header": "ఏది విడ్జెట్‌గా లెక్కించబడుతుంది",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "మొత్తం దేశం",
 
   "settings.about.version": "వెర్షన్ {version}",
+  "settings.about.rate": "Karpoకు రేటింగ్ ఇవ్వండి",
   "settings.about.maker.description": "Karpo వెనుక ఉన్న సంస్థ, స్విట్జర్లాండ్‌లో ఉంది",
   "settings.about.quit.header": "Karpo నుండి నిష్క్రమించు",
   "settings.about.quit.description": "డాక్‌ను మూసివేసి టాస్క్‌బార్‌ను తిరిగి ఇస్తుంది",

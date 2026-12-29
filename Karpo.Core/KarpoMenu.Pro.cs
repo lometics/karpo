@@ -3,8 +3,8 @@
 // refuses adds by; its words are LicenseView's, the page's own:
 //
 //  - **What this copy is** — Free, Pro, Developer, checking, the offline grace — and why, a note.
-//  - **What of the free version is in use**, where its limits apply: each layout's widgets ("12 of 20"),
-//    the layouts ("1 of 2"), and what counts as a widget, notes.
+//  - **What is in use**, as gauges (§726): the layouts ("1 of 2") and each layout's widgets ("12 of 20"), and what
+//    counts as a widget, a note; with Pro two full ones of no limit ("12 · Unlimited").
 //  - **Get Karpo Pro**, with the Store's price once it is known: the Store's own dialog over the bar, how
 //    the purchase ended under it afterwards; greyed with why where Pro can't be bought here.
 //  - **A thank-you** in the state's place once Pro turned on (§723), until the dock starts again.
@@ -22,7 +22,7 @@ namespace Karpo.Core;
 /// </summary>
 public sealed record KarpoLicence(LicenseStatus Status, bool HasStore, bool CanPurchase, Action Purchase, Action Refresh)
 {
-    /// <summary>Pro's price as the Store shows it to this person ("CHF 9.00"), once known; null for none yet.</summary>
+    /// <summary>Pro's price as the Store shows it to this person ("CHF 10.00"), once known; null for none yet.</summary>
     public string? Price { get; init; }
 
     /// <summary>How the last purchase ended, in words (LicenseView.Purchase); null for none since the dock started.</summary>
@@ -47,11 +47,8 @@ public static partial class KarpoMenu
     /// <summary>The licence's state's row.</summary>
     public const string ProStatusRow = "ProStatus";
 
-    /// <summary>A layout's widgets' row: this, then the layout's id.</summary>
-    public const string ProLayoutRow = "ProLayout.";
-
-    /// <summary>The layouts' row.</summary>
-    public const string ProLayoutsRow = "ProLayouts";
+    /// <summary>§726: the gauges' row.</summary>
+    public const string ProUsageRow = "ProUsage";
 
     /// <summary>What counts as a widget's row.</summary>
     public const string ProCountsRow = "ProCounts";
@@ -94,18 +91,16 @@ public static partial class KarpoMenu
         ];
         if (LicenseView.ShowsUsage(status))
         {
-            rows.AddRange(config.Layouts.Where(layout => layout is not null).Select(layout => new OptionRow(ProLayoutRow + layout.Id, OptionRowKind.Note, layout.Name)
+            // §726: gauges, their figures as words for a screen reader and a menu.
+            var gauges = LicenseView.Usage(config, status);
+            rows.Add(new OptionRow(ProUsageRow, OptionRowKind.Note, string.Join(", ", gauges.Select(gauge => gauge.Text + " " + gauge.Value)))
             {
-                Glyph = BarLooks.GlyphOf(layout),
-                Why = S.SettingsLicenseUsageLayoutWidgets,
-                Summary = LicenseView.Of(LicenseCount.Widgets(layout), LicenseRules.FreeWidgets),
-            }));
-            rows.Add(new OptionRow(ProLayoutsRow, OptionRowKind.Note, S.SettingsLicenseUsageLayouts)
-            {
-                // §411 (R13): apart from the layouts' own over it.
                 Glyph = OptionGlyphs.Tiles,
-                Summary = LicenseView.Of(config.Layouts.Count, LicenseRules.FreeLayouts),
+                Gauges = gauges,
             });
+        }
+        if (status.IsLimited)
+        {
             rows.Add(new OptionRow(ProCountsRow, OptionRowKind.Note, S.SettingsLicenseCountsHeader)
             {
                 // §411 (R13): a question's, apart from the state's.

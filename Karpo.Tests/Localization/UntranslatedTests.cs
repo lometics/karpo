@@ -42,6 +42,8 @@ public sealed partial class UntranslatedTests
     {
         ["de"] =
         [
+            // §726: what the add list calls them too.
+            "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §641: Start's words as this language's Windows writes them too.
@@ -98,6 +100,8 @@ public sealed partial class UntranslatedTests
         ],
         ["fr"] =
         [
+            // §726: what the add list calls them too.
+            "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam", "core.accounts.gmail.important",
             // §652: Windows search's groups of Karpo's own, the words this language's Windows and Karpo write too.
@@ -163,6 +167,8 @@ public sealed partial class UntranslatedTests
         ],
         ["es"] =
         [
+            // §726: what the add list calls them too.
+            "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §641: Start's words as this language's Windows writes them too.
@@ -194,6 +200,8 @@ public sealed partial class UntranslatedTests
         ["zh-Hans"] = [],
         ["pt-BR"] =
         [
+            // §726: what the add list calls them too.
+            "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §641: Start's words as this language's Windows writes them too.
@@ -312,6 +320,8 @@ public sealed partial class UntranslatedTests
         ],
         ["nl"] =
         [
+            // §726: what the add list calls them too.
+            "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §641: Start's words as this language's Windows writes them too.

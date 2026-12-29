@@ -105,6 +105,7 @@ public sealed unsafe class ClosingTests
         Assert.Equal(QuitWay.Settings, Closing.Way((uint)DockHost.QuitBy.Settings));
         Assert.Equal(QuitWay.Command, Closing.Way((uint)DockHost.QuitBy.Command));
         Assert.Equal(QuitWay.Menu, Closing.Way((uint)DockHost.QuitBy.Menu));
+        Assert.Equal(QuitWay.Update, Closing.Way((uint)DockHost.QuitBy.Update));
         Assert.Null(Closing.Way(0));
         Assert.Null(Closing.Way(1));
     }

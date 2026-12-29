@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo-യെ പിന്തുണച്ചതിന് നന്ദി. ഒന്നിനും പരിധിയില്ല.",
   "settings.license.grace.detail": "Microsoft Store-ലേക്ക് എത്താനാവില്ല. Store അതിനുമുമ്പ് സ്ഥിരീകരിച്ചില്ലെങ്കിൽ, Karpo Pro {date} വരെ നിലനിൽക്കും.",
   "settings.license.unavailable.detail": "Microsoft Store-ലേക്ക് എത്താനാവില്ല, അതിനാൽ ഇപ്പോൾ സൗജന്യ പതിപ്പിന്റെ പരിധികൾ ബാധകമാണ്.",
-  "settings.license.usage.layoutWidgets": "ഈ ലേഔട്ടിലെ വിജറ്റുകൾ",
+  "settings.license.usage.widgets": "വിജറ്റുകൾ",
+  "settings.license.usage.unlimited": "{count:int} · പരിധിയില്ല",
   "settings.license.usage.layouts": "ലേഔട്ടുകൾ",
   "settings.license.usage.of": "{limit:int}-ൽ {count:int}",
   "settings.license.counts.header": "വിജറ്റായി എണ്ണുന്നത് എന്ത്",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "രാജ്യം മുഴുവൻ",
 
   "settings.about.version": "പതിപ്പ് {version}",
+  "settings.about.rate": "Karpo റേറ്റ് ചെയ്യുക",
   "settings.about.maker.description": "Karpo-യ്ക്ക് പിന്നിലെ കമ്പനി, സ്വിറ്റ്സർലൻഡ് ആസ്ഥാനമായി",
   "settings.about.quit.header": "Karpo-യിൽ നിന്ന് പുറത്തുകടക്കുക",
   "settings.about.quit.description": "ഡോക്ക് അടച്ച് ടാസ്‌ക്ബാർ തിരികെ നൽകുന്നു",

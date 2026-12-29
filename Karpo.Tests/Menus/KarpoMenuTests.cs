@@ -79,8 +79,8 @@ public sealed class KarpoMenuTests
         Assert.Equal([S.SettingsLicenseProTitle, S.DockSettingsBackup], karpo.Select(row => row.Group).Distinct());
         // §703: Quit Karpo on no row of the page.
         Assert.DoesNotContain(OptionRows.Flat(rows), row => row.Key == KarpoMenu.QuitRow || row.Title == S.SettingsAboutQuitHeader);
-        // §579: About Karpo the last section, §630 Lometics its last row, §638 its site beside it.
-        Assert.Equal([KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow], rows.TakeLast(2).Select(row => row.Key));
+        // §579: About Karpo the last section, §724 Rate Karpo its last row, the Store beside it.
+        Assert.Equal([KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.TakeLast(2).Select(row => row.Key));
     }
 
     /// <summary>
@@ -292,7 +292,7 @@ public sealed class KarpoMenuTests
                 "h:" + S.SettingsSectionsServices, S.CoreHolidaysName, S.SettingsOnlineSection,
                 "h:" + S.SettingsSectionsKarpo, S.SettingsLicenseProTitle, S.DockSettingsBackup,
                 // §579: About Karpo a section of its own.
-                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName,
+                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName,
             ],
             items.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
         Assert.Equal(KarpoMenu.UpdateRow, OptionMenu.PickOf(picks, items[6].Id)?.Key);

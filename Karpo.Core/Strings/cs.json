@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Děkujeme, že Karpo podporujete. Nic není omezeno.",
   "settings.license.grace.detail": "Microsoft Store není dosažitelný. Karpo Pro zůstává do {date}, pokud ho Store do té doby nepotvrdí.",
   "settings.license.unavailable.detail": "Microsoft Store není dosažitelný, takže zatím platí limity bezplatné verze.",
-  "settings.license.usage.layoutWidgets": "Widgety v tomto rozložení",
+  "settings.license.usage.widgets": "Widgety",
+  "settings.license.usage.unlimited": "{count:int} · Neomezeně",
   "settings.license.usage.layouts": "Rozložení",
   "settings.license.usage.of": "{count:int} z {limit:int}",
   "settings.license.counts.header": "Co se počítá jako widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Celá země",
 
   "settings.about.version": "Verze {version}",
+  "settings.about.rate": "Ohodnotit Karpo",
   "settings.about.maker.description": "Společnost, která stojí za Karpem, se sídlem ve Švýcarsku",
   "settings.about.quit.header": "Ukončit Karpo",
   "settings.about.quit.description": "Zavře dok a vrátí hlavní panel",

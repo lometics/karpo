@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Спасибо, что поддерживаете Karpo. Ограничений нет.",
   "settings.license.grace.detail": "Microsoft Store недоступен. Karpo Pro действует до {date}, если Store не подтвердит покупку раньше.",
   "settings.license.unavailable.detail": "Microsoft Store недоступен, поэтому пока действуют ограничения бесплатной версии.",
-  "settings.license.usage.layoutWidgets": "Виджеты в этом макете",
+  "settings.license.usage.widgets": "Виджеты",
+  "settings.license.usage.unlimited": "{count:int} · Без ограничений",
   "settings.license.usage.layouts": "Макеты",
   "settings.license.usage.of": "{count} из {limit}",
   "settings.license.counts.header": "Что считается виджетом",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Вся страна",
 
   "settings.about.version": "Версия {version}",
+  "settings.about.rate": "Оценить Karpo",
   "settings.about.maker.description": "Компания-разработчик Karpo из Швейцарии",
   "settings.about.quit.header": "Выйти из Karpo",
   "settings.about.quit.description": "Закрывает панель и возвращает панель задач Windows",

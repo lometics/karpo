@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Karpo をご支援いただきありがとうございます。制限はありません。",
   "settings.license.grace.detail": "Microsoft Store に接続できません。Store がそれまでに確認しない限り、Karpo Pro は {date} まで有効です。",
   "settings.license.unavailable.detail": "Microsoft Store に接続できないため、当面は無料版の制限が適用されます。",
-  "settings.license.usage.layoutWidgets": "このレイアウトのウィジェット",
+  "settings.license.usage.widgets": "ウィジェット",
+  "settings.license.usage.unlimited": "{count:int} · 無制限",
   "settings.license.usage.layouts": "レイアウト",
   "settings.license.usage.of": "{count:int}/{limit:int}",
   "settings.license.counts.header": "ウィジェットとして数えるもの",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "国全体",
 
   "settings.about.version": "バージョン {version}",
+  "settings.about.rate": "Karpoを評価する",
   "settings.about.maker.description": "Karpo を手がける会社 (スイス)",
   "settings.about.quit.header": "Karpo を終了",
   "settings.about.quit.description": "ドックを閉じてタスク バーを元に戻します",

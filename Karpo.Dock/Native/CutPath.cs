@@ -150,6 +150,42 @@ internal static unsafe class CutPath
         }
     }
 
+    /// <summary>§726: an open line's geometry (<see cref="Open"/>), for Direct2D to stroke or the compositor to.</summary>
+    internal sealed class Way(ComPtr<ID2D1PathGeometry> path) : IDisposable
+    {
+        private ComPtr<ID2D1PathGeometry> held = path;
+
+        public ID2D1Geometry* Path => (ID2D1Geometry*)held.Get();
+
+        /// <summary>The same for a CompositionPathGeometry, which keeps it by itself.</summary>
+        public CompositionPath ForCompositor() => new(Source.Wrap(Path));
+
+        public void Dispose() => held.Dispose();
+    }
+
+    /// <summary>
+    /// §726: the line through <paramref name="points"/>, <paramref name="at"/> on, open; null for no line or where Direct2D made none.
+    /// A line drawn on a device context is made by that context's own <paramref name="factory"/>: it draws no other's.
+    /// </summary>
+    public static Way? Open(IReadOnlyList<(float X, float Y)> points, System.Numerics.Vector2 at, ID2D1Factory* factory = null)
+    {
+        factory = factory == null ? Factory() : factory;
+        if (factory == null || points.Count < 2)
+        {
+            return null;
+        }
+        using ComPtr<ID2D1PathGeometry> path = default;
+        using ComPtr<ID2D1GeometrySink> sink = default;
+        if (factory->CreatePathGeometry(path.GetAddressOf()).FAILED || path.Get()->Open(sink.GetAddressOf()).FAILED)
+        {
+            return null;
+        }
+        sink.Get()->BeginFigure(new D2D_POINT_2F(points[0].X + at.X, points[0].Y + at.Y), D2D1_FIGURE_BEGIN.D2D1_FIGURE_BEGIN_HOLLOW);
+        Lines(sink.Get(), [.. points.Skip(1).Select(point => new D2D_POINT_2F(point.X + at.X, point.Y + at.Y))]);
+        sink.Get()->EndFigure(D2D1_FIGURE_END.D2D1_FIGURE_END_OPEN);
+        return sink.Get()->Close().FAILED ? null : new Way(new ComPtr<ID2D1PathGeometry>(path.Get()));
+    }
+
     /// <summary>Straight lines to each of <paramref name="points"/>.</summary>
     private static void Lines(ID2D1GeometrySink* sink, ReadOnlySpan<D2D_POINT_2F> points)
     {

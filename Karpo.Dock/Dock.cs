@@ -155,6 +155,9 @@ public sealed unsafe partial class Dock : IDisposable
     private const uint DESKTOPS = 11;
     private const uint DESKTOP_RESTORE = 15;
 
+    /// <summary>§725: the next look for an update, or for the moment to put one in (Dock.Updates.cs).</summary>
+    private const uint UPDATE = 39;
+
     /// <summary>
     /// appbar: the one look more after a reconcile that sent something, or a disturbance (BarKeeper:
     /// Explorer can take a position and not act on it, and says nothing). One-shot; nothing runs while
@@ -790,6 +793,8 @@ public sealed unsafe partial class Dock : IDisposable
         WatchWindowsPins();
         // licence: the Store asked from the start, so an add in edit mode already knows (Dock.License.cs).
         StartLicense();
+        // §725: and Karpo's updates from it, put in while nobody is at the PC (Dock.Updates.cs).
+        StartUpdates();
     }
 
     /// <summary>
@@ -1367,7 +1372,7 @@ public sealed unsafe partial class Dock : IDisposable
                     SessionEnding();
                     return (LRESULT)1;
                 case WM.WM_ENDSESSION:
-                    SessionEnded((nuint)wParam != 0);
+                    SessionEnded((nuint)wParam != 0, ForUpdate(lParam));
                     break;
                 case Tray.WM_KARPO_TRAY:
                     TrayChanged();
@@ -1656,6 +1661,10 @@ public sealed unsafe partial class Dock : IDisposable
                 var settling = settleStir;
                 settleStir = Stir.Settle;
                 Reconcile(settling);
+                break;
+            case UPDATE:
+                Kill(UPDATE);
+                UpdateTick();
                 break;
             case DESKTOPS:
                 Kill(DESKTOPS);
@@ -5735,8 +5744,13 @@ public sealed unsafe partial class Dock : IDisposable
         taskbar = null;
     }
 
-    private void SessionEnded(bool ending)
+    private void SessionEnded(bool ending, bool update)
     {
+        if (ending && update)
+        {
+            LeaveForUpdate();
+            return;
+        }
         if (ending)
         {
             Troubles.Write(Closing.Line(QuitWay.SessionEnd));
@@ -7261,7 +7275,7 @@ public sealed unsafe partial class Dock : IDisposable
                         dock.SessionEnding();
                         return 1;
                     }
-                    dock.SessionEnded((nuint)wParam != 0);
+                    dock.SessionEnded((nuint)wParam != 0, ForUpdate(lParam));
                     return 0;
                 }
                 // Inside a menu's or dialog's modal loop the dock is already
@@ -7333,6 +7347,8 @@ public sealed unsafe partial class Dock : IDisposable
         || msg == WM_KARPO_NETWORK
         // §491: a launch off the dock's thread while a menu was open: what is open closes afterwards (Dock.Leave.cs).
         || msg == Launch.WM_KARPO_LEAVE
+        // §725: Windows closing Karpo for an update while a menu was open: the dock quits as soon as it is left.
+        || (msg == WM.WM_CLOSE && (uint)(nuint)wParam == (uint)DockHost.QuitBy.Update)
         // Like WM_SETTINGCHANGE, these change what the dock looks like.
         || msg is WM.WM_SYSCOLORCHANGE or WM.WM_THEMECHANGED or WM.WM_DWMCOLORIZATIONCOLORCHANGED
         // What the tray, the system status and the islands post, and the lock

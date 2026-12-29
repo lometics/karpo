@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "感謝您支持 Karpo。沒有任何限制。",
   "settings.license.grace.detail": "無法連線到 Microsoft Store。Karpo Pro 會保留到 {date}，除非 Store 在此之前確認。",
   "settings.license.unavailable.detail": "無法連線到 Microsoft Store，因此暫時適用免費版的限制。",
-  "settings.license.usage.layoutWidgets": "此版面配置上的小工具",
+  "settings.license.usage.widgets": "小工具",
+  "settings.license.usage.unlimited": "{count:int} · 無限制",
   "settings.license.usage.layouts": "版面配置",
   "settings.license.usage.of": "{count}/{limit}",
   "settings.license.counts.header": "哪些算作小工具",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "全國",
 
   "settings.about.version": "版本 {version}",
+  "settings.about.rate": "為 Karpo 評分",
   "settings.about.maker.description": "Karpo 的開發公司，位於瑞士",
   "settings.about.quit.header": "結束 Karpo",
   "settings.about.quit.description": "關閉 Dock 並還原 Windows 工作列",

@@ -153,6 +153,9 @@ public sealed record FlyoutItem(
     /// <summary>§528: the setting of several widgets selected that do not agree on it (OptionRow.Mixed): the settings panel's control says "Mixed".</summary>
     public bool Mixed { get; init; }
 
+    /// <summary>§726: a note's gauges, which the settings panel draws in its place; empty for none.</summary>
+    public IReadOnlyList<Karpo.Core.UsageGauge> Gauges { get; init; } = [];
+
     /// <summary>§529: a <see cref="Mixed"/> row's widgets' own rows, each named for its widget, set on it alone; null for none.</summary>
     public IReadOnlyList<FlyoutItem>? Theirs { get; init; }
 

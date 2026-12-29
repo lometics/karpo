@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Дякуємо за підтримку Karpo. Нічого не обмежено.",
   "settings.license.grace.detail": "Microsoft Store недоступний. Karpo Pro діятиме до {date}, якщо Store не підтвердить його раніше.",
   "settings.license.unavailable.detail": "Microsoft Store недоступний, тому поки діють обмеження безкоштовної версії.",
-  "settings.license.usage.layoutWidgets": "Віджети в цьому макеті",
+  "settings.license.usage.widgets": "Віджети",
+  "settings.license.usage.unlimited": "{count:int} · Без обмежень",
   "settings.license.usage.layouts": "Макети",
   "settings.license.usage.of": "{count:int} з {limit:int}",
   "settings.license.counts.header": "Що вважається віджетом",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Уся країна",
 
   "settings.about.version": "Версія {version}",
+  "settings.about.rate": "Оцінити Karpo",
   "settings.about.maker.description": "Компанія-розробник Karpo зі Швейцарії",
   "settings.about.quit.header": "Вийти з Karpo",
   "settings.about.quit.description": "Закриває док і повертає панель завдань",

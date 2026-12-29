@@ -231,6 +231,7 @@ public sealed class EditEntriesTests
     [InlineData(new[] { "--startup" }, false, false)]
     [InlineData(new[] { "--startup", "--logon-task" }, false, false)]
     [InlineData(new[] { "--restarts", "1@1700000000" }, false, false)]
+    [InlineData(new[] { "--updated" }, false, false)]
     [InlineData(new[] { "--GUARD", "12" }, false, false)]
     public void ASecondStartAsksWhereAPersonStartedIt(string[] args, bool isolated, bool asks) =>
         Assert.Equal(asks, SecondStart.Asks(args, isolated));

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Σας ευχαριστούμε που υποστηρίζετε το Karpo. Δεν υπάρχει κανένα όριο.",
   "settings.license.grace.detail": "Δεν είναι δυνατή η πρόσβαση στο Microsoft Store. Το Karpo Pro παραμένει έως {date}, εκτός αν το Store το επιβεβαιώσει νωρίτερα.",
   "settings.license.unavailable.detail": "Δεν είναι δυνατή η πρόσβαση στο Microsoft Store, οπότε ισχύουν προς το παρόν τα όρια της δωρεάν έκδοσης.",
-  "settings.license.usage.layoutWidgets": "Γραφικά στοιχεία σε αυτή τη διάταξη",
+  "settings.license.usage.widgets": "Γραφικά στοιχεία",
+  "settings.license.usage.unlimited": "{count:int} · Απεριόριστα",
   "settings.license.usage.layouts": "Διατάξεις",
   "settings.license.usage.of": "{count:int} από {limit:int}",
   "settings.license.counts.header": "Τι μετράει ως γραφικό στοιχείο",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Όλη η χώρα",
 
   "settings.about.version": "Έκδοση {version}",
+  "settings.about.rate": "Αξιολογήστε το Karpo",
   "settings.about.maker.description": "Η εταιρεία πίσω από το Karpo, με έδρα την Ελβετία",
   "settings.about.quit.header": "Έξοδος από το Karpo",
   "settings.about.quit.description": "Κλείνει τη γραμμή και επαναφέρει τη γραμμή εργασιών",

@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Obrigado por apoiar o Karpo. Nada é limitado.",
   "settings.license.grace.detail": "Não é possível acessar a Microsoft Store. O Karpo Pro continua até {date}, a menos que a Store o confirme antes.",
   "settings.license.unavailable.detail": "Não é possível acessar a Microsoft Store, então os limites da versão gratuita valem por enquanto.",
-  "settings.license.usage.layoutWidgets": "Widgets neste layout",
+  "settings.license.usage.widgets": "Widgets",
+  "settings.license.usage.unlimited": "{count:int} · Ilimitado",
   "settings.license.usage.layouts": "Layouts",
   "settings.license.usage.of": "{count:int} de {limit:int}",
   "settings.license.counts.header": "O que conta como widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "País inteiro",
 
   "settings.about.version": "Versão {version}",
+  "settings.about.rate": "Avaliar Karpo",
   "settings.about.maker.description": "A empresa por trás do Karpo, sediada na Suíça",
   "settings.about.quit.header": "Sair do Karpo",
   "settings.about.quit.description": "Fecha o dock e devolve a barra de tarefas",

@@ -41,6 +41,9 @@ internal enum QuitWay
     /// <summary>The edit bar's ⚙ Settings menu's Quit Karpo (§335).</summary>
     Menu,
 
+    /// <summary>§725: Windows closing Karpo for an update.</summary>
+    Update,
+
     /// <summary>Windows signing out, restarting or shutting down.</summary>
     SessionEnd,
 }
@@ -119,6 +122,7 @@ internal static unsafe class Closing
         (nuint)wParam == (uint)DockHost.QuitBy.Settings ? QuitWay.Settings
         : (nuint)wParam == (uint)DockHost.QuitBy.Command ? QuitWay.Command
         : (nuint)wParam == (uint)DockHost.QuitBy.Menu ? QuitWay.Menu
+        : (nuint)wParam == (uint)DockHost.QuitBy.Update ? QuitWay.Update
         : null;
 
     /// <summary>The dock's line in karpo.log as it leaves. Pure.</summary>
@@ -127,6 +131,7 @@ internal static unsafe class Closing
         QuitWay.Settings => "dock: quitting: the settings app's Quit Karpo asked", // not-ui: karpo.log
         QuitWay.Command => "dock: quitting: Karpo.exe --quit asked", // not-ui: karpo.log
         QuitWay.Menu => "dock: quitting: the edit bar's Quit Karpo asked", // not-ui: karpo.log
+        QuitWay.Update => "dock: quitting: Windows closes Karpo for an update, and starts it again", // not-ui: karpo.log
         _ => "dock: Windows is signing out or shutting down: the taskbar is put back, and the dock ends with the session", // not-ui: karpo.log
     };
 

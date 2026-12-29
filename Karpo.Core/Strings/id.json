@@ -2218,7 +2218,8 @@
   "settings.license.pro.detail": "Terima kasih telah mendukung Karpo. Tidak ada yang dibatasi.",
   "settings.license.grace.detail": "Microsoft Store tidak dapat dijangkau. Karpo Pro tetap aktif hingga {date}, kecuali Store mengonfirmasinya sebelum itu.",
   "settings.license.unavailable.detail": "Microsoft Store tidak dapat dijangkau, jadi batas versi gratis berlaku untuk saat ini.",
-  "settings.license.usage.layoutWidgets": "Widget di tata letak ini",
+  "settings.license.usage.widgets": "Widget",
+  "settings.license.usage.unlimited": "{count:int} · Tak terbatas",
   "settings.license.usage.layouts": "Tata letak",
   "settings.license.usage.of": "{count} dari {limit}",
   "settings.license.counts.header": "Apa yang dihitung sebagai widget",
@@ -2354,6 +2355,7 @@
   "settings.holidays.region.whole": "Seluruh negara",
 
   "settings.about.version": "Versi {version}",
+  "settings.about.rate": "Beri nilai Karpo",
   "settings.about.maker.description": "Perusahaan di balik Karpo, berbasis di Swiss",
   "settings.about.quit.header": "Keluar dari Karpo",
   "settings.about.quit.description": "Menutup bilah Karpo dan mengembalikan bilah tugas Windows",
