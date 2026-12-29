@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versione {version}",
   "settings.about.rate": "Valuta Karpo",
+  "settings.about.whatsNew": "Novità",
   "settings.about.maker.description": "L’azienda dietro Karpo, con sede in Svizzera",
   "settings.about.quit.header": "Esci da Karpo",
   "settings.about.quit.description": "Chiude la barra e restituisce la barra delle applicazioni",

@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "వెర్షన్ {version}",
   "settings.about.rate": "Karpoకు రేటింగ్ ఇవ్వండి",
+  "settings.about.whatsNew": "కొత్తగా ఏముంది",
   "settings.about.maker.description": "Karpo వెనుక ఉన్న సంస్థ, స్విట్జర్లాండ్‌లో ఉంది",
   "settings.about.quit.header": "Karpo నుండి నిష్క్రమించు",
   "settings.about.quit.description": "డాక్‌ను మూసివేసి టాస్క్‌బార్‌ను తిరిగి ఇస్తుంది",

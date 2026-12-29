@@ -43831,3 +43831,14 @@ layout's widgets and the layouts a line each; it has Themia's gauges ([S-3571], 
 - A screen reader hears them as one image, its figures its name; a menu would show the same words.
 
 Tests: `GaugeArchTests`, `LicenseViewTests`, `KarpoMenuProTests`; pictures `LicensePictures.TheGaugesOfWhatIsUsed`.
+
+## §727 What's new, in About Karpo (2026-12-29)
+
+The person: "remove the changelog from both applications and just link to the web changelog, there is no value in having the
+changelog at two locations".
+
+Karpo never had one of its own. About Karpo has a row between Lometics and Rate Karpo: **What's new**, its button "karpo.app"
+beside it, which opens the changelog on the website (`KarpoMenu.ChangelogSite`), as Themia's About does. One new word, in every
+language.
+
+Tests: `KarpoMenuProTests.AboutKarpoShowsTheVersionAndOpensTheCredits`.

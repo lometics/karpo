@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "ስሪት {version}",
   "settings.about.rate": "ለKarpo ደረጃ ይስጡ",
+  "settings.about.whatsNew": "ምን አዲስ ነገር አለ",
   "settings.about.maker.description": "ከKarpo ጀርባ ያለው ኩባንያ፣ መቀመጫውን በስዊዘርላንድ ያደረገ",
   "settings.about.quit.header": "ከKarpo ውጣ",
   "settings.about.quit.description": "አሞሌውን ዘግቶ የተግባር አሞሌውን ይመልሳል",

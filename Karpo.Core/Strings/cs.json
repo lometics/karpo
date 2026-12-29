@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Verze {version}",
   "settings.about.rate": "Ohodnotit Karpo",
+  "settings.about.whatsNew": "Co je nového",
   "settings.about.maker.description": "Společnost, která stojí za Karpem, se sídlem ve Švýcarsku",
   "settings.about.quit.header": "Ukončit Karpo",
   "settings.about.quit.description": "Zavře dok a vrátí hlavní panel",

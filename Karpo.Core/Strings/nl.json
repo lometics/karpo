@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versie {version}",
   "settings.about.rate": "Karpo beoordelen",
+  "settings.about.whatsNew": "Wat is er nieuw",
   "settings.about.maker.description": "Het bedrijf achter Karpo, gevestigd in Zwitserland",
   "settings.about.quit.header": "Karpo afsluiten",
   "settings.about.quit.description": "Sluit de balk van Karpo en geeft de Windows-taakbalk terug",

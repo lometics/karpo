@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "版本 {version}",
   "settings.about.rate": "为 Karpo 评分",
+  "settings.about.whatsNew": "新功能",
   "settings.about.maker.description": "Karpo 的开发公司，位于瑞士",
   "settings.about.quit.header": "退出 Karpo",
   "settings.about.quit.description": "关闭 Dock 并恢复 Windows 任务栏",

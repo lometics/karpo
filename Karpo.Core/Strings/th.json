@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "เวอร์ชัน {version}",
   "settings.about.rate": "ให้คะแนน Karpo",
+  "settings.about.whatsNew": "มีอะไรใหม่",
   "settings.about.maker.description": "บริษัทผู้สร้าง Karpo ตั้งอยู่ในสวิตเซอร์แลนด์",
   "settings.about.quit.header": "ออกจาก Karpo",
   "settings.about.quit.description": "ปิด dock และคืนแถบงานกลับมา",

@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Version {version}",
   "settings.about.rate": "Karpo bewerten",
+  "settings.about.whatsNew": "Neuigkeiten",
   "settings.about.maker.description": "Das Unternehmen hinter Karpo, mit Sitz in der Schweiz",
   "settings.about.quit.header": "Karpo beenden",
   "settings.about.quit.description": "Schließt das Dock und gibt die Taskleiste zurück",

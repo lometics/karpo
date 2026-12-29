@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versiunea {version}",
   "settings.about.rate": "Evaluează Karpo",
+  "settings.about.whatsNew": "Noutăți",
   "settings.about.maker.description": "Compania din spatele Karpo, cu sediul în Elveția",
   "settings.about.quit.header": "Ieșire din Karpo",
   "settings.about.quit.description": "Închide dockul și redă bara de activități",

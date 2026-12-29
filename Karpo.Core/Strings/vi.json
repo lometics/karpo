@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Phiên bản {version}",
   "settings.about.rate": "Đánh giá Karpo",
+  "settings.about.whatsNew": "Có gì mới",
   "settings.about.maker.description": "Công ty đứng sau Karpo, có trụ sở tại Thụy Sĩ",
   "settings.about.quit.header": "Thoát Karpo",
   "settings.about.quit.description": "Đóng dock và trả lại thanh tác vụ",

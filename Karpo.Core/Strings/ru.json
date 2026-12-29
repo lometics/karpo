@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Версия {version}",
   "settings.about.rate": "Оценить Karpo",
+  "settings.about.whatsNew": "Что нового",
   "settings.about.maker.description": "Компания-разработчик Karpo из Швейцарии",
   "settings.about.quit.header": "Выйти из Karpo",
   "settings.about.quit.description": "Закрывает панель и возвращает панель задач Windows",

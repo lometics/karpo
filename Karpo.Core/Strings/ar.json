@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "الإصدار {version}",
   "settings.about.rate": "قيّم Karpo",
+  "settings.about.whatsNew": "ما الجديد",
   "settings.about.maker.description": "الشركة المطوّرة لـ Karpo، ومقرها سويسرا",
   "settings.about.quit.header": "إنهاء Karpo",
   "settings.about.quit.description": "يغلق الشريط ويعيد شريط المهام",

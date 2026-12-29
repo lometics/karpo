@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Bersyon {version}",
   "settings.about.rate": "I-rate ang Karpo",
+  "settings.about.whatsNew": "Ano ang bago",
   "settings.about.maker.description": "Ang kumpanya sa likod ng Karpo, nakabase sa Switzerland",
   "settings.about.quit.header": "Isara ang Karpo",
   "settings.about.quit.description": "Isinasara ang dock at ibinabalik ang taskbar",

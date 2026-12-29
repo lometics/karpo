@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versão {version}",
   "settings.about.rate": "Avaliar Karpo",
+  "settings.about.whatsNew": "Novidades",
   "settings.about.maker.description": "A empresa por trás do Karpo, sediada na Suíça",
   "settings.about.quit.header": "Sair do Karpo",
   "settings.about.quit.description": "Fecha o dock e devolve a barra de tarefas",

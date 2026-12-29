@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "バージョン {version}",
   "settings.about.rate": "Karpoを評価する",
+  "settings.about.whatsNew": "新機能",
   "settings.about.maker.description": "Karpo を手がける会社 (スイス)",
   "settings.about.quit.header": "Karpo を終了",
   "settings.about.quit.description": "ドックを閉じてタスク バーを元に戻します",

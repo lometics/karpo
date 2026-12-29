@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "ဗားရှင်း {version}",
   "settings.about.rate": "Karpo ကို အဆင့်သတ်မှတ်ရန်",
+  "settings.about.whatsNew": "ဘာအသစ်တွေပါလဲ",
   "settings.about.maker.description": "Karpo ကို ဖန်တီးသော ကုမ္ပဏီ၊ ဆွစ်ဇာလန်နိုင်ငံတွင် အခြေစိုက်သည်",
   "settings.about.quit.header": "Karpo မှ ထွက်ရန်",
   "settings.about.quit.description": "dock ကို ပိတ်ပြီး တာ့စ်ဘားကို ပြန်ပေးသည်",

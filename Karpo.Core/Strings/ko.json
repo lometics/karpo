@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "버전 {version}",
   "settings.about.rate": "Karpo 평가하기",
+  "settings.about.whatsNew": "새로운 기능",
   "settings.about.maker.description": "Karpo를 만드는 회사, 스위스 소재",
   "settings.about.quit.header": "Karpo 끝내기",
   "settings.about.quit.description": "독을 닫고 작업 표시줄을 되돌립니다",

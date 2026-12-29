@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Sürüm {version}",
   "settings.about.rate": "Karpo uygulamasını değerlendir",
+  "settings.about.whatsNew": "Yenilikler",
   "settings.about.maker.description": "Karpo'yu geliştiren şirket, İsviçre merkezli",
   "settings.about.quit.header": "Karpo'dan çık",
   "settings.about.quit.description": "Dock'u kapatır ve görev çubuğunu geri verir",

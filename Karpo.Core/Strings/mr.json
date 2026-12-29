@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "आवृत्ती {version}",
   "settings.about.rate": "Karpo ला रेटिंग द्या",
+  "settings.about.whatsNew": "नवीन काय आहे",
   "settings.about.maker.description": "Karpo मागील कंपनी, स्वित्झर्लंड येथे स्थित",
   "settings.about.quit.header": "Karpo मधून बाहेर पडा",
   "settings.about.quit.description": "डॉक बंद करते आणि टास्कबार परत देते",

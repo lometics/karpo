@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versi {version}",
   "settings.about.rate": "Nilai Karpo",
+  "settings.about.whatsNew": "Apa yang baharu",
   "settings.about.maker.description": "Syarikat di sebalik Karpo, berpangkalan di Switzerland",
   "settings.about.quit.header": "Keluar dari Karpo",
   "settings.about.quit.description": "Menutup dok dan mengembalikan bar tugas",

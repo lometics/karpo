@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Wersja {version}",
   "settings.about.rate": "Oceń Karpo",
+  "settings.about.whatsNew": "Co nowego",
   "settings.about.maker.description": "Firma stojąca za Karpo, z siedzibą w Szwajcarii",
   "settings.about.quit.header": "Zakończ Karpo",
   "settings.about.quit.description": "Zamyka dok i przywraca pasek zadań",

@@ -292,7 +292,7 @@ public sealed class KarpoMenuTests
                 "h:" + S.SettingsSectionsServices, S.CoreHolidaysName, S.SettingsOnlineSection,
                 "h:" + S.SettingsSectionsKarpo, S.SettingsLicenseProTitle, S.DockSettingsBackup,
                 // §579: About Karpo a section of its own.
-                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName,
+                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName,
             ],
             items.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
         Assert.Equal(KarpoMenu.UpdateRow, OptionMenu.PickOf(picks, items[6].Id)?.Key);

@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "সংস্করণ {version}",
   "settings.about.rate": "Karpo-কে রেটিং দিন",
+  "settings.about.whatsNew": "নতুন কী আছে",
   "settings.about.maker.description": "Karpo-এর নির্মাতা প্রতিষ্ঠান, সুইজারল্যান্ডে অবস্থিত",
   "settings.about.quit.header": "Karpo থেকে প্রস্থান করুন",
   "settings.about.quit.description": "ডক বন্ধ করে টাস্কবার ফিরিয়ে দেয়",

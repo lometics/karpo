@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Έκδοση {version}",
   "settings.about.rate": "Αξιολογήστε το Karpo",
+  "settings.about.whatsNew": "Τι νέο υπάρχει",
   "settings.about.maker.description": "Η εταιρεία πίσω από το Karpo, με έδρα την Ελβετία",
   "settings.about.quit.header": "Έξοδος από το Karpo",
   "settings.about.quit.description": "Κλείνει τη γραμμή και επαναφέρει τη γραμμή εργασιών",

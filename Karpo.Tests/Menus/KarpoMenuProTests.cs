@@ -159,7 +159,7 @@ public sealed class KarpoMenuProTests
         List<string> opened = [];
         var rows = KarpoMenu.About(new Config(), With(about: new KarpoAbout("1.4.2", ".NET 10.0.1"), open: opened.Add));
 
-        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.Select(row => row.Key));
+        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.NewRow, KarpoMenu.NewSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.Select(row => row.Key));
         // §579: a section's rows, no level.
         Assert.All(rows, row => Assert.Null(row.Group));
         var karpo = rows[0];
@@ -172,12 +172,16 @@ public sealed class KarpoMenuProTests
         Assert.Equal("The company behind Karpo, based in Switzerland", Strings.EnglishOf(S.SettingsAboutMakerDescription) ?? S.SettingsAboutMakerDescription);
         Assert.Equal((OptionRowKind.Action, KarpoMenu.MakerSiteName, true), (rows[2].Kind, rows[2].Title, rows[2].Beside));
 
-        // §724: Rate Karpo a note, the Store its button.
-        Assert.Equal((OptionRowKind.Note, S.SettingsAboutRate), (rows[3].Kind, rows[3].Title));
-        Assert.Equal((OptionRowKind.Action, KarpoMenu.RateStoreName, true), (rows[4].Kind, rows[4].Title, rows[4].Beside));
+        // §727: What's new a note, the website its button.
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutWhatsNew), (rows[3].Kind, rows[3].Title));
+        Assert.Equal((OptionRowKind.Action, KarpoMenu.NewSiteName, true), (rows[4].Kind, rows[4].Title, rows[4].Beside));
 
-        Assert.All([rows[2], rows[4]], row => Assert.False(Act(row)));
-        Assert.Equal([KarpoMenu.MakerSite, "ms-windows-store://review/?ProductId=9MXKV2VWR2CP"], opened);
+        // §724: Rate Karpo a note, the Store its button.
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutRate), (rows[5].Kind, rows[5].Title));
+        Assert.Equal((OptionRowKind.Action, KarpoMenu.RateStoreName, true), (rows[6].Kind, rows[6].Title, rows[6].Beside));
+
+        Assert.All([rows[2], rows[4], rows[6]], row => Assert.False(Act(row)));
+        Assert.Equal([KarpoMenu.MakerSite, "https://karpo.app/changelog/", "ms-windows-store://review/?ProductId=9MXKV2VWR2CP"], opened);
         Assert.Empty(KarpoMenu.About(new Config(), With()));
     }
 
@@ -198,7 +202,7 @@ public sealed class KarpoMenuProTests
             KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.KarpoHeading).Skip(1).TakeWhile(row => row.Kind != OptionRowKind.Heading).Select(row => row.Group).Distinct());
         // §579: About Karpo a section of its own after it, its rows cards.
         Assert.Equal(
-            [KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow],
+            [KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.NewRow, KarpoMenu.NewSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow],
             KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.AboutHeading).Skip(1).Select(row => row.Key));
 
         List<OptionPick> picks = [];
@@ -218,7 +222,7 @@ public sealed class KarpoMenuProTests
         Assert.All(backup, item => Assert.Equal(OptionPickKind.Act, OptionMenu.PickOf(picks, item.Id)?.Kind));
 
         var about = items.SkipWhile(item => !(item.Header && item.Text == S.DockSettingsAbout)).Skip(1).ToList();
-        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName], about.Select(item => item.Text));
+        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName], about.Select(item => item.Text));
         Assert.True(about[1].Note);
         Assert.True(about[2].Beside);
         Assert.IsType<FlyoutIcon.Picture>(about[0].Icon);

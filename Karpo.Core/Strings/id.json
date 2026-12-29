@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Versi {version}",
   "settings.about.rate": "Beri nilai Karpo",
+  "settings.about.whatsNew": "Yang baru",
   "settings.about.maker.description": "Perusahaan di balik Karpo, berbasis di Swiss",
   "settings.about.quit.header": "Keluar dari Karpo",
   "settings.about.quit.description": "Menutup bilah Karpo dan mengembalikan bilah tugas Windows",

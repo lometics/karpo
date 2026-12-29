@@ -45,6 +45,18 @@ public static partial class KarpoMenu
     /// <summary>§638: what Lometics' site's button says: where it leads, the same in every language.</summary>
     public const string MakerSiteName = "lometics.com"; // not-ui: an address
 
+    /// <summary>§727: What's new's row.</summary>
+    public const string NewRow = "AboutNew";
+
+    /// <summary>§727: the website's button, beside its row.</summary>
+    public const string NewSiteRow = "AboutNewSite";
+
+    /// <summary>§727: what the website's button says: where it leads, the same in every language.</summary>
+    public const string NewSiteName = "karpo.app"; // not-ui: an address
+
+    /// <summary>§727: the notes of every version, on Karpo's website alone.</summary>
+    public const string ChangelogSite = "https://karpo.app/changelog/";
+
     /// <summary>§724: Rate Karpo's row.</summary>
     public const string RateRow = "AboutRate";
 
@@ -69,6 +81,12 @@ public static partial class KarpoMenu
 
     // Segoe Fluent Icons: InfoSolid (Info, E946, is drawn as Explorer's Properties in a menu, ExplorerIcons).
     private const string GlyphAbout = "\uF167";
+
+    // ReadingList: a page of notes.
+    private const string GlyphReading = "\uE7BC";
+
+    // History: the versions.
+    private const string GlyphHistory = "\uE81C";
 
     // FavoriteStar: a rating.
     private const string GlyphStar = "\uE734";
@@ -114,6 +132,17 @@ public static partial class KarpoMenu
                 Set = _ =>
                 {
                     services.Open(MakerSite);
+                    return false;
+                },
+            },
+            new OptionRow(NewRow, OptionRowKind.Note, S.SettingsAboutWhatsNew) { Glyph = GlyphHistory },
+            new OptionRow(NewSiteRow, OptionRowKind.Action, NewSiteName)
+            {
+                Glyph = GlyphReading,
+                Beside = true,
+                Set = _ =>
+                {
+                    services.Open(ChangelogSite);
                     return false;
                 },
             },

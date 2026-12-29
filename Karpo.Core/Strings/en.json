@@ -2356,6 +2356,7 @@
 
   "settings.about.version": "Version {version}",
   "settings.about.rate": "Rate Karpo",
+  "settings.about.whatsNew": "What's new",
   "settings.about.maker.description": "The company behind Karpo, based in Switzerland",
   "settings.about.quit.header": "Quit Karpo",
   "settings.about.quit.description": "Closes the dock and gives the taskbar back",
