@@ -7,6 +7,10 @@
 // DPAPI-sealed for this Windows user: the Store's last "owned", which carries Pro for 7 days while
 // the Store can't be reached.
 //
+// §723: the Store is asked two ways, since its app licence may lack an add-on it has just sold: the licences
+// (GetAppLicenseAsync) and the person's collection (GetUserCollectionAsync). And a purchase dialog that ended "bought" is
+// its word already. What follows from the answers is LicenseLedger's (Karpo.Core\Licensing.cs), which the tests hold.
+//
 // A copy without package identity never touches the Store: it is a developer build, unrestricted
 // (LicenseRules.Decide), or the free version with KARPO_LICENSE=free. Unless it was built for the Store
 // (scripts\package.ps1 marks it, LicenseRules.ChannelMetadata): the Store's exe run outside its package
@@ -31,13 +35,10 @@ public sealed class StoreLicense : IDisposable
     private static readonly byte[] Entropy = "Karpo.License.v1"u8.ToArray();
 
     private readonly bool packaged;
-    private readonly bool storeBuild;
-    private readonly bool actsFree;
     private readonly object gate = new();
     private StoreContext? store;
     private Task? refreshing;
-    private StoreAnswer answer = StoreAnswer.NotAsked;
-    private DateTimeOffset? confirmedPro;
+    private readonly LicenseLedger ledger;
     private volatile LicenseStatus status;
     private bool disposed;
 
@@ -47,10 +48,9 @@ public sealed class StoreLicense : IDisposable
     public StoreLicense(bool packaged, bool actsFree, bool storeBuild = false)
     {
         this.packaged = packaged;
-        this.storeBuild = storeBuild;
-        this.actsFree = actsFree;
-        confirmedPro = packaged ? ReadCache() : null;
-        status = LicenseRules.Decide(packaged, storeBuild, actsFree, answer, confirmedPro, Clock.RealOffsetUtc());
+        var (confirmed, recorded) = packaged ? ReadCache() : (null, false);
+        ledger = new LicenseLedger(packaged, storeBuild, actsFree, confirmed, recorded, Clock.RealOffsetUtc());
+        status = ledger.Status;
     }
 
     /// <summary>The licence of this process: packaged or not, built for the Store or not, and KARPO_LICENSE.</summary>
@@ -71,8 +71,14 @@ public sealed class StoreLicense : IDisposable
     /// <summary>Whether Pro can be bought here: packaged, and the add-on's Store id is a real one.</summary>
     public bool CanPurchase => packaged && LicenseRules.IsStoreId(StoreIds.ProAddOn);
 
-    /// <summary>Raised whenever <see cref="Status"/> may have changed, on any thread.</summary>
+    /// <summary>Raised whenever <see cref="Status"/> changed, on any thread.</summary>
     public event Action? Changed;
+
+    /// <summary>
+    /// §723: raised, on any thread and after <see cref="Changed"/>, as Pro is confirmed for the first time on this PC without a
+    /// purchase made here: bought in the Store app, or an update that now recognises it.
+    /// </summary>
+    public event Action? FirstConfirmed;
 
     /// <summary>Asks the Store once, and listens for its licences changing. Nothing for a developer build.</summary>
     public void Start()
@@ -82,6 +88,15 @@ public sealed class StoreLicense : IDisposable
             return;
         }
         _ = RefreshAsync();
+    }
+
+    /// <summary>§723: asks the Store again while the copy is the free version: a purchase made elsewhere is known without a restart.</summary>
+    public void AskWhileFree()
+    {
+        if (packaged && status.IsLimited)
+        {
+            _ = RefreshAsync();
+        }
     }
 
     /// <summary>Asks the Store again ("Check again"); joins a question already asked rather than asking twice.</summary>
@@ -98,14 +113,19 @@ public sealed class StoreLicense : IDisposable
                 return running;
             }
             // On the pool: the caller may be a window's thread, and the Store's answer may come at once.
-            return refreshing = Task.Run(() => Troubles.Guard("license: refresh", async () => Apply(await AskAsync().ConfigureAwait(false))));
+            return refreshing = Task.Run(() => Troubles.Guard("license: refresh", async () =>
+            {
+                var answer = await AskAsync().ConfigureAwait(false);
+                Settle(book => book.Answered(answer, Clock.RealOffsetUtc()));
+            }));
         }
     }
 
     /// <summary>
     /// The Store's purchase dialog for Pro, owned by the window <paramref name="owner"/>: a desktop app
-    /// hands the Store a window before it shows anything (IInitializeWithWindow). The Store is asked
-    /// again afterwards, whatever came of it: it is the judge.
+    /// hands the Store a window before it shows anything (IInitializeWithWindow). §723: bought, or owned
+    /// already, is the Store's word: Pro is on before this returns. The Store is asked again
+    /// afterwards, whatever came of it, and nobody waits for that.
     /// </summary>
     public async Task<PurchaseOutcome> PurchaseProAsync(nint owner)
     {
@@ -134,7 +154,8 @@ public sealed class StoreLicense : IDisposable
             Troubles.Write(result.ExtendedError is { } error
                 ? $"license: purchase ended {result.Status}: {Troubles.Describe(error)}"
                 : $"license: purchase ended {result.Status}");
-            await RefreshAsync().ConfigureAwait(false);
+            Settle(book => (book.Purchased(outcome, Clock.RealOffsetUtc()) ? LicenseRecord.Write : LicenseRecord.Keep, false));
+            _ = RefreshAsync();
             return outcome;
         }
         catch (Exception error)
@@ -204,7 +225,15 @@ public sealed class StoreLicense : IDisposable
         // A WinRT event's callback: nothing may leave it.
         Troubles.Guard("license: change", () => _ = RefreshAsync());
 
+    /// <summary>§723: the Store asked both ways (<see cref="LicenseRules.Answer"/>); the collection only where the licences don't have Pro.</summary>
     private async Task<StoreAnswer> AskAsync()
+    {
+        var licensed = await LicensedAsync().ConfigureAwait(false);
+        return LicenseRules.Answer(licensed, licensed == true ? null : await CollectedAsync().ConfigureAwait(false));
+    }
+
+    /// <summary>Whether the app's licence holds an active one of the add-on; null where the Store didn't say.</summary>
+    private async Task<bool?> LicensedAsync()
     {
         try
         {
@@ -212,49 +241,81 @@ public sealed class StoreLicense : IDisposable
             if (licence is null)
             {
                 Troubles.Write("license: the Store gave no app licence");
-                return StoreAnswer.Unavailable;
+                return null;
             }
             var addOns = licence.AddOnLicenses.Values.Select(each => (each.SkuStoreId, each.IsActive)).ToList();
             var owned = LicenseRules.OwnsAddOn(addOns, StoreIds.ProAddOn);
             Troubles.Write($"license: app active {licence.IsActive}, {addOns.Count} add-on licence(s), Pro {(owned ? "owned" : "not owned")}");
-            return owned ? StoreAnswer.Owned : StoreAnswer.NotOwned;
+            return owned;
         }
         catch (Exception error)
         {
             Troubles.Note("license: asking the Store", error);
-            return StoreAnswer.Unavailable;
+            return null;
         }
     }
 
-    private void Apply(StoreAnswer answered)
+    /// <summary>§723: whether the add-on is in the person's collection (what they own of this app's); null where the Store didn't say.</summary>
+    private async Task<bool?> CollectedAsync()
     {
-        var now = Clock.RealOffsetUtc();
-        LicenseStatus next;
+        try
+        {
+            // §715: a list Windows made, nothing managed.
+            var result = await Context().GetUserCollectionAsync(WindowsStrings.Of("Durable"));
+            if (result.ExtendedError is { } error)
+            {
+                Troubles.Note("license: the Store gave no collection", error);
+                return null;
+            }
+            var owned = LicenseRules.IsStoreId(StoreIds.ProAddOn)
+                && result.Products.TryGetValue(StoreIds.ProAddOn, out var product) && product.IsInUserCollection;
+            Troubles.Write($"license: {result.Products.Count} add-on(s) in the collection, Pro {(owned ? "owned" : "not owned")}");
+            return owned;
+        }
+        catch (Exception error)
+        {
+            Troubles.Note("license: asking the Store for the collection", error);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// What <paramref name="news"/> makes of the licence, taken over: the record written or removed, <see cref="Changed"/> raised
+    /// where the status changed, and <see cref="FirstConfirmed"/> where it says so and the record could be kept: else every start
+    /// would be the first.
+    /// </summary>
+    private void Settle(Func<LicenseLedger, (LicenseRecord Record, bool First)> news)
+    {
+        LicenseStatus before, next;
+        bool first;
         lock (gate)
         {
-            answer = answered;
-            // The record follows the Store's clear answers only; "unavailable" leaves it as it is.
-            if (answered == StoreAnswer.Owned)
+            before = status;
+            (var record, first) = news(ledger);
+            next = ledger.Status;
+            status = next;
+            if (record == LicenseRecord.Write)
             {
-                confirmedPro = now;
-                WriteCache(now);
+                first &= WriteCache(Clock.RealOffsetUtc());
             }
-            else if (answered == StoreAnswer.NotOwned && confirmedPro is not null)
+            else if (record == LicenseRecord.Clear)
             {
-                confirmedPro = null;
                 ClearCache();
             }
-            next = LicenseRules.Decide(packaged, storeBuild, actsFree, answer, confirmedPro, now);
         }
-        if (next != status)
+        if (next != before)
         {
             Troubles.Write($"license: now {next.Tier} ({next.Basis})");
+            Troubles.Guard("license: a listener", () => Changed?.Invoke());
         }
-        status = next;
-        Troubles.Guard("license: a listener", () => Changed?.Invoke());
+        if (first)
+        {
+            Troubles.Guard("license: a listener", () => FirstConfirmed?.Invoke());
+        }
     }
 
-    private static DateTimeOffset? ReadCache()
+    /// <summary>The kept confirmation, null where there is none to trust; and whether one was kept at all.</summary>
+    private static (DateTimeOffset? Confirmed, bool Recorded) ReadCache()
     {
         try
         {
@@ -265,20 +326,21 @@ public sealed class StoreLicense : IDisposable
             {
                 Troubles.Write("license: the kept confirmation is damaged; no offline grace");
             }
-            return confirmed;
+            return (confirmed, state != LicenseCacheState.Absent);
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
         {
-            return null;
+            return (null, false);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
         {
             Troubles.Note("license: reading the kept confirmation; no offline grace", error);
-            return null;
+            return (null, true);
         }
     }
 
-    private static void WriteCache(DateTimeOffset confirmed)
+    /// <summary>Keeps the confirmation; false where it could not be.</summary>
+    private static bool WriteCache(DateTimeOffset confirmed)
     {
         var path = LicenseCache.Path;
         // Unique per process: both apps may write it at once, and each move is whole.
@@ -288,11 +350,13 @@ public sealed class StoreLicense : IDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllBytes(temporary, ProtectedData.Protect(Encoding.UTF8.GetBytes(LicenseCache.Format(confirmed)), Entropy, DataProtectionScope.CurrentUser));
             File.Move(temporary, path, overwrite: true);
+            return true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or CryptographicException)
         {
             // Only the offline grace is lost; the Store answers again at the next start.
             Troubles.Note("license: keeping the confirmation", error);
+            return false;
         }
     }
 

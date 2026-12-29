@@ -19,6 +19,9 @@ public static class LicenseRows
     /// <summary>Segoe Fluent Icons' shop bag: "Get Karpo Pro".</summary>
     public const string Glyph = "";
 
+    /// <summary>§723: Segoe Fluent Icons' Completed, as Karpo Pro's state's row has it.</summary>
+    public const string ProGlyph = "\uE930";
+
     /// <summary>
     /// The add list's <paramref name="items"/> (<see cref="AddList.Rows"/>, its widgets
     /// <paramref name="entries"/> from <paramref name="firstId"/> and its ready-made folders
@@ -63,6 +66,12 @@ public static class LicenseRows
         new(0, "", Separator: true),
         new(getPro, S.CoreLicenseGetPro, new FlyoutIcon.Glyph(Glyph)),
     ];
+
+    /// <summary>
+    /// §723: the flyout Pro first confirmed at rest opens, under "Karpo Pro": the thank-you, a click on which
+    /// opens ⚙ › Karpo Pro (<paramref name="getPro"/>).
+    /// </summary>
+    public static List<FlyoutItem> Thanks(uint getPro) => [new(getPro, S.SettingsLicensePurchased, new FlyoutIcon.Glyph(ProGlyph))];
 
     /// <summary>"20 of 20 widgets used": what "Get Karpo Pro" says under it in the add list, and a refusal under the limit.</summary>
     public static string Used(int count) => S.DockLicenseUsed(count: count, limit: LicenseRules.FreeWidgets);

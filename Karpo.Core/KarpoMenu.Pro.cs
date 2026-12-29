@@ -7,6 +7,7 @@
 //    the layouts ("1 of 2"), and what counts as a widget, notes.
 //  - **Get Karpo Pro**, with the Store's price once it is known: the Store's own dialog over the bar, how
 //    the purchase ended under it afterwards; greyed with why where Pro can't be bought here.
+//  - **A thank-you** in the state's place once Pro turned on (§723), until the dock starts again.
 //  - **Restore a purchase**: the Store asked again, how it went under it.
 //
 // The Store's rows are where the page had its Microsoft Store section: not for a developer build, and
@@ -26,6 +27,9 @@ public sealed record KarpoLicence(LicenseStatus Status, bool HasStore, bool CanP
 
     /// <summary>How the last purchase ended, in words (LicenseView.Purchase); null for none since the dock started.</summary>
     public string? Purchased { get; init; }
+
+    /// <summary>§723: Pro turned on since the dock started: its state's row says thank you.</summary>
+    public bool Thanked { get; init; }
 
     /// <summary>How asking the Store again went, in words; null for not asked.</summary>
     public string? Asked { get; init; }
@@ -76,14 +80,16 @@ public static partial class KarpoMenu
             return [];
         }
         var status = licence.Status;
+        var thanks = licence.Thanked && status.Tier == LicenseTier.Pro;
         // §517: the licence at its row's end ("Free version").
         OptionRow In(OptionRow row) => row with { Group = S.SettingsLicenseProTitle, GroupGlyph = GlyphShop, GroupSummary = LicenseView.Title(status) };
         List<OptionRow> rows =
         [
-            new OptionRow(ProStatusRow, OptionRowKind.Note, LicenseView.Title(status))
+            // §723: as Pro turns on, the thank-you in its place, and what was got with it.
+            new OptionRow(ProStatusRow, OptionRowKind.Note, thanks ? S.SettingsLicensePurchased : LicenseView.Title(status))
             {
                 Glyph = status.IsLimited ? GlyphInfo : GlyphPro,
-                Why = LicenseView.Detail(status, until => RegionFormats.FollowedDate(until.LocalDateTime, @long: false) ?? until.LocalDateTime.ToShortDateString()),
+                Why = thanks ? S.SettingsLicensePitch : LicenseView.Detail(status, until => RegionFormats.FollowedDate(until.LocalDateTime, @long: false) ?? until.LocalDateTime.ToShortDateString()),
             },
         ];
         if (LicenseView.ShowsUsage(status))

@@ -43745,3 +43745,44 @@ The Store's bar picture (`store/panorama.mjs`, "tour") cut its two pieces 12 px 
 wallpaper stood along their tops; they start at the bar's own edge now. The pictures are drawn again with the next listing.
 
 Tests: `ProductNameTests` (the package, every listing and About say one name; the identity stays).
+
+## §723 Karpo Pro bought is Karpo Pro at once, and thanked for (2026-12-29)
+
+The person, of Themia, whose licensing this is: "i bought themia pro and it said themia pro is on in themia but it does not
+recognize it now. as soon as i buy it and come back to the app it should show the animation and a thank you message and properly
+update. make sure that this is the case.", "same for karpo of course", and "it also still blocks the placing of the widgets".
+
+After the purchase, which the Store's dialog said had Succeeded, `GetAppLicenseAsync()` had no add-on licence at all, while
+`GetUserCollectionAsync(["Durable"])` under the same package had the add-on with `IsInUserCollection`. Karpo asked the first
+alone, so a copy that was bought stayed the free version. `OfflineLicensesChanged` can't be counted on to say anything either.
+
+- **Two questions, one answer** (`LicenseRules.Answer`): Pro is owned where an active add-on licence is there or the add-on is in
+  the person's collection. Not owned only where both answered and neither has it; half an answer without it is "unavailable", so
+  the 7 days' grace holds. `StoreLicense` asks for the collection only where the licences lack Pro, with a list Windows made (§715).
+- **The dialog's word counts** (`LicenseLedger.Purchased`): a purchase that ended bought, or owned already, is Pro before the
+  dialog's caller goes on: the status, the kept confirmation, the pages open. The Store is asked again afterwards, and while it
+  lags ("not owned", or no answer) it takes nothing back in this process.
+- **Asked again while free** (`StoreLicense.AskWhileFree`): as edit mode begins, as Settings, Layouts, Add a layout or Add
+  opens, and as an add is refused. The add list asked at every showing of its rows, and every answer showed them again: it asks as
+  it opens now, and `Changed` is raised by a change alone.
+- **Thanked for, once** (`ProThanks`):
+  - bought from ⚙ › Karpo Pro: that page comes back open after the Store's dialog, on the display it was bought on, whatever the
+    dialog closed. The licence's row says "Thank you! Karpo Pro is yours." and what was got, until Karpo starts again, under one
+    burst of confetti;
+  - first confirmed otherwise (bought in the Store app, or this version recognising what an older one did not): the same page in
+    edit mode; at rest a small flyout at the main display's bar with the same words, a click on which opens the page. Not over an
+    app in full screen: then as edit mode next begins;
+  - first means that no confirmation was kept before, so an ordinary start never celebrates. A confirmation that could not be
+    written is not thanked for: every start would be the first.
+- **The confetti** is Themia's rule (`Karpo.Core\Confetti.cs`: every piece's place at every moment, in closed form), drawn by the
+  compositor over the flyout (`ConfettiView`, `EditDeck.Celebrate`), 2.2 s, taking no pointer. None with Karpo's Animations or
+  Windows' Animation effects off; the words stand all the same.
+- What the Store answers is shown as it comes: Pro's price, how a purchase ended and how Restore went stood unseen until the page
+  was shown again.
+
+No new words: the thank-you and the line under it were in every language already.
+
+Tests: `LicensingTests` (the two answers, bought and not taken back, first once, when and how it is thanked for),
+`ConfettiTests`, `KarpoMenuProTests.ProJustTurnedOnSaysThankYou`, `LicenseRowsTests.TheThankYouLeadsToKarpoPro`,
+`LicensePictures` (drawn: the page under its confetti, the flyout; the burst goes with its page, and none without animations).
+**Not tried**: a real purchase and a real collection, which take the Store's package.

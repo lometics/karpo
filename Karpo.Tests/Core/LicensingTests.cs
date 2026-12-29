@@ -161,6 +161,127 @@ public sealed class LicensingTests
         Assert.Equal(LicenseCacheState.Corrupt, LicenseCache.Parse("karpo-license:v1:99999999999999999999").State);
     }
 
+    // --- §723: bought, and known at once ----------------------------------------------
+
+    /// <summary>
+    /// The licences lacking the add-on while the person's collection has it is what the Store said right after a purchase that
+    /// Succeeded: owned. Not owned takes both answers; the licences' no with the collection unasked or failed is no answer, so
+    /// the offline grace holds.
+    /// </summary>
+    [Theory]
+    [InlineData(true, null, StoreAnswer.Owned)]
+    [InlineData(true, false, StoreAnswer.Owned)]
+    [InlineData(false, true, StoreAnswer.Owned)]
+    [InlineData(null, true, StoreAnswer.Owned)]
+    [InlineData(false, false, StoreAnswer.NotOwned)]
+    [InlineData(false, null, StoreAnswer.Unavailable)]
+    [InlineData(null, false, StoreAnswer.Unavailable)]
+    [InlineData(null, null, StoreAnswer.Unavailable)]
+    public void TheLicenceOrTheCollectionOwnsPro(bool? licensed, bool? collected, StoreAnswer answer) =>
+        Assert.Equal(answer, LicenseRules.Answer(licensed, collected));
+
+    private static LicenseLedger Ledger(DateTimeOffset? confirmed = null, bool recorded = false, bool packaged = true) =>
+        new(packaged, storeBuild: packaged, actsFree: false, confirmed, recorded, Now);
+
+    /// <summary>A purchase that ended bought, or owned already, is Pro at once; a Store that says "not owned" or nothing after it takes nothing back.</summary>
+    [Theory]
+    [InlineData(PurchaseOutcome.Purchased)]
+    [InlineData(PurchaseOutcome.AlreadyOwned)]
+    public void APurchaseIsProAtOnceAndNotTakenBack(PurchaseOutcome outcome)
+    {
+        var ledger = Ledger();
+        Assert.Equal((LicenseRecord.Keep, false), ledger.Answered(StoreAnswer.NotOwned, Now));
+        Assert.Equal(Free, ledger.Status);
+
+        Assert.True(ledger.Purchased(outcome, Now));
+        Assert.Equal(Pro, ledger.Status);
+        foreach (var lagging in new[] { StoreAnswer.NotOwned, StoreAnswer.Unavailable })
+        {
+            Assert.Equal((LicenseRecord.Keep, false), ledger.Answered(lagging, Now.AddMinutes(1)));
+            Assert.Equal(Pro, ledger.Status);
+        }
+        // Confirmed at last: kept again, and nothing new: the purchase was thanked for.
+        Assert.Equal((LicenseRecord.Write, false), ledger.Answered(StoreAnswer.Owned, Now.AddMinutes(2)));
+    }
+
+    [Theory]
+    [InlineData(PurchaseOutcome.Cancelled)]
+    [InlineData(PurchaseOutcome.NetworkError)]
+    [InlineData(PurchaseOutcome.ServerError)]
+    [InlineData(PurchaseOutcome.NotConfigured)]
+    [InlineData(PurchaseOutcome.Unavailable)]
+    public void APurchaseThatFailedUnlocksNothing(PurchaseOutcome outcome)
+    {
+        var ledger = Ledger();
+        Assert.False(ledger.Purchased(outcome, Now));
+        Assert.Equal(LicenseTier.Free, ledger.Status.Tier);
+        // Nor does any outcome where there is no Store.
+        Assert.False(Ledger(packaged: false).Purchased(PurchaseOutcome.Purchased, Now));
+    }
+
+    /// <summary>First is the first confirmation on this PC alone: with one kept — recent, expired or damaged — an ordinary start has none.</summary>
+    [Fact]
+    public void ProIsFirstConfirmedOnce()
+    {
+        var bought = Ledger();
+        Assert.Equal((LicenseRecord.Write, true), bought.Answered(StoreAnswer.Owned, Now));
+        Assert.Equal((LicenseRecord.Write, false), bought.Answered(StoreAnswer.Owned, Now.AddHours(1)));
+
+        Assert.False(Ledger(Now.AddDays(-1), recorded: true).Answered(StoreAnswer.Owned, Now).First);
+        Assert.False(Ledger(Now.AddDays(-90), recorded: true).Answered(StoreAnswer.Owned, Now).First);
+        Assert.False(Ledger(recorded: true).Answered(StoreAnswer.Owned, Now).First);
+    }
+
+    /// <summary>The kept confirmation goes with a clear "not owned" (a refund) alone; an unavailable Store leaves it, and the grace.</summary>
+    [Fact]
+    public void OnlyAClearNoTakesTheConfirmation()
+    {
+        var ledger = Ledger(Now.AddDays(-1), recorded: true);
+        Assert.Equal(LicenseBasis.OfflineGrace, ledger.Status.Basis);
+        Assert.Equal(LicenseRecord.Keep, ledger.Answered(StoreAnswer.Unavailable, Now).Record);
+        Assert.Equal(LicenseBasis.OfflineGrace, ledger.Status.Basis);
+        Assert.Equal(LicenseRecord.Clear, ledger.Answered(StoreAnswer.NotOwned, Now).Record);
+        Assert.Equal(Free, ledger.Status);
+        Assert.Equal(LicenseRecord.Keep, ledger.Answered(StoreAnswer.NotOwned, Now).Record);
+    }
+
+    /// <summary>
+    /// A purchase is thanked for once, on ⚙ › Karpo Pro, whether the dialog closed edit mode or the Store confirmed Pro before the
+    /// dialog had ended; a cancelled one not at all, but for what was confirmed meanwhile.
+    /// </summary>
+    [Fact]
+    public void APurchaseIsCelebratedOnceOnItsPage()
+    {
+        var thanks = new ProThanks();
+        thanks.Buying();
+        Assert.Equal(Thanks.None, thanks.Confirmed(editing: true, fullScreen: false));
+        Assert.Equal(Thanks.Page, thanks.Bought(PurchaseOutcome.Purchased, editing: false, fullScreen: false));
+        Assert.Equal(Thanks.None, thanks.Owed(editing: true, fullScreen: false));
+
+        thanks.Buying();
+        Assert.Equal(Thanks.None, thanks.Bought(PurchaseOutcome.Cancelled, editing: true, fullScreen: false));
+        thanks.Buying();
+        Assert.Equal(Thanks.None, thanks.Confirmed(editing: true, fullScreen: false));
+        Assert.Equal(Thanks.Page, thanks.Bought(PurchaseOutcome.Cancelled, editing: true, fullScreen: false));
+    }
+
+    /// <summary>Pro confirmed without a purchase here: on the page in edit mode, at the bar at rest, and past a full screen app as edit mode next begins; once.</summary>
+    [Fact]
+    public void ProConfirmedElsewhereIsThankedForOnce()
+    {
+        Assert.Equal(Thanks.None, new ProThanks().Owed(editing: true, fullScreen: false));
+        Assert.Equal(Thanks.Page, new ProThanks().Confirmed(editing: true, fullScreen: false));
+
+        var atRest = new ProThanks();
+        Assert.Equal(Thanks.Flyout, atRest.Confirmed(editing: false, fullScreen: false));
+        Assert.Equal(Thanks.None, atRest.Owed(editing: true, fullScreen: false));
+
+        var playing = new ProThanks();
+        Assert.Equal(Thanks.None, playing.Confirmed(editing: false, fullScreen: true));
+        Assert.Equal(Thanks.Page, playing.Owed(editing: true, fullScreen: false));
+        Assert.Equal(Thanks.None, playing.Owed(editing: true, fullScreen: false));
+    }
+
     // --- What counts -----------------------------------------------------------------
 
     /// <summary>Pinned apps and Windows' own taskbar buttons are not widgets.</summary>
@@ -258,6 +379,7 @@ public sealed class LicensingTests
     {
         var source = RepoSource.Read("Karpo.Dock", "StoreLicense.cs");
         Assert.Contains("GetStoreProductsAsync(WindowsStrings.Of(", source);
+        Assert.Contains("GetUserCollectionAsync(WindowsStrings.Of(", source);
         Assert.DoesNotMatch(@"Async\(\s*(\[|new)", source);
     }
 }

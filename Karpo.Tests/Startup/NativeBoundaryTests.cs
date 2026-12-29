@@ -163,7 +163,7 @@ public sealed class NativeBoundaryTests
         ["Karpo.Dock/MediaSessions.cs queue lambda"] = "an exchange, then Invoke, which catches",
         ["Karpo.Core/OptionFields.cs task Ticked"] = "Find catches the disk's errors, and the search reads the task's result and its failure (MenuSearch.Answer)",
         // §338, §339: what these run cannot fail, or fails into a task whose failure is read.
-        ["Karpo.Dock/Dock.License.cs continuation lambda"] = "keeps words of the licence: a completed task's result (OnlyOnRanToCompletion) or the status, through LicenseView's pure words",
+        ["Karpo.Dock/Dock.License.cs continuation OnDock"] = "puts its work on the dock's queue, which runs it in Troubles.Guard (§723)",
         ["Karpo.Dock/Dock.MenuAccounts.cs task lambda"] = "returns the task its failure goes into, which AccountForm's continuation reads (done.Exception)",
         ["Karpo.Core/AccountForm.cs continuation post"] = "posts to the dock's queue, whose work catches; the try's failure is read off the task",
     };

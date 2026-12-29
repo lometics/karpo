@@ -1213,6 +1213,18 @@ public sealed unsafe class EditDeck : IDisposable
 
     private const float RevealMs = 250;
 
+    /// <summary>§723: the burst of confetti over the flyout is over: let go of.</summary>
+    private const nuint ConfettiTimer = 7;
+
+    /// <summary>§723: the burst over the flyout, from its throw until it is over or the flyout goes; null for none.</summary>
+    private ConfettiView? confetti;
+
+    /// <summary>§723: the flyout's surface the burst was last put over.</summary>
+    private SpriteVisual? confettiOver;
+
+    /// <summary>Tests and pictures only: <see cref="confetti"/>.</summary>
+    internal ConfettiView? Confetti => confetti;
+
     /// <summary>§671: the glide under way: from where, to where, since when (Environment.TickCount64).</summary>
     private (float From, float To, long Since)? reveal;
 
@@ -1435,6 +1447,7 @@ public sealed unsafe class EditDeck : IDisposable
         tip.Hide();
         sights = [];
         seeThrough.Clear();
+        EndConfetti();
         drop.Hide();
         host.Hide();
     }
@@ -1494,6 +1507,35 @@ public sealed unsafe class EditDeck : IDisposable
         }
         Open();
         Changed?.Invoke();
+    }
+
+    /// <summary>
+    /// §723: one burst of confetti over the flyout standing open (Karpo Pro just turned on). Whether it was thrown: not with
+    /// Karpo's animations or Windows' Animation effects off, nor with no flyout open.
+    /// </summary>
+    internal bool Celebrate()
+    {
+        EndConfetti();
+        if (!drop.IsOpen || layout is not { IsOpen: true } now || placed is not { Look.Motion.On: true } at)
+        {
+            return false;
+        }
+        confetti = new ConfettiView(at.Gfx.Compositor, now.FlyoutSize, at.Scale);
+        confetti.Over(drop.Content);
+        confetti.Throw();
+        _ = SetTimer(drop.Hwnd, ConfettiTimer, (uint)Karpo.Core.Confetti.DurationMs, null);
+        return true;
+    }
+
+    private void EndConfetti()
+    {
+        if (confetti is null)
+        {
+            return;
+        }
+        _ = KillTimer(drop.Hwnd, ConfettiTimer);
+        confetti.Dispose();
+        confetti = null;
     }
 
     /// <summary>
@@ -1714,6 +1756,9 @@ public sealed unsafe class EditDeck : IDisposable
                 return (default, true);
             case WM.WM_TIMER when (nuint)wParam == RevealTimer:
                 Revealing();
+                return (default, true);
+            case WM.WM_TIMER when (nuint)wParam == ConfettiTimer:
+                EndConfetti();
                 return (default, true);
             case WM.WM_TIMER when (nuint)wParam == FindTimer:
                 Finding();
@@ -2430,6 +2475,7 @@ public sealed unsafe class EditDeck : IDisposable
         Uia.Forget(drop.Hwnd);
         previews?.Dispose();
         previews = null;
+        EndConfetti();
         Release(ref barDrawn);
         seeThrough.Dispose();
         Release(ref dropDrawn);
@@ -2562,6 +2608,11 @@ public sealed unsafe class EditDeck : IDisposable
             // A flyout shown again from where it hung stands as it stands; from another entry it comes in afresh.
             var same = drop.IsOpen && dropFrom == control;
             dropFrom = control;
+            if (!same)
+            {
+                // §723: another page's flyout: the burst was the last one's.
+                EndConfetti();
+            }
             drop.Show(gfx, look, scale, flyout, hung, keep: same);
             Place(drop, ref dropDrawn, gfx, flyout);
         }
@@ -2571,6 +2622,7 @@ public sealed unsafe class EditDeck : IDisposable
             previews?.Dispose();
             previews = null;
             seeThrough.Clear();
+            EndConfetti();
             drop.Hide();
         }
         // §650: a page whose field has the keys as it opens (Opening) takes them to its window, once; drawn again, never.
@@ -2676,6 +2728,12 @@ public sealed unsafe class EditDeck : IDisposable
         {
             previews ??= new LookPreviews(at.Gfx);
             previews.Place(drop.Content, shown.Sprite, now, at.Look, Wallpaper?.Invoke());
+            // §723: the flyout's surface made again (its page grown) stands over nothing of the burst.
+            if (confetti is not null && !ReferenceEquals(confettiOver, shown.Sprite))
+            {
+                confettiOver = shown.Sprite;
+                confetti.Over(drop.Content);
+            }
         }
         Propose();
     }

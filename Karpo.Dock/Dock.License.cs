@@ -4,6 +4,11 @@
 // Folder, Copy, Ctrl+V — is held against the count before it is applied (LicenseAllows). A
 // refusal adds nothing, removes nothing, and says why with a way to ⚙ › Karpo Pro (§340). §339: the edit bar's
 // ⚙ › Karpo Pro shows the same licence (MenuLicence), sells Pro over the bar and asks the Store again.
+//
+// §723: Pro turning on is seen and thanked for at once (ProThanks says when and how): a purchase brings ⚙ › Karpo Pro back
+// open over its bar, saying thank you under one burst of confetti; Pro first confirmed otherwise says so there in edit mode,
+// else in a small flyout at the bar. While the copy is the free version the Store is asked again as edit mode begins, as a page
+// the limit shows on opens (OpenPanel) and as an add is refused.
 
 using Karpo.Core;
 
@@ -23,11 +28,84 @@ public sealed unsafe partial class Dock
     /// </summary>
     private void StartLicense()
     {
-        if (Windows.System.DispatcherQueue.GetForCurrentThread() is { } queue)
-        {
-            license.Changed += () => queue.TryEnqueue(() => Troubles.Guard("license: the panel's footer", LicenseChanged));
-        }
+        licenseQueue = Windows.System.DispatcherQueue.GetForCurrentThread();
+        license.Changed += () => OnDock(LicenseChanged);
+        license.FirstConfirmed += () => OnDock(() => Thank(thanks.Confirmed(editor is not null, FullScreenInFront), null));
         license.Start();
+    }
+
+    /// <summary>§723: the dock's thread, for what the Store answers on another; null before <see cref="StartLicense"/>.</summary>
+    private Windows.System.DispatcherQueue? licenseQueue;
+
+    /// <summary>§723: <paramref name="work"/> on the dock's thread; nothing once the dock is gone.</summary>
+    private void OnDock(Action work) => licenseQueue?.TryEnqueue(() => Troubles.Guard("license: the dock's part", () =>
+    {
+        if (!disposed)
+        {
+            work();
+        }
+    }));
+
+    /// <summary>§723: when Pro turning on is celebrated, and how.</summary>
+    private readonly ProThanks thanks = new();
+
+    /// <summary>§723: Pro was thanked for since the dock started: ⚙ › Karpo Pro's words say so.</summary>
+    private bool proThanked;
+
+    /// <summary>§723: an app in full screen on a display of Karpo's (or no bar to say anything at): no flyout over it.</summary>
+    private bool FullScreenInFront => windows.Count == 0 || windows.Exists(window => keeper.IsFullscreen(window.Id));
+
+    /// <summary>§723: edit mode begins: the Store asked again while the copy is the free version, and a thank-you still owed said.</summary>
+    private void LicenseOnEdit()
+    {
+        license.AskWhileFree();
+        // Once edit mode stands: whatever began it may open a page of its own yet.
+        OnDock(() =>
+        {
+            if (editor is not null)
+            {
+                Thank(thanks.Owed(editing: true, fullScreen: false), null);
+            }
+        });
+    }
+
+    /// <summary>
+    /// §723: Pro turned on, thanked for as <paramref name="how"/> says: ⚙ › Karpo Pro open on display <paramref name="displayId"/>
+    /// (null: where edit mode is, else the main one), at the licence's rows, and one burst of confetti over it; or a flyout at the
+    /// main display's bar.
+    /// </summary>
+    private void Thank(Thanks how, string? displayId)
+    {
+        if (how == Thanks.None)
+        {
+            return;
+        }
+        proThanked = true;
+        Troubles.Write($"license: Pro turned on, thanked for ({how})");
+        CloseFlyout();
+        if (how == Thanks.Flyout)
+        {
+            if (windows.Count > 0)
+            {
+                var bar = (arranged.Find(monitor => monitor.Primary) is { } main ? BarOf(main.Id) : null) ?? windows[0];
+                ShowFlyout(new Pending(Topic.Missing, bar), LicenseRows.Thanks(CMD_GET_PRO), FlyoutLayout.List, bar.AnchorAt(bar.Layout.PanelRect), S.SettingsLicenseProTitle);
+            }
+            return;
+        }
+        var landing = EditEntries.Landing(EditEntry.GetPro);
+        displayId ??= panelOn;
+        if (editor is not null && displayId is not null && chromes.ContainsKey(displayId))
+        {
+            OpenPanel(displayId, landing.Page, landing.Level);
+        }
+        else
+        {
+            displayId = OpenEditLanding(displayId is not null ? BarOf(displayId) : null, landing);
+        }
+        if (displayId is not null && chromes.TryGetValue(displayId, out var chrome))
+        {
+            _ = chrome.Deck.Celebrate();
+        }
     }
 
     /// <summary>§545: the licence changed: the open settings panel's footer (and its Karpo Pro rows) say it now.</summary>
@@ -54,6 +132,7 @@ public sealed unsafe partial class Dock
             return true;
         }
         Troubles.Write($"license: an add refused: {before} widgets on the layout, free version");
+        license.AskWhileFree();
         ShowLicenseRefusal(window, before);
         return false;
     }
@@ -72,15 +151,11 @@ public sealed unsafe partial class Dock
     /// <summary>
     /// The add list's rows for <paramref name="spot"/> as the licence has them: as they are, but for
     /// the bar of a layout the free version holds no more widgets on (<see cref="LicenseRows.Limited"/>).
-    /// A licence not known to be Pro is asked again meanwhile, for the next add.
+    /// The Store was asked again as the page opened (<see cref="OpenPanel"/>); its rows follow the answer.
     /// </summary>
     private List<FlyoutItem> Licensed(List<FlyoutItem> rows, List<CatalogueEntry> entries, List<Preset> presets, AddSpot spot)
     {
         var status = license.Status;
-        if (status.IsLimited)
-        {
-            _ = license.RefreshAsync();
-        }
         var layout = config.LayoutOf(spot.Owner);
         if (spot.FolderId is not null || LicenseGate.Add(status, layout, BarKind.FolderList) is null)
         {
@@ -90,54 +165,76 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>§339: Pro's price as the Store shows it, once asked (<see cref="MenuLicence"/>); null for not known.</summary>
-    private volatile string? proPrice;
+    private string? proPrice;
 
     /// <summary>§339: Pro's price asked of the Store already.</summary>
     private bool proPriceAsked;
 
     /// <summary>§339: how ⚙'s Get Karpo Pro last ended, in words; null for not since the dock started.</summary>
-    private volatile string? proPurchased;
+    private string? proPurchased;
 
     /// <summary>§339: how ⚙'s Restore a purchase last went, in words; null for not asked.</summary>
-    private volatile string? proAsked;
+    private string? proAsked;
 
     /// <summary>
     /// §339: ⚙ › Karpo Pro's licence: the Store's as this process has it now (<see cref="license"/>, which
     /// LicenseGate refuses adds by), what buys Pro and asks again, and how each last went. Pro's price is
-    /// asked of the Store the first time, for the next showing.
+    /// asked of the Store the first time, and shown once it came.
     /// </summary>
     private KarpoLicence MenuLicence()
     {
         if (license.CanPurchase && !proPriceAsked)
         {
             proPriceAsked = true;
-            _ = license.ProPriceAsync().ContinueWith(asked => proPrice = asked.Result, TaskContinuationOptions.OnlyOnRanToCompletion);
+            _ = license.ProPriceAsync().ContinueWith(
+                asked => OnDock(() =>
+                {
+                    proPrice = asked.Result;
+                    LicenseChanged();
+                }),
+                TaskContinuationOptions.OnlyOnRanToCompletion);
         }
         return new KarpoLicence(license.Status, license.HasStore, license.CanPurchase, BuyPro, AskStoreAgain)
         {
             Price = proPrice,
             Purchased = proPurchased,
+            Thanked = proThanked,
             Asked = proAsked,
         };
     }
 
     /// <summary>
     /// §339: Get Karpo Pro from ⚙: once the menu has gone, the Store's own purchase dialog over ⚙'s bar
-    /// (StoreLicense.PurchaseProAsync hands it the window), how it ended kept for the next showing; the
-    /// Store is asked again after it, whatever came of it, and the licence follows.
+    /// (StoreLicense.PurchaseProAsync hands it the window), how it ended said under its row. §723: bought, ⚙ › Karpo Pro
+    /// comes back open on the display it was bought on, whatever the dialog closed, thanks and celebrates (<see cref="Thank"/>).
     /// </summary>
     private void BuyPro() => Later(() =>
     {
         CloseFlyout();
+        var display = panelOn;
+        thanks.Buying();
         // Asked from this thread, the dock's (the Store's dialog wants the window's); it answers on another.
-        _ = license.PurchaseProAsync((nint)SettingsOwner).ContinueWith(ended => proPurchased = LicenseView.Purchase(ended.Result), TaskContinuationOptions.OnlyOnRanToCompletion);
+        _ = license.PurchaseProAsync((nint)SettingsOwner).ContinueWith(
+            ended => OnDock(() =>
+            {
+                proPurchased = LicenseView.Purchase(ended.Result);
+                LicenseChanged();
+                Thank(thanks.Bought(ended.Result, editor is not null, FullScreenInFront), display);
+            }),
+            TaskContinuationOptions.OnlyOnRanToCompletion);
     });
 
     /// <summary>§339: Restore a purchase from ⚙: the Store asked again; "Checking the license" until it answers, then what this copy is.</summary>
     private void AskStoreAgain()
     {
         proAsked = S.SettingsLicenseCheckingTitle;
-        _ = license.RefreshAsync().ContinueWith(_ => proAsked = LicenseView.Title(license.Status), TaskScheduler.Default);
+        _ = license.RefreshAsync().ContinueWith(
+            _ => OnDock(() =>
+            {
+                proAsked = LicenseView.Title(license.Status);
+                LicenseChanged();
+            }),
+            TaskScheduler.Default);
     }
 
     /// <summary>

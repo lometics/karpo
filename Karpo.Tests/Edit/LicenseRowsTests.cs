@@ -78,4 +78,12 @@ public sealed class LicenseRowsTests
         Assert.False(rows[0].Enabled);
         Assert.Equal(GetPro, rows[^1].Id);
     }
+
+    /// <summary>§723: Pro first confirmed at rest: the thank-you, which a click takes to ⚙ › Karpo Pro.</summary>
+    [Fact]
+    public void TheThankYouLeadsToKarpoPro()
+    {
+        var row = Assert.Single(LicenseRows.Thanks(7));
+        Assert.Equal((7u, S.SettingsLicensePurchased, true), (row.Id, row.Text, row.Enabled));
+    }
 }

@@ -99,6 +99,19 @@ public sealed class KarpoMenuProTests
         Assert.Empty(KarpoMenu.Pro(config, With()));
     }
 
+    /// <summary>§723: once Pro turned on its state's row says thank you and what was got, its end still "Karpo Pro"; a copy that is not Pro never does.</summary>
+    [Fact]
+    public void ProJustTurnedOnSaysThankYou()
+    {
+        var config = TwoLayouts();
+        KarpoLicence Licence(LicenseStatus status) => new(status, true, true, () => { }, () => { }) { Thanked = true };
+
+        var rows = KarpoMenu.Pro(config, With(Licence(Pro)));
+        Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.RestoreRow], rows.Select(row => row.Key));
+        Assert.Equal((S.SettingsLicensePurchased, S.SettingsLicensePitch, S.SettingsLicenseProTitle), (rows[0].Title, rows[0].Why, rows[0].GroupSummary));
+        Assert.Equal(S.SettingsLicenseFreeTitle, KarpoMenu.Pro(config, With(Licence(Free)))[0].Title);
+    }
+
     /// <summary>
     /// Back up and reset: export, import, the file's place in File Explorer (its path under it), the two resets — each asked
     /// first in Windows' dialog with the About page's title, what goes and what stays, and its button; the

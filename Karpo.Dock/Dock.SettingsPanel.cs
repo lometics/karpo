@@ -211,6 +211,11 @@ public sealed unsafe partial class Dock
         {
             linkedBy = by;
         }
+        // §723: a page the free version's limit shows on: Pro bought elsewhere meanwhile shows on it.
+        if (page is PanelPage.Karpo or PanelPage.Layouts or PanelPage.AddLayout or PanelPage.Add)
+        {
+            license.AskWhileFree();
+        }
         // §593: Add's page always for a place: the edit bar's own Add's where no "+" opened it (AddAt).
         if (page == PanelPage.Add && (add ??= adding is { } open && open.Window.Id == displayId ? open : AddAt(displayId)) is null)
         {

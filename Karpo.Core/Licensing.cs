@@ -76,13 +76,13 @@ public enum StoreAnswer
     /// <summary>Not asked yet in this process.</summary>
     NotAsked,
 
-    /// <summary>The add-on's licence is there and active.</summary>
+    /// <summary>The add-on's licence is there and active, or the add-on is in the person's collection (<see cref="LicenseRules.Answer"/>).</summary>
     Owned,
 
-    /// <summary>The Store answered, and the add-on is not among the active licences.</summary>
+    /// <summary>The Store answered both ways, and the add-on is neither among the active licences nor in the person's collection.</summary>
     NotOwned,
 
-    /// <summary>The Store could not be asked or did not answer (offline, its service broken).</summary>
+    /// <summary>The Store could not be asked or did not answer (offline, its service broken), or only half of it did, without the add-on.</summary>
     Unavailable,
 }
 
@@ -224,6 +224,21 @@ public static class LicenseRules
     }
 
     /// <summary>
+    /// §723: the Store's two answers about the add-on as one. <paramref name="licensed"/>: whether an active add-on licence is
+    /// there (<see cref="OwnsAddOn"/>); <paramref name="collected"/>: whether the add-on is in the person's collection; null for
+    /// a question the Store did not answer. Either yes is owned: after a purchase the licences may lack the add-on for long
+    /// (none at all, on a PC where the purchase had Succeeded) while the collection has it. Not owned only where both answered
+    /// no: half an answer is none, so an offline start keeps its grace.
+    /// </summary>
+    public static StoreAnswer Answer(bool? licensed, bool? collected) =>
+        licensed == true || collected == true ? StoreAnswer.Owned
+        : licensed == false && collected == false ? StoreAnswer.NotOwned
+        : StoreAnswer.Unavailable;
+
+    /// <summary>§723: whether a purchase that ended so is the Store's own word that Pro is owned.</summary>
+    public static bool IsOwned(PurchaseOutcome outcome) => outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned;
+
+    /// <summary>
     /// Whether the Store's add-on licences hold an active one for <paramref name="productStoreId"/>.
     /// Their keys are SKU ids (<c>9ABCDEFGHIJK/0010</c>), so the product id is matched as what comes
     /// before the slash, as Microsoft's own samples do.
@@ -252,6 +267,137 @@ public static class LicenseRules
     /// </summary>
     public static bool IsStoreId(string? productStoreId) =>
         productStoreId is { Length: 12 } id && id.All(c => c is (>= '0' and <= '9') or (>= 'A' and <= 'Z'));
+}
+
+/// <summary>§723: what becomes of the kept confirmation (<see cref="LicenseCache"/>) after an answer.</summary>
+public enum LicenseRecord
+{
+    /// <summary>It stays as it is.</summary>
+    Keep,
+
+    /// <summary>Pro was confirmed now: written.</summary>
+    Write,
+
+    /// <summary>Pro is not owned: removed.</summary>
+    Clear,
+}
+
+/// <summary>
+/// §723: the licence of one process as the Store's answers come in, free of the Store's API: what the copy is
+/// (<see cref="Status"/>), what is kept for the offline grace, and whether Pro was confirmed for the first time. Not
+/// thread-safe: its owner (StoreLicense) holds a lock.
+/// </summary>
+/// <param name="confirmedPro">The kept confirmation, null for none.</param>
+/// <param name="recorded">Whether a confirmation was kept at all, a damaged one too: Pro was thanked for before.</param>
+public sealed class LicenseLedger(bool packaged, bool storeBuild, bool actsFree, DateTimeOffset? confirmedPro, bool recorded, DateTimeOffset now)
+{
+    private DateTimeOffset? confirmedPro = confirmedPro;
+    private bool recorded = recorded || confirmedPro is not null;
+
+    /// <summary>The Store's own purchase dialog said Pro is owned, in this process.</summary>
+    private bool bought;
+
+    /// <summary>What the copy may do, and why.</summary>
+    public LicenseStatus Status { get; private set; } = LicenseRules.Decide(packaged, storeBuild, actsFree, StoreAnswer.NotAsked, confirmedPro, now);
+
+    /// <summary>
+    /// The Store answered <paramref name="answer"/> at <paramref name="now"/>. First: Pro confirmed with no confirmation kept
+    /// before and no purchase made here — bought in the Store app, or a version that recognises it now —, once: the
+    /// confirmation is kept from then on. After a purchase in this process only an owned is news: a Store that lags behind its
+    /// own dialog takes nothing back.
+    /// </summary>
+    public (LicenseRecord Record, bool First) Answered(StoreAnswer answer, DateTimeOffset now)
+    {
+        if (bought && answer != StoreAnswer.Owned)
+        {
+            return (LicenseRecord.Keep, false);
+        }
+        var (record, first) = (LicenseRecord.Keep, false);
+        if (answer == StoreAnswer.Owned)
+        {
+            (record, first) = (LicenseRecord.Write, !recorded);
+            (confirmedPro, recorded) = (now, true);
+        }
+        // The record follows the Store's clear answers only; "unavailable" leaves it as it is.
+        else if (answer == StoreAnswer.NotOwned)
+        {
+            record = recorded ? LicenseRecord.Clear : LicenseRecord.Keep;
+            (confirmedPro, recorded) = (null, false);
+        }
+        Status = LicenseRules.Decide(packaged, storeBuild, actsFree, answer, confirmedPro, now);
+        return (record, first);
+    }
+
+    /// <summary>
+    /// The Store's purchase dialog ended <paramref name="outcome"/>: where that says owned (<see cref="LicenseRules.IsOwned"/>)
+    /// Pro applies at once, whatever the licences say yet; else nothing changes. Whether Pro is had by it.
+    /// </summary>
+    public bool Purchased(PurchaseOutcome outcome, DateTimeOffset now)
+    {
+        if (!packaged || !LicenseRules.IsOwned(outcome))
+        {
+            return false;
+        }
+        (bought, confirmedPro, recorded) = (true, now, true);
+        Status = LicenseRules.Decide(packaged, storeBuild, actsFree, StoreAnswer.Owned, confirmedPro, now);
+        return true;
+    }
+}
+
+/// <summary>§723: how the person is thanked for Pro as it turns on (<see cref="ProThanks"/>).</summary>
+public enum Thanks
+{
+    None,
+
+    /// <summary>On ⚙ › Karpo Pro, opened: what it says now, the thank-you and one burst of confetti.</summary>
+    Page,
+
+    /// <summary>A small flyout at the bar.</summary>
+    Flyout,
+}
+
+/// <summary>
+/// §723: when Pro turning on is celebrated, and how: once for a purchase, on ⚙ › Karpo Pro, where it was bought; once for Pro
+/// first confirmed otherwise (<see cref="LicenseLedger.Answered"/>'s First), there too in edit mode, else at the bar, and not
+/// over an app in full screen: then as edit mode next begins. An ordinary start, whose confirmation is kept already, has none.
+/// </summary>
+public sealed class ProThanks
+{
+    private bool buying;
+    private bool owed;
+
+    /// <summary>The Store's purchase dialog opens: what is confirmed while it stands waits for how it ends.</summary>
+    public void Buying() => buying = true;
+
+    /// <summary>The dialog ended <paramref name="outcome"/>.</summary>
+    public Thanks Bought(PurchaseOutcome outcome, bool editing, bool fullScreen)
+    {
+        buying = false;
+        if (LicenseRules.IsOwned(outcome))
+        {
+            owed = false;
+            return Thanks.Page;
+        }
+        return Owed(editing, fullScreen);
+    }
+
+    /// <summary>Pro was first confirmed without a purchase here.</summary>
+    public Thanks Confirmed(bool editing, bool fullScreen)
+    {
+        owed = true;
+        return Owed(editing, fullScreen);
+    }
+
+    /// <summary>What is still owed now: asked as edit mode begins.</summary>
+    public Thanks Owed(bool editing, bool fullScreen)
+    {
+        if (!owed || buying || (fullScreen && !editing))
+        {
+            return Thanks.None;
+        }
+        owed = false;
+        return editing ? Thanks.Page : Thanks.Flyout;
+    }
 }
 
 /// <summary>

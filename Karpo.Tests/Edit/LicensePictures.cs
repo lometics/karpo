@@ -1,7 +1,9 @@
 // The free version's limit as the dock shows it (Karpo.Dock\LicenseRows.cs), on a real flyout on a
 // desktop of its own, to KARPO_PNG_DIR: the refusal of an add made anyway
 // (license-refusal-<look>-<scale>.png). What the rows are is LicenseRowsTests'; §576 the add list at the
-// limit is the add page's (SettingsPanelSheets).
+// limit is the add page's (SettingsPanelSheets). §723: and Pro just turned on: the thank-you at the bar
+// (license-thanks-<look>-<scale>.png) and ⚙ › Karpo Pro under its confetti, held at a moment of the burst
+// (panel-723-thanks-<look>-<scale>.png); that it is thrown once, goes by itself, and not with animations off.
 //
 // Needs Direct2D and a window station: KARPO_UI_TESTS=1.
 
@@ -34,9 +36,63 @@ public sealed unsafe class LicensePictures
                         WindowShots.Settle();
                         Assert.True(WindowShots.Save(flyout.Hwnd, $"license-refusal-{name}.png"), "the refusal came back blank");
                         flyout.Hide();
+                        flyout.Show(gfx, look, scale, LicenseRows.Thanks(Karpo.Dock.Dock.CMD_GET_PRO), FlyoutLayout.List, anchor, work, Edge.Bottom, S.SettingsLicenseProTitle);
+                        WindowShots.Settle();
+                        Assert.True(WindowShots.Save(flyout.Hwnd, $"license-thanks-{name}.png"), "the thank-you came back blank");
+                        flyout.Hide();
                     }
                 }
             }
         });
+    }
+
+    [UiFact]
+    public void ProTurnedOnIsCelebrated()
+    {
+        WindowShots.OnHiddenDesktop("license-thanks", (gfx, instance) =>
+        {
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    var look = AddListPictures.LookFor(dark);
+                    var display = new RectI(0, 0, (int)(1280 * scale), (int)(900 * scale));
+                    var room = new EditDeckRoom(display, 0, (int)(48 * scale));
+                    using var deck = new EditDeck(gfx, instance, 0);
+                    var content = Bought();
+                    var status = PanelRows.All(content.Of(PanelPage.Karpo)!.Rows).Single(row => row.Text == S.SettingsLicensePurchased).Key;
+
+                    // Nothing open, or nothing that moves: no burst.
+                    deck.Show(gfx, look with { Animations = false }, scale, room, EditDeckState.Plain, content, null);
+                    Assert.False(deck.Celebrate());
+                    deck.Show(gfx, look with { Animations = false }, scale, room, EditDeckState.Plain, content, PanelPage.Karpo);
+                    Assert.False(deck.Celebrate());
+                    Assert.Null(deck.Confetti);
+
+                    deck.Show(gfx, look, scale, room, EditDeckState.Plain, content, PanelPage.Karpo);
+                    deck.Land(PanelPage.Karpo, status);
+                    Assert.True(deck.Celebrate());
+                    Assert.Equal(Karpo.Core.Confetti.Count, deck.Confetti!.Count);
+                    // Drawn again under the burst (the page's rows made again): it goes on.
+                    deck.Show(gfx, look, scale, room, EditDeckState.Plain, Bought(), PanelPage.Karpo);
+                    Assert.NotNull(deck.Confetti);
+                    deck.Confetti!.Pose(650);
+                    WindowShots.Settle();
+                    Assert.True(WindowShots.Save(deck.FlyoutHwnd, $"panel-723-thanks-{(dark ? "dark" : "light")}-{(int)(scale * 100)}.png"), "the panel came back blank");
+                    // Another page's flyout, or none: it goes.
+                    deck.Show(gfx, look, scale, room, EditDeckState.Plain, content, null);
+                    Assert.Null(deck.Confetti);
+                }
+            }
+        });
+    }
+
+    /// <summary>The Karpo page of a copy that just became Pro.</summary>
+    private static SettingsContent Bought()
+    {
+        var services = Menus.MenuCorpus.Services();
+        services = services with { Licence = services.Licence! with { Status = new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), Thanked = true } };
+        return new SettingsContent([PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo),
+            Karpo.Dock.Dock.SettingsItems(Menus.MenuCorpus.Fresh(), services, []))]);
     }
 }

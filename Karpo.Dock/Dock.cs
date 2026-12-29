@@ -3976,6 +3976,7 @@ public sealed unsafe partial class Dock : IDisposable
             FocusBar(keyed);
         }
         EditHook().Edit(true);
+        LicenseOnEdit();
     }
 
     /// <summary>
