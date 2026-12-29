@@ -484,7 +484,7 @@ internal sealed partial class CalendarIsland : CellIsland, IListContent, IListSc
         {
             LineItem.Light(sketch, box with { bottom = box.top + row }, theme, agenda.Pressed(0));
         }
-        LineRow.Draw(sketch, box.left, box.right, box.top, style, new RowSpec(message is null ? events[0].Event.Title : Dates.Format(shown, "dddd, d MMMM"))
+        LineRow.Draw(sketch, box.left, box.right, box.top, style, new RowSpec(message is null ? events[0].Event.Title : Panels.Nls.LongDateWithoutYear(DateOnly.FromDateTime(shown)))
         {
             Glyph = Info.Glyph,
             Reading = message ?? When(events[0].Event, now),

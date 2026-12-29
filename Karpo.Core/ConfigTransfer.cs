@@ -105,7 +105,7 @@ public static class ConfigTransfer
 
     /// <summary>
     /// Writes the export of <paramref name="config"/> (<see cref="Export"/>) to <paramref name="path"/>, as
-    /// the settings app's Export and the edit bar's ⚙ › Back up and reset › Export settings write it (§339).
+    /// the edit bar's Back up and reset › Export settings writes it (§339; the settings app's Export wrote it so too).
     /// Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where it can't be written.
     /// </summary>
     public static void ExportTo(string path, Config config, DateTimeOffset exported, string computer) =>
@@ -116,8 +116,8 @@ public static class ConfigTransfer
     /// Karpo starts with Windows stays this PC's own choice, the displays <paramref name="connected"/>
     /// here that the file doesn't know get its layout for new displays (<see cref="Adopt"/>), and
     /// config.json is replaced whole (<see cref="Config.Replace(Config, out string?)"/>, the file there
-    /// was kept beside it: <paramref name="kept"/>). Returns the config as written. The settings app's
-    /// Import and ⚙'s (§339) alike. Throws <see cref="IOException"/> where it can't be written.
+    /// was kept beside it: <paramref name="kept"/>). Returns the config as written. The edit bar's
+    /// Import settings (§339), as the settings app's Import was. Throws <see cref="IOException"/> where it can't be written.
     /// </summary>
     public static Config Import(SettingsFile file, Config current, IEnumerable<(string Id, string Name)> connected, out string? kept)
     {

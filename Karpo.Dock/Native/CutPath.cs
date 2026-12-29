@@ -150,7 +150,7 @@ internal static unsafe class CutPath
         }
     }
 
-    /// <summary>§726: an open line's geometry (<see cref="Open"/>), for Direct2D to stroke or the compositor to.</summary>
+    /// <summary>§804: an open line's geometry (<see cref="Open"/>), for Direct2D to stroke or the compositor to.</summary>
     internal sealed class Way(ComPtr<ID2D1PathGeometry> path) : IDisposable
     {
         private ComPtr<ID2D1PathGeometry> held = path;
@@ -164,7 +164,7 @@ internal static unsafe class CutPath
     }
 
     /// <summary>
-    /// §726: the line through <paramref name="points"/>, <paramref name="at"/> on, open; null for no line or where Direct2D made none.
+    /// §804: the line through <paramref name="points"/>, <paramref name="at"/> on, open; null for no line or where Direct2D made none.
     /// A line drawn on a device context is made by that context's own <paramref name="factory"/>: it draws no other's.
     /// </summary>
     public static Way? Open(IReadOnlyList<(float X, float Y)> points, System.Numerics.Vector2 at, ID2D1Factory* factory = null)

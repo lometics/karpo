@@ -122,7 +122,7 @@ public sealed class AppearanceModeTests
         var sand = new Argb(255, 0xE8, 0xD9, 0xB5);
         Assert.True(background.SetColor!(sand, false));
         Assert.Equal(sand.ToString(), Argb.Parse(config.WornValues!.Widgets!.Background!.Light)!.Value.ToString());
-        Assert.Null(config.WornValues.Widgets.Background.Dark);
+        Assert.Null(config.WornValues!.Widgets!.Background!.Dark);
         Assert.Equal(sand, Find(config, windows: true, Key(LookPart.Widgets, "background")).Color);
         // The same value seen in the dark mode is Karpo's dark card, untouched.
         Assert.Equal(KarpoLook.Card, Find(Clone(config, TaskbarMode.Dark), windows: true, Key(LookPart.Widgets, "background")).Color);

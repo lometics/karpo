@@ -82,6 +82,75 @@ public sealed class StringsTests
         }
     }
 
+    /// <summary>
+    /// §775: a singular that does not say its count ("Its process ends at once…") is worded for exactly one thing. It was
+    /// picked by the language's rule alone: for the 21 and 31 a Ukrainian or a Russian count ends in one with, and for
+    /// French's nought.
+    /// </summary>
+    [Fact]
+    public void ASingularThatDoesNotSayItsCountIsSaidForExactlyOne()
+    {
+        Assert.Equal(S.DockProcessesEndContentOne, S.DockProcessesEndContent(1));
+        Assert.Equal(S.DockProcessesEndContentOther(2), S.DockProcessesEndContent(2));
+        using (InLanguage.Use("uk"))
+        {
+            Assert.Equal(S.DockProcessesEndContentOne, S.DockProcessesEndContent(1));
+            Assert.All(new[] { 2, 5, 11, 21, 22, 31, 101 }, count =>
+            {
+                Assert.Equal(S.DockProcessesEndContentOther(count), S.DockProcessesEndContent(count));
+                Assert.Contains($"({count})", S.DockProcessesEndContent(count), StringComparison.Ordinal);
+            });
+        }
+        using (InLanguage.Use("ru"))
+        {
+            Assert.Equal(S.DockProcessesEndContentOther(21), S.DockProcessesEndContent(21));
+        }
+        using (InLanguage.Use("fr"))
+        {
+            Assert.Equal(S.DockProcessesEndContentOne, S.DockProcessesEndContent(1));
+            Assert.Equal(S.DockProcessesEndContentOther(0), S.DockProcessesEndContent(0));
+        }
+        using (InLanguage.Use("ja"))
+        {
+            // A language with no plural says the one form it has, for one too.
+            Assert.Equal(S.DockProcessesEndContentOther(1), S.DockProcessesEndContent(1));
+        }
+    }
+
+    /// <summary>A singular that says its count is still picked by the language's own rule: Russian's 21 is one.</summary>
+    [Fact]
+    public void ASingularThatSaysItsCountKeepsTheLanguagesRule()
+    {
+        using (InLanguage.Use("ru"))
+        {
+            Assert.Equal(S.DockNotificationsCountOne(21), S.DockNotificationsCount(21));
+            Assert.Equal(S.DockNotificationsCountOther(22), S.DockNotificationsCount(22));
+            Assert.Equal(S.DockNotificationsCountOther(11), S.DockNotificationsCount(11));
+        }
+    }
+
+    /// <summary>
+    /// §775: Arabic and Romanian have forms Karpo has no key for (Arabic's two, three to ten, eleven and up; Romanian's
+    /// "de" from twenty), so their ".other" is worded to read at every count (§36): the count set apart, or a unit's
+    /// abbreviation. These five named a singular noun after the count, wrong at most of the counts they are shown with.
+    /// </summary>
+    [Fact]
+    public void ArabicAndRomanianCountsReadAtEveryCount()
+    {
+        using (InLanguage.Use("ar"))
+        {
+            Assert.All(new[] { 2, 3, 10, 11, 30 }, days => Assert.Equal($"انتهت قبل أيام ({days})", S.DockSportsTipFinishedDaysAgo(days)));
+            Assert.Equal("تمت مزامنة البريد الوارد ومجلدات أخرى (2)", S.SettingsAccountsMailFoldersInboxAnd(2));
+            Assert.Equal("كل 5 د", S.SettingsOnlineUpdateEveryMinutes(5));
+            Assert.Equal("كل 2 س", S.SettingsOnlineUpdateEveryHours(2));
+            Assert.Equal("كل 10 ث", S.SettingsWidgetPerformancePaceSeconds(10));
+        }
+        using (InLanguage.Use("ro"))
+        {
+            Assert.All(new[] { 2, 19, 20, 30 }, days => Assert.Equal($"Încheiat acum câteva zile ({days})", S.DockSportsTipFinishedDaysAgo(days)));
+        }
+    }
+
     [Fact]
     public void LookupFindsByKeyOrBySNameInTheLanguageNow()
     {

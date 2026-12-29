@@ -1,4 +1,4 @@
-// Three-way merges, so the dock and the settings app can both save config.json at
+// Three-way merges, so the dock and another Karpo process can both save config.json at
 // the same time without either losing what the other changed.
 //
 // A writer knows the file as it last read or wrote it (the base), has its own
@@ -6,8 +6,8 @@
 // What only one side changed is taken from that side; what both changed alike is
 // taken once; where both changed the same value differently, the writer that is
 // saving now wins, as it would have with a whole-file save. Lists merge entry by
-// entry, so a pin the dock added while the settings app reordered the pins, or a
-// widget one app edited while the other added another, all survive.
+// entry, so a pin the dock added while another writer reordered the pins, or a
+// widget one writer edited while the other added another, all survive.
 
 using System.Text.Json;
 using System.Text.Json.Nodes;

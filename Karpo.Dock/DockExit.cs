@@ -10,7 +10,7 @@
 //   0x4B510001   it quit, the settings app's Quit Karpo asked: DockHost.QuitBy's values are the exit
 //   0x4B510002   it quit, Karpo.exe --quit asked              codes of the dock's one way out, given
 //   0x4B510003   it quit, the edit bar's Quit Karpo asked     nowhere else (Closing.ExitCode)
-//   0x4B510004   it quit, for an update of the Store's (§725): Windows starts the new version, no guard
+//   0x4B510004   it quit, for an update of the Store's (§803): Windows starts the new version, no guard
 //   0            ended without quitting: another program ended it with 0, as a job or a process tree
 //                ended whole may (the app it was started from, updating itself, on 2026-10-22 and
 //                -23), or a WM_QUIT Karpo did not post (the dock says so first)

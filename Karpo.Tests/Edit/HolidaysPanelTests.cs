@@ -274,10 +274,10 @@ public sealed class HolidaysPanelTests
         CalendarOf(config).Sources = ["me@outlook.com|calendar:work", "holidays|CH"];
         var region = OptionRows.Find(OptionHolidays.Rows(config), OptionHolidays.Region + 0)!;
         Assert.True(region.Set!(region.Choices.ToList().IndexOf("Zürich")));
-        Assert.Equal(["me@outlook.com|calendar:work", "holidays|CH-ZH"], CalendarOf(config).Sources);
+        Assert.Equal(["me@outlook.com|calendar:work", "holidays|CH-ZH"], CalendarOf(config).Sources!);
         region = OptionRows.Find(OptionHolidays.Rows(config), OptionHolidays.Region + 0)!;
         Assert.True(region.Set!(0));
-        Assert.Equal(["me@outlook.com|calendar:work", "holidays|CH"], CalendarOf(config).Sources);
+        Assert.Equal(["me@outlook.com|calendar:work", "holidays|CH"], CalendarOf(config).Sources!);
         // A widget that picked nothing still picks nothing.
         var other = ConfigOf(("CH", ""));
         region = OptionRows.Find(OptionHolidays.Rows(other), OptionHolidays.Region + 0)!;

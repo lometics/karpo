@@ -105,8 +105,8 @@ public sealed unsafe class NarratorTests
     /// <summary>
     /// The tree: a tool bar with an element for every entry that says something, by what it says —
     /// its name, its role, what it does, where it stands —, where the plan puts it, moved onto the
-    /// screen; the entry the keyboard is on is the focused one, and the app buttons and the tray are
-    /// where the keyboard can stand.
+    /// screen; the entry the keyboard is on is the focused one, and §782 every entry is where the
+    /// keyboard can stand, as every one is a stop of its keys (§470).
     /// </summary>
     [Fact]
     public void TheTreeSaysWhatEachEntryIsAndWhereItStands()
@@ -139,8 +139,69 @@ public sealed unsafe class NarratorTests
         Assert.Equal(1000 + (int)MathF.Floor(rect.Y), app.Bounds.top);
         var toggle = tree.Root.Children[4];
         Assert.Equal((UiaPattern.Toggle, true), (toggle.Pattern, toggle.On));
-        Assert.False(toggle.Focusable);
+        // §782: a widget, and Start, take the focus a screen reader sets as an app button does.
+        Assert.True(toggle.Focusable);
+        Assert.True(tree.Root.Children[0].Focusable);
         Assert.Equal("App1", app.AutomationId);
+    }
+
+    /// <summary>
+    /// §786: the window list standing over an app's button is in the bar's tree: its cards the button's children, each
+    /// "1 of 2" among them and in sight in the list's own room though outside the bar's; the card the keys are on is
+    /// the focused element while the keyboard is on that button, the button itself while they are on no card, and with
+    /// the keyboard on another entry the list changes nothing of the focus.
+    /// </summary>
+    [Fact]
+    public void AWindowListsCardsAreUnderTheirButton()
+    {
+        var plan = Plan();
+        var ids = new Dictionary<Hit, int>();
+        int IdOf(Hit hit) => ids.TryGetValue(hit, out var id) ? id : ids[hit] = ids.Count + 1;
+        var window = new RECT { left = 100, top = 1000, right = 1700, bottom = 1048 };
+        UiaTree Bar(Hit keys) => BarUia.Tree(plan, "Taskbar", window, BarUia.Entries(plan, 3), hit => new UiaEntry(hit.ToString()), IdOf, keys, (100, 1000));
+        var room = new RECT { left = 300, top = 780, right = 760, bottom = 990 };
+        List<UiaNode> cards =
+        [
+            new(1 << 20, "Notes - Notepad", UiaRole.ListItem, new RECT { left = 308, top = 788, right = 528, bottom = 982 }) { Pattern = UiaPattern.Invoke, Focusable = true, Room = room },
+            new((1 << 20) + 1, "Untitled - Notepad", UiaRole.ListItem, new RECT { left = 532, top = 788, right = 752, bottom = 982 }) { Pattern = UiaPattern.Invoke, Focusable = true, Room = room },
+        ];
+        var button = IdOf(Hit.Tile(1));
+
+        var onCard = BarUia.WithCards(Bar(Hit.Tile(1)), button, cards, keyed: 1);
+        Assert.Equal(cards, onCard.Find(button)!.Children);
+        Assert.Equal(cards[1].Id, onCard.Focused);
+        Assert.Equal((2, 2), onCard.PlaceOf(cards[1].Id));
+        Assert.Equal(button, onCard.Parent(cards[0].Id)!.Id);
+        Assert.False(onCard.Offscreen(cards[0]));
+        Assert.All(onCard.Root.Children.Where(node => node.Id != button), node => Assert.Empty(node.Children));
+
+        Assert.Equal(button, BarUia.WithCards(Bar(Hit.Tile(1)), button, cards, keyed: -1).Focused);
+        var elsewhere = BarUia.WithCards(Bar(Hit.Tile(0)), button, cards, keyed: 1);
+        Assert.Equal(IdOf(Hit.Tile(0)), elsewhere.Focused);
+        Assert.Equal(cards, elsewhere.Find(button)!.Children);
+    }
+
+    /// <summary>
+    /// §782: every entry the keys stop at (§470) says the keyboard can stand on it — Start, search, the app buttons,
+    /// a widget, the tray's icons and chevron, show desktop — so UI Automation's SetFocus, which asks first, reaches
+    /// each of them.
+    /// </summary>
+    [Fact]
+    public void EveryEntryTheKeysStopAtTakesTheFocus()
+    {
+        var plan = Plan();
+        var entries = BarUia.Entries(plan, 3);
+        var ids = new Dictionary<Hit, int>();
+        int IdOf(Hit hit) => ids.TryGetValue(hit, out var id) ? id : ids[hit] = ids.Count + 1;
+
+        var tree = BarUia.Tree(plan, "Taskbar", default, entries, hit => new UiaEntry(hit.Kind.ToString()), IdOf, null, (0, 0));
+
+        Assert.Equal(entries.Count, tree.Root.Children.Count);
+        Assert.Contains(entries, hit => hit.Kind == HitKind.Start);
+        Assert.Contains(entries, hit => hit.Kind == HitKind.Island);
+        Assert.Contains(entries, hit => hit.Kind == HitKind.ShowDesktop);
+        Assert.All(entries, hit => Assert.True(KeyStops.RegionOf(hit) is not null, hit.Kind.ToString()));
+        Assert.All(tree.Root.Children, node => Assert.True(node.Focusable, node.Name));
     }
 
     /// <summary>
@@ -235,6 +296,42 @@ public sealed unsafe class NarratorTests
         Assert.Equal(nodes[3].Id, Uia.FocusTarget(tree));
         Assert.Equal(50, nodes[1].Bounds.left);
         Assert.Same(slider, byId[nodes[4].Id]);
+        // §783: an element's AutomationId is its kind and its place, never its words.
+        Assert.Equal(["Text0", "Button1", "CheckBox2", "Button3", "Slider4", "ListItem5"], nodes.Select(node => node.AutomationId));
+    }
+
+    /// <summary>
+    /// §783: a panel's other controls say what they are too. A text box's words are its value, read and set, and it
+    /// is named by what it is for (what it says while empty its help); a password's are never given. The chosen row of
+    /// a list is selected, and its status is its detail and the words at its end, never the glyph there. A segment is
+    /// selected or not; a dropdown's field expands and says what is chosen.
+    /// </summary>
+    [Fact]
+    public void APanelsTextBoxesRowsSegmentsAndDropdownsSayWhatTheyAre()
+    {
+        var name = new TextField(maxLength: 32) { Name = "Network name", Placeholder = "Enter the network name", Text = "Karpo-5G" };
+        var bare = new TextField(maxLength: 32) { Placeholder = "Search" };
+        var key = new TextField(password: true, maxLength: 64) { Name = "Security key", Text = "hunter2" };
+        var inUse = new ListRow { Title = "Balanced", Selected = true, Trailing = "\uE73E", Clicked = () => { } };
+        var device = new ListRow { Title = "Headphones", Detail = "Connected", Tail = "72%", Clicked = () => { } };
+        var segment = new SegmentedItem("Best performance", "\uE945") { Name = "Best performance", Selected = true };
+        var combo = new ComboField { Name = "Output device", Text = "Speakers", Clicked = () => { } };
+
+        var field = PanelAccess.Describe(name)!;
+        Assert.Equal(("Network name", UiaRole.Edit, UiaPattern.Value, "Karpo-5G", "Enter the network name"), (field.Name, field.Role, field.Pattern, field.Value, field.Help));
+        Assert.Equal("Search", PanelAccess.Describe(bare)!.Name);
+        var secret = PanelAccess.Describe(key)!;
+        Assert.Equal((UiaPattern.None, (string?)null, true), (secret.Pattern, secret.Value, secret.Password));
+
+        var chosen = PanelAccess.Describe(inUse)!;
+        Assert.Equal((UiaPattern.Select, (bool?)true, (string?)null), (chosen.Pattern, chosen.On, chosen.Status));
+        var other = PanelAccess.Describe(device)!;
+        Assert.Equal((UiaPattern.Invoke, (bool?)null, "Connected, 72%"), (other.Pattern, other.On, other.Status));
+
+        var mode = PanelAccess.Describe(segment)!;
+        Assert.Equal(("Best performance", UiaRole.ListItem, UiaPattern.Select, (bool?)true), (mode.Name, mode.Role, mode.Pattern, mode.On));
+        var output = PanelAccess.Describe(combo)!;
+        Assert.Equal(("Output device", UiaRole.ComboBox, UiaPattern.Expand, "Speakers"), (output.Name, output.Role, output.Pattern, output.Value));
     }
 
     /// <summary>
@@ -275,6 +372,103 @@ public sealed unsafe class NarratorTests
         Assert.Equal([42], told);
     }
 
+    // --- What changes, and where an element stands -------------------------------------------------------
+
+    /// <summary>
+    /// §778: what the element the keyboard is on says otherwise than a moment ago is what a screen reader is told
+    /// (property-changed events): a switch switched or become mixed, a group opened, a row chosen, a slider moved and
+    /// muted, a dropdown's choice, a name. A text box's words are not (typing is said as it is typed); another
+    /// element, or the same one become another thing, is nothing changed but the focus moved.
+    /// </summary>
+    [Fact]
+    public void WhatChangesUnderTheKeyboardIsToldAsItsPropertiesChanging()
+    {
+        var off = new UiaNode(7, "Bluetooth", UiaRole.Button, default) { Pattern = UiaPattern.Toggle, On = false };
+        Assert.Equal([new UiaChange(UiaChanges.ToggleState, 0, 1)], UiaChanges.Between(off, off with { On = true }));
+        Assert.Equal([new UiaChange(UiaChanges.ToggleState, 1, 2)], UiaChanges.Between(off with { On = true }, off with { On = null }));
+        Assert.Empty(UiaChanges.Between(off, off with { Bounds = new RECT { right = 10, bottom = 10 } }));
+
+        var group = new UiaNode(8, "Accounts", UiaRole.Group, default) { Pattern = UiaPattern.Expand, On = false };
+        Assert.Equal([new UiaChange(UiaChanges.ExpandCollapseState, 0, 1)], UiaChanges.Between(group, group with { On = true }));
+        var row = new UiaNode(9, "Balanced", UiaRole.ListItem, default) { Pattern = UiaPattern.Select, On = false };
+        Assert.Equal([new UiaChange(UiaChanges.IsSelected, false, true)], UiaChanges.Between(row, row with { On = true }));
+
+        var slider = new UiaNode(10, "Volume", UiaRole.Slider, default) { Pattern = UiaPattern.Range, Range = new UiaRange(35, 0, 100, 2, 10) };
+        Assert.Equal(
+            [new UiaChange(UiaChanges.RangeValue, 35d, 37d), new UiaChange(UiaChanges.ItemStatus, "", "Muted")],
+            UiaChanges.Between(slider, slider with { Range = new UiaRange(37, 0, 100, 2, 10), Status = "Muted" }));
+
+        var combo = new UiaNode(11, "Accent", UiaRole.ComboBox, default) { Pattern = UiaPattern.Expand, On = false, Value = "Graphite", Enabled = true };
+        Assert.Equal(
+            [new UiaChange(UiaChanges.Name, "Accent", "Accent colour"), new UiaChange(UiaChanges.ValueValue, "Graphite", "Rose"), new UiaChange(UiaChanges.IsEnabled, true, false)],
+            UiaChanges.Between(combo, combo with { Name = "Accent colour", Value = "Rose", Enabled = false }));
+
+        var box = new UiaNode(12, "Name", UiaRole.Edit, default) { Pattern = UiaPattern.Value, Value = "Des" };
+        Assert.Empty(UiaChanges.Between(box, box with { Value = "Desk" }));
+
+        // Another element, or the same id become another thing: the focus's to say, not a change.
+        Assert.Empty(UiaChanges.Between(off, off with { Id = 13, On = true }));
+        Assert.True(UiaChanges.Moved(off, off with { Id = 13 }));
+        Assert.True(UiaChanges.Moved(null, off));
+        Assert.True(UiaChanges.Moved(row, row with { Role = UiaRole.Edit }));
+        Assert.True(UiaChanges.Moved(row, row with { Pattern = UiaPattern.Value }));
+        Assert.False(UiaChanges.Moved(off, off with { On = true }));
+
+        // With nobody at the keys a state, a value, a status are still told; a name is not (a clock's changes all day).
+        Assert.False(UiaChanges.OnItsOwn(UiaChanges.Name));
+        Assert.All(
+            new[] { UiaChanges.ToggleState, UiaChanges.ExpandCollapseState, UiaChanges.IsSelected, UiaChanges.RangeValue, UiaChanges.ValueValue, UiaChanges.ItemStatus, UiaChanges.IsEnabled },
+            property => Assert.True(UiaChanges.OnItsOwn(property)));
+    }
+
+    /// <summary>
+    /// §779: an item says where it stands among its list's, its menu's, its strip's items ("2 of 3"), counted among
+    /// its own kind under its parent, so a header between two items is not counted; anything else says nothing. And
+    /// what stands wholly outside its window's room, or has no room, is out of sight; with no room known, nothing is.
+    /// </summary>
+    [Fact]
+    public void AnItemSaysWhereItStandsAmongItsOwnAndWhetherItShows()
+    {
+        var room = new RECT { left = 100, top = 100, right = 300, bottom = 200 };
+        var tree = new UiaTree(new UiaNode(0, "Menu", UiaRole.Menu, room)
+        {
+            Children =
+            [
+                new UiaNode(1, "Open", UiaRole.MenuItem, new RECT { left = 100, top = 100, right = 300, bottom = 130 }),
+                new UiaNode(2, "Tasks", UiaRole.Text, new RECT { left = 100, top = 130, right = 300, bottom = 140 }),
+                new UiaNode(3, "Pin", UiaRole.MenuItem, new RECT { left = 100, top = 140, right = 300, bottom = 170 })
+                {
+                    // An open submenu's rows, in its own panel beside the menu's.
+                    Children =
+                    [
+                        new UiaNode(5, "To Start", UiaRole.MenuItem, new RECT { left = 300, top = 140, right = 400, bottom = 170 }) { Room = new RECT { left = 300, top = 140, right = 400, bottom = 200 } },
+                        new UiaNode(6, "To the bar", UiaRole.MenuItem, new RECT { left = 300, top = 170, right = 400, bottom = 200 }),
+                    ],
+                },
+                new UiaNode(4, "Close", UiaRole.MenuItem, new RECT { left = 100, top = 210, right = 300, bottom = 240 }),
+                new UiaNode(7, "Done", UiaRole.Button, default),
+            ],
+        });
+
+        Assert.Equal((1, 3), tree.PlaceOf(1));
+        Assert.Equal((2, 3), tree.PlaceOf(3));
+        Assert.Equal((3, 3), tree.PlaceOf(4));
+        Assert.Equal((2, 2), tree.PlaceOf(6));
+        Assert.Null(tree.PlaceOf(2));
+        Assert.Null(tree.PlaceOf(7));
+        Assert.Null(tree.PlaceOf(0));
+        Assert.Null(tree.PlaceOf(99));
+
+        Assert.False(tree.Offscreen(tree.Find(3)!));
+        Assert.True(tree.Offscreen(tree.Find(4)!), "scrolled out under the menu");
+        Assert.True(tree.Offscreen(tree.Find(7)!), "no room of its own");
+        Assert.False(tree.Offscreen(tree.Find(5)!), "in its own panel's room");
+        Assert.True(tree.Offscreen(tree.Find(6)!), "outside the menu's, with no room of its own said");
+        Assert.False(tree.Offscreen(tree.Root));
+        var unplaced = new UiaTree(new UiaNode(0, "Menu", UiaRole.Menu, default) { Children = [new UiaNode(1, "Open", UiaRole.MenuItem, default)] });
+        Assert.False(unplaced.Offscreen(unplaced.Find(1)!));
+    }
+
     // --- The providers ---------------------------------------------------------------------------------
 
     private sealed class Source(UiaTree tree) : IUiaSource
@@ -298,10 +492,13 @@ public sealed unsafe class NarratorTests
         return hr == 0 ? result : null;
     }
 
-    private static string? Name(void* simple)
+    private static string? Name(void* simple) => Text(simple, 30005);
+
+    /// <summary>A property of words, as a client reads it; null where the element gives none.</summary>
+    private static string? Text(void* simple, int property)
     {
         var variant = stackalloc byte[24];
-        Assert.Equal(0, ((delegate* unmanaged<void*, int, void*, int>)(*(void***)simple)[5])(simple, 30005, variant));
+        Assert.Equal(0, ((delegate* unmanaged<void*, int, void*, int>)(*(void***)simple)[5])(simple, property, variant));
         if (*(ushort*)variant != 8)
         {
             return null;
@@ -310,6 +507,89 @@ public sealed unsafe class NarratorTests
         var name = new string(text);
         SysFreeString(text);
         return name;
+    }
+
+    /// <summary>A property that is a number (VT_I4) or a yes or no (VT_BOOL: -1, 0), as a client reads it; null where the element gives none.</summary>
+    private static int? Number(void* simple, int property)
+    {
+        var variant = stackalloc byte[24];
+        Assert.Equal(0, ((delegate* unmanaged<void*, int, void*, int>)(*(void***)simple)[5])(simple, property, variant));
+        return *(ushort*)variant switch
+        {
+            3 => *(int*)(variant + 8),
+            11 => *(short*)(variant + 8),
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// §779, through the providers' own tables: a menu's row answers where it stands among the rows (PositionInSet,
+    /// SizeOfSet), its shortcut (AcceleratorKey) and that it shows or does not (IsOffscreen); a button answers no place.
+    /// A dropdown that expands gives its choice as a value too, read-only and never set; a button gives no value.
+    /// </summary>
+    [Fact]
+    public void TheProvidersAnswerPlaceShortcutSightAndAValueBesideAPattern()
+    {
+        var hwnd = CreateMessageWindow();
+        try
+        {
+            var tree = new UiaTree(new UiaNode(0, "Menu", UiaRole.Menu, new RECT { right = 200, bottom = 100 })
+            {
+                Children =
+                [
+                    new UiaNode(1, "Open", UiaRole.MenuItem, new RECT { right = 200, bottom = 30 }) { Pattern = UiaPattern.Invoke, Accelerator = "Ctrl+O" },
+                    new UiaNode(2, "Close", UiaRole.MenuItem, new RECT { top = 120, right = 200, bottom = 150 }) { Pattern = UiaPattern.Invoke },
+                    new UiaNode(3, "Accent", UiaRole.ComboBox, new RECT { top = 30, right = 200, bottom = 60 }) { Pattern = UiaPattern.Expand, On = false, Value = "Graphite" },
+                    new UiaNode(4, "Done", UiaRole.Button, new RECT { top = 60, right = 200, bottom = 90 }) { Pattern = UiaPattern.Invoke },
+                ],
+            });
+            var acted = new List<(UiaAct, int)>();
+            Uia.Register(hwnd, new Acting(tree, acted));
+            Assert.NotNull(Uia.Current(hwnd));
+            const int Accelerator = 30006, Offscreen = 30022, Position = 30152, Size = 30153;
+            var value = new Guid("c7935180-6fb3-4201-b174-7df73adbf64a");
+
+            var open = Uia.Provider(hwnd, 1);
+            Assert.Equal((1, 2), (Number(open, Position), Number(open, Size)));
+            Assert.Equal("Ctrl+O", Text(open, Accelerator));
+            Assert.Equal(0, Number(open, Offscreen));
+            var close = Uia.Provider(hwnd, 2);
+            Assert.Equal((2, 2), (Number(close, Position), Number(close, Size)));
+            Assert.Null(Text(close, Accelerator));
+            Assert.Equal(-1, Number(close, Offscreen));
+            var done = Uia.Provider(hwnd, 4);
+            Assert.Null(Number(done, Position));
+            Assert.Null(Number(done, Size));
+            Assert.True(Query(done, value) == null);
+            var root = Uia.Provider(hwnd, 0);
+            Assert.Null(Number(root, Offscreen));
+
+            var combo = Uia.Provider(hwnd, 3);
+            var chosen = Query(combo, value);
+            Assert.True(chosen != null);
+            char* text = null;
+            Assert.Equal(0, ((delegate* unmanaged<void*, char**, int>)(*(void***)chosen)[4])(chosen, &text));
+            Assert.Equal("Graphite", new string(text));
+            SysFreeString(text);
+            int readOnly = -1;
+            Assert.Equal(0, ((delegate* unmanaged<void*, int*, int>)(*(void***)chosen)[5])(chosen, &readOnly));
+            Assert.Equal(1, readOnly);
+            fixed (char* words = "Rose")
+            {
+                Assert.NotEqual(0, ((delegate* unmanaged<void*, char*, int>)(*(void***)chosen)[3])(chosen, words));
+            }
+            foreach (var held in new[] { chosen, combo, root, done, close, open })
+            {
+                Uia.Unref(held);
+            }
+            PumpPosted(hwnd);
+            Assert.Empty(acted);
+        }
+        finally
+        {
+            Uia.Forget(hwnd);
+            DestroyWindow(hwnd);
+        }
     }
 
     /// <summary>

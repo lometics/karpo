@@ -63,6 +63,9 @@ internal abstract unsafe class CellIsland : IIsland
     /// <summary>Tests only: the cells drawn or drawn again whole, over the island's life (§359: a rebuild that changed nothing draws none).</summary>
     internal int Paints { get; private set; }
 
+    /// <summary>Tests only: how often its cells' lengths were worked out, over the island's life (§796).</summary>
+    internal int Allots { get; private set; }
+
     // Per style, the cell lengths the dock was last told, to notice when new
     // content needs other lengths and so another layout.
     private readonly Dictionary<IslandStyle, IslandCells> told = [];
@@ -408,12 +411,15 @@ internal abstract unsafe class CellIsland : IIsland
         // Not on this PC (§247), or there only because the folder is arranged (§327): greyed, as a face is.
         if (UnavailableOn(style.Screen) is not null || HiddenAtRest)
         {
-            var greyed = style;
-            Unavailable.Paint(dc, style.Look, drawn => PaintDrawn(drawn, box, greyed, surface));
+            PaintDrawnGreyed(dc, box, style, surface);
             return;
         }
         PaintDrawn(dc, box, style, surface);
     }
+
+    /// <summary>The widget's own drawing greyed (§247, §327). Apart from <see cref="PaintOn"/>, as <see cref="PaintCellGreyed"/> is from its own (§797).</summary>
+    private void PaintDrawnGreyed(ID2D1DeviceContext* dc, D2D_RECT_F box, TileStyle greyed, WidgetSurface surface) =>
+        Unavailable.Paint(dc, greyed.Look, drawn => PaintDrawn(drawn, box, greyed, surface));
 
     /// <summary>The widget's own drawing in <paramref name="box"/>: its card, or its bar cells where the card has no room for one (<see cref="PaintOn"/>).</summary>
     private void PaintDrawn(ID2D1DeviceContext* dc, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)
@@ -657,6 +663,22 @@ internal abstract unsafe class CellIsland : IIsland
     /// on, 0 for none — what the sweep checks they reach (KeyboardSweepTests); null where the line does not say.
     /// </summary>
     protected internal virtual int? OwnKeyedTarget => null;
+
+    /// <summary>
+    /// narrator (§780): for a line that walks its own keys, what they are on now as a screen reader says it — its
+    /// name, what it is, its state; the folder gives it its id and its place. Null where the line does not say: the
+    /// folder then names what its keys are on (<see cref="OwnKeyedTarget"/>) as it names a stop, by its tooltip or
+    /// what the line says there.
+    /// </summary>
+    protected internal virtual UiaNode? OwnKeyedSaid() => null;
+
+    /// <summary>
+    /// narrator (§785): what target <paramref name="target"/> of its click (0: the line whole) is to a screen
+    /// reader, in a folder on <paramref name="screen"/>'s display, where that is more than a button named as it reads
+    /// — a switch and where it stands, a slider and its level, a button drawn as a glyph alone; the folder gives it
+    /// its id and its place. Null for a button named by its tooltip or its words.
+    /// </summary>
+    protected internal virtual UiaNode? StopSaid(int target, nint screen) => null;
 
     /// <summary>
     /// keys: for a line that walks its own keys and lays its targets out as one list (<see cref="ILineTargets"/>),
@@ -979,6 +1001,15 @@ internal abstract unsafe class CellIsland : IIsland
     {
     }
 
+    /// <summary>
+    /// §788 (§22, backlog 35): a press went down elsewhere in the folder — on another line, on its own room —: a
+    /// line with a control of its own that has the keys (a page's text box) lets them go, as a click away from a text
+    /// box does. Nothing by default.
+    /// </summary>
+    protected internal virtual void PressedElsewhere()
+    {
+    }
+
     /// <summary>The pointer moved while the card holds it.</summary>
     protected internal virtual void CardDrag(Vector2 point, D2D_RECT_F box, in TileStyle style, WidgetSurface surface)
     {
@@ -1137,11 +1168,23 @@ internal abstract unsafe class CellIsland : IIsland
             CloseAll(surfaces);
         }
         previous.Clear();
-        foreach (var style in kept.Keys.Where(style => !asked.Contains(style)).ToList())
+        // §793: a rebuild that asked for every style kept, which nearly every one does, makes nothing here.
+        List<IslandStyle>? gone = null;
+        foreach (var style in kept.Keys)
         {
-            aside[style] = kept[style];
-            kept.Remove(style);
-            told.Remove(style);
+            if (!asked.Contains(style))
+            {
+                (gone ??= []).Add(style);
+            }
+        }
+        if (gone is not null)
+        {
+            foreach (var style in gone)
+            {
+                aside[style] = kept[style];
+                kept.Remove(style);
+                told.Remove(style);
+            }
         }
         asked.Clear();
     }
@@ -1157,6 +1200,12 @@ internal abstract unsafe class CellIsland : IIsland
     public CompositionDrawingSurface Surface(int index, IslandStyle style)
     {
         var (width, height) = CellSize(index, style);
+        return Surface(index, style, width, height);
+    }
+
+    /// <summary>§796: cell <paramref name="index"/>'s surface at the size <see cref="CellSize"/> gave it, measured once by whoever asks.</summary>
+    private CompositionDrawingSurface Surface(int index, in IslandStyle style, float width, float height)
+    {
         if ((uint)index >= (uint)Count)
         {
             // A cell that has gone since the layout was measured: blank, and
@@ -1210,7 +1259,7 @@ internal abstract unsafe class CellIsland : IIsland
     public virtual IReadOnlyList<IslandLayer> Layers(int index, IslandStyle style)
     {
         var (width, height) = CellSize(index, style);
-        return [new IslandLayer(Surface(index, style), Vector2.Zero, new Vector2(width, height), null)];
+        return [new IslandLayer(Surface(index, style, width, height), Vector2.Zero, new Vector2(width, height), null)];
     }
 
     public bool Tick(Gfx gfx) => Update(gfx, everything: false);
@@ -1280,9 +1329,19 @@ internal abstract unsafe class CellIsland : IIsland
     internal (float Width, float Height) CellSize(int index, in IslandStyle style)
     {
         var length = (uint)index < (uint)Count ? MathF.Max(1, Allot(style).Lengths[index]) : 1;
+        return Sized(length, style);
+    }
+
+    /// <summary>A cell <paramref name="length"/> px along the dock, as wide and as high as <paramref name="style"/> lays it.</summary>
+    private static (float Width, float Height) Sized(float length, in IslandStyle style)
+    {
         var thickness = Whole(style.Thickness);
         return style.Vertical ? (thickness, length) : (length, thickness);
     }
+
+    /// <summary>What the dock was told cell <paramref name="index"/> is long (<see cref="Measure"/>).</summary>
+    private static float Told(in IslandCells cells, int index) =>
+        cells.Lengths is { } lengths && index < lengths.Count ? lengths[index] : cells.CellLength;
 
     /// <summary>
     /// What each of the island's cells gets along the dock, in px, in the room
@@ -1297,6 +1356,7 @@ internal abstract unsafe class CellIsland : IIsland
     /// </summary>
     private (float[] Lengths, bool Exact) Allot(in IslandStyle style)
     {
+        Allots++;
         var (content, exact) = Content(style);
         return Share(content, exact, style.Room, style.Thickness);
     }
@@ -1359,11 +1419,13 @@ internal abstract unsafe class CellIsland : IIsland
         {
             foreach (var (style, surfaces) in kept)
             {
+                // §796: a style the dock was told of has the lengths it was told, as Moved has just found: not measured again per cell.
+                var known = told.TryGetValue(style, out var cells);
                 for (int index = 0; index < surfaces.Length && index < Count; index++)
                 {
                     if (surfaces[index] is { } surface)
                     {
-                        var (width, height) = CellSize(index, style);
+                        var (width, height) = known && index < cells.Count ? Sized(MathF.Max(1, Told(cells, index)), style) : CellSize(index, style);
                         RedrawPart(surface, index, style, WholePart, width, height);
                     }
                 }
@@ -1492,8 +1554,7 @@ internal abstract unsafe class CellIsland : IIsland
         }
         for (var index = 0; index < count; index++)
         {
-            var was = cells.Lengths is { } lengths && index < lengths.Count ? lengths[index] : cells.CellLength;
-            if (now[index] != was)
+            if (now[index] != Told(cells, index))
             {
                 return true;
             }
@@ -1556,12 +1617,18 @@ internal abstract unsafe class CellIsland : IIsland
         }
         if (UnavailableOn(style.Screen) is not null)
         {
-            var greyed = style;
-            Unavailable.Paint(dc, style.Look, drawn => PaintCell(drawn, index, greyed, width, height));
+            PaintCellGreyed(dc, index, style, width, height);
             return;
         }
         PaintCell(dc, index, style, width, height);
     }
+
+    /// <summary>
+    /// A cell greyed (§247). Apart from <see cref="PaintBar"/>, §797: what a closure takes hold of is made where its
+    /// method begins, so every cell drawn as itself made one too, its whole style in it, and never used it.
+    /// </summary>
+    private void PaintCellGreyed(ID2D1DeviceContext* dc, int index, IslandStyle greyed, float width, float height) =>
+        Unavailable.Paint(dc, greyed.Look, drawn => PaintCell(drawn, index, greyed, width, height));
 }
 
 /// <summary>
@@ -1721,56 +1788,6 @@ internal readonly struct Fit
         return TextLine.Round(size * scale);
     }
 
-}
-
-/// <summary>
-/// What a widget shows at the width someone chose for it.
-///
-/// A kind whose content has more than one shape — the screen time's full
-/// "8h 88m" and its short "1h", the weather with and without the condition's
-/// words — picks the fullest shape that fits the room the chosen width gives
-/// it. The choice is made from the **settings** alone: the chosen width and
-/// the cell's size, never the value the widget happens to be showing, so the
-/// content's shape is as steady as the widget's size is (see CellPair and the
-/// rule in Layout's header). At the automatic size there is no width to fit,
-/// and the content decides instead: the fullest shape wins and the widget is
-/// measured for it.
-/// </summary>
-internal static class CellRoom
-{
-    /// <summary>
-    /// The room a widget's content has along the dock at the width someone
-    /// chose, or null at the automatic size, where the content sets the width
-    /// rather than the other way round.
-    /// </summary>
-    public static float? Of(in IslandStyle style, in Fit fit) =>
-        style.Width >= WidgetItem.MinWidth ? MathF.Max(0f, style.Width * style.Cell - 2 * fit.Edge) : null;
-
-    /// <summary>
-    /// The fullest of <paramref name="shapes"/> — shortest first, each the
-    /// length that shape needs — that fits the room the width gives: the last
-    /// at the automatic size, and the shortest where not even that fits, since
-    /// a widget shows what it can rather than nothing.
-    /// </summary>
-    public static int Fullest(in IslandStyle style, in Fit fit, ReadOnlySpan<float> shapes)
-    {
-        if (shapes.Length == 0)
-        {
-            return 0;
-        }
-        if (Of(style, fit) is not { } room)
-        {
-            return shapes.Length - 1;
-        }
-        for (var index = shapes.Length - 1; index > 0; index--)
-        {
-            if (shapes[index] <= room)
-            {
-                return index;
-            }
-        }
-        return 0;
-    }
 }
 
 /// <summary>

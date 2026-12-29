@@ -136,6 +136,10 @@ public sealed unsafe partial class Flyout
     private long fieldClickAt;
     private POINT fieldClickPoint;
 
+    // §788: the field with the keys that a press went down off (its row's id; 0: none): it lets them go once the
+    // button is up and its click done.
+    private uint fieldLeaving;
+
     /// <summary>menus: the field with the keys, by its row's id; 0 for none. For tests.</summary>
     internal uint FieldKeys => fieldKeys;
 
@@ -189,6 +193,18 @@ public sealed unsafe partial class Flyout
             return null;
         }
         return new POINT((int)MathF.Round(viewport.X + box.X + (box.W / 2)), (int)MathF.Round(viewport.Y + box.Y + (box.H / 2) - scroll));
+    }
+
+    /// <summary>menus, for tests: the middle of where the clear button of row <paramref name="id"/>'s field stands while it shows, in window px.</summary>
+    internal POINT? FieldClearPoint(uint id)
+    {
+        if (FieldBoxCentre(id) is not { } centre || !fieldStates.TryGetValue(id, out var state) || rows.FirstOrDefault(row => row.Item.Id == id) is not { } found || FieldBox(found) is not { } box)
+        {
+            return null;
+        }
+        var look = state.Look;
+        var along = MathF.Round(2 * look.Scale) + (((look.Search ? 1 : 0) + 0.5f) * MathF.Round(MenuTextField.ButtonDip * look.Scale));
+        return new POINT((int)MathF.Round(viewport.X + box.X + (look.Mirrored ? along : look.Size.X - along)), centre.y);
     }
 
     // --- Showing them ------------------------------------------------------------------------------
@@ -595,6 +611,7 @@ public sealed unsafe partial class Flyout
         fieldResults.Clear();
         fieldKeys = 0;
         fieldSelecting = false;
+        fieldLeaving = 0;
         if (Hwnd != HWND.NULL)
         {
             _ = KillTimer(Hwnd, FieldBlinkTimer);
@@ -736,8 +753,22 @@ public sealed unsafe partial class Flyout
         {
             return null;
         }
+        // §739: Page Up and Page Down are no key of a line of text: over rows it filters or finds they are the rows', a
+        // window's worth on, as Up and Down go on to them.
+        if (key is VK.VK_PRIOR or VK.VK_NEXT && (state.Control.Filters || state.Search is not null))
+        {
+            Leave(fieldKeys, state, down: key == VK.VK_NEXT, paged: true);
+            return default(FlyoutEvent);
+        }
         var window = Hwnd;
-        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL), () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
+        // §744: Ctrl without Alt: Ctrl+Alt is AltGr, which types a letter (Polish ą, ć, ź on A, C, X) and is no shortcut.
+        var did = state.Field.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.ShortcutControl, () => Clipboard.GetText(window), text => Clipboard.SetText(window, text));
+        // §745: Tab past the last row and Shift+Tab past the first go round, as from a row (Press); Up and Down stop there.
+        if (key == VK.VK_TAB && did is FieldKey.Up or FieldKey.Down)
+        {
+            Leave(fieldKeys, state, down: did == FieldKey.Down, round: true);
+            return default(FlyoutEvent);
+        }
         FieldDid(state, did);
         return default(FlyoutEvent);
     }
@@ -892,15 +923,23 @@ public sealed unsafe partial class Flyout
         Kept(id, state, null);
     }
 
-    /// <summary>Up or Down out of a field: to the row over or under it — a search's first result — which takes the keys.</summary>
-    private void Leave(uint id, FieldState state, bool down)
+    /// <summary>
+    /// Up or Down out of a field: to the row over or under it — a search's first result — which takes the keys.
+    /// §739: <paramref name="paged"/>, a window's worth of rows on (Page Up, Page Down). §745: <paramref name="round"/>,
+    /// from the last row on to the first and back (Tab, Shift+Tab).
+    /// </summary>
+    private void Leave(uint id, FieldState state, bool down, bool paged = false, bool round = false)
     {
         var at = rows.FindIndex(row => row.Item.Id == id);
         if (at < 0)
         {
             return;
         }
-        var to = Nearest(at, down);
+        var to = paged ? Paged(at, down) : Nearest(at, down);
+        if (to == at && round)
+        {
+            to = Step(at, down ? +1 : -1, wrap: true);
+        }
         if (to == at)
         {
             return;
@@ -1070,30 +1109,7 @@ public sealed unsafe partial class Flyout
         }
         var x = viewport.X + box.X + state.Field.CaretX(g, state.Look);
         var top = viewport.Y + box.Y - scroll;
-        var at = new POINT((int)x, (int)(top + Round(6 * scale)));
-        var under = new POINT((int)x, (int)MathF.Ceiling(top + box.H));
-        var context = ImmGetContext(Hwnd);
-        if (context == HIMC.NULL)
-        {
-            return;
-        }
-        try
-        {
-            var composition = new COMPOSITIONFORM { dwStyle = CFS_POINT, ptCurrentPos = at };
-            _ = ImmSetCompositionWindow(context, &composition);
-            var candidates = new CANDIDATEFORM
-            {
-                dwIndex = 0,
-                dwStyle = CFS_EXCLUDE,
-                ptCurrentPos = under,
-                rcArea = new RECT { left = at.x, top = at.y, right = at.x + 1, bottom = under.y },
-            };
-            _ = ImmSetCandidateWindow(context, &candidates);
-        }
-        finally
-        {
-            _ = ImmReleaseContext(Hwnd, context);
-        }
+        FlyoutHost.ComposeAt(Hwnd, (int)x, (int)(top + Round(6 * scale)), (int)MathF.Ceiling(top + box.H));
     }
 
     // --- The pointer --------------------------------------------------------------------------------
@@ -1111,7 +1127,11 @@ public sealed unsafe partial class Flyout
             return false;
         }
         var id = rows[at].Item.Id;
+        fieldLeaving = 0;
         SetHot(at);
+        // §788: its clear button is one only where it showed: a box without the keys shows none, and a press at
+        // its end, to put the caret there, emptied it.
+        var clears = state.Field.Clears;
         FocusField(id, selectAll: false);
         if (FieldBox(rows[at]) is not { } box || !box.Contains(x - viewport.X, y - viewport.Y + scroll))
         {
@@ -1119,7 +1139,7 @@ public sealed unsafe partial class Flyout
         }
         var inX = x - viewport.X - box.X;
         var inY = y - viewport.Y + scroll - box.Y;
-        if (state.Field.OnClear(state.Look, inX, inY))
+        if (clears && state.Field.OnClear(state.Look, inX, inY))
         {
             if (state.Field.Clear())
             {
@@ -1151,6 +1171,67 @@ public sealed unsafe partial class Flyout
         }
         CaretMoved(state);
         return true;
+    }
+
+    /// <summary>
+    /// §788 (§22, "A click on nothing in particular ends the editing"; backlog 35): a press at row
+    /// <paramref name="index"/> (-1 for the menu's own room: a heading, a rule) that is not a field's, while a field
+    /// has the keys. The field lets them go (<see cref="FieldLeft"/>): at once where nothing moves for it; else once
+    /// the button is up and the press has been its row's click (<see cref="FieldLeftAfter"/>) — a click that shuts the
+    /// level or the menu leaves the field as it always did, and rows that go with the field's suggestions, or a menu
+    /// shown again for what a line kept, never move under a press. A colour mixed by hand takes the place of a hex
+    /// typed and not kept (§523).
+    /// </summary>
+    private void FieldPressedAway(int index)
+    {
+        fieldLeaving = 0;
+        if (fieldKeys == 0 || !fieldStates.TryGetValue(fieldKeys, out var state))
+        {
+            return;
+        }
+        var mixed = index >= 0 && rows[index].Item is { Enabled: true, Control: FlyoutMix };
+        if (mixed && state.Control.Hex)
+        {
+            state.Field.Revert();
+        }
+        if (mixed || (index < 0 && !(Line(state.Control) && state.Search is { Open: true })))
+        {
+            FieldLeft();
+            return;
+        }
+        fieldLeaving = fieldKeys;
+    }
+
+    /// <summary>
+    /// §788: the button is up and its click done: field <paramref name="id"/>, which a press went down off, lets
+    /// the keys go where it still has them (not one a level the click opened gave them to).
+    /// </summary>
+    private void FieldLeftAfter(uint id)
+    {
+        fieldLeaving = 0;
+        if (IsOpen && fieldKeys == id)
+        {
+            FieldLeft();
+        }
+    }
+
+    /// <summary>
+    /// §788: the field with the keys lets them go for a press elsewhere in the menu: no caret, no selection. A
+    /// line's words are kept and its suggestions go, as on any other way out of it (§332); a search keeps its words
+    /// and its rows, a filter goes on filtering — a key typed over their rows goes back into them (FieldChar).
+    /// </summary>
+    private void FieldLeft()
+    {
+        fieldLeaving = 0;
+        if (fieldKeys == 0 || !fieldStates.TryGetValue(fieldKeys, out var state))
+        {
+            return;
+        }
+        BlurField(closeSearch: Line(state.Control));
+        if (GetForegroundWindow() == Hwnd)
+        {
+            Uia.FocusMoved(Hwnd);
+        }
     }
 
     /// <summary>

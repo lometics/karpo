@@ -1311,6 +1311,19 @@ public sealed unsafe class Preview : IDisposable
     /// <summary>The window card <paramref name="card"/> shows (a tab's own, for a tab's card); null past the last.</summary>
     public HWND? CardWindow(int card) => card >= 0 && card < cards.Count ? cards[card].Source : null;
 
+    /// <summary>narrator (§786): what card <paramref name="card"/> is headed: its app's thumbnail tooltip, else its window's title; "" past the last.</summary>
+    public string CardTitle(int card) =>
+        card >= 0 && card < cards.Count ? cards[card].Tooltip ?? (card < Windows.Count ? Windows[card].Title : "") : "";
+
+    /// <summary>narrator (§786): <paramref name="box"/> of the popup's own px, on the screen; empty while it is hidden.</summary>
+    internal RECT OnScreen(RECT box)
+    {
+        var origin = default(POINT);
+        return IsOpen && ClientToScreen(Hwnd, &origin)
+            ? new RECT { left = box.left + origin.x, top = box.top + origin.y, right = box.right + origin.x, bottom = box.bottom + origin.y }
+            : default;
+    }
+
     /// <summary>app clicks: the card at (<paramref name="x"/>, <paramref name="y"/>) in the popup's own px, -1 for none: what files dragged there rest on.</summary>
     public int CardAt(int x, int y) => HitTest(x, y)?.Index ?? -1;
 

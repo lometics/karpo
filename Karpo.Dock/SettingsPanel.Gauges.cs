@@ -1,4 +1,4 @@
-// §726: the gauges of ⚙ › Karpo Pro, as Themia's Licence page has them (Karpo.Core\UsageGauge.cs says what each shows and where
+// §804: the gauges of ⚙ › Karpo Pro, as Themia's Licence page has them (Karpo.Core\UsageGauge.cs says what each shows and where
 // its arch runs): a gauge's name and its figures over it, side by side in the row's place. The panel draws the names, the arches'
 // tracks and what is used of them — a full one in Windows' caution colour; one of no limit is a rainbow over its track, laid
 // on by the compositor (GaugeRainbows) and passing along it slowly, still with animations off.
@@ -13,7 +13,7 @@ using Windows.UI.Composition;
 
 namespace Karpo.Dock;
 
-/// <summary>§726: a gauge's metrics, DIP.</summary>
+/// <summary>§804: a gauge's metrics, DIP.</summary>
 internal static class GaugeMetrics
 {
     public const float Tall = 64;
@@ -36,7 +36,7 @@ internal static class GaugeMetrics
 
 internal sealed partial class PanelLayout
 {
-    /// <summary>§726: how many gauges stand side by side: all of up to three, four in pairs, more in threes.</summary>
+    /// <summary>§804: how many gauges stand side by side: all of up to three, four in pairs, more in threes.</summary>
     internal static int GaugesAcross(int count) => count == 4 ? 2 : Math.Clamp(count, 1, 3);
 
     private float GaugesTall(PanelRow row)
@@ -45,7 +45,7 @@ internal sealed partial class PanelLayout
         return P(PanelMetrics.Label) + (lines * (P(GaugeMetrics.Head) + P(GaugeMetrics.Tall))) + ((lines - 1) * P(PanelMetrics.Gutter)) + P(PanelMetrics.Gutter);
     }
 
-    /// <summary>§726: where each gauge of <paramref name="line"/> stands (page px): its names' line, and its arch under it.</summary>
+    /// <summary>§804: where each gauge of <paramref name="line"/> stands (page px): its names' line, and its arch under it.</summary>
     public IEnumerable<(UsageGauge Gauge, RectF Name, RectF Arch)> GaugesAt(PanelLine line)
     {
         var gauges = line.Row.Item.Gauges;
@@ -95,7 +95,7 @@ internal sealed unsafe partial class PanelPainter
 }
 
 /// <summary>
-/// §726: the rainbows of the gauges of no limit over the page's surface, each where its arch is as the page is scrolled, cut to the
+/// §804: the rainbows of the gauges of no limit over the page's surface, each where its arch is as the page is scrolled, cut to the
 /// page: a line in a gradient of seven hues that comes round to its first, moved along by the compositor alone.
 /// </summary>
 internal sealed unsafe class GaugeRainbows(Compositor c) : IDisposable

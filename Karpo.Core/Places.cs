@@ -1,8 +1,8 @@
 // Finding a place for the weather widget: Open-Meteo's geocoding API, which
 // needs no account. It is asked only when the person searches — a moment after
 // the last keystroke (PlaceQuery.Wait) or on Enter — and never on its own: the
-// settings app's place box and the place field of a weather menu on the bar
-// (docs\widgets.md §219) alike.
+// settings app's place box once, and the place field of a weather menu on the bar
+// (docs\widgets.md §219) now.
 
 using System.Globalization;
 using System.Text.Json;

@@ -10,6 +10,7 @@
 //                                                got it (the rest is its help; the bar shows neither);
 //                                                a switch a toggle, the volume a slider
 //   the clock, show desktop                      buttons
+//   a window list's cards (§786)              list items under their app's button, by their windows' titles
 //
 // Its menu (UI Automation's ShowContextMenu, Narrator's Shift+F10) is the right click's. The
 // keyboard's place (Win+T, Win+B; Dock.Keys.cs) is the focused element.
@@ -121,8 +122,53 @@ public sealed unsafe partial class Dock
     internal static string Listed(IEnumerable<string> parts) =>
         parts.Aggregate("", (said, part) => said.Length == 0 ? part : S.DockUiaJoin(first: said, next: part));
 
+    /// <summary>
+    /// §784: what happened by itself, with nobody at the keys — an alarm ringing, a timer over — told to a screen
+    /// reader as a notification (Uia.Announce), on the first bar's window; nothing while none listens.
+    /// </summary>
+    private void Tell(string said)
+    {
+        if (windows.Count > 0)
+        {
+            Uia.Announce(windows[0].Hwnd, said);
+        }
+    }
+
+    // §786: a window list's cards are elements under their app's button, numbered from here: a bar's own entries
+    // count up from 1 and never reach it.
+    private const int CardUiaId = 1 << 20;
+
+    /// <summary>
+    /// narrator (§786): the window list standing over a button of <paramref name="window"/> — put up by the keys,
+    /// a click or the pointer — as elements: a card per window, by its title (its app's own word for it where it gave
+    /// one), where it stands on the screen, in the list's room; and the card the keys are on, -1 while they are on the
+    /// button. Null while no list stands over that bar.
+    /// </summary>
+    private (int Tile, List<UiaNode> Cards, int Keyed)? CardsSaid(DockWindow window)
+    {
+        if (previewOwner != window || preview is not { IsOpen: true, Tile: { } tile } list)
+        {
+            return null;
+        }
+        var room = list.OnScreen(list.ListArea);
+        var app = window.TileAt(tile) is { } button ? button.Label ?? button.Item.Name : "";
+        var cards = new List<UiaNode>(list.Cards);
+        for (var card = 0; card < list.Cards; card++)
+        {
+            var title = list.CardTitle(card).Trim();
+            cards.Add(new UiaNode(CardUiaId + card, title.Length > 0 ? title : app, UiaRole.ListItem, list.CardBounds(card) is { } box ? list.OnScreen(box) : default)
+            {
+                Pattern = UiaPattern.Invoke,
+                Focusable = true,
+                Room = room,
+                AutomationId = $"Window{card}",
+            });
+        }
+        return (tile, cards, previewKeyCard);
+    }
+
     /// <summary>A tooltip's first line, and the rest as one.</summary>
-    private static (string First, string? More) Lines(string? text)
+    internal static (string First, string? More) Lines(string? text)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -184,8 +230,9 @@ public sealed unsafe partial class Dock
                 }
                 else
                 {
+                    // §734: at the item, as the menu key opens it; it opened wherever the pointer happened to be.
                     var rect = window.Layout.ItemRect(hit);
-                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f));
+                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f), keys: true);
                 }
                 break;
         }
@@ -238,7 +285,32 @@ public sealed unsafe partial class Dock
                 keyHit,
                 (window.left, window.top));
             uiaHits = hits;
-            return tree;
+            // §786: the window list over one of its buttons: its cards under that button, the keyed one focused.
+            return dock.CardsSaid(this) is { } listed && uiaIds.TryGetValue(BarUia.AutomationIdOf(Hit.Tile(listed.Tile)), out var under)
+                ? BarUia.WithCards(tree, under, listed.Cards, listed.Keyed)
+                : tree;
+        }
+
+        /// <summary>
+        /// narrator (§786): what a screen reader asks of card <paramref name="card"/> of this bar's window list:
+        /// pressed, its click; focused while the keys are on its button, the keys go onto it as the arrow into the list does.
+        /// </summary>
+        private void CardAct(UiaAct act, int card)
+        {
+            if (dock.previewOwner != this || dock.preview is not { IsOpen: true } list || list.CardWindow(card) is not { } shown)
+            {
+                return;
+            }
+            if (act == UiaAct.Invoke)
+            {
+                dock.CardClicked(this, shown);
+            }
+            else if (act == UiaAct.Focus && keyHit is { Kind: HitKind.Tile } on && on.Index == list.Tile)
+            {
+                dock.previewKeyCard = card;
+                list.Select(card);
+                Uia.FocusMoved(Hwnd);
+            }
         }
 
         private sealed class BarAccess(DockWindow bar) : IUiaSource
@@ -247,7 +319,11 @@ public sealed unsafe partial class Dock
 
             public void Act(UiaAct act, int id, double value)
             {
-                if (bar.uiaHits.TryGetValue(id, out var hit))
+                if (id >= CardUiaId)
+                {
+                    bar.CardAct(act, id - CardUiaId);
+                }
+                else if (bar.uiaHits.TryGetValue(id, out var hit))
                 {
                     bar.dock.ActFor(bar, act, hit, value);
                 }

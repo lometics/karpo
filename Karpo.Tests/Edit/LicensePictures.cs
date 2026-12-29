@@ -1,7 +1,7 @@
 // The free version's limit as the dock shows it (Karpo.Dock\LicenseRows.cs), on a real flyout on a
 // desktop of its own, to KARPO_PNG_DIR: the refusal of an add made anyway
 // (license-refusal-<look>-<scale>.png). What the rows are is LicenseRowsTests'; §576 the add list at the
-// limit is the add page's (SettingsPanelSheets). §723: and Pro just turned on: the thank-you at the bar
+// limit is the add page's (SettingsPanelSheets). §801: and Pro just turned on: the thank-you at the bar
 // (license-thanks-<look>-<scale>.png) and ⚙ › Karpo Pro under its confetti, held at a moment of the burst
 // (panel-723-thanks-<look>-<scale>.png); that it is thrown once, goes by itself, and not with animations off.
 //
@@ -87,7 +87,7 @@ public sealed unsafe class LicensePictures
         });
     }
 
-    /// <summary>§726: ⚙ › Karpo Pro's gauges: the free version's as far as is used, Pro's full in their rainbow, drawn whether it moves or not (panel-726-gauges-<tier>-<look>-<scale>.png).</summary>
+    /// <summary>§804: ⚙ › Karpo Pro's gauges: the free version's as far as is used, Pro's full in their rainbow, drawn whether it moves or not (panel-726-gauges-<tier>-<look>-<scale>.png).</summary>
     [UiFact]
     public void TheGaugesOfWhatIsUsed()
     {

@@ -82,14 +82,14 @@ public sealed class JoinEverywhereTests
 
     // --- The lines ---------------------------------------------------------------------------------
 
-    /// <summary>Runs <paramref name="body"/> with the clock at <see cref="Now"/>, the store's events, and Join opening into a list.</summary>
-    private static void Staged(Action<Gfx, List<string>> body) =>
+    /// <summary>Runs <paramref name="body"/> with the clock at <see cref="Now"/>, the store's events (<paramref name="store"/>, else <see cref="Store"/>), and Join opening into a list.</summary>
+    private static void Staged(Action<Gfx, List<string>> body, CalendarStore? store = null) =>
         Offscreen.OnStaThread(gfx =>
         {
             var real = Clock.Now;
             var opened = new List<string>();
             Clock.Now = () => Now;
-            CalendarIsland.Made = Store();
+            CalendarIsland.Made = store ?? Store();
             MeetingJoin.Opening = opened.Add;
             CalendarApp.Stand = () => "outlookcal:"; // not-ui
             try
@@ -113,7 +113,7 @@ public sealed class JoinEverywhereTests
         return (T)Karpo.Dock.Islands.CreateLine(Config.IslandKey("layout:default", item.Id), item, kind, gfx, new Config())!;
     }
 
-    private static TileStyle Style(bool dark = true) => FolderFlyout.StyleFor(1.5f, ListFormPictures.LookFor(dark), FlyoutTheme.For(ListFormPictures.LookFor(dark)));
+    private static TileStyle Style(bool dark = true, float scale = 1.5f) => FolderFlyout.StyleFor(scale, ListFormPictures.LookFor(dark), FlyoutTheme.For(ListFormPictures.LookFor(dark)));
 
     private static Vector2 Middle(D2D_RECT_F box) => new((box.left + box.right) / 2, (box.top + box.bottom) / 2);
 
@@ -262,6 +262,117 @@ public sealed class JoinEverywhereTests
             Assert.DoesNotContain(line.LinePieces(one, style), piece => piece.Name.StartsWith("join ", StringComparison.Ordinal));
             Assert.Null(MenuJoin(line, Middle(one), one, style));
         });
+    }
+
+    // --- A block's words and its Join (§722) ------------------------------------------------------
+
+    /// <summary>
+    /// Meetings whose titles are longer than their blocks, a quarter of an hour to two hours long, one after
+    /// another and two at once: the README's "Team check-in", half an hour in a week's column, among them.
+    /// </summary>
+    private static CalendarStore LongTitles()
+    {
+        var store = new CalendarStore();
+        store.Add(new ListCalendar("work", "Work", CalendarColours.Of("#0F6CBD"),
+        [
+            At(10, 15, "Daily standup with everybody", Teams),
+            At(10.5, 30, "Team check-in", Teams),
+            At(11.25, 45, "Quarterly planning review", Zoom, "Board room"),
+            At(12.25, 60, "Design review with the whole team", Teams, "Room 3"),
+            At(13.5, 120, "Customer workshop about the roadmap", Zoom, "Zurich office"),
+            At(16, 60, "Budget review of the quarter", Teams),
+            At(16, 30, "Team retrospective", Zoom),
+        ]));
+        return store;
+    }
+
+    private static bool Overlap(D2D_RECT_F a, D2D_RECT_F b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+    /// <summary>
+    /// §722: no line of a block's words runs under its Join. The line that takes the rest of a title was cut at
+    /// the block's edge, not at the room the Join left it: "Team check-in" with the camera over its last letters.
+    /// The day and the week view, one to three lists wide, at 100 and 150 %, 100 and 150 % text.
+    /// </summary>
+    [Fact]
+    public void ABlocksWordsEndBeforeItsJoin()
+    {
+        Staged((gfx, unused) =>
+        {
+            var failures = new List<string>();
+            var joins = 0;
+            var cut = 0;
+            foreach (var kind in new[] { ListKind.DayView, ListKind.WeekView })
+            {
+                using var line = Line<CalendarViewTile>(gfx, kind);
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    foreach (var text in new[] { 1f, 1.5f })
+                    {
+                        var look = ListFormPictures.LookFor(dark: true, text);
+                        var style = FolderFlyout.StyleFor(scale, look, FlyoutTheme.For(look));
+                        foreach (var lists in new[] { 1f, 1.5f, 2f, 3f })
+                        {
+                            var width = PopupPaint.Round(lists * FolderFlyout.ListWidth(scale));
+                            var plan = line.Build(width, LineRows.Px(16, style), style);
+                            foreach (var block in plan.Grid!.Blocks.Where(each => TilePaint.Width(each.Join) > 0))
+                            {
+                                joins++;
+                                var says = block.Text!;
+                                var boxes = CalendarPainter.WordBoxes(gfx, plan, block).ToList();
+                                // A title's line beside the Join that is longer than the room the Join leaves it: what was drawn under it.
+                                cut += says.Title.Take(boxes.Count).Where((line, at) => boxes[at].top < block.Join.bottom && boxes[at].bottom > block.Join.top
+                                    && boxes[at].left + PopupPaint.Measure(gfx, line, says.Px, Weight.Semibold).X > block.Join.left).Any() ? 1 : 0;
+                                failures.AddRange(boxes
+                                    .Where(words => Overlap(words, block.Join))
+                                    .Select(words => $"{kind.Id()} {width:0} px at {scale * 100:0} %, text ×{text}: \"{block.Title}\" has words at {words.left:0}–{words.right:0} under its Join at {block.Join.left:0}–{block.Join.right:0}"));
+                            }
+                        }
+                    }
+                }
+            }
+            Assert.True(joins > 0 && cut > 0, $"{joins} Joins, {cut} of them beside a title cut for it: the test shows nothing");
+            Assert.True(failures.Count == 0, $"{failures.Count} blocks draw words under their Join:\n{string.Join("\n", failures.Take(40))}");
+        }, LongTitles());
+    }
+
+    /// <summary>
+    /// The day and the week view over <see cref="LongTitles"/>, each two lists wide, dark and light at 100 and
+    /// 150 %: join-words-&lt;dark|light&gt;-&lt;100|150&gt;.png (§722).
+    /// </summary>
+    [UiFact]
+    public unsafe void JoinBesideWordsPictures()
+    {
+        Staged((gfx, unused) =>
+        {
+            using var day = Line<CalendarViewTile>(gfx, ListKind.DayView);
+            using var week = Line<CalendarViewTile>(gfx, ListKind.WeekView);
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    var style = Style(dark, scale);
+                    var theme = style.Theme;
+                    var pad = PopupPaint.Round(16 * scale);
+                    var width = 2 * FolderFlyout.ListWidth(scale);
+                    var height = LineRows.Px(15, style);
+                    Offscreen.Bitmap((2 * width) + (3 * pad), height + (2 * pad), dc =>
+                    {
+                        PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, (2 * width) + (3 * pad), height + (2 * pad)), 0,
+                            PopupPaint.Ink(dark ? Windows.UI.Color.FromArgb(255, 0x1C, 0x1C, 0x1C) : Windows.UI.Color.FromArgb(255, 0xE8, 0xE8, 0xE8)));
+                        var x = pad;
+                        foreach (var line in new[] { day, week })
+                        {
+                            var plate = PopupPaint.Rect(x, pad, width, height);
+                            PopupPaint.Fill(dc, plate, PopupPaint.Round(8 * scale), PopupPaint.Ink(theme.Base));
+                            var context = dc;
+                            PopupPaint.Clipped(context, plate, PopupPaint.Round(8 * scale), () => Offscreen.Shifted(context, plate.left, plate.top, () =>
+                                FolderFlyout.PaintContent(context, line, PopupPaint.Rect(0, 0, width, height), style)));
+                            x += width + pad;
+                        }
+                    }, bitmap => Offscreen.Save(bitmap, Path.Combine(Offscreen.Pictures, $"join-words-{(dark ? "dark" : "light")}-{scale * 100:0}.png")));
+                }
+            }
+        }, LongTitles());
     }
 
     // --- Pictures ----------------------------------------------------------------------------------

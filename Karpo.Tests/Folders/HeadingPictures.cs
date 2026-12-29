@@ -41,7 +41,7 @@ public sealed unsafe class HeadingPictures
             {
                 heading.Text = words ?? "";
             }
-            island.Folder.Put(line, 0);
+            island.Folder!.Put(line, 0);
         }
         return island;
     }

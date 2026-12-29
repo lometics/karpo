@@ -97,7 +97,7 @@ public sealed unsafe class WidgetMenuTitleTests
         var pin = BarKind.Pin.New();
         pin.Pin!.Target = @"C:\Users\Ada\Documents\budget.xlsx";
         var folder = BarKind.FolderList.New();
-        folder.Folder.Faces = [FolderFace.Of(FolderFaces.ClockId), FolderFace.Of(FolderFaces.SoundId)];
+        folder.Folder!.Faces = [FolderFace.Of(FolderFaces.ClockId), FolderFace.Of(FolderFaces.SoundId)];
         Assert.Equal(
             [WidgetStyles.Clock.Title, WidgetInfos.WeatherNow.Title, WidgetInfos.Pin.Title, S.CoreWidgetFolderListTitle],
             new WidgetItem[] { clock, weather, pin, folder }.Select(item => IslandEdits.Kind(item)));

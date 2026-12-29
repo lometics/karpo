@@ -227,7 +227,7 @@ public sealed class FolderClipTests
             Assert.Equal([FolderListWidth.ExtraWide, FolderListWidth.Widest], FolderListWidths.All.Where(width => FolderFlyout.RunsOff(plan, list, width, 1, room)));
         }
         // The widest list itself: narrower always fits, widest is what it is.
-        Assert.Empty(FolderListWidths.All.Where(width => FolderFlyout.RunsOff(plan, 1, width, 1, room)));
+        Assert.DoesNotContain(FolderListWidths.All, width => FolderFlyout.RunsOff(plan, 1, width, 1, room));
         Assert.All(FolderListWidths.All, width => Assert.False(FolderFlyout.RunsOff(plan, 0, width, 1, 10), "outside the lists with widgets"));
         Assert.All(FolderListWidths.All, width => Assert.False(FolderFlyout.RunsOff(plan, 4, width, 1, 10), "outside the lists with widgets"));
         Assert.All(FolderListWidths.All, width => Assert.False(FolderFlyout.RunsOff(plan, -1, width, 1, 10), "a slot"));

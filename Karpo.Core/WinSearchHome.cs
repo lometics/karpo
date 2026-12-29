@@ -211,7 +211,7 @@ public static class WinSearchHomeHits
             .Where(each => each.Count > 0)
             .OrderByDescending(each => each.Count)
             .ThenByDescending(each => each.Last)
-            .ThenBy(each => each.App.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(each => each.App.Name, NameOrder.Here)
             .Select(each => each.App);
         return [.. used.Concat(usual ?? []).DistinctBy(app => app.Target, StringComparer.OrdinalIgnoreCase).Take(most).Select(OfApp)];
     }

@@ -24,7 +24,7 @@ public static class DockHost
     /// </summary>
     public enum QuitBy : uint
     {
-        /// <summary>The settings app's Quit Karpo.</summary>
+        /// <summary>The settings app's Quit Karpo, until that app went (§341): the dock still answers it, and nothing of Karpo's posts it.</summary>
         Settings = 0x4B510001,
 
         /// <summary><c>Karpo.exe --quit</c>.</summary>
@@ -33,7 +33,7 @@ public static class DockHost
         /// <summary>The edit bar's ⚙ Settings menu's Quit Karpo (§335), the dock's own, posted to its host.</summary>
         Menu = 0x4B510003,
 
-        /// <summary>§725: Windows, which closes Karpo to put an update in and starts it again itself; the dock posts it to its host.</summary>
+        /// <summary>§803: Windows, which closes Karpo to put an update in and starts it again itself; the dock posts it to its host.</summary>
         Update = 0x4B510004,
     }
 }

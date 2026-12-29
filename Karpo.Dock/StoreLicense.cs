@@ -7,7 +7,7 @@
 // DPAPI-sealed for this Windows user: the Store's last "owned", which carries Pro for 7 days while
 // the Store can't be reached.
 //
-// §723: the Store is asked two ways, since its app licence may lack an add-on it has just sold: the licences
+// §801: the Store is asked two ways, since its app licence may lack an add-on it has just sold: the licences
 // (GetAppLicenseAsync) and the person's collection (GetUserCollectionAsync). And a purchase dialog that ended "bought" is
 // its word already. What follows from the answers is LicenseLedger's (Karpo.Core\Licensing.cs), which the tests hold.
 //
@@ -75,7 +75,7 @@ public sealed class StoreLicense : IDisposable
     public event Action? Changed;
 
     /// <summary>
-    /// §723: raised, on any thread and after <see cref="Changed"/>, as Pro is confirmed for the first time on this PC without a
+    /// §801: raised, on any thread and after <see cref="Changed"/>, as Pro is confirmed for the first time on this PC without a
     /// purchase made here: bought in the Store app, or an update that now recognises it.
     /// </summary>
     public event Action? FirstConfirmed;
@@ -90,7 +90,7 @@ public sealed class StoreLicense : IDisposable
         _ = RefreshAsync();
     }
 
-    /// <summary>§723: asks the Store again while the copy is the free version: a purchase made elsewhere is known without a restart.</summary>
+    /// <summary>§801: asks the Store again while the copy is the free version: a purchase made elsewhere is known without a restart.</summary>
     public void AskWhileFree()
     {
         if (packaged && status.IsLimited)
@@ -123,7 +123,7 @@ public sealed class StoreLicense : IDisposable
 
     /// <summary>
     /// The Store's purchase dialog for Pro, owned by the window <paramref name="owner"/>: a desktop app
-    /// hands the Store a window before it shows anything (IInitializeWithWindow). §723: bought, or owned
+    /// hands the Store a window before it shows anything (IInitializeWithWindow). §801: bought, or owned
     /// already, is the Store's word: Pro is on before this returns. The Store is asked again
     /// afterwards, whatever came of it, and nobody waits for that.
     /// </summary>
@@ -225,7 +225,7 @@ public sealed class StoreLicense : IDisposable
         // A WinRT event's callback: nothing may leave it.
         Troubles.Guard("license: change", () => _ = RefreshAsync());
 
-    /// <summary>§723: the Store asked both ways (<see cref="LicenseRules.Answer"/>); the collection only where the licences don't have Pro.</summary>
+    /// <summary>§801: the Store asked both ways (<see cref="LicenseRules.Answer"/>); the collection only where the licences don't have Pro.</summary>
     private async Task<StoreAnswer> AskAsync()
     {
         var licensed = await LicensedAsync().ConfigureAwait(false);
@@ -255,7 +255,7 @@ public sealed class StoreLicense : IDisposable
         }
     }
 
-    /// <summary>§723: whether the add-on is in the person's collection (what they own of this app's); null where the Store didn't say.</summary>
+    /// <summary>§801: whether the add-on is in the person's collection (what they own of this app's); null where the Store didn't say.</summary>
     private async Task<bool?> CollectedAsync()
     {
         try

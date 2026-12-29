@@ -11,13 +11,13 @@
 // All is every language Karpo knows how to speak: its name in itself, the tag Windows knows it
 // by, its plural rule. Which of them Karpo offers is the files' to say: a language is offered once
 // Karpo.Core\Strings\<code>.json is there (Strings.Has), so a translation lands by adding its file.
-// Arabic, Urdu and Persian read right to left (Known.RightToLeft): the settings window flows right to left,
+// Arabic, Urdu and Persian read right to left (Known.RightToLeft): the sign-in page in the browser flows right to left,
 // and the dock lays their words out right to left and mirrors its menus and a folder's lines
 // (docs\widgets.md §36, "Right to left"). The bar itself keeps its sections where they are.
 //
 // Text Windows provides — app names, device names, the shell's menus — stays in Windows' own
-// language in the dock. The settings app asks WinUI for Karpo's (SetPreferred), so its own
-// controls' words match the page around them.
+// language in the dock. The settings app (gone since §341) asked WinUI for Karpo's, so its own
+// controls' words matched the page around them.
 
 using System.Runtime.InteropServices;
 using System.Text;
@@ -149,10 +149,6 @@ public static partial class Languages
             _ => code,
         }),
     ];
-
-    /// <summary>The language <paramref name="index"/> of <see cref="Choices"/> stands for, as Config.Language holds it; null for Windows default or past the list.</summary>
-    public static string? ChosenAt(string? chosen, int index) =>
-        Choices(chosen) is var codes && index > 0 && index < codes.Count ? codes[index] : null;
 
     private static Known? Find(string language)
     {
@@ -291,7 +287,7 @@ public static partial class Languages
 
     /// <summary>
     /// The language tag the rest of Windows knows a Karpo language by: what DirectWrite picks a
-    /// fallback font by and what WinUI is asked for. Chinese, Japanese and Korean share characters,
+    /// fallback font by. Chinese, Japanese and Korean share characters,
     /// and only the tag tells which font draws them: Microsoft YaHei UI for zh-CN, Microsoft
     /// JhengHei UI for zh-TW, Yu Gothic UI for ja-JP, Malgun Gothic for ko-KR.
     /// </summary>
@@ -406,36 +402,9 @@ public static partial class Languages
     }
 
     /// <summary>
-    /// Asks Windows to give this process's own resources — WinUI's words in the settings app — in
-    /// <paramref name="language"/>; null leaves Windows' choice. The settings app calls it before
-    /// its first window and again when the language changes.
-    /// </summary>
-    public static unsafe void SetPreferred(string? language)
-    {
-        try
-        {
-            if (language is null)
-            {
-                SetProcessPreferredUILanguages(MUI_LANGUAGE_NAME, null, null);
-                return;
-            }
-            // A list of names, each ended by a nought, the whole ended by another.
-            var list = Tag(language) + "\0\0";
-            fixed (char* chars = list)
-            {
-                uint set = 0;
-                SetProcessPreferredUILanguages(MUI_LANGUAGE_NAME, chars, &set);
-            }
-        }
-        catch (Exception error) when (error is DllNotFoundException or EntryPointNotFoundException)
-        {
-        }
-    }
-
-    /// <summary>
     /// The language config.json at <paramref name="path"/> chose, read without loading the config:
-    /// the settings app needs it before WinUI starts, and loading the config is the model's to do
-    /// once (it repairs and reports what it finds). Null for none, and for a file that doesn't read.
+    /// the settings app (gone since §341) needed it before WinUI started, and loading the config was the model's to do
+    /// once (it repaired and reported what it found); only the tests call it now. Null for none, and for a file that doesn't read.
     /// </summary>
     public static string? Peek(string path)
     {
@@ -460,8 +429,4 @@ public static partial class Languages
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static unsafe partial bool GetUserPreferredUILanguages(uint flags, uint* count, char* buffer, uint* length);
-
-    [LibraryImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static unsafe partial bool SetProcessPreferredUILanguages(uint flags, char* languages, uint* count);
 }

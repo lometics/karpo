@@ -13,7 +13,6 @@
 // this PC's and every account's To Do lists in one level, under a heading for each (§324). The accounts
 // themselves are ⚙ Settings', which every widget that shows what they hold links to (OptionAccountRows, §351).
 
-using System.Globalization;
 
 namespace Karpo.Core;
 
@@ -704,10 +703,11 @@ public static partial class OptionRows
         rows.Add(Toggled(AlarmOn, OptionSlot.Subject, OptionGlyphs.Bell, S.SettingsWidgetAlarmOnHeader, item.Alarm?.On == true, on => Held().On = on));
         rows.Add(new OptionRow(AlarmTime, OptionRowKind.Time, S.SettingsWidgetAlarmTimeHeader) { Glyph = OptionGlyphs.Time, Slot = OptionSlot.Subject });
         var mask = AlarmDays.Mask(item.Alarm?.Days);
-        foreach (var day in AlarmDays.From(devices?.FirstDay ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek))
+        // §773: the region's first day and its names for the days; .NET's culture is the invariant one here (Sunday, "Monday").
+        foreach (var day in AlarmDays.From(devices?.FirstDay ?? RegionFormats.FollowedFirstDay()))
         {
             // None left, and it rings once.
-            rows.Add(Toggled(AlarmDay + (int)day, OptionSlot.Subject, OptionGlyphs.Day, CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(day), AlarmDays.Has(mask, day), on =>
+            rows.Add(Toggled(AlarmDay + (int)day, OptionSlot.Subject, OptionGlyphs.Day, RegionFormats.DayName(day), AlarmDays.Has(mask, day), on =>
             {
                 var now = AlarmDays.Mask(Held().Days);
                 Held().Days = AlarmDays.Of(on ? now | AlarmDays.Bit(day) : now & ~AlarmDays.Bit(day));

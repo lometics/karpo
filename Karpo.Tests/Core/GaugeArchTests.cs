@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Karpo.Tests.Core;
 
-/// <summary>§726: a gauge's arch.</summary>
+/// <summary>§804: a gauge's arch.</summary>
 public sealed class GaugeArchTests
 {
     private static float Long(IReadOnlyList<(float X, float Y)> way) =>

@@ -27,6 +27,9 @@ public sealed unsafe partial class FolderFlyout
     private (string Text, RECT At)? tipWanted;
     private (string Text, RECT At)? tipShown;
 
+    // §789: the part whose tip a press sent away: it has none again until the pointer has been elsewhere.
+    private RECT? tipSpent;
+
     /// <summary>What the folder's tooltip says now, for a test: null while none stands.</summary>
     internal string? TipShown => tipShown?.Text;
 
@@ -87,6 +90,12 @@ public sealed unsafe partial class FolderFlyout
     /// <summary>The tip <paramref name="wanted"/>, after the pointer rests a moment, or none; from one part's to the next at once.</summary>
     private void WantTip((string Text, RECT At)? wanted)
     {
+        // §789: not again for the part just pressed, as Windows' tooltips: it came back 400 ms after every click.
+        if (wanted is { } again && tipSpent is { } spent && again.At == spent)
+        {
+            return;
+        }
+        tipSpent = null;
         if (wanted == tipWanted)
         {
             return;
@@ -196,6 +205,14 @@ public sealed unsafe partial class FolderFlyout
         Pop(noteTip, gfx!, wanted, anchor, edge, OutsideRoomDip);
     }
 
+    /// <summary>§789: a press: the tip goes, and the part pressed has none while the pointer stays on it.</summary>
+    private void TipPressed()
+    {
+        var pressedOn = tipWanted?.At;
+        HideTip();
+        tipSpent = pressedOn;
+    }
+
     /// <summary>No tip: the pointer left its part, or the folder closes.</summary>
     private void HideTip()
     {
@@ -204,6 +221,7 @@ public sealed unsafe partial class FolderFlyout
             _ = KillTimer(Hwnd, TipTimer);
         }
         tipWanted = null;
+        tipSpent = null;
         if (tipShown is null)
         {
             return;

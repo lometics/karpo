@@ -92,7 +92,8 @@ public sealed unsafe class TargetLooksTests
             Assert.False(app.Name.Length == 0 || app.Name.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) || app.Name.Contains('!'), $"\"{app.Name}\" for {app.Target}");
         });
         Assert.Equal(apps.Count, apps.Select(app => app.Target).Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.Equal(apps.Select(app => app.Name), apps.Select(app => app.Name).Order(StringComparer.CurrentCultureIgnoreCase));
+        // §777: in the language's own order, as Start lists them ("OneNote" before "On-Screen Keyboard"); the current culture is the invariant one here.
+        Assert.Equal(apps.Select(app => app.Name), apps.Select(app => app.Name).Order(NameOrder.Here));
         var explorer = Assert.Single(apps, app => string.Equals(app.Target, Apps + "Microsoft.Windows.Explorer", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(explorer.Name, TargetLooks.Name(explorer.Target));
     }

@@ -124,9 +124,13 @@ public sealed unsafe class BrightnessWidgetTests
             Assert.True(slider.Press(0, plan.ThumbCentre(box, 90), size, dell));
             slider.Release();
             Wait(() => desk.LevelOf(Dell) is >= 88 and <= 92);
-            Assert.True(slider.Wheel(120, Bar(SamsungScreen)));
+            // §787: a touchpad's small turns add up to the one notch; each was a notch of its own.
+            Assert.True(slider.Wheel(40, Bar(SamsungScreen)));
+            Assert.True(slider.Wheel(40, Bar(SamsungScreen)));
+            Assert.True(slider.Wheel(40, Bar(SamsungScreen)));
             Wait(() => desk.LevelOf(Samsung) == 62);
             Thread.Sleep(50);
+            Assert.DoesNotContain(desk.Writes, write => write.Device == Samsung && write.Level > 62);
             Assert.All(desk.Writes.Where(write => write.Level is >= 88 and <= 92), write => Assert.Equal(Dell, write.Device));
             Assert.All(desk.Writes.Where(write => write.Level == 62), write => Assert.Equal(Samsung, write.Device));
             Assert.DoesNotContain(desk.Writes, write => write.Device == Television);

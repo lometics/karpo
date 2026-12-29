@@ -266,7 +266,7 @@ public sealed partial class MenuRulesTests
                     }
                     continue;
                 }
-                // §536: a look's preview is a picture sized to its sample, §726 the gauges one of theirs, not a row of controls.
+                // §536: a look's preview is a picture sized to its sample, §804 the gauges one of theirs, not a row of controls.
                 var more = line.Rect.Height - P(60);
                 if (line.Row.Kind is not (PanelRowKind.Preview or PanelRowKind.Gauges) && line.Rect.Height != P(48) && (more < 0 || more % P(16) != 0))
                 {

@@ -1,4 +1,4 @@
-// §723: the confetti of a copy that just became Pro (Karpo.Core\\Confetti.cs): one burst from the panel's two lower corners, seen
+// §801: the confetti of a copy that just became Pro (Karpo.Core\\Confetti.cs): one burst from the panel's two lower corners, seen
 // only between its throw and its end, never past the panel's sides.
 
 using Karpo.Core;

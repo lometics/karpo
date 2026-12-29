@@ -39,6 +39,9 @@ internal sealed unsafe partial class VolumeIsland : CellIsland, ISliderIsland
     private bool dragging;
     private bool moved;
 
+    // §787: what the wheel has turned short of a notch.
+    private int wheelRest;
+
     public VolumeIsland(string key, WidgetItem island, Gfx gfx, Config config)
         : this(key, island, gfx, config, DataSources.Shared)
     {
@@ -290,12 +293,9 @@ internal sealed unsafe partial class VolumeIsland : CellIsland, ISliderIsland
         {
             return false;
         }
-        var notches = delta / 120;
-        if (notches == 0)
-        {
-            notches = delta > 0 ? 1 : -1;
-        }
-        if (Set(watch.Level + notches * 2))
+        // §787: a touchpad's small turns add up to a notch; each was a whole one, and a swipe ran the level to an end.
+        var notches = SliderMath.Notches(delta, ref wheelRest);
+        if (notches != 0 && Set(watch.Level + notches * 2))
         {
             // One of a run of notches: the tick waits for the wheel to rest, as Windows' own does.
             Feedback.Notch(watch.Level, watch.Muted);

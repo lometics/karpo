@@ -1571,7 +1571,8 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         wheel = 0;
         hot = pressed = focused = NoTarget;
         keyboard = false;
-        keyPart = null;
+        keyPart = pageKeys = null;
+        actKey = 0;
         island.Opened(gfx);
         // A folder opens with every line's items at their start, as a Windows list does — but where it
         // opens where it was left (§357), its page first, as the lines laid out are the page's.
@@ -1830,6 +1831,11 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         // does the host close the folder.
         // Arranged, Escape is edit mode's (EditKeys.Escape), as on the bar: a line being moved goes
         // back, and the lines carried with it (FolderFlyout.Pending.cs); only then does the host close the folder, one level out, and edit mode stays on.
+        // keys: a held key that acts, and the space of a Space that clicked, are taken and do nothing (FolderFlyout.Keys.cs).
+        if (HeldAct(msg, wParam, lParam))
+        {
+            return default;
+        }
         if (Typing(msg, wParam)
             || (msg == WM.WM_KEYDOWN && (int)(nuint)wParam == VK.VK_ESCAPE && IsOpen && !editing && (EscapeHeld() || folder?.Escape() == true))
             || (msg == WM.WM_KEYDOWN && (int)(nuint)wParam == VK.VK_ESCAPE && IsOpen && editing && EditKeys.Escape(carrying: CancelMove()) == EditEscape.Cancel))
@@ -1955,12 +1961,20 @@ public sealed unsafe partial class FolderFlyout : IDisposable
                 {
                     StopTyping(typer.Island);
                 }
+                // §788: and a line whose own control has the keys (a page's text box) lets them go.
+                for (var line = 0; line < tiles.Count; line++)
+                {
+                    if (line != target && tiles[line].Island is CellIsland elsewhere)
+                    {
+                        elsewhere.PressedElsewhere();
+                    }
+                }
                 if (downOnPanel || target != NoTarget)
                 {
                     keyboard = false;
                     // keys: the pointer took over; the next key starts from the line, not a stop it left.
                     keyPart = null;
-                    HideTip();
+                    TipPressed();
                     pressed = target;
                     dragging = NoTarget;
                     moving = NoTarget;
@@ -5538,6 +5552,14 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             return false;
         }
+        // §757: the line typing has the keys, wherever they were — Karpo's search opened by the pointer is typed in at
+        // once, the keys on no line: a key it leaves is the folder's on that line (Enter its click, Tab the line after it).
+        if (Typer() is { } typer && typer.Index != focused)
+        {
+            KeysOnOwn(typer.Index);
+            ShowStates();
+            UiaFocusMoved();
+        }
         var widget = Typer()?.Island ?? (msg == WM.WM_CHAR ? FocusedWidget() : null);
         if (widget is null)
         {
@@ -5565,36 +5587,31 @@ public sealed unsafe partial class FolderFlyout : IDisposable
     /// <summary>notes: the IME's composition window at the typing line's caret, its candidates kept clear of it.</summary>
     private void PlaceComposition()
     {
-        if (plan is not { } shown || Typer() is not { } typer || typer.Index >= shown.Cards.Count || typer.Island.CaretOn is not { } caret)
+        if (ComposingAt is { } caret)
         {
-            return;
+            FlyoutHost.ComposeAt(Hwnd, (int)caret.left, (int)caret.top, (int)MathF.Ceiling(caret.bottom));
         }
-        var card = shown.Cards[typer.Index];
-        var at = host.PanelAt + new Vector2(card.left, card.top);
-        var left = (int)(at.X + caret.left);
-        var top = (int)(at.Y + caret.top);
-        var bottom = (int)MathF.Ceiling(at.Y + caret.bottom);
-        var context = ImmGetContext(Hwnd);
-        if (context == HIMC.NULL)
+    }
+
+    /// <summary>
+    /// notes: the caret an IME composes at, in the window's client px: the typing line's, or — §771 — that of the
+    /// field with the keys in a page shown as a line, which is no typing line (TextHasKeys). Null where no text box
+    /// has the keys.
+    /// </summary>
+    internal D2D_RECT_F? ComposingAt
+    {
+        get
         {
-            return;
-        }
-        try
-        {
-            var composition = new COMPOSITIONFORM { dwStyle = CFS_POINT, ptCurrentPos = new POINT { x = left, y = top } };
-            _ = ImmSetCompositionWindow(context, &composition);
-            var candidates = new CANDIDATEFORM
+            (int Index, D2D_RECT_F? Caret) typed = Typer() is { } typer ? (typer.Index, typer.Island.CaretOn)
+                : FocusedWidget() is QuickPageTile page ? (focused, page.FieldCaret)
+                : (-1, null);
+            if (plan is not { } shown || typed.Index < 0 || typed.Index >= shown.Cards.Count || typed.Caret is not { } caret)
             {
-                dwIndex = 0,
-                dwStyle = CFS_EXCLUDE,
-                ptCurrentPos = new POINT { x = left, y = bottom },
-                rcArea = new RECT { left = left, top = top, right = left + 1, bottom = bottom },
-            };
-            _ = ImmSetCandidateWindow(context, &candidates);
-        }
-        finally
-        {
-            _ = ImmReleaseContext(Hwnd, context);
+                return null;
+            }
+            var card = shown.Cards[typed.Index];
+            var at = host.PanelAt + new Vector2(card.left, card.top);
+            return new D2D_RECT_F(at.X + caret.left, at.Y + caret.top, at.X + caret.right, at.Y + caret.bottom);
         }
     }
 
@@ -5734,12 +5751,22 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             // §489: a page opened in a column (+1) or closed (−1): its lines come in by the one motion's swap.
             var paged = !editing && !string.Equals(pageOf, island.PageOf, StringComparison.Ordinal) ? (island.PageOf is null ? -1 : 1) : 0;
             var shownBefore = paged == 0 ? null : tiles.Select(tile => tile.Island.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (paged > 0)
+            {
+                // §756: the stop a page is opened from, the keys' again on the way back.
+                pageKeys = keyPart;
+            }
             pageOf = island.PageOf;
             tiles = island.Tiles;
             TellArranged(Dressed);
             if (IndexOf(focusedWidget) is var refocused and >= 0)
             {
                 focused = refocused;
+            }
+            else if (paged > 0)
+            {
+                // §756: a page opened: its lines are other lines, and the number the keys were on names none of them.
+                focused = NoTarget;
             }
             moving = IndexOf(carried);
             dragging = IndexOf(draggedOut);
@@ -5775,6 +5802,27 @@ public sealed unsafe partial class FolderFlyout : IDisposable
             {
                 Settle(before);
             }
+            // §756: a page opened by the keys has them on its first line, its first stop, as a folder they open has;
+            // back from it, they are on the stop it was opened from.
+            if (paged > 0 && focused == NoTarget && keyboard && Order() is { Count: > 0 } lines)
+            {
+                KeysOnto(lines[0], first: true);
+                ShowStates();
+                UiaFocusMoved();
+            }
+            else if (paged < 0 && keyboard && pageKeys is { } opened && focused >= 0 && focused < tiles.Count
+                && string.Equals(tiles[focused].Island.Key, opened.Line, StringComparison.OrdinalIgnoreCase)
+                && StopsOf(focused).FindIndex(stop => stop.Target == opened.Part.Target) is var from and >= 0)
+            {
+                KeysTo(focused, StopsOf(focused)[from]);
+                ShowStates();
+                UiaFocusMoved();
+            }
+            if (paged < 0)
+            {
+                pageKeys = null;
+            }
+            KeysFoundAgain();
             // desktops: a line that started a slide is drawn on the quick tick from now on.
             ArmQuick();
             return;
@@ -5784,6 +5832,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         // something laid the folder out again.
         tiles = island.Tiles;
         Draw();
+        KeysFoundAgain();
         ArmQuick();
     }
 

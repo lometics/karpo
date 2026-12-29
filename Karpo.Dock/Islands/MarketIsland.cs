@@ -24,6 +24,7 @@
 // the holding's worth and the price of one stands where the worth stood (MarketReading).
 
 using Karpo.Core;
+using Karpo.Dock.Graphs;
 using Karpo.Dock.Markets;
 using Karpo.Dock.Native;
 using Karpo.Dock.QuickSettings.Controls;
@@ -361,6 +362,9 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
 
     protected internal override bool CardTyping => converter is { Typing: >= 0 };
 
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => converter?.Editor.CaretBox;
+
     protected internal override void CardStopTyping() => converter?.StopTyping();
 
     protected internal override bool CardChar(char c, WidgetSurface surface) => converter?.Char(c, Reading()) ?? false;
@@ -410,6 +414,8 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
         var tier = Rows(box, style, reading).Tier;
         var ink = new IslandInk(style.Look);
         var moved = reading.Stale ? theme.TextSecondary : MarketChart.Moved(reading.Direction, style.Look, ink);
+        // §726: the chart as much under the words as leaves them 4.5:1, the change's colour as it reads there.
+        var (under, shade) = MarketChart.Over(reading, style.Look, moved, [theme.Text, theme.TextSecondary], GraphBackdrop.Grounds(style), theme.Dark);
         var symbol = reading.Symbol.Length > 0 ? reading.Symbol : Info.Title;
         var why = reading.State switch
         {
@@ -456,7 +462,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
             }
             if (change)
             {
-                Figure(reading.Percent, textPx, Weight.Regular, moved, end, textTop, changeRoom);
+                Figure(reading.Percent, textPx, Weight.Regular, shade, end, textTop, changeRoom);
                 end -= changeRoom + spacing;
             }
             if (withCurrency)
@@ -488,7 +494,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
                 ComUtil.Release(ref brush);
             }
         }
-        var glyphInk = !ready || reading.Direction == 0 || reading.Stale || !full ? theme.TextSecondary : moved;
+        var glyphInk = !ready || reading.Direction == 0 || reading.Stale || !full ? theme.TextSecondary : shade;
         var symbolWidth = PopupPaint.Measure(Gfx, symbol, form.TextPx, Weight.Semibold).X;
         // Whether the row shows the change beside the price (Roomy).
         var roomy = Roomy(box, style, reading, right);
@@ -499,7 +505,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
             if (hasDay)
             {
                 // The chart behind the row, edge to edge, faded under the name and the figures.
-                MarketChart.Behind(dc, box, reading, moved, MarketChart.Coloured(reading, style.Look), down: false, [(box.left, one.Name is null ? one.NameLeft : one.NameRight), (one.FieldLeft, box.right)], style.Px(16));
+                MarketChart.Behind(dc, box, reading, moved, MarketChart.Coloured(reading, style.Look), down: false, [(box.left, one.Name is null ? one.NameLeft : one.NameRight), (one.FieldLeft, box.right)], style.Px(16), under: under);
             }
             PopupPaint.Glyph(dc, Gfx, Info.Glyph, form.Glyph, glyphInk, form.IconBox(box.left, one.Middle - (row / 2), row));
             if (one.Name is { } said)
@@ -525,7 +531,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
         if (hasDay)
         {
             // The chart at the line's foot, no taller than ChartDip, faded where it reaches up behind the words.
-            MarketChart.Behind(dc, MarketChart.Box(box, style), reading, moved, MarketChart.Coloured(reading, style.Look), down: true, [(box.top, y + (twoRows ? form.Line : 0) + (holdingRow || marketRow ? form.Line : 0))], style.Px(28));
+            MarketChart.Behind(dc, MarketChart.Box(box, style), reading, moved, MarketChart.Coloured(reading, style.Look), down: true, [(box.top, y + (twoRows ? form.Line : 0) + (holdingRow || marketRow ? form.Line : 0))], style.Px(28), under: under);
         }
         PopupPaint.Glyph(dc, Gfx, Info.Glyph, ListTiers.GlyphPx(form, style, tier), glyphInk, form.IconBox(box.left, top, row));
         // What follows the name, or begins the second row, at x in room px: the holding where it has no row of
@@ -570,7 +576,7 @@ internal sealed unsafe class MarketIsland : CellIsland, IListContent, IRefreshab
             }
             if (full && ready)
             {
-                Figure(reading.Percent, form.TextPx, Weight.Regular, moved, changeEnd, y, MathF.Min(changeRoom, changeEnd - left));
+                Figure(reading.Percent, form.TextPx, Weight.Regular, shade, changeEnd, y, MathF.Min(changeRoom, changeEnd - left));
             }
             Named(left, y, (full && ready ? changeEnd - changeRoom - style.Gap : right) - left);
             y += form.Line;

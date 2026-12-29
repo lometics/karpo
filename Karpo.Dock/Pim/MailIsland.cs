@@ -311,6 +311,9 @@ internal sealed unsafe class MailIsland : CellIsland, IListContent, IListScroll,
     /// <summary>The air over and under a message's words, DIP at the item style's size: a message is the kit's item, 52 DIP at the list's.</summary>
     private const float ItemAir = 8;
 
+    /// <summary>An unread message's dot across, in DIP where its sender is the list's 14 (§723).</summary>
+    private const float UnreadDotDip = 6;
+
     /// <summary>A message: its sender over its subject, and its first words under them where they show, with its air.</summary>
     private static float Each(in TileStyle style, ItemForm items) =>
         (2 * items.Space(style, ItemAir)) + items.Line + items.SmallLine + (items.Preview ? items.SmallLine : 0);
@@ -446,6 +449,20 @@ internal sealed unsafe class MailIsland : CellIsland, IListContent, IListScroll,
             y += air;
             var weight = message.Unread ? Weight.Semibold : Weight.Regular;
             var tall = items.Line + items.SmallLine + (items.Preview ? items.SmallLine : 0);
+            if (message.Unread)
+            {
+                // §723: the heavier sender alone is hard to tell from a read one. An unread message has a dot in
+                // the accent on its sender's line, in the leading column under the header's envelope — on the gutter
+                // where an inbox's bar has the column's middle — and is called "Unread" first to a screen reader.
+                var dot = PopupPaint.Round(items.TextPx * UnreadDotDip / 14);
+                var dotLeft = message.Colour is null ? PopupPaint.Round(((column.left + column.right) / 2) - (dot / 2)) : column.left;
+                var unread = PopupPaint.Rect(dotLeft, y + PopupPaint.Round((items.Line - dot) / 2), dot, dot);
+                if (sketch.Draws)
+                {
+                    PopupPaint.Circle(sketch.Device, new Vector2(dotLeft + (dot / 2), unread.top + (dot / 2)), dot / 2, TilePaint.Accent(style));
+                }
+                sketch.Placed($"unread {index}", unread, S.DockMailUnread);
+            }
             var stamp = Stamp(message, clock, items.Time);
             var time = stamp.Length > 0
                 ? sketch.TextRight($"time {index}", stamp, items.SmallPx, Weight.Regular, theme.TextSecondary, rowRight,

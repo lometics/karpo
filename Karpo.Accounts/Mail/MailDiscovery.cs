@@ -22,10 +22,19 @@ public sealed record MailCandidate(string Step, string Host, int Port, MailSecur
 
 public sealed class MailDiscovery(HttpClient http, IDnsLookup dns)
 {
+    // What a step is told apart by; what the person reads of it is Said's (§772).
     public const string Autoconfig = "autoconfig";
     public const string Srv = "SRV";
     public const string Usual = "the usual server names";
     public const string Typed = "what you typed";
+
+    /// <summary>§772: a step in the person's language, for the "Tried:" list of a failed sign-in; autoconfig and SRV are names.</summary>
+    internal static string Said(string step) => step switch
+    {
+        Usual => S.CoreAccountsTriedUsual,
+        Typed => S.CoreAccountsTriedTyped,
+        _ => step,
+    };
 
     /// <summary>How long one autoconfig file is waited for.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(6);
@@ -61,13 +70,13 @@ public sealed class MailDiscovery(HttpClient http, IDnsLookup dns)
             catch (SignInRequiredException no)
             {
                 refused ??= no;
-                tried.Add($"{signing.Host}: refused the password");
+                tried.Add(S.CoreAccountsTriedRefusedPassword(signing.Host));
             }
             catch (Exception error) when (error is IOException or System.Net.Sockets.SocketException
                 or MailKit.ProtocolException or MailKit.Security.SslHandshakeException
                 || (error is OperationCanceledException && !cancellation.IsCancellationRequested))
             {
-                tried.Add($"{signing.Host} ({candidate.Step}): {error.Message}");
+                tried.Add($"{signing.Host} ({Said(candidate.Step)}): {error.Message}");
             }
         }
         if (refused is not null)

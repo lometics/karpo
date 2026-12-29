@@ -1,4 +1,4 @@
-// §725: Karpo's updates from the Microsoft Store while it runs (docs\widgets.md §725; the rules Karpo.Core\StoreUpdateRules.cs).
+// §803: Karpo's updates from the Microsoft Store while it runs (docs\widgets.md §803; the rules Karpo.Core\StoreUpdateRules.cs).
 // The Store puts none into a running app by itself, so the packaged dock asks for its own, silently, and lets it in while nobody
 // is at the PC. Windows then closes the dock (LeaveForUpdate), replaces it and starts it again (RegisterApplicationRestart).
 

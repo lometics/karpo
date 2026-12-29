@@ -481,42 +481,6 @@ internal sealed unsafe class RssIsland : CellIsland, IListContent, IListScroll, 
         }
     }
 
-    /// <summary>
-    /// <paramref name="text"/> as it fits <paramref name="lines"/> lines of <paramref name="room"/>
-    /// with no word broken across two lines: whole, else cut after its last word that fits, with
-    /// "…"; and its height. Null where not even its first word fits the room.
-    /// </summary>
-    private (string Text, float Height)? Unbroken(string text, float px, Weight weight, float room, int lines)
-    {
-        if (text.Length == 0 || room <= 1 || lines < 1)
-        {
-            return null;
-        }
-        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var (shown, height) = PopupPaint.Fit(Gfx, text, px, weight, room, lines);
-        if (shown == text && words.All(word => PopupPaint.Measure(Gfx, word, px, weight).X <= room))
-        {
-            return (text, height);
-        }
-        // From as many words as the cut text kept, fewer until every one stands whole on its line.
-        var kept = Math.Min(words.Length - 1, shown.TrimEnd('…').Split(' ', StringSplitOptions.RemoveEmptyEntries).Length);
-        for (var count = kept; count >= 1; count--)
-        {
-            var candidate = string.Join(' ', words[..count]) + "…";
-            if (words[..(count - 1)].Any(word => PopupPaint.Measure(Gfx, word, px, weight).X > room)
-                || PopupPaint.Measure(Gfx, words[count - 1] + "…", px, weight).X > room)
-            {
-                continue;
-            }
-            var (fitted, fittedHeight) = PopupPaint.Fit(Gfx, candidate, px, weight, room, lines);
-            if (fitted == candidate)
-            {
-                return (candidate, fittedHeight);
-            }
-        }
-        return null;
-    }
-
     /// <summary><paramref name="text"/> where it fits <paramref name="room"/> whole, else null.</summary>
     private string? Whole(string? text, float px, Weight weight, float room) =>
         text is { Length: > 0 } && room > 1 && InkText.Whole(Gfx, text, px, weight, room) ? text : null;

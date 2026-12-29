@@ -5,7 +5,7 @@
 // ones that are actually shown in the layouts, if there are hidden slots these wont count."
 //
 // Everything here is pure, so the tests hold every rule; the Store itself is asked by StoreLicense
-// (Karpo.Dock\StoreLicense.cs, compiled into both apps), which only gathers the facts these rules
+// (Karpo.Dock\StoreLicense.cs, the dock's alone since the settings app went), which only gathers the facts these rules
 // decide on. Ported from Themia's licensing (Themia.Core\Licensing\LicenseRules.cs).
 //
 // - The tier. A copy without package identity — every build that is not the Store's MSIX, the
@@ -224,7 +224,7 @@ public static class LicenseRules
     }
 
     /// <summary>
-    /// §723: the Store's two answers about the add-on as one. <paramref name="licensed"/>: whether an active add-on licence is
+    /// §801: the Store's two answers about the add-on as one. <paramref name="licensed"/>: whether an active add-on licence is
     /// there (<see cref="OwnsAddOn"/>); <paramref name="collected"/>: whether the add-on is in the person's collection; null for
     /// a question the Store did not answer. Either yes is owned: after a purchase the licences may lack the add-on for long
     /// (none at all, on a PC where the purchase had Succeeded) while the collection has it. Not owned only where both answered
@@ -235,7 +235,7 @@ public static class LicenseRules
         : licensed == false && collected == false ? StoreAnswer.NotOwned
         : StoreAnswer.Unavailable;
 
-    /// <summary>§723: whether a purchase that ended so is the Store's own word that Pro is owned.</summary>
+    /// <summary>§801: whether a purchase that ended so is the Store's own word that Pro is owned.</summary>
     public static bool IsOwned(PurchaseOutcome outcome) => outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned;
 
     /// <summary>
@@ -269,7 +269,7 @@ public static class LicenseRules
         productStoreId is { Length: 12 } id && id.All(c => c is (>= '0' and <= '9') or (>= 'A' and <= 'Z'));
 }
 
-/// <summary>§723: what becomes of the kept confirmation (<see cref="LicenseCache"/>) after an answer.</summary>
+/// <summary>§801: what becomes of the kept confirmation (<see cref="LicenseCache"/>) after an answer.</summary>
 public enum LicenseRecord
 {
     /// <summary>It stays as it is.</summary>
@@ -283,7 +283,7 @@ public enum LicenseRecord
 }
 
 /// <summary>
-/// §723: the licence of one process as the Store's answers come in, free of the Store's API: what the copy is
+/// §801: the licence of one process as the Store's answers come in, free of the Store's API: what the copy is
 /// (<see cref="Status"/>), what is kept for the offline grace, and whether Pro was confirmed for the first time. Not
 /// thread-safe: its owner (StoreLicense) holds a lock.
 /// </summary>
@@ -344,7 +344,7 @@ public sealed class LicenseLedger(bool packaged, bool storeBuild, bool actsFree,
     }
 }
 
-/// <summary>§723: how the person is thanked for Pro as it turns on (<see cref="ProThanks"/>).</summary>
+/// <summary>§801: how the person is thanked for Pro as it turns on (<see cref="ProThanks"/>).</summary>
 public enum Thanks
 {
     None,
@@ -357,7 +357,7 @@ public enum Thanks
 }
 
 /// <summary>
-/// §723: when Pro turning on is celebrated, and how: once for a purchase, on ⚙ › Karpo Pro, where it was bought; once for Pro
+/// §801: when Pro turning on is celebrated, and how: once for a purchase, on ⚙ › Karpo Pro, where it was bought; once for Pro
 /// first confirmed otherwise (<see cref="LicenseLedger.Answered"/>'s First), there too in edit mode, else at the bar, and not
 /// over an app in full screen: then as edit mode next begins. An ordinary start, whose confirmation is kept already, has none.
 /// </summary>
@@ -450,7 +450,7 @@ public static class LicenseCount
 
 /// <summary>
 /// Where every add asks the licence: the dock's add list, its edit bar's buttons, Copy, Ctrl+V
-/// and the settings app's new layouts. Each answer is null where the add may go ahead,
+/// and the Layouts page's new layouts (BarLooks.cs). Each answer is null where the add may go ahead,
 /// else the words that say why it can't — which every refusal shows, with a way to the License page:
 /// the person must know why the limit was reached.
 /// </summary>
@@ -507,7 +507,7 @@ public static class LicenseCache
 {
     public const string Prefix = "karpo-license:v1:";
 
-    /// <summary>The file it is kept in, beside Karpo's other local files; both apps read and write it.</summary>
+    /// <summary>The file it is kept in, beside Karpo's other local files; the dock reads and writes it (StoreLicense).</summary>
     public static string Path => System.IO.Path.Combine(Config.LocalFolder, "license.dat");
 
     public static string Format(DateTimeOffset confirmedPro) =>

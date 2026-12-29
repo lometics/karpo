@@ -106,8 +106,6 @@ public sealed unsafe class LineButtonTests
                         Assert.True(Math.Abs(Tall(box) - buttons.Height) < 0.5f, $"{at}: {what} is {Tall(box):0} px tall, not {buttons.Height:0}");
                         Assert.True(Math.Abs(Wide(box) - buttons.Height) < 0.5f, $"{at}: {what} is {Wide(box):0} px wide, not square");
                     }
-                    void Standard(string what, D2D_RECT_F box) =>
-                        Assert.True(Math.Abs(Tall(box) - buttons.Height) < 0.5f, $"{at}: {what} is {Tall(box):0} px tall, not {buttons.Height:0}");
 
                     var line = PopupPaint.Rect(0, 0, width, CountdownLine.Height(style));
                     foreach (var kind in new[] { CountdownKind.Focus, CountdownKind.Timer })

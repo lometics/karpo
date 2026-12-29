@@ -396,10 +396,13 @@ public sealed unsafe partial class Flyout
             // §333: one with a level of its own (a number typed: a bar's size) opens it, as any row's submenu.
             case (FlyoutControl.Stepper, VK.VK_RETURN or VK.VK_SPACE):
                 return rows[hot].Item.Children is null ? new FlyoutEvent(FlyoutEventKind.Nothing) : null;
-            case (FlyoutControl.Stepper stepper, VK.VK_LEFT or VK.VK_SUBTRACT or VK.VK_OEM_MINUS):
-                return stepper.CanFewer ? new FlyoutEvent(FlyoutEventKind.Adjust, stepper.Fewer) : new FlyoutEvent(FlyoutEventKind.Nothing);
-            case (FlyoutControl.Stepper stepper, VK.VK_RIGHT or VK.VK_ADD or VK.VK_OEM_PLUS):
-                return stepper.CanMore ? new FlyoutEvent(FlyoutEventKind.Adjust, stepper.More) : new FlyoutEvent(FlyoutEventKind.Nothing);
+            // §740: Left and Right step the way its buttons stand, "−" on the right in a mirrored menu (Flyout.Retained.cs),
+            // as the segments go (SegmentStep); "−" and "+" are fewer and more in every language.
+            case (FlyoutControl.Stepper stepper, VK.VK_LEFT or VK.VK_RIGHT or VK.VK_SUBTRACT or VK.VK_OEM_MINUS or VK.VK_ADD or VK.VK_OEM_PLUS):
+                var fewer = key is VK.VK_SUBTRACT or VK.VK_OEM_MINUS || key == (mirrored ? VK.VK_RIGHT : VK.VK_LEFT);
+                return (fewer ? stepper.CanFewer : stepper.CanMore)
+                    ? new FlyoutEvent(FlyoutEventKind.Adjust, fewer ? stepper.Fewer : stepper.More)
+                    : new FlyoutEvent(FlyoutEventKind.Nothing);
             // Segments (§253): Left and Right go along them as they stand, Enter and Space pick the one lit.
             case (FlyoutControl.Segments segments, VK.VK_LEFT or VK.VK_RIGHT):
                 keyedSegment = SegmentStep(KeyedSegment(segments), segments.Buttons.Count, key == VK.VK_RIGHT, mirrored);

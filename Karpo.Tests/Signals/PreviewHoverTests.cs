@@ -351,6 +351,24 @@ public sealed class PreviewHoverTests
         Assert.Null(bar.Open);
     }
 
+    /// <summary>
+    /// §791: a list laid out again at its button's place is its app's only while one of the windows it listed is still
+    /// there. Red first: an app's last window closed from its card, its button gone, the list showed the next app's
+    /// windows under the pointer, and the next click on a close button closed one of them.
+    /// </summary>
+    [Fact]
+    public void A_list_whose_button_place_is_another_apps_is_not_that_apps()
+    {
+        // One of two windows closed: the same app's list, shorter.
+        Assert.True(PreviewHover.SameApp([10, 11], [11]));
+        // A window opened beside them.
+        Assert.True(PreviewHover.SameApp([10], [12, 10]));
+        // The last one closed, the next app's button at its place.
+        Assert.False(PreviewHover.SameApp([10], [20, 21]));
+        // Nothing there at all: the list closes as it always did.
+        Assert.False(PreviewHover.SameApp([10], Array.Empty<int>()));
+    }
+
     [Fact]
     public void The_watch_stops_with_the_list()
     {

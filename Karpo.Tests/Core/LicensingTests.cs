@@ -161,7 +161,7 @@ public sealed class LicensingTests
         Assert.Equal(LicenseCacheState.Corrupt, LicenseCache.Parse("karpo-license:v1:99999999999999999999").State);
     }
 
-    // --- §723: bought, and known at once ----------------------------------------------
+    // --- §801: bought, and known at once ----------------------------------------------
 
     /// <summary>
     /// The licences lacking the add-on while the person's collection has it is what the Store said right after a purchase that

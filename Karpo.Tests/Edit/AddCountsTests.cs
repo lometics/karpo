@@ -99,9 +99,9 @@ public sealed class AddCountsTests
     {
         var folder = Configs.FolderKind(FolderView.List).New();
         folder.Folder!.Put(ListKind.Clock.New());
-        folder.Folder.Put(ListKind.Clock.New());
-        folder.Folder.Put(ListKind.WeatherNow.New());
-        folder.Folder.Put(ListKind.KeepAwake.New());
+        folder.Folder!.Put(ListKind.Clock.New());
+        folder.Folder!.Put(ListKind.WeatherNow.New());
+        folder.Folder!.Put(ListKind.KeepAwake.New());
         return [BarKind.KeepAwake.New(), BarKind.KeepAwake.New(), BarKind.EnergySaver.New(), folder];
     }
 }

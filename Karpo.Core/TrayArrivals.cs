@@ -10,7 +10,7 @@
 // start of Karpo asks every app to add its icon again (TaskbarCreated), in
 // whatever order they answer, so the bar was shuffled at every start. An icon
 // keeps the place it first came in at now: for the session, whatever its app
-// does, and across starts through the list of icons the dock writes for the
+// does, and across starts through the list of icons the dock writes, once for the
 // settings app (tray-icons.json), which seeds the next session.
 //
 // Windows' choice. HKCU\Control Panel\NotifyIconSettings\<icon>\IsPromoted is

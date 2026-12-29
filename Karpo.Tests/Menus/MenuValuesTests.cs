@@ -93,7 +93,17 @@ public sealed unsafe class MenuValuesTests
         Assert.Equal(S.DockAlarmWeekdays, Said(Week(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday))!.Text);
         Assert.Equal(S.DockAlarmEveryDay, Said(Week([.. Enum.GetValues<DayOfWeek>()]))!.Text);
         Assert.Equal(S.DockEditRepeatNever, Said(Week())!.Text);
-        Assert.Equal($"{names.GetAbbreviatedDayName(DayOfWeek.Monday)}, {names.GetAbbreviatedDayName(DayOfWeek.Wednesday)}", Said(Week(DayOfWeek.Wednesday, DayOfWeek.Monday))!.Text);
+        Assert.Equal($"{Karpo.Dock.Panels.Nls.ShortDayName(DayOfWeek.Monday)}, {Karpo.Dock.Panels.Nls.ShortDayName(DayOfWeek.Wednesday)}", Said(Week(DayOfWeek.Wednesday, DayOfWeek.Monday))!.Text);
+        // §773: in the region's names, as the alarm's line says them; they were .NET's, English in every region.
+        Karpo.Dock.Panels.Nls.Region = "de-DE";
+        try
+        {
+            Assert.Equal("Mo, Mi", Said(Week(DayOfWeek.Wednesday, DayOfWeek.Monday))!.Text);
+        }
+        finally
+        {
+            Karpo.Dock.Panels.Nls.Region = null;
+        }
 
         // The alarm's own rows say the same as its line.
         var alarm = ListKind.Alarm.New();

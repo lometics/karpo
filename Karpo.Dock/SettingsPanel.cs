@@ -153,7 +153,7 @@ internal enum PanelRowKind
     /// </summary>
     Picker,
 
-    /// <summary>§726: what is used of the free version, or held with Pro, a gauge each side by side (SettingsPanel.Gauges.cs): nothing to press.</summary>
+    /// <summary>§804: what is used of the free version, or held with Pro, a gauge each side by side (SettingsPanel.Gauges.cs): nothing to press.</summary>
     Gauges,
 
     /// <summary>§670: an inline picker's cells (PanelLayout.PickerCells): its choices, its swatches or tiles, its mixer.</summary>

@@ -33,12 +33,11 @@ internal sealed class WinSearchFakes
     {
         public readonly List<string> Asked = [];
         public IReadOnlyList<WinSearchRow> Rows = [];
-        public string? Problem;
 
         public WinSearchIndexAnswer Query(string sql, CancellationToken cancel)
         {
             Asked.Add(sql);
-            return new WinSearchIndexAnswer(Rows, Problem);
+            return new WinSearchIndexAnswer(Rows, null);
         }
     }
 
@@ -550,6 +549,89 @@ public sealed unsafe class WinSearchLineTests
             fakes.Indexed.Rows = [];
             Type(line, fakes, "zzqx");
             Assert.Equal(S.DockWinSearchNoMatch("zzqx"), Said(line, style, "note"));
+        });
+    }
+
+    /// <summary>
+    /// §771: the box says where its caret stands, in the line's space, for the folder to put an IME's composition
+    /// window there: in the box, further along as words are typed, back at their start on Home, and nowhere once the box
+    /// has let the keys go. It said nothing, and the window opened at the folder's corner.
+    /// </summary>
+    [UiFact]
+    public void TheBoxSaysWhereItsCaretStandsForAnIme()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var fakes = new WinSearchFakes();
+            using var line = Line(gfx, fakes);
+            var style = StyleFor(1, LookFor(dark: true));
+            D2D_RECT_F Box() => Assert.Single(Pieces(line, style), each => each.Name == "search").Box;
+            void Inside(D2D_RECT_F caret, D2D_RECT_F box)
+            {
+                Assert.True(caret.left >= box.left && caret.right <= box.right, $"the caret at {caret.left} is not across the box, {box.left} to {box.right}");
+                Assert.True(caret.top >= box.top && caret.bottom <= box.bottom && caret.bottom > caret.top, $"the caret from {caret.top} to {caret.bottom} is not in the box, {box.top} to {box.bottom}");
+            }
+            // Empty: where the words will start.
+            var box = Box();
+            var empty = Assert.NotNull(line.CaretOn);
+            Inside(empty, box);
+            // Typed in: after the words, further along with each.
+            Type(line, fakes, "pa");
+            var two = Assert.NotNull(line.CaretOn);
+            Inside(two, Box());
+            Assert.True(two.left > empty.left);
+            Type(line, fakes, "ck");
+            var four = Assert.NotNull(line.CaretOn);
+            Assert.True(four.left > two.left);
+            // Home: back where the words start.
+            Assert.True(Key(line, VK.VK_HOME));
+            Assert.Equal(empty.left, Assert.NotNull(line.CaretOn).left);
+            // The box let go of the keys: no caret to compose at.
+            line.StopTypingOn();
+            Assert.Null(line.CaretOn);
+        });
+    }
+
+    /// <summary>
+    /// §761: "Clear search history" is the keys' as it is the pointer's (KeyboardSweepTests found it a target no key
+    /// reached): the first Down goes past it to the first search made lately, Up from there is on it, ringed; Enter on
+    /// it forgets them all, the section goes and the keys are on no row.
+    /// </summary>
+    [UiFact]
+    public void ClearSearchHistoryIsWalkedByTheKeys()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var fakes = new WinSearchFakes();
+            var history = new WinSearchHistory();
+            history.Searched("tax");
+            history.Searched("budget");
+            using var line = Line(gfx, fakes, history);
+            var style = StyleFor(1, LookFor(dark: true));
+            Assert.Equal(S.DockWinSearchClearHistory, Said(line, style, "heading searches all"));
+            WinSearchLine.Target On() => line.TargetOf(line.OwnKeyedTarget ?? 0);
+
+            Assert.True(Key(line, VK.VK_DOWN));
+            Assert.Equal((WinSearchLine.Spot.Search, "budget"), (On().Spot, On().Search));
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.Equal(WinSearchLine.Spot.Clear, On().Spot);
+            Assert.True(line.RingsOwnKeys);
+            // What a click there reaches is what the keys are on: one target.
+            var box = Whole(line, style);
+            var link = Assert.Single(Pieces(line, style), each => each.Name == "heading searches all").Box;
+            Assert.Equal(line.OwnKeyedTarget, line.CardTarget(Middle(link), box, style, WidgetSurface.List));
+            // Up again: the box has the keys, they stay; Down: the first search again.
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.Equal(WinSearchLine.Spot.Clear, On().Spot);
+            Assert.True(Key(line, VK.VK_DOWN));
+            Assert.Equal((WinSearchLine.Spot.Search, "budget"), (On().Spot, On().Search));
+
+            Assert.True(Key(line, VK.VK_UP));
+            Assert.True(Key(line, VK.VK_RETURN));
+            Assert.Empty(history.Searches);
+            Assert.Null(Said(line, style, "heading searches"));
+            Assert.Equal(0, line.OwnKeyedTarget);
+            Assert.False(line.RingsOwnKeys);
         });
     }
 

@@ -6,8 +6,8 @@
 // ever added, its key belongs in the user's own config and never in a URL that
 // reaches a log line.
 //
-// Like the weather's place search (Places.cs), in the core: the settings app's symbol box and the
-// symbol field of a stock's menu on the bar (docs\widgets.md §219) ask the same two calls. Both are
+// Like the weather's place search (Places.cs), in the core: the settings app's symbol box asked, and the
+// symbol field of a stock's menu on the bar (docs\widgets.md §219) asks, the same two calls. Both are
 // awaited off the UI thread and can be cancelled, so a slow service never freezes a window.
 //
 // The client keeps no cookies. Both endpoints answer a plain request — checked,

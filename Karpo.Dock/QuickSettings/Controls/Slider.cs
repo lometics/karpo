@@ -44,12 +44,19 @@ internal static class SliderMath
     /// A wheel turn: <paramref name="step"/> per notch (120), a notch up raising it, as Windows'
     /// volume does. Fractions of a notch from a precise wheel add up in <paramref name="rest"/>.
     /// </summary>
-    public static int Wheel(int value, int delta, ref int rest, int step, int minimum, int maximum)
+    public static int Wheel(int value, int delta, ref int rest, int step, int minimum, int maximum) =>
+        Math.Clamp(value + Notches(delta, ref rest) * step, minimum, maximum);
+
+    /// <summary>
+    /// §787: the whole notches (120) a wheel turn of <paramref name="delta"/> makes with what earlier turns left
+    /// short of one in <paramref name="rest"/>: a touchpad's small turns add up to a notch, none is a notch by itself.
+    /// </summary>
+    public static int Notches(int delta, ref int rest)
     {
         rest += delta;
         var notches = rest / 120;
         rest -= notches * 120;
-        return Math.Clamp(value + notches * step, minimum, maximum);
+        return notches;
     }
 }
 

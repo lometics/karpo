@@ -1,4 +1,4 @@
-// The product's name (docs\widgets.md §722): Partner Center refuses a package whose DisplayName is not the
+// The product's name (docs\widgets.md §800): Partner Center refuses a package whose DisplayName is not the
 // listing's, and takes one of another identity for another app.
 
 using System.Runtime.CompilerServices;

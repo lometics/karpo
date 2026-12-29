@@ -135,6 +135,15 @@ public sealed class ContactSearchTests
         Assert.Equal("", ContactSearch.Fold("   "));
     }
 
+    /// <summary>§777: a Turkish name's dotted capital is its "i", and a Russian name's "ё" its "е".</summary>
+    [Fact]
+    public void ATurkishCapitalAndARussianYoAreFoundByTheLetterTyped()
+    {
+        Assert.Equal(ContactSearch.Fold("ibrahim işık"), ContactSearch.Fold("İbrahim Işık"));
+        Assert.Equal("isik", ContactSearch.Fold("IŞIK"));
+        Assert.Equal(ContactSearch.Fold("Семен Королев"), ContactSearch.Fold("Семён Королёв"));
+    }
+
     [Fact]
     public void OnlyDigitsSurviveAPhoneNumber()
     {

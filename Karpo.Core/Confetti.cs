@@ -1,4 +1,4 @@
-// §723: the confetti of a copy that just became Pro, Themia's (Themia.Core\Motion\Confetti.cs) ported: where every piece is at
+// §801: the confetti of a copy that just became Pro, Themia's (Themia.Core\Motion\Confetti.cs) ported: where every piece is at
 // every moment, in closed form, so the tests hold it; ConfettiView (Karpo.Dock) shows it. The colours are the widgets' own
 // eight hues (ScreenTimeColours, for light text), which stand on a dark and a light panel alike.
 

@@ -171,8 +171,9 @@ internal sealed class HotspotPage : QuickPage
         var buttonsLeft = right - (2 * side) - context.D(4);
         Property(layout, password, password.Value.Text, buttonsLeft - context.D(8));
         var middle = PopupPaint.Round(top + ((layout.Y - top - side) / 2));
-        layout.Put(copy, PopupPaint.Rect(right - side, middle, side, side));
+        // The eye before Copy, as they are read: the keys walk them in the order placed (§769).
         layout.Put(eye, PopupPaint.Rect(right - (2 * side) - context.D(4), middle, side, side));
+        layout.Put(copy, PopupPaint.Rect(right - side, middle, side, side));
         if (state.Band is { } set)
         {
             Property(layout, band, HotspotText.Band(set));

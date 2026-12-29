@@ -319,7 +319,7 @@ public sealed partial record OptionRow(string Key, OptionRowKind Kind, string Ti
     /// </summary>
     public string? GroupSummary { get; init; }
 
-    /// <summary>§726: a <see cref="OptionRowKind.Note"/>'s gauges, side by side in its words' place on the settings panel; empty for none.</summary>
+    /// <summary>§804: a <see cref="OptionRowKind.Note"/>'s gauges, side by side in its words' place on the settings panel; empty for none.</summary>
     public IReadOnlyList<UsageGauge> Gauges { get; init; } = [];
 
     /// <summary>

@@ -19,7 +19,7 @@ public static class LicenseRows
     /// <summary>Segoe Fluent Icons' shop bag: "Get Karpo Pro".</summary>
     public const string Glyph = "";
 
-    /// <summary>§723: Segoe Fluent Icons' Completed, as Karpo Pro's state's row has it.</summary>
+    /// <summary>§801: Segoe Fluent Icons' Completed, as Karpo Pro's state's row has it.</summary>
     public const string ProGlyph = "\uE930";
 
     /// <summary>
@@ -68,7 +68,7 @@ public static class LicenseRows
     ];
 
     /// <summary>
-    /// §723: the flyout Pro first confirmed at rest opens, under "Karpo Pro": the thank-you, a click on which
+    /// §801: the flyout Pro first confirmed at rest opens, under "Karpo Pro": the thank-you, a click on which
     /// opens ⚙ › Karpo Pro (<paramref name="getPro"/>).
     /// </summary>
     public static List<FlyoutItem> Thanks(uint getPro) => [new(getPro, S.SettingsLicensePurchased, new FlyoutIcon.Glyph(ProGlyph))];

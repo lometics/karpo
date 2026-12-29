@@ -148,7 +148,7 @@ public enum BarClick
     /// One of Karpo's own flyouts at the entry — the calendar, the notification list, a
     /// quick-settings page, a folder, or the generic list of items a widget hands over. Which one
     /// is the dock's answer (<c>Karpo.Dock\Dock.Widgets.cs</c>): the flyouts are dock types, and
-    /// this registry is shared with the settings app, which must never see one.
+    /// this registry is Karpo.Core's, which must never see one.
     /// </summary>
     Flyout,
 

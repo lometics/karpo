@@ -744,6 +744,9 @@ internal sealed unsafe partial class FolderIsland : CellIsland, IIsland, IWidget
     // so a bar nobody turns the wheel over opens nothing of Core Audio's for it.
     private VolumeWatch? volume;
 
+    // §787: what the wheel over the sound face has turned short of a notch.
+    private int wheelRest;
+
     /// <summary>
     /// quick: the wheel over the sound face, as over Windows 11's volume icon and the sound button
     /// that was: two a notch, as Windows' own slider steps, held between 0 and 100; the tick for the
@@ -755,11 +758,8 @@ internal sealed unsafe partial class FolderIsland : CellIsland, IIsland, IWidget
         {
             return false;
         }
-        var notches = delta / 120;
-        if (notches == 0)
-        {
-            notches = delta > 0 ? 1 : -1;
-        }
+        // §787: a touchpad's small turns add up to a notch, none is one by itself.
+        var notches = QuickSettings.Controls.SliderMath.Notches(delta, ref wheelRest);
         var level = Math.Clamp(output.Level + (notches * 2), 0, 100);
         if (level != output.Level)
         {

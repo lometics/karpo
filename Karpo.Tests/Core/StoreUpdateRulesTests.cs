@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Karpo.Tests.Core;
 
-/// <summary>§725: when a downloaded update may close Karpo.</summary>
+/// <summary>§803: when a downloaded update may close Karpo.</summary>
 public sealed class StoreUpdateRulesTests
 {
     private static readonly UpdateMoment Quiet = new(TimeSpan.FromHours(3), false, false, false, TimeSpan.FromMinutes(10));

@@ -4,7 +4,7 @@
 //  - **Karpo**, its logo (the dock's picture of assets\logo, LogoPicture), the version and the runtime
 //    under it: a note.
 //  - **Lometics GmbH**, its mark (PublisherPicture) and one line under it, where the company is; opens lometics.com.
-//  - **Rate Karpo** (§724), a star; its button opens Karpo's rating in the Microsoft Store app.
+//  - **Rate Karpo** (§802), a star; its button opens Karpo's rating in the Microsoft Store app.
 //
 // §630 (the person, 2026-11-09: "remove open meteo callout in the about section"): no data source here. Open-Meteo's
 // CC BY 4.0 credit stands where its data is set, under a weather widget's Place (OptionFields.Place).
@@ -45,28 +45,28 @@ public static partial class KarpoMenu
     /// <summary>§638: what Lometics' site's button says: where it leads, the same in every language.</summary>
     public const string MakerSiteName = "lometics.com"; // not-ui: an address
 
-    /// <summary>§727: What's new's row.</summary>
+    /// <summary>§805: What's new's row.</summary>
     public const string NewRow = "AboutNew";
 
-    /// <summary>§727: the website's button, beside its row.</summary>
+    /// <summary>§805: the website's button, beside its row.</summary>
     public const string NewSiteRow = "AboutNewSite";
 
-    /// <summary>§727: what the website's button says: where it leads, the same in every language.</summary>
+    /// <summary>§805: what the website's button says: where it leads, the same in every language.</summary>
     public const string NewSiteName = "karpo.app"; // not-ui: an address
 
-    /// <summary>§727: the notes of every version, on Karpo's website alone.</summary>
+    /// <summary>§805: the notes of every version, on Karpo's website alone.</summary>
     public const string ChangelogSite = "https://karpo.app/changelog/";
 
-    /// <summary>§724: Rate Karpo's row.</summary>
+    /// <summary>§802: Rate Karpo's row.</summary>
     public const string RateRow = "AboutRate";
 
-    /// <summary>§724: the Store's button, beside its row.</summary>
+    /// <summary>§802: the Store's button, beside its row.</summary>
     public const string RateStoreRow = "AboutRateStore";
 
-    /// <summary>§724: what the Store's button says: its name, the same in every language.</summary>
+    /// <summary>§802: what the Store's button says: its name, the same in every language.</summary>
     public const string RateStoreName = "Microsoft Store"; // not-ui: the name
 
-    /// <summary>§724: Karpo's rating dialog in the Microsoft Store app.</summary>
+    /// <summary>§802: Karpo's rating dialog in the Microsoft Store app.</summary>
     public const string RateAddress = "ms-windows-store://review/?ProductId=9MXKV2VWR2CP";
 
     /// <summary>What a menu draws Karpo's logo by (<see cref="OptionRow.Picture"/>): the dock's picture of assets\logo.</summary>
@@ -96,7 +96,7 @@ public static partial class KarpoMenu
     public const string AboutHeading = "Heading.About";
 
     /// <summary>
-    /// §722: the product's name as the Store, Windows' own lists and About say it: "Karpo" and the major version it is sold
+    /// §800: the product's name as the Store, Windows' own lists and About say it: "Karpo" and the major version it is sold
     /// as. The package's DisplayName and the listings' titles are the same (ProductNameTests); a sentence says "Karpo".
     /// </summary>
     public const string ProductName = "Karpo 1"; // not-ui: the name

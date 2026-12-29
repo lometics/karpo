@@ -756,7 +756,8 @@ internal sealed partial class PanelLayout
                 y += foot && !first ? MathF.Max(gap, P(PanelMetrics.Gap)) : gap;
                 first = false;
                 // §599: a row that only acts at the end of the page's lines, where a card's controls end.
-                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(run, left, w, y);
+                // §727: of the tiles' spares (Popular's) as many as fill their last row.
+                var laid = foot ? Foots(run, left, left + w - P(PanelMetrics.Gutter), y) : Tiles(Filled(run, Across(run, w)), left, w, y);
                 foreach (var (each, rect) in laid)
                 {
                     rows[each.Key] = each;
@@ -848,16 +849,42 @@ internal sealed partial class PanelLayout
     public List<(PanelRow Row, RectF Rect)> Tiles(IReadOnlyList<PanelRow> run, float x, float w, float y)
     {
         var tight = P(PanelMetrics.Tight);
-        // §628: tiles that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their
-        // words (PictureOf).
         var pictured = run.Any(row => row.Picture is not null);
-        var columns = Math.Max(1, (int)MathF.Floor((w + tight) / (P(pictured ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast) + tight)));
+        var columns = Across(run, w);
         var each = MathF.Floor((w - ((columns - 1) * tight)) / columns);
         var over = pictured ? P(PanelMetrics.Gap) + PictureTall(each - (2 * P(PanelMetrics.Gap))) : 0;
         RectF At(int at, float tall) => new(x + (at % columns * (each + tight)), y + (at / columns * (tall + tight)), each, tall);
         var tall = over + run.Select((row, at) => row.Second is null ? P(PanelMetrics.Tile)
             : MathF.Max(P(PanelMetrics.TileTwoLines), P(PanelMetrics.Gap) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, At(at, 0), Inner: false, Tile: true)) + P(PanelMetrics.Gap))).DefaultIfEmpty(0).Max();
         return [.. run.Select((row, at) => (row, At(at, tall)))];
+    }
+
+    /// <summary>
+    /// §578, §593: how many of <paramref name="run"/>'s tiles stand side by side across <paramref name="w"/> px. §628: tiles
+    /// that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their words
+    /// (PictureOf).
+    /// </summary>
+    internal int Across(IReadOnlyList<PanelRow> run, float w)
+    {
+        var tight = P(PanelMetrics.Tight);
+        var least = P(run.Any(row => row.Picture is not null) ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast);
+        return Math.Max(1, (int)MathF.Floor((w + tight) / (least + tight)));
+    }
+
+    /// <summary>
+    /// §727: <paramref name="run"/> as its tiles stand <paramref name="across"/> to a row: of its spares
+    /// (<see cref="FlyoutItem.Spare"/>, Popular's) the first that fill its last row (<see cref="AddTree.Filling"/>), the
+    /// rest of them not there; a run with none as it is.
+    /// </summary>
+    internal static IReadOnlyList<PanelRow> Filled(IReadOnlyList<PanelRow> run, int across)
+    {
+        var spares = run.Count(row => row.Item.Spare);
+        if (spares == 0)
+        {
+            return run;
+        }
+        var kept = AddTree.Filling(run.Count - spares, spares, across);
+        return [.. run.Where(row => !row.Item.Spare || kept-- > 0)];
     }
 
     /// <summary>
@@ -1073,7 +1100,7 @@ internal sealed partial class PanelLayout
             return PictureOf(line);
         }
         var r = line.Rect;
-        // §671: a bare preview its whole line; §726 the gauges theirs.
+        // §671: a bare preview its whole line; §804 the gauges theirs.
         if (line.Row.Bare || line.Row.Kind == PanelRowKind.Gauges)
         {
             return r;
@@ -1636,6 +1663,91 @@ internal sealed partial class PanelLayout
         line.Row.Key == key || line.Row.Pairs.Any(pair => pair.Key == key) || (line.Row.Kind == PanelRowKind.Tabs && line.Row.Rows.Any(tab => tab.Key == key)));
 
     /// <summary>
+    /// §749: what takes the keys from <paramref name="gone"/>, a control of a row of this layout that <paramref name="next"/>
+    /// no longer shows (removed by its own button, a layout deleted): the same control — its kind, its place among its row's —
+    /// of a row of its own list, the one after it first (it stands in its place now), then those before it; with none such left,
+    /// the head of what held it; else the nearest thing left on the page, after it or before. None where it was not shown.
+    /// </summary>
+    public PanelHit Heir(PanelLayout next, PanelHit gone)
+    {
+        var lines = Blocks.SelectMany(block => block.Lines).ToList();
+        var at = LineOf(gone.Key) is { } line ? lines.IndexOf(line) : -1;
+        if (at < 0)
+        {
+            return PanelHit.None;
+        }
+        static string ListOf(string key) => key.LastIndexOf('/') is >= 0 and var cut ? key[..cut] : "";
+        var own = lines[at].Row.Key;
+        // The lines still shown, as they stand now: those after it, the nearest first; then those before it, the nearest first.
+        var left = lines.Skip(at + 1).Concat(lines.Take(at).Reverse()).Select(each => next.LineOf(each.Row.Key)).OfType<PanelLine>().Distinct().ToList();
+        List<PanelHit> Of(PanelLine each) => [.. next.Controls(each).Select(control => control.Hit).Where(hit => !hit.IsNone)];
+        var beside = left.Where(each => ListOf(each.Row.Key) == ListOf(own)).Select(Of).ToList();
+        if (beside.Select(controls => controls.Find(hit => hit.Kind == gone.Kind && hit.Index == gone.Index)).FirstOrDefault(hit => !hit.IsNone) is { IsNone: false } same)
+        {
+            return same;
+        }
+        if (beside.Select(controls => controls.Find(hit => hit.Kind == gone.Kind)).FirstOrDefault(hit => !hit.IsNone) is { IsNone: false } alike)
+        {
+            return alike;
+        }
+        if (left.Where(each => own.StartsWith(each.Row.Key + "/", StringComparison.Ordinal)).MaxBy(each => each.Row.Key.Length) is { } holder && Of(holder) is [var head, ..])
+        {
+            return head;
+        }
+        return left.Select(Of).FirstOrDefault(controls => controls.Count > 0) is [var near, ..] ? near : PanelHit.None;
+    }
+
+    /// <summary>
+    /// §754: the thing of the flyout an arrow (<paramref name="way"/>) goes to from <paramref name="from"/>: the nearest
+    /// that way (<see cref="FocusNav.Toward"/>) by where each stands on the page, its scroll set aside, so what is scrolled out
+    /// of sight is where it is — Up and Down from row to row, Left and Right along a line only (what stands beside it). Inside
+    /// a picker's body that scrolls its own cells first, those out of its band too, so a column is walked to its end; past it,
+    /// and from outside it, what its band shows. None where nothing is that way, or <paramref name="from"/> is not the flyout's.
+    /// </summary>
+    public PanelHit Toward(PanelHit from, FocusWay way)
+    {
+        if (!IsOpen || from.IsNone || OnBar(from.Kind))
+        {
+            return PanelHit.None;
+        }
+        var body = LineOf(from.Key) is { Row.Kind: PanelRowKind.PickerBody } scrolls && PickerOverflow(scrolls) > 0 ? scrolls : null;
+        if (body is not null && PickerNatural(body) is var cells && cells.FindIndex(each => each.Hit == from) is >= 0 and var own
+            && FocusNav.Toward([.. cells.Select(each => each.Rect)], own, way) is >= 0 and var within)
+        {
+            return cells[within].Hit;
+        }
+        var stops = Stops().Where(stop => !OnBar(stop.Kind)).ToList();
+        var at = stops.IndexOf(from);
+        if (at < 0)
+        {
+            return PanelHit.None;
+        }
+        // The search and the way back do not scroll: they stay over everything.
+        RectF Still(RectF rect, PanelHit hit) => rect.IsEmpty || hit.Kind is PanelHitKind.Filter or PanelHitKind.Back ? rect : rect with { Y = rect.Y + Scroll };
+        // Past the end of a body that scrolls the arrows leave it: none of its own cells, which its band shows from anywhere.
+        var rects = stops.Select(stop => body is not null && stop.Key == from.Key ? default : Still(RectOf(stop), stop)).ToList();
+        rects[at] = Still(RectOf(from), from);
+        // And they leave from its band, whole — as a cell the wheel scrolled out of its band goes from where the band stands.
+        if ((body is not null || rects[at].IsEmpty) && LineOf(from.Key) is { } line)
+        {
+            rects[at] = Still(OnPanel(line.Rect), from);
+        }
+        var here = rects[at];
+        if (way is FocusWay.Left or FocusWay.Right)
+        {
+            for (var index = 0; index < rects.Count; index++)
+            {
+                if (rects[index].Bottom <= here.Y || rects[index].Y >= here.Bottom)
+                {
+                    rects[index] = default;
+                }
+            }
+            rects[at] = here;
+        }
+        return !here.IsEmpty && FocusNav.Toward(rects, at, way) is >= 0 and var to ? stops[to] : PanelHit.None;
+    }
+
+    /// <summary>
     /// What the keys stop on, in order (§520 decision 11): §575 the bar's — its entries, the selection's, the errors, Add, Done,
     /// as they stand —, then the flyout's: the add list's search, the page's title buttons and each control in its order. Greyed
     /// ones too: they are in the tree, and say so. §592 of a tab strip its chosen tab alone (the arrows go along it).
@@ -1666,7 +1778,9 @@ internal sealed partial class PanelLayout
         }
         foreach (var line in Blocks.SelectMany(block => block.Lines))
         {
-            stops.AddRange(Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
+            // §746: of a picker's body every cell, those scrolled out of its band too: the keys bring them into it.
+            stops.AddRange(line.Row is { Kind: PanelRowKind.PickerBody, Foot: false, Drags: false } ? PickerStops(line)
+                : Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
         }
         return stops;
     }

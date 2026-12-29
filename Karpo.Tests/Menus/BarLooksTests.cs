@@ -318,7 +318,7 @@ public sealed partial class BarLooksTests
     {
         var (config, bar) = Three();
         var (home, work, gaming) = (config.Layouts[0], config.Layouts[1], config.Layouts[2]);
-        string?[] Badges() => [.. LayoutThings(config, bar).Select(thing => thing.Badge)];
+        List<string?> Badges() => [.. LayoutThings(config, bar).Select(thing => thing.Badge)];
         bool[] Pressable() => [.. config.Layouts.Select(each => Row(config, bar, DefaultOf(each)).Enabled)];
         Assert.DoesNotContain(OptionRows.Flat(BarLooks.Rows(config, bar, dark: true, LooksScope.Layouts)), row => row.Key == BarLooks.DefaultRow);
         var row = Row(config, bar, DefaultOf(work));
@@ -516,7 +516,7 @@ public sealed partial class BarLooksTests
         Assert.Equal(BarLooks.TypeName(LayoutType.Taskbar), BarLooks.Kind(config, bar));
         Assert.True(Size(config, bar, 64));
         Assert.Equal((64, Config.DefaultHeight), (work.Size, home.Size));
-        Assert.Equal(config.EdgeOfScreen(Display), Edge.Bottom);
+        Assert.Equal(Edge.Bottom, config.EdgeOfScreen(Display));
 
         var repo = RepoSource.Root();
         var looks = File.ReadAllText(Path.Combine(repo, "Karpo.Dock", "Dock.BarLooks.cs"));

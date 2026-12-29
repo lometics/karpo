@@ -597,6 +597,14 @@ internal sealed unsafe class QuickPanel
                 Flush();
                 return used;
             }
+            // §771: an IME's composition starts at the caret of the field with the keys, its candidates under it;
+            // the default handling then composes there and sends what was chosen as WM_CHAR.
+            case WM.WM_IME_STARTCOMPOSITION:
+                if (ComposingAt is { } caret)
+                {
+                    FlyoutHost.ComposeAt(Hwnd, (int)caret.left, (int)caret.top, (int)MathF.Ceiling(caret.bottom));
+                }
+                return false;
             case WM.WM_CHAR:
             {
                 var used = focused is { Enabled: true } widget && widget.Character((char)(nuint)wParam);
@@ -934,6 +942,29 @@ internal sealed unsafe class QuickPanel
     {
         _ = host.ToPanel(lParam, out var at);
         return at;
+    }
+
+    /// <summary>
+    /// §771: the caret an IME composes at, in the window's client px: that of the field with the keys, from its
+    /// layer's space (<see cref="Local"/>, the other way). Null while no field has them.
+    /// </summary>
+    internal D2D_RECT_F? ComposingAt
+    {
+        get
+        {
+            if (focused is not TextField typed || typed.CaretBox is not { } caret)
+            {
+                return null;
+            }
+            var down = LayerOf(typed) switch
+            {
+                Layer.Header or Layer.Over => 0,
+                Layer.Footer => content.HeaderHeight + viewport,
+                _ => content.HeaderHeight - scroll,
+            };
+            var at = host.PanelAt + new Vector2(0, down);
+            return new D2D_RECT_F(at.X + caret.left, at.Y + caret.top, at.X + caret.right, at.Y + caret.bottom);
+        }
     }
 
     /// <summary>Where <paramref name="at"/> (panel px) is in <paramref name="widget"/>'s own px.</summary>

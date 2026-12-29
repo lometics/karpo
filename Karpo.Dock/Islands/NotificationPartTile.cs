@@ -388,6 +388,9 @@ internal sealed unsafe partial class NotificationPartTile : CellIsland, IListCon
     protected internal override bool CardTyping =>
         View.Focus is { } focus && View.Expanded.Contains(focus.Id) && Find(focus.Id) is not null;
 
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => Focused()?.CaretBox;
+
     protected internal override void CardStopTyping()
     {
         if (View.Focus is not null)
@@ -450,7 +453,8 @@ internal sealed unsafe partial class NotificationPartTile : CellIsland, IListCon
             }
         }
         var form = ListForm.Of(Gfx, shownStyle);
-        _ = editor.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.Down(VK.VK_CONTROL), Gfx, form.TextPx, FocusedBox(), shownStyle, out _);
+        // §764: Ctrl never with Alt, which with it is AltGr typing a letter.
+        _ = editor.Key(key, KeyState.Down(VK.VK_SHIFT), KeyState.ShortcutControl, Gfx, form.TextPx, FocusedBox(), shownStyle, out _);
         Redrawn();
         return true;
     }

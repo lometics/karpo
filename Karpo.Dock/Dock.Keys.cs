@@ -18,13 +18,17 @@
 //   Alt+Shift+arrows        the pinned button moved a place along the bar (Dock.AppList.cs)
 //   Win+Alt+Enter           the taskbar's settings: edit mode, the settings panel's Taskbar page (§520)
 //
+// A key held down acts once, but for the arrows, Tab, Home and End, which step on (ActsOnce, §732).
+//
 // A button with windows shows their list while the keys are on it, as Windows' does for Win+T: the
 // arrow away from the bar goes into the cards, the arrows along it walk them, the one towards the bar
-// comes back; Enter is a card's click, Delete closes its window, the menu key opens its window's menu,
-// and Esc puts the list away first (Dock.AppList.cs).
+// comes back; Home and End are the first and the last card; Enter is a card's click, Delete closes its
+// window, the menu key or Shift+F10 opens its window's menu, and Esc puts the list away first
+// (Dock.AppList.cs).
 //
 // It ends when anything else takes the keys — an app brought forward, a click elsewhere — and not
-// when one of Karpo's own flyouts does (a jump list opened from it), which hands them back.
+// when one of Karpo's own flyouts does (a jump list opened from it), which hands them back. Edit mode
+// ends it too and never begins it: a bar being arranged has edit mode's keys (Dock.EditKey, §735).
 
 using Karpo.Core;
 using TerraFX.Interop.Windows;
@@ -154,7 +158,8 @@ public sealed unsafe partial class Dock
     private void EnterKeys(DockWindow window, KeyRegion region, int step)
     {
         var stops = window.Stops(region);
-        if (stops.Count == 0)
+        // §735: never on a bar being arranged, whose keys are edit mode's: a second ring no key moved.
+        if (stops.Count == 0 || Arranging(window))
         {
             return;
         }
@@ -165,6 +170,11 @@ public sealed unsafe partial class Dock
         if (keyed is { } other && other.Window != window)
         {
             other.Window.KeyFocus(null, region);
+            // app clicks: and a list the keys held on that bar goes with them, as in LeaveKeys.
+            if (previewOwner == other.Window && previewHeld)
+            {
+                ClosePreview(other.Window);
+            }
         }
         var had = GetForegroundWindow();
         var giveBack = keyed?.Return ?? HWND.NULL;
@@ -190,7 +200,7 @@ public sealed unsafe partial class Dock
     /// </summary>
     private void EnterKeysAt(DockWindow window, Hit hit)
     {
-        if (KeyStops.RegionOf(hit) is not { } region || !window.Stops(region).Contains(hit))
+        if (KeyStops.RegionOf(hit) is not { } region || !window.Stops(region).Contains(hit) || Arranging(window))
         {
             return;
         }
@@ -213,10 +223,69 @@ public sealed unsafe partial class Dock
         {
             ClosePreview(window);
         }
-        if (giveBack && back != HWND.NULL && IsWindow(back) && GetForegroundWindow() == window.Hwnd)
+        if (!giveBack || GetForegroundWindow() != window.Hwnd)
+        {
+            return;
+        }
+        // §730: never the bar left in front without the keys, taking what is typed: where the window
+        // that had them can't have them back, the next one in line does (KeysBackTo).
+        var to = KeysBack(back);
+        if (to == back && to != HWND.NULL)
         {
             SetForegroundWindow(back);
         }
+        else if (to != HWND.NULL)
+        {
+            Apps.Activate(to);
+        }
+    }
+
+    /// <summary>keys: the window the keys go back to from a bar that had them from <paramref name="back"/> (<see cref="KeysBackTo"/>), as the windows are now.</summary>
+    private HWND KeysBack(HWND back) => (HWND)KeysBackTo(
+        (nint)back,
+        apps.All.Where(win => !win.Elsewhere).Select(win => win.Hwnd).OrderBy(apps.Recency).Select(hwnd => (nint)hwnd),
+        (nint)GetShellWindow(),
+        hwnd => IsWindow((HWND)hwnd) && IsWindowVisible((HWND)hwnd) && !IsIconic((HWND)hwnd));
+
+    /// <summary>
+    /// keys: the window Esc hands the keys to: the one that had them (<paramref name="back"/>, 0 where the
+    /// keys came from one of Karpo's own flyouts) while it <paramref name="takes"/> them — there, in sight
+    /// and not minimized; else, as Windows goes on to the next window when one closes or is minimized, the
+    /// app window used last that does (<paramref name="recent"/>, the most recent first); else the
+    /// <paramref name="desktop"/>. 0 where there is none of them (§730).
+    /// </summary>
+    internal static nint KeysBackTo(nint back, IEnumerable<nint> recent, nint desktop, Func<nint, bool> takes)
+    {
+        if (back != 0 && takes(back))
+        {
+            return back;
+        }
+        foreach (var window in recent)
+        {
+            if (takes(window))
+            {
+                return window;
+            }
+        }
+        return desktop;
+    }
+
+    /// <summary>
+    /// keys: edit mode begins (<see cref="BeginEdit"/>): the keyboard leaves the bar it was on — a bar being
+    /// arranged has edit mode's keys and its focus, and the ring stayed beside it —, nothing handed back, as
+    /// edit mode takes the keys next. The window edit mode goes back to as it ends: the one the keys would
+    /// have gone back to (<see cref="KeysBack"/>), where their bar is in front; null otherwise, and edit mode
+    /// keeps the window it finds in front (§735).
+    /// </summary>
+    private HWND KeysToEdit()
+    {
+        if (keyed is not { } on)
+        {
+            return HWND.NULL;
+        }
+        var back = GetForegroundWindow() == on.Window.Hwnd ? KeysBack(on.Return) : HWND.NULL;
+        LeaveKeys(on.Window, giveBack: false);
+        return back;
     }
 
     /// <summary>Whether <paramref name="hwnd"/> is one of this process's windows: a flyout, a menu, the rail.</summary>
@@ -244,8 +313,45 @@ public sealed unsafe partial class Dock
         }
     }
 
-    /// <summary>keys: a key on the bar the keyboard is on (see the top of the file). True when it was the keyboard's.</summary>
-    private bool KeysKey(DockWindow window, uint vk)
+    /// <summary>
+    /// keys: another window came to the front (FrontWatch). The bar hears of its own deactivation only
+    /// (<see cref="KeysDeactivated"/>), and not even that while the dock is busy — its own Enter bringing
+    /// an app forward —, and nothing at all when a flyout it handed the keys to is put away by another
+    /// app coming forward. So the keyboard leaves it here, whenever what is in front is not Karpo's: the
+    /// ring never stays on a bar that has no keys, which kept a bar that hides in sight (§731).
+    /// </summary>
+    private void KeysFrontChanged()
+    {
+        var front = GetForegroundWindow();
+        if (keyed is { } on && KeysGone((nint)front, OursWindow(front)))
+        {
+            LeaveKeys(on.Window, giveBack: false);
+        }
+    }
+
+    /// <summary>
+    /// keys: whether the keys left Karpo for the window in <paramref name="front"/>: any that is not
+    /// <paramref name="ours"/> — the bar itself, or a flyout it opened, which hands them back. Nothing in
+    /// front (0, between two windows) says nothing yet (§731).
+    /// </summary>
+    internal static bool KeysGone(nint front, bool ours) => front != 0 && !ours;
+
+    /// <summary>
+    /// keys: whether key <paramref name="vk"/> held down acts once on a bar: Enter, Space, Delete, Esc, the
+    /// menu key and Shift+F10 — a press that closes, opens or leaves again with every repeat is a key
+    /// stuck, not a wish, as in edit mode (EditKeys.cs). The arrows, Tab, Home and End step on (§732).
+    /// </summary>
+    internal static bool ActsOnce(uint vk, bool shift) =>
+        vk is VK.VK_RETURN or VK.VK_SPACE or VK.VK_DELETE or VK.VK_ESCAPE || MenuKey(vk, shift);
+
+    /// <summary>keys: whether <paramref name="vk"/> asks for a menu: the menu key, or F10 with Shift held — one key, on a stop and on a window's card alike (§470, §733).</summary>
+    internal static bool MenuKey(uint vk, bool shift) => vk == VK.VK_APPS || (vk == VK.VK_F10 && shift);
+
+    /// <summary>
+    /// keys: a key on the bar the keyboard is on (see the top of the file), held down already
+    /// (<paramref name="repeat"/>) or new. True when it was the keyboard's.
+    /// </summary>
+    private bool KeysKey(DockWindow window, uint vk, bool repeat)
     {
         if (keyed is not { } on || on.Window != window || window.KeyHit is not { } hit)
         {
@@ -256,6 +362,11 @@ public sealed unsafe partial class Dock
         var at = stops.IndexOf(hit);
         var shift = KeyState.Down(VK.VK_SHIFT);
         var alt = KeyState.Down(VK.VK_MENU);
+        // §732: taken, and nothing done: Delete held on a card closed window after window.
+        if (repeat && ActsOnce(vk, shift))
+        {
+            return true;
+        }
         // app clicks: Alt+Shift+arrow moves the button the keys are on, Win+Alt+Enter opens the
         // taskbar's settings, as on Windows 11's taskbar; the arrows, Enter and Delete go into an
         // open list (Dock.AppList.cs).
@@ -334,10 +445,11 @@ public sealed unsafe partial class Dock
                     TileClicked(window, hit.Index, tile, middle: false);
                 }
                 break;
-            case HitKind.AppOverflow:
+            // §734: the menu key on "…" and on the chevron is their right click too (below), not their list again.
+            case HitKind.AppOverflow when !menu:
                 AppOverflowFlyout(window);
                 break;
-            case HitKind.TrayOverflow:
+            case HitKind.TrayOverflow when !menu:
                 OverflowFlyout(window, hit);
                 break;
             case HitKind.Tray when tray is not null && TrayIconAt(window, hit) is { } icon:
@@ -346,11 +458,13 @@ public sealed unsafe partial class Dock
                 break;
             // keys: everything else along the bar, as the pointer: its right click's menu, or its click,
             // and a folder that click opens opens with the keys in it (ShowFolder, keysOpening).
-            case HitKind.Start or HitKind.Search or HitKind.TaskView or HitKind.WindowsButton or HitKind.Island or HitKind.ShowDesktop:
+            case HitKind.Start or HitKind.Search or HitKind.TaskView or HitKind.WindowsButton or HitKind.Island or HitKind.ShowDesktop
+                or HitKind.AppOverflow or HitKind.TrayOverflow:
                 if (menu)
                 {
+                    // §734: at the stop the keys are on; it opened wherever the pointer happened to be.
                     var rect = window.Layout.ItemRect(hit);
-                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f));
+                    Context(window, hit, rect.X + (rect.Width / 2f), rect.Y + (rect.Height / 2f), keys: true);
                     break;
                 }
                 keysOpening = true;
@@ -368,6 +482,36 @@ public sealed unsafe partial class Dock
 
     /// <summary>keys: a click is being made by the keys (<see cref="KeyAct"/>): a folder it opens takes them.</summary>
     private bool keysOpening;
+
+    /// <summary>
+    /// keys: where the keyboard stands on a bar built again, having been on <paramref name="hit"/> of
+    /// <paramref name="region"/>: the same stop where it still is — an app button by its place, which is
+    /// the same app unless apps came or went —, else the nearest one of its region. A region left without
+    /// a stop (its last app closed) hands it to the first of <paramref name="regions"/> that has one, at
+    /// its first stop; null where the bar has no stop left at all, and the keyboard leaves it (§729).
+    /// </summary>
+    internal static (Hit Stop, KeyRegion Region)? KeptStop(Hit hit, KeyRegion region, IReadOnlyList<KeyRegion> regions, Func<KeyRegion, IReadOnlyList<Hit>> stopsOf)
+    {
+        var stops = stopsOf(region);
+        if (stops.Count == 0)
+        {
+            foreach (var other in regions)
+            {
+                if (stopsOf(other) is { Count: > 0 } there)
+                {
+                    return (there[0], other);
+                }
+            }
+            return null;
+        }
+        if (stops.Contains(hit))
+        {
+            return (hit, region);
+        }
+        return (hit.Kind == HitKind.Tile
+            ? stops.Where(stop => stop.Kind == HitKind.Tile).OrderBy(stop => Math.Abs(stop.Index - hit.Index)).DefaultIfEmpty(stops[^1]).First()
+            : stops[^1], region);
+    }
 
     private sealed partial class DockWindow
     {
@@ -412,7 +556,7 @@ public sealed unsafe partial class Dock
         /// <summary>
         /// keys: the bar was built again: the keyboard stays on the same stop where it still is —
         /// an app button by its place, which is the same app unless apps came or went — and else on
-        /// the nearest one.
+        /// the nearest one, in the next region where its own has none left (<see cref="KeptStop"/>).
         /// </summary>
         private void KeepKeyFocus()
         {
@@ -420,20 +564,21 @@ public sealed unsafe partial class Dock
             {
                 return;
             }
-            var stops = Stops(KeyRegion);
-            if (stops.Count == 0)
+            // §729: no stop left on the bar at all: the keys go back to the window that had them. The
+            // ring used to go alone, and the bar kept the keys and answered none of them.
+            if (KeptStop(hit, KeyRegion, Regions(), Stops) is not { } kept)
             {
-                keyHit = null;
-                scene.KeyFocus(null);
+                dock.LeaveKeys(this, giveBack: true);
                 return;
             }
-            if (!stops.Contains(hit))
-            {
-                keyHit = hit.Kind == HitKind.Tile
-                    ? stops.Where(stop => stop.Kind == HitKind.Tile).OrderBy(stop => Math.Abs(stop.Index - hit.Index)).DefaultIfEmpty(stops[^1]).First()
-                    : stops[^1];
-            }
+            keyHit = kept.Stop;
+            KeyRegion = kept.Region;
             scene.KeyFocus(keyHit);
+            // narrator: on another stop, which a screen reader says as it says a move (KeyFocus).
+            if (kept.Stop != hit)
+            {
+                Uia.FocusMoved(Hwnd);
+            }
         }
     }
 }

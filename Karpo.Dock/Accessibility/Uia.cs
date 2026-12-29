@@ -20,6 +20,14 @@
 // WM_KARPO_UIA_TREE, at most every tenth of a second, and not while that thread is in the middle
 // of something), and what an element does is posted to the window as WM_KARPO_UIA_ACT and done on
 // its thread like a click.
+//
+// **What changes under the keyboard** (§778). The element the keyboard is on is remembered as a screen reader was
+// last told it (Entry.Said). While the keyboard is in a window somebody follows, every message the dock handles owes a
+// look later (Touched, Check: one timer, however many messages — soon after a key or a click, seldom otherwise): the
+// tree built again, and what the element says otherwise now — switched, moved, renamed — raised as UI Automation's
+// property-changed events; an element the keyboard came onto with nobody saying so (its content made again) as the
+// focus's. A text box's words are not among them: typing is said as it is typed. Nor a name that changed with nobody
+// having done anything (UiaChanges.OnItsOwn): a clock's and a meter's change all day.
 
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
@@ -77,6 +85,24 @@ internal static unsafe class Uia
     /// <summary>How old a tree may be before UI Automation's threads ask the window for a new one.</summary>
     private const long FreshMs = 100;
 
+    /// <summary>
+    /// §778: the timer of a window whose focused element is looked at again (<see cref="Check"/>), and how long
+    /// after a message: soon after what a person did, seldom after anything else (a tick, a paint), which rarely
+    /// changes what it says.
+    /// </summary>
+    public const nuint CheckTimer = 0x4B554941;
+    private const uint SoonMs = 80;
+    private const uint SeldomMs = 500;
+
+    // §778: the window the keyboard is in as a screen reader was last told, and the window a look is owed on (its
+    // timer; 0 for none), soon or not. Its windows' thread's own: the dock has one, the tests one each.
+    [ThreadStatic]
+    private static nint watched;
+    [ThreadStatic]
+    private static nint checkOn;
+    [ThreadStatic]
+    private static bool soon;
+
     private static readonly ConcurrentDictionary<nint, Entry> Entries = new();
 
     /// <summary>§523: words UI Automation set as an element's value, by its window and its id, till the window takes them.</summary>
@@ -94,6 +120,9 @@ internal static unsafe class Uia
         public volatile UiaTree? Tree;
 
         public long BuiltAt;
+
+        /// <summary>§778: the element with the keyboard, as a screen reader was last told it; null while none has it.</summary>
+        public UiaNode? Said;
 
         /// <summary>The root handed to UI Automation, kept while the window is (UiaReturnRawElementProvider keeps its own reference).</summary>
         public Element* Root;
@@ -121,6 +150,15 @@ internal static unsafe class Uia
         if (!Entries.TryRemove((nint)hwnd, out var entry))
         {
             return;
+        }
+        if (watched == (nint)hwnd)
+        {
+            watched = 0;
+        }
+        if (checkOn == (nint)hwnd)
+        {
+            // Its timer goes with it.
+            checkOn = 0;
         }
         _ = UiaReturnRawElementProvider(hwnd, 0, 0, null);
         if (entry.Root != null)
@@ -200,7 +238,87 @@ internal static unsafe class Uia
         var focused = Element.Create(hwnd, FocusTarget(tree));
         _ = UiaRaiseAutomationEvent(focused, FocusChangedEvent);
         Release(focused);
+        // §778: what it says from now on is held against what it said here.
+        entry.Said = tree.Focused >= 0 ? tree.Find(tree.Focused) : null;
+        watched = entry.Said is not null ? (nint)hwnd : watched == (nint)hwnd ? 0 : watched;
     }
+
+    /// <summary>
+    /// §778, on the dock's thread, as it handles a message: while the keyboard is in a window a screen reader
+    /// follows, what the message changes of the element it is on is looked at later (<see cref="Check"/>) — once,
+    /// however many messages come meanwhile; sooner where a person did something (<paramref name="input"/>: a key,
+    /// a click, a screen reader's act). Nothing while the keyboard is in none, which is always without a screen reader.
+    /// </summary>
+    public static void Touched(bool input)
+    {
+        if (watched == 0 || (checkOn != 0 && (soon || !input)))
+        {
+            return;
+        }
+        if (checkOn != 0 && checkOn != watched)
+        {
+            _ = KillTimer((HWND)checkOn, CheckTimer);
+        }
+        soon = input;
+        checkOn = SetTimer((HWND)watched, CheckTimer, input ? SoonMs : SeldomMs, null) != 0 ? watched : 0;
+    }
+
+    /// <summary>§778: whether <paramref name="msg"/> is something a person did: a key, a click, a screen reader's act.</summary>
+    public static bool IsInput(uint msg) =>
+        msg is WM.WM_KEYDOWN or WM.WM_KEYUP or WM.WM_SYSKEYDOWN or WM.WM_CHAR or WM.WM_LBUTTONUP or WM.WM_MOUSEWHEEL || msg == WM_KARPO_UIA_ACT;
+
+    /// <summary>
+    /// §778, <see cref="CheckTimer"/> on the window's thread: the tree built again — unless that thread is in the
+    /// middle of something (<paramref name="now"/> false) — and what the element with the keyboard says otherwise than
+    /// a screen reader last heard raised as property-changed events: a switch's state, a slider's value, a name, a
+    /// status. On another element with nobody having said so, the focus is said to be there. With the keyboard gone
+    /// from the window, or nobody listening, the window is watched no more.
+    /// </summary>
+    public static void Check(HWND hwnd, bool now)
+    {
+        _ = KillTimer(hwnd, CheckTimer);
+        checkOn = checkOn == (nint)hwnd ? 0 : checkOn;
+        var byHand = soon;
+        soon = false;
+        if (!now || watched != (nint)hwnd || !Entries.TryGetValue((nint)hwnd, out var entry))
+        {
+            return;
+        }
+        if (UiaClientsAreListening() == 0 || (nint)Rebuild(hwnd, now: true) == 0
+            || entry.Tree is not { Focused: >= 0 } tree || tree.Find(tree.Focused) is not { } on)
+        {
+            watched = 0;
+            entry.Said = null;
+            return;
+        }
+        var was = entry.Said;
+        entry.Said = on;
+        var element = Element.Create(hwnd, on.Id);
+        if (UiaChanges.Moved(was, on))
+        {
+            _ = UiaRaiseAutomationEvent(element, FocusChangedEvent);
+        }
+        else
+        {
+            foreach (var change in UiaChanges.Between(was!, on))
+            {
+                if (!byHand && !UiaChanges.OnItsOwn(change.Property))
+                {
+                    continue;
+                }
+                RawVariant before = default, after = default;
+                Variant.Of(&before, change.Was);
+                Variant.Of(&after, change.Now);
+                _ = UiaRaiseAutomationPropertyChangedEvent(element, change.Property, before, after);
+                Variant.Free(&before);
+                Variant.Free(&after);
+            }
+        }
+        Release(element);
+    }
+
+    /// <summary>§778: the element of <paramref name="hwnd"/> a screen reader was last told has the keyboard (for a test); null for none.</summary>
+    internal static UiaNode? Said(HWND hwnd) => Entries.TryGetValue((nint)hwnd, out var entry) ? entry.Said : null;
 
     /// <summary>
     /// On the window's thread: a screen reader is told <paramref name="said"/> about <paramref name="hwnd"/>
@@ -284,6 +402,7 @@ internal static unsafe class Uia
     private const int ProcessIdProperty = 30002;
     private const int ControlTypeProperty = 30003;
     private const int NameProperty = 30005;
+    private const int AcceleratorKeyProperty = 30006;
     private const int HasKeyboardFocusProperty = 30008;
     private const int IsKeyboardFocusableProperty = 30009;
     private const int IsEnabledProperty = 30010;
@@ -292,8 +411,11 @@ internal static unsafe class Uia
     private const int IsControlElementProperty = 30016;
     private const int IsContentElementProperty = 30017;
     private const int IsPasswordProperty = 30019;
+    private const int IsOffscreenProperty = 30022;
     private const int FrameworkIdProperty = 30024;
     private const int ItemStatusProperty = 30026;
+    private const int PositionInSetProperty = 30152;
+    private const int SizeOfSetProperty = 30153;
     private const int HeadingLevelProperty = 30173;
 
     /// <summary>HeadingLevel_None; HeadingLevel1 to 9 the ones after it.</summary>
@@ -504,7 +626,7 @@ internal static unsafe class Uia
                     || (id == IRange && found.Node.Pattern == UiaPattern.Range)
                     || (id == IExpand && found.Node.Pattern == UiaPattern.Expand)
                     || (id == ISelectItem && found.Node.Pattern == UiaPattern.Select)
-                    || (id == IValue && found.Node.Pattern == UiaPattern.Value)))
+                    || (id == IValue && (found.Node.Pattern == UiaPattern.Value || found.Node.Value is not null))))
             {
                 slot = id == IInvoke ? InvokeSlot : id == IToggle ? ToggleSlot : id == IRange ? RangeSlot : id == IExpand ? ExpandSlot : id == IValue ? ValueSlot : SelectSlot;
             }
@@ -564,6 +686,8 @@ internal static unsafe class Uia
                 (ExpandCollapsePattern, UiaPattern.Expand) => ExpandSlot,
                 (SelectionItemPattern, UiaPattern.Select) => SelectSlot,
                 (ValuePattern, UiaPattern.Value) => ValueSlot,
+                // §779: what it stands at, read beside what it does (a dropdown's choice).
+                (ValuePattern, _) when found.Node.Value is not null => ValueSlot,
                 _ => -1,
             };
             if (slot >= 0)
@@ -609,6 +733,19 @@ internal static unsafe class Uia
                     break;
                 case ItemStatusProperty when node.Status is { Length: > 0 } status:
                     Variant.Text(variant, status);
+                    break;
+                // §779: its shortcut; where it stands among its list's, menu's or strip's items; whether it is out of sight.
+                case AcceleratorKeyProperty when node.Accelerator is { Length: > 0 } keys:
+                    Variant.Text(variant, keys);
+                    break;
+                case PositionInSetProperty when tree.PlaceOf(node.Id) is { } place:
+                    Variant.Int(variant, place.Position);
+                    break;
+                case SizeOfSetProperty when tree.PlaceOf(node.Id) is { } place:
+                    Variant.Int(variant, place.Size);
+                    break;
+                case IsOffscreenProperty when !root:
+                    Variant.Bool(variant, tree.Offscreen(node));
                     break;
                 case IsEnabledProperty:
                     Variant.Bool(variant, node.Enabled);
@@ -1111,7 +1248,8 @@ internal static unsafe class Uia
     {
         try
         {
-            *readOnly = Node(Of(self)) is { } found && found.Node.Enabled ? 0 : 1;
+            // §779: a value beside another pattern is read, never set.
+            *readOnly = Node(Of(self)) is { Node: { Pattern: UiaPattern.Value, Enabled: true } } ? 0 : 1;
             return 0;
         }
         catch (Exception error)
@@ -1236,6 +1374,7 @@ internal static unsafe class Uia
     {
         private const ushort Nothing = 0;
         private const ushort I4 = 3;
+        private const ushort R8 = 5;
         private const ushort Bstr = 8;
         private const ushort Boolean = 11;
 
@@ -1265,6 +1404,47 @@ internal static unsafe class Uia
                 *(char**)((byte*)variant + 8) = (char*)SysAllocString(text);
             }
         }
+
+        /// <summary>§778: a property's value as an event carries it: a string, a bool, an int, or a double.</summary>
+        public static void Of(void* variant, object value)
+        {
+            Empty(variant);
+            switch (value)
+            {
+                case string text:
+                    Text(variant, text);
+                    break;
+                case bool flag:
+                    Bool(variant, flag);
+                    break;
+                case int number:
+                    Int(variant, number);
+                    break;
+                case double real:
+                    *(ushort*)variant = R8;
+                    *(double*)((byte*)variant + 8) = real;
+                    break;
+            }
+        }
+
+        /// <summary>§778: a string it holds, freed.</summary>
+        public static void Free(void* variant)
+        {
+            if (*(ushort*)variant == Bstr)
+            {
+                SysFreeString(*(char**)((byte*)variant + 8));
+            }
+            Empty(variant);
+        }
+    }
+
+    /// <summary>§778: a VARIANT passed by value (24 bytes), as UiaRaiseAutomationPropertyChangedEvent takes its two.</summary>
+    [StructLayout(LayoutKind.Sequential, Size = 24)]
+    private struct RawVariant
+    {
+        public long Type;
+        public long Value;
+        public long More;
     }
 
     // --- UIAutomationCore.dll ------------------------------------------------------------------------
@@ -1277,6 +1457,9 @@ internal static unsafe class Uia
 
     [DllImport("UIAutomationCore.dll", ExactSpelling = true)]
     private static extern int UiaRaiseAutomationEvent(void* provider, int id);
+
+    [DllImport("UIAutomationCore.dll", ExactSpelling = true)]
+    private static extern int UiaRaiseAutomationPropertyChangedEvent(void* provider, int id, RawVariant before, RawVariant after);
 
     [DllImport("UIAutomationCore.dll", ExactSpelling = true)]
     private static extern int UiaClientsAreListening();

@@ -38,7 +38,7 @@ public sealed unsafe class FolderRepaintTests
     /// The calendar preset's folder open over a bottom bar, its events the calendar sample's, at the
     /// sample's Tuesday; its lines first changed by <paramref name="adjust"/> where given.
     /// </summary>
-    private static void WithTheCalendarOpen(string what, Action<FolderFlyout, FolderIsland> body, Action<FolderOptions>? adjust = null) =>
+    internal static void WithTheCalendarOpen(string what, Action<FolderFlyout, FolderIsland> body, Action<FolderOptions>? adjust = null) =>
         Karpo.Tests.Edit.WindowShots.OnHiddenDesktop(what, (gfx, instance) =>
         {
             Clock.Now = () => Frozen;
@@ -64,7 +64,7 @@ public sealed unsafe class FolderRepaintTests
                 // Every line shows (the work area is tall enough for all of them), so a panel
                 // more or less is never the news: one card, no divider (2026-10-11).
                 Assert.Empty(flyout.Plan!.Hidden);
-                Assert.Equal(1, flyout.PiecesShown!.Count);
+                Assert.Single(flyout.PiecesShown!);
                 body(flyout, folder);
                 flyout.Hide();
             }

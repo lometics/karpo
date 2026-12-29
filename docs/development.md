@@ -31,11 +31,11 @@ This makes `artifacts\publish\Karpo`, a folder that runs on any x64 PC without
   memory (about 19 MB private and 53 MB working set at start, against 26 and
   95 MB).
 
-Start `Karpo.exe`. Right-click the bar and choose **Edit taskbar**: the edit bar
-along the top holds every setting — the display's layout, **Taskbar**, **Folders**
-and the gear's **Settings** (start with Windows, language, formats, accounts,
-Karpo Pro, back up and reset, about). Starting `Karpo.exe` again while it runs
-opens the gear's Settings.
+Start `Karpo.exe`. Right-click the bar and choose **Taskbar settings**: the edit
+bar, across from the bar, holds every setting — **General** (start with Windows,
+language, formats, public holidays, online, Karpo Pro, back up and reset, about),
+**Accounts**, **Layouts**, **Taskbar** and **Appearance** — and **Add** for the
+widgets. Starting `Karpo.exe` again while it runs opens the edit bar's General.
 
 ### Build (to work on it)
 
@@ -76,13 +76,13 @@ dotnet test Karpo.Tests
 | What | Where |
 | --- | --- |
 | Settings (readable JSON; edits apply as soon as the file is saved) | `%APPDATA%\Karpo\config.json` |
-| Caches, the taskbar state to restore | `%LOCALAPPDATA%\Karpo\` |
+| Caches, the log, the accounts and their sign-ins, the licence | `%LOCALAPPDATA%\Karpo\` |
 
-Settings of earlier versions are not carried over: a `config.json` in an older
-shape is kept aside as `config.shape<N>.json` and Karpo starts on its defaults
-(nothing is read from `%APPDATA%\PierNet` or `%APPDATA%\pier` any more).
+A `config.json` that doesn't read (a typo in a hand edit) is kept aside as
+`config.json.broken-<time>` and the last good one, `config.json.bak`, takes its
+place. One a newer Karpo wrote is read and never written.
 
-To start over, the edit bar's Settings has **Back up and reset**: *Reset
+To start over, the edit bar's General has **Back up and reset**: *Reset
 layouts* makes the bars, folders and widgets (and which layout each display
 shows) what a new install has and keeps every other setting; *Reset all
 settings* makes all of `config.json` a new install's, but for "Start with
@@ -98,10 +98,15 @@ same; a running bar takes the new file as it takes any saved edit.
 | --- | --- |
 | `Karpo.Core` | The settings model, the menus' rows, the words, and display enumeration. |
 | `Karpo.Dock` | The bar: windows, layout and scene, apps, tray, islands, flyouts, the edit bar and its menus. |
-| `Karpo.Accounts` | The accounts: Microsoft, IMAP and CalDAV/CardDAV sign-ins and sync. |
-| `assets/logo` | The logo in PNG and ICO. |
-| `Karpo.Tests` | Tests of the settings model and the dock's logic. |
-| `scripts` | `publish.ps1` for a build to use, `measure.ps1` for CPU and memory use. |
+| `Karpo.Accounts` | The accounts: Microsoft, Google, IMAP and CalDAV/CardDAV sign-ins and sync. |
+| `Karpo.Strings.Generator` | The source generator that turns `Karpo.Core\Strings\*.json` into the class `S`; nothing of it ships. |
+| `Karpo.Tests` | Tests of the settings model, the accounts and the dock's logic, and the tests that draw real windows. |
+| `Karpo.Resilience` | A harness that does to the real desktop what Windows and a person do to Karpo ([resilience.md](resilience.md)); never shipped. |
+| `assets` | The logo in SVG, PNG and ICO (`logo`), Lometics' mark (`branding`), the sites' logos (`site-logos`). |
+| `scripts` | `publish.ps1` for a build to use, `package.ps1` for the Store's package, `measure.ps1` for CPU and memory use, `stage` for the website's and the Store's pictures. |
+| `package` | The Store package's manifest and logos. |
+| `store` | The Microsoft Store listing: its words, its pictures and how they are made ([store/README.md](../store/README.md)). |
+| `docs` | This page, and every decision, numbered ([widgets.md](widgets.md)). |
 
 ## Things worth knowing
 
@@ -112,6 +117,7 @@ through a hidden `Shell_TrayWnd`, resolves app identities with
 virtual desktop list from the registry. A Windows update can change any of
 these.
 
-Notifications are read, never changed, from Windows' own notification store,
-because the documented listener needs a packaged app. Dismissing one in Karpo
-hides it only in Karpo.
+Notifications are read from Windows' own notification store, which Karpo never
+writes. Dismissing one in Karpo clears it from Windows' list too, through the
+documented listener, where Windows allows that; elsewhere it is hidden only in
+Karpo.

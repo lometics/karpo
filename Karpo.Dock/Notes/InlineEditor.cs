@@ -44,9 +44,16 @@ internal sealed unsafe class InlineEditor
     /// <summary>What the empty box says: "Add a task".</summary>
     public string Placeholder { get; set; } = "";
 
+    /// <summary>
+    /// §771: where the caret was last painted — where it is, shown or blinked off —, in the space its box was
+    /// painted in (its line's); null until the box is painted since it began. An IME's composition window goes there.
+    /// </summary>
+    public D2D_RECT_F? CaretBox { get; private set; }
+
     /// <summary>Starts with <paramref name="text"/>, all of it selected or the caret at its end.</summary>
     public void Begin(string text, bool selectAll)
     {
+        CaretBox = null;
         editing.SetText(text);
         if (selectAll)
         {
@@ -122,6 +129,9 @@ internal sealed unsafe class InlineEditor
     {
         changed = false;
         var keepGoal = false;
+        // §765: a letter's shortcut is Ctrl without Alt. Ctrl+Alt is AltGr, typing a letter of its own (Polish ą
+        // on A), which comes as a character after this key. Read here: no caller passes Alt.
+        var chord = KeyState.Shortcut(control, KeyState.Down(VK.VK_MENU));
         switch (key)
         {
             case VK.VK_LEFT:
@@ -158,16 +168,16 @@ internal sealed unsafe class InlineEditor
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            case 'A' when control:
+            case 'A' when chord:
                 editing.SelectAll();
                 break;
-            case 'C' when control:
+            case 'C' when chord:
                 Copy();
                 break;
-            case 'X' when control:
+            case 'X' when chord:
                 changed = Cut();
                 break;
-            case 'V' when control:
+            case 'V' when chord:
                 changed = Paste();
                 break;
             case VK.VK_RETURN when MultiLine:
@@ -438,6 +448,9 @@ internal sealed unsafe class InlineEditor
             var lineHeight = caret.height > 0 ? caret.height : TilePaint.LineHeight(gfx, px);
             Keep(caretX, caret.top, lineHeight, area, layout);
             var origin = new D2D_POINT_2F(PopupPaint.Round(area.left - scroll.X), PopupPaint.Round(top - scroll.Y));
+            var caretLeft = PopupPaint.Round(origin.x + caretX);
+            var caretAt = new D2D_RECT_F(caretLeft, origin.y + caret.top, caretLeft + hair, origin.y + caret.top + lineHeight);
+            CaretBox = caretAt;
             if (editing.Text.Length == 0 && Placeholder.Length > 0)
             {
                 PopupPaint.Text(dc, gfx, Placeholder, px, Weight.Regular, theme.TextSecondary, area.left, top, area.right - area.left);
@@ -472,9 +485,7 @@ internal sealed unsafe class InlineEditor
             }
             if (!editing.HasSelection && caretOn)
             {
-                var x = PopupPaint.Round(origin.x + caretX);
-                var y = origin.y + caret.top;
-                PopupPaint.Fill(dc, new D2D_RECT_F(x, y, x + hair, y + lineHeight), 0, theme.Text);
+                PopupPaint.Fill(dc, caretAt, 0, theme.Text);
             }
         }
         finally

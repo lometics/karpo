@@ -20,7 +20,7 @@ public sealed class FolderDeleteTests
     {
         var island = BarKind.FolderList.New();
         island.Id = id;
-        island.Folder.Lists = [];
+        island.Folder!.Lists = [];
         for (var list = 0; list < lists.Length; list++)
         {
             island.Folder.Lists.Add([]);

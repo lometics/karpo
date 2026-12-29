@@ -149,15 +149,15 @@ public sealed unsafe class CountdownsTests
         var folder = Configs.FolderKind(FolderView.List).New();
         folder.Id = "into";
         var line = folder.Folder!.Put(timer);
-        folder.Folder.Put(ListKind.Clock.New());
+        folder.Folder!.Put(ListKind.Clock.New());
         var config = Configs.With(folder);
         var countdowns = new Countdowns();
         countdowns.Act(timer.Id, CountdownKind.Timer, Minutes(5), Start);
 
-        Assert.True(Karpo.Core.Folders.Move(folder.Folder, line, FolderPlace.NewList(1)));
+        Assert.True(Karpo.Core.Folders.Move(folder.Folder!, line, FolderPlace.NewList(1)));
         countdowns.Keep(Countdowns.KeysIn(config));
-        Assert.Equal(2, folder.Folder.Lists.Count);
-        var cell = Assert.Single(folder.Folder.Lists[1]).Island;
+        Assert.Equal(2, folder.Folder!.Lists.Count);
+        var cell = Assert.Single(folder.Folder!.Lists[1]).Island;
         Assert.Equal((timer.Id, "Tea"), (cell.Id, cell.Countdown!.Name));
         Assert.Equal(CountdownPhase.Running, countdowns.Of(cell.Id).Phase);
 

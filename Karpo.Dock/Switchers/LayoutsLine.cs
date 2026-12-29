@@ -45,8 +45,11 @@ internal sealed unsafe class LayoutsLine : CellIsland, IListContent, IListScroll
     /// <summary>The number the folder carries for the Status's "Add" with one layout (no row has a number then).</summary>
     private const int AddPart = 1;
 
-    /// <summary>The Status's one action with one layout (§404): a standard "Add".</summary>
-    private static readonly (string Text, string? Glyph)[] Add = [(S.SettingsCommonAdd, null)];
+    /// <summary>
+    /// The Status's one action with one layout (§404): a standard "Add". Read each time (§774): kept in a static, it
+    /// stayed in the language Karpo started in after the person chose another.
+    /// </summary>
+    private static (string Text, string? Glyph)[] Add => [(S.SettingsCommonAdd, null)];
 
     public LayoutsLine(string key, WidgetItem island, Gfx gfx, Config config)
         : base(key, island, gfx)

@@ -73,7 +73,7 @@ internal static unsafe class PopupPaint
         }
     }
 
-    /// <summary>§726: <paramref name="way"/> stroked <paramref name="width"/> px thick, its ends and joins round.</summary>
+    /// <summary>§804: <paramref name="way"/> stroked <paramref name="width"/> px thick, its ends and joins round.</summary>
     public static void Way(ID2D1DeviceContext* dc, ID2D1Geometry* way, float width, DXGI_RGBA color)
     {
         ID2D1Factory* factory = null;

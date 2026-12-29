@@ -25,7 +25,9 @@
 //   * Enter opens; Ctrl+Enter opens the file's location; Ctrl+Shift+Enter runs it as administrator; Ctrl+C (with nothing
 //     selected in the box) or Ctrl+Shift+C copies the path, an answer's value;
 //   * Ctrl+Tab and Ctrl+Shift+Tab (or Ctrl+Right and Ctrl+Left) step through the chips;
-//   * Delete on a search made lately forgets it; Escape empties the box, and on an empty box is the folder's (it closes).
+//   * Delete on a search made lately forgets it; Escape empties the box, and on an empty box is the folder's (it closes);
+//   * §761: "Clear search history" is walked where it stands, over the searches made lately (Up from the first); Enter
+//     on it forgets them all. The first Down goes past it, to the first search.
 //
 // §652: what it searches is its sources (WinSearchSystem: Windows' and Karpo's own — the mail, the calendars, the contacts,
 // the notes, Karpo itself), each switched on or off under "Search in" on its page (WinSearchOptions); every row wears
@@ -596,10 +598,14 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
         set => held = value;
     }
 
+    // §764: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Mods() => Held ?? ((KeyState.Down(VK.VK_SHIFT) ? QuickSettings.Controls.Mods.Shift : QuickSettings.Controls.Mods.None)
-        | (KeyState.Down(VK.VK_CONTROL) ? QuickSettings.Controls.Mods.Control : QuickSettings.Controls.Mods.None));
+        | (KeyState.ShortcutControl ? QuickSettings.Controls.Mods.Control : QuickSettings.Controls.Mods.None));
 
     protected internal override bool CardTyping => box.Focused;
+
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => box.CaretBox;
 
     protected internal override void CardStopTyping()
     {
@@ -645,8 +651,9 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
         {
             case VK.VK_DOWN or VK.VK_UP:
             {
-                // Nothing walked yet: Enter is on the best match already, so Down goes to the row after it.
-                var first = Typing.Length > 0 && Results.Best is not null ? Math.Min(1, rows.Count - 1) : 0;
+                // Nothing walked yet: Enter is on the best match already, so Down goes to the row after it; §761 on the
+                // home, to the first row and not to "Clear search history" over it.
+                var first = Typing.Length > 0 && Results.Best is not null ? Math.Min(1, rows.Count - 1) : Math.Max(0, rows.FindIndex(row => row.Spot != Spot.Clear));
                 var next = at < 0 ? (key == VK.VK_DOWN ? first : rows.Count - 1) : at + (key == VK.VK_DOWN ? 1 : -1);
                 if (rows.Count == 0 || (!box.Focused && (next < 0 || next >= rows.Count)))
                 {
@@ -660,8 +667,12 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
             {
                 if (selected is { Spot: not Spot.Row } other)
                 {
-                    // A search made lately, a chip: in place.
+                    // A search made lately, a chip: in place. §761: "Clear search history" takes its section with it.
                     _ = Do(other);
+                    if (other.Spot == Spot.Clear)
+                    {
+                        Pick(null);
+                    }
                     return true;
                 }
                 var act = control ? (shift ? WinSearchAct.Admin : WinSearchAct.Location) : WinSearchAct.Open;
@@ -685,7 +696,8 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
             case VK.VK_RIGHT or VK.VK_LEFT when control && box.Text.Length > 0:
             {
                 var step = Array.IndexOf(Steps, chip);
-                var back = key == VK.VK_LEFT || (key == VK.VK_TAB && shift);
+                // §758: the chips stand the other way round where the line is mirrored.
+                var back = Mirror.Key(key) == VK.VK_LEFT || (key == VK.VK_TAB && shift);
                 Choose(Steps[(step + (back ? Steps.Length - 1 : 1)) % Steps.Length]);
                 return true;
             }
@@ -740,7 +752,7 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
             return [.. Results.All.Select(hit => new Target(Spot.Row, hit))];
         }
         return [.. Home.For(Settings.WinSearch).SelectMany(section => section.Info.Look == WinSearchHomeLook.Searches
-            ? section.Searches.Select(search => new Target(Spot.Search, Search: search))
+            ? section.Searches.Select(search => new Target(Spot.Search, Search: search)).Prepend(new Target(Spot.Clear))
             : section.Hits.Select(hit => new Target(Spot.Row, hit)))];
     }
 
@@ -931,7 +943,8 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
     }
 
     private static bool Same(Target block, Target row) =>
-        (row.Hit is { } hit && ReferenceEquals(block.Hit, hit)) || (row.Search is { } search && block.Search == search);
+        (row.Hit is { } hit && ReferenceEquals(block.Hit, hit)) || (row.Search is { } search && block.Search == search)
+        || (row.Spot == Spot.Clear && block is { Hit: null, Search: null });
 
     // --- Drawn -------------------------------------------------------------------------------------------------
 
@@ -1332,6 +1345,17 @@ internal sealed unsafe class WinSearchLine : CellIsland, IListContent, IListScro
                 var target = new Target(spot, Category: all.Category);
                 targets?.Add((target, at));
                 var lit = line.hot == target;
+                if (spot == Spot.Clear)
+                {
+                    // §761: "Clear search history" is the keys' too: walked where it stands, ringed, brought into sight.
+                    targets?.Add((target with { Spot = Spot.Block }, at));
+                    line.shown.Add(target);
+                    if (sketch.Draws && sketch.Device != null && line.keyed && line.selected == target)
+                    {
+                        lit = true;
+                        TogglesTile.FocusRing(sketch.Device, new D2D_RECT_F(at.left - style.Px(6), at.top - style.Px(2), at.right + style.Px(4), at.bottom + style.Px(2)), style.Px(4), style, context.Theme);
+                    }
+                }
                 sketch.Text($"{name} all", all.Text, form.SmallPx, Weight.Regular, PopupPaint.Ink(lit ? theme.AccentTextHover : theme.AccentText), at.left, y, words + 1);
                 room = at.left - left - style.Px(8);
             }

@@ -59,7 +59,7 @@ public sealed class KarpoMenuProTests
         Assert.All(rows, row => Assert.Equal((S.SettingsLicenseProTitle, (string?)S.SettingsLicenseFreeTitle), (row.Group, row.GroupSummary)));
         Assert.Equal((OptionRowKind.Note, S.SettingsLicenseFreeTitle), (rows[0].Kind, rows[0].Title));
         Assert.Equal(LicenseView.Detail(Free, _ => ""), rows[0].Why);
-        // §726: the layouts, then each one's widgets; said in words too.
+        // §804: the layouts, then each one's widgets; said in words too.
         Assert.Equal(LicenseView.Usage(config, Free), rows[1].Gauges);
         Assert.All(rows[1].Gauges, gauge => Assert.Contains(gauge.Text + " " + gauge.Value, rows[1].Title, StringComparison.Ordinal));
         Assert.Contains(S.SettingsLicenseCountsFree, rows[2].Why, StringComparison.Ordinal);
@@ -98,7 +98,7 @@ public sealed class KarpoMenuProTests
         Assert.Empty(KarpoMenu.Pro(config, With()));
     }
 
-    /// <summary>§723: once Pro turned on its state's row says thank you and what was got, its end still "Karpo Pro"; a copy that is not Pro never does.</summary>
+    /// <summary>§801: once Pro turned on its state's row says thank you and what was got, its end still "Karpo Pro"; a copy that is not Pro never does.</summary>
     [Fact]
     public void ProJustTurnedOnSaysThankYou()
     {
@@ -172,11 +172,11 @@ public sealed class KarpoMenuProTests
         Assert.Equal("The company behind Karpo, based in Switzerland", Strings.EnglishOf(S.SettingsAboutMakerDescription) ?? S.SettingsAboutMakerDescription);
         Assert.Equal((OptionRowKind.Action, KarpoMenu.MakerSiteName, true), (rows[2].Kind, rows[2].Title, rows[2].Beside));
 
-        // §727: What's new a note, the website its button.
+        // §805: What's new a note, the website its button.
         Assert.Equal((OptionRowKind.Note, S.SettingsAboutWhatsNew), (rows[3].Kind, rows[3].Title));
         Assert.Equal((OptionRowKind.Action, KarpoMenu.NewSiteName, true), (rows[4].Kind, rows[4].Title, rows[4].Beside));
 
-        // §724: Rate Karpo a note, the Store its button.
+        // §802: Rate Karpo a note, the Store its button.
         Assert.Equal((OptionRowKind.Note, S.SettingsAboutRate), (rows[5].Kind, rows[5].Title));
         Assert.Equal((OptionRowKind.Action, KarpoMenu.RateStoreName, true), (rows[6].Kind, rows[6].Title, rows[6].Beside));
 

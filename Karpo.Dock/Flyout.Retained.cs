@@ -55,9 +55,8 @@ public sealed unsafe partial class Flyout
         /// <summary>Its lit plate, which goes over to it drawn again.</summary>
         public Plate? Plate;
 
-        /// <summary>The type title's words (content px), or the add list's field's surface.</summary>
+        /// <summary>The type title's words (content px).</summary>
         public Area Words;
-        public CompositionDrawingSurface? Surface;
 
         /// <summary>Shown in this showing.</summary>
         public bool Seen;

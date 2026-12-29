@@ -202,7 +202,7 @@ public static class TaskbarLayouts
     /// <summary>The name of the layout a new config starts with.</summary>
     public static string DefaultName => S.CoreLayoutDefaultName;
 
-    /// <summary>Its id: the same in both apps, whichever writes a new config first.</summary>
+    /// <summary>Its id: the same in every Karpo process, whichever writes a new config first.</summary>
     public const string DefaultId = "default";
 }
 

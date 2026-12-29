@@ -208,11 +208,12 @@ public sealed class AccountSyncRowsTests
     public void TheGroupSaysWhenItWasSyncedAndTheCalendarsTheSpanTheirCountsAreOf()
     {
         var groups = AccountSyncRows.Groups(Microsoft, Report(), Now);
-        var time = DateTime.SpecifyKind(Updated, DateTimeKind.Utc).ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+        // §773: as the region writes them (RegionFormats), not .NET's invariant "14:05" and English months.
+        var time = RegionFormats.ShortTime(DateTime.SpecifyKind(Updated, DateTimeKind.Utc).ToLocalTime());
 
         Assert.StartsWith($"Synced at {time} · events from ", groups[0].State);
         Assert.Equal($"Synced at {time}", groups[2].State);
-        Assert.Equal($"Synced {Now.AddDays(-1).AddHours(-1).ToString("M", System.Globalization.CultureInfo.CurrentCulture)} at {time}",
+        Assert.Equal($"Synced {RegionFormats.MonthDay(DateTime.SpecifyKind(Updated.AddDays(-1), DateTimeKind.Utc).ToLocalTime())} at {time}",
             AccountSyncRows.When(Updated.AddDays(-1), Now));
     }
 

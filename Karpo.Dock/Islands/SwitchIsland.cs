@@ -189,6 +189,31 @@ internal sealed unsafe partial class SwitchIsland : CellIsland, IListContent
     }
 
     /// <summary>
+    /// narrator (§785): in a folder its switch — the line whole, or the switch beside its page's way in — is a
+    /// switch that says where it stands, as the bar's is. One whose state Windows tells no app, and the page's way
+    /// in, stay buttons named as they read.
+    /// </summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen)
+    {
+        if (!action.Switches || target != (Split ? ToggleTarget : 0))
+        {
+            return null;
+        }
+        Follow();
+        if (Showing(out var busy) is not { } on)
+        {
+            return null;
+        }
+        return new UiaNode(0, action.Name, UiaRole.Button, default)
+        {
+            Pattern = UiaPattern.Toggle,
+            On = on,
+            Enabled = action.Available,
+            Help = Say(action.Name, action.Available, on, action.Note, action.Detail, busy),
+        };
+    }
+
+    /// <summary>
     /// What the tooltip says: where it stands, and the line under it. A state Windows tells no app
     /// is left out rather than made up; one that is on as something says what (<paramref name="detail"/>:
     /// the VPN it is connected to); one on its way (<paramref name="busy"/>, <paramref name="on"/>

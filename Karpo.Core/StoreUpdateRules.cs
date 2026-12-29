@@ -1,12 +1,12 @@
-// §725: when an update of the Store's goes into a Karpo that runs all day (docs\widgets.md §725). The Store's side and the
+// §803: when an update of the Store's goes into a Karpo that runs all day (docs\widgets.md §803). The Store's side and the
 // moment's facts are the dock's (Karpo.Dock\Dock.Updates.cs); Themia has the same rules.
 
 namespace Karpo.Core;
 
-/// <summary>§725: what goes on when a downloaded update waits: how long Karpo ran, whether it is being edited, an app is in full screen, the session is locked, and the time since the last input.</summary>
+/// <summary>§803: what goes on when a downloaded update waits: how long Karpo ran, whether it is being edited, an app is in full screen, the session is locked, and the time since the last input.</summary>
 public readonly record struct UpdateMoment(TimeSpan Running, bool Editing, bool FullScreen, bool Locked, TimeSpan Idle);
 
-/// <summary>§725: the rules of an update that closes Karpo for some seconds. Pure.</summary>
+/// <summary>§803: the rules of an update that closes Karpo for some seconds. Pure.</summary>
 public static class StoreUpdateRules
 {
     /// <summary>What Windows starts the new version with.</summary>

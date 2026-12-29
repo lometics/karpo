@@ -140,17 +140,6 @@ public sealed unsafe partial class SceneTreeTests
         });
     }
 
-    /// <summary>How far <paramref name="visual"/> stands turned, its containers counted with it.</summary>
-    private static float TurnOf(Visual visual)
-    {
-        var turn = 0f;
-        for (Visual? at = visual; at is not null; at = at.Parent)
-        {
-            turn += at.RotationAngleInDegrees;
-        }
-        return turn;
-    }
-
     /// <summary>How far <paramref name="visual"/> stands from its place, its containers counted with it.</summary>
     private static Vector3 ShiftOf(Visual visual)
     {

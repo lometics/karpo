@@ -153,6 +153,40 @@ public sealed unsafe class FolderViewsTests(ITestOutputHelper output)
     }
 
     /// <summary>
+    /// §761: Home and End are the first item the line shows and the last, in a grid as in a list; there already, or
+    /// with the keys on none, the key is the folder's, which goes on to its first line or its last.
+    /// </summary>
+    [UiFact]
+    public void HomeAndEndAreTheFirstItemAndTheLast()
+    {
+        var folders = FakeFolders.Projects();
+        using var stand = new FolderSourceState(folders.Source);
+        Offscreen.OnStaThread(gfx =>
+        {
+            var style = Style(1.5f);
+            var surface = WidgetSurface.List;
+            using var line = Line(gfx, Projects, PinFolderView.MediumIcons);
+            var shown = line.Contents;
+            _ = shown.Board(Box(line, 360, 1.5f, style), style);
+            int? At() => shown.KeyedTarget is var keyed && keyed >= FolderContentsView.OpenTarget ? keyed - FolderContentsView.OpenTarget : null;
+
+            Assert.False(line.KeyOn(VK.VK_END, surface));
+            Assert.Null(At());
+            Assert.True(line.KeyOn(VK.VK_DOWN, surface));
+            Assert.True(line.KeyOn(VK.VK_RIGHT, surface));
+            Assert.Equal(1, At());
+            Assert.True(line.KeyOn(VK.VK_END, surface));
+            Assert.Equal(9, At());
+            Assert.False(line.KeyOn(VK.VK_END, surface));
+            Assert.Equal(9, At());
+            Assert.True(line.KeyOn(VK.VK_HOME, surface));
+            Assert.Equal(0, At());
+            Assert.False(line.KeyOn(VK.VK_HOME, surface));
+            Assert.Equal(0, At());
+        });
+    }
+
+    /// <summary>
     /// The keys walk a grid in two dimensions (§470, §498): in Projects' ten as medium icons four across, Down from none
     /// is the first, Right the next, Down the one under it, Down from the end of a full row into the shorter last row its
     /// last item, Down past the last row the folder's; Left from the first the folder's — never the way back; Enter on a

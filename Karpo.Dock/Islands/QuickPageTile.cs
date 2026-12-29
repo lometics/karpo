@@ -33,7 +33,10 @@
 // **The keys.** The folder hands the card the keys while it is the card the keys are on (a press on
 // it makes it so): a field being typed in takes every key but Tab and Escape, and what it types
 // comes as characters (CardChar, the folder's WM_CHAR). Otherwise Up and Down walk the controls,
-// Enter and Space click the one ringed, and past either end the keys are the folder's again.
+// Enter and Space click the one ringed, and past either end the keys are the folder's again. Home and
+// End go to the first and the last, Page Up and Down a window of the line further, and a control the
+// keys come to out of sight is scrolled into it (§766). One the page takes away under the keys
+// hands them to what stands in its place, or before it (§767).
 //
 // **Time.** What the page asks to be woken for (a scan that never reports, a battery to ask
 // again), a busy ring turning and a caret blinking share one timer of the card's own, armed for
@@ -115,6 +118,11 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
     private long lastPress;
     private Vector2 lastPressAt;
     private int clicks;
+
+    // §766: the control the keys just came to, brought into sight by the next drawing (ScrollReveal), and how
+    // tall the line was last given: what a Page Up or Down goes by.
+    private Widget? reveal;
+    private float given;
 
     public QuickPageTile(string key, WidgetItem island, Gfx gfx, Config config)
         : base(key, island, gfx)
@@ -233,7 +241,7 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
             }
         }
         placed.Clear();
-        hot = held = focused = focusNext = null;
+        hot = held = focused = focusNext = reveal = null;
         context = null;
         dirty = true;
     }
@@ -435,6 +443,8 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         {
             backHead ??= new BackHead(() => back?.Invoke());
         }
+        // §767: what the keys could reach until now, should the page not place their control again (Settle).
+        var before = focused is null ? null : Stops();
         var layout = PageLayout.ForLine(made, width, ListForm.Gutter(style), back is not null ? backHead : null, style, room);
         current.Build(layout);
         var content = layout.Finish();
@@ -460,17 +470,21 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         laidStyle = style;
         laidRoom = room;
         dirty = false;
-        Settle();
+        Settle(before);
         return made;
     }
 
-    /// <summary>The layout is in: the keyboard goes where the page asked, and a control no longer there lets go.</summary>
-    private void Settle()
+    /// <summary>
+    /// The layout is in: the keyboard goes where the page asked, and a control no longer there lets go — the pointer's
+    /// to nothing, the keys' to its heir among <paramref name="before"/>, what they could reach until now (§767).
+    /// </summary>
+    private void Settle(List<Widget>? before)
     {
         if (focusNext is { } next && placed.Contains(next))
         {
             focusNext = null;
             Focus(next, visible: false);
+            reveal = next;
         }
         if (held is not null && !placed.Contains(held))
         {
@@ -481,11 +495,52 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         {
             hot = null;
         }
-        if (focused is not null && !placed.Contains(focused))
+        if (focused is { } gone && !placed.Contains(gone))
         {
-            Focus(null, visible: false);
+            // §767: ringed, the keys were in use on it (Enter on "Connect", which "Connecting…" replaced): they
+            // stay in the page, on a control still there, instead of going nowhere and starting over from the line.
+            var heir = gone.FocusVisible && before is not null ? Heir(gone, before) : null;
+            Focus(heir, visible: heir is not null);
+            reveal = heir;
         }
         Arm();
+    }
+
+    /// <summary>
+    /// §767: what takes the keys from <paramref name="gone"/>, a control the page places no more: the one now
+    /// standing in its very box (the hotspot's "Show password" become "Hide password"), else the nearest still here
+    /// before it in <paramref name="before"/>, the order the keys walked (a network's row for its "Connect"), else
+    /// the nearest after it; null where nothing of that is left.
+    /// </summary>
+    private Widget? Heir(Widget gone, List<Widget> before)
+    {
+        var stops = Stops();
+        var stood = gone.Bounds;
+        if (stops.Find(stop => MathF.Abs(stop.Bounds.left - stood.left) < 1 && MathF.Abs(stop.Bounds.top - stood.top) < 1
+            && MathF.Abs(stop.Bounds.right - stood.right) < 1 && MathF.Abs(stop.Bounds.bottom - stood.bottom) < 1) is { } inPlace)
+        {
+            return inPlace;
+        }
+        var at = before.IndexOf(gone);
+        if (at < 0)
+        {
+            return null;
+        }
+        for (var index = at - 1; index >= 0; index--)
+        {
+            if (stops.Contains(before[index]))
+            {
+                return before[index];
+            }
+        }
+        for (var index = at + 1; index < before.Count; index++)
+        {
+            if (stops.Contains(before[index]))
+            {
+                return before[index];
+            }
+        }
+        return null;
     }
 
     /// <summary>
@@ -526,6 +581,7 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
     /// </summary>
     public float ScrollHeight(float width, float height, in TileStyle style)
     {
+        given = height;
         if (!Ensure().Fits)
         {
             return ListHeight(width, style);
@@ -541,6 +597,25 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         return header;
     }
 
+    /// <summary>
+    /// §766: the control the keys just came to, from the content's top, once; then nothing until the next: a row
+    /// scrolled out of sight is brought into it, with room for its ring. One of the title's row always shows.
+    /// </summary>
+    public (float Top, float Bottom)? ScrollReveal(float width, in TileStyle style)
+    {
+        if (reveal is not { } widget)
+        {
+            return null;
+        }
+        reveal = null;
+        if (widget != focused || placed.IndexOf(widget) < headed)
+        {
+            return null;
+        }
+        var ring = style.Px(4);
+        return (widget.Bounds.top - ring, widget.Bounds.bottom + ring);
+    }
+
     /// <summary>What the last layout placed, in the card's own px: a test's view of it.</summary>
     internal IReadOnlyList<Widget> Placed => placed;
 
@@ -553,8 +628,17 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
     /// <summary>The control the keyboard is on, for a test.</summary>
     internal Widget? Focused => focused;
 
+    /// <summary>
+    /// §771: the caret of the page's field with the keys, in the line's space; null while none has them or it is
+    /// not drawn. The page is no typing line (CardTyping), so the folder asks for it by name (PlaceComposition).
+    /// </summary>
+    internal D2D_RECT_F? FieldCaret => focused is TextField typed && Shown(typed) ? typed.CaretBox : null;
+
     /// <summary>keys: the control its keys are on, by its target (CardTarget: its place in the page from 1).</summary>
     protected internal override int? OwnKeyedTarget => focused is null ? 0 : placed.IndexOf(focused) + 1;
+
+    /// <summary>narrator (§780): the control its keys are on, as a panel's is said: a switch and its state, a network and its status, a text box.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() => focused is { } on ? PanelAccess.Describe(on) : null;
 
     /// <summary>keys: the control its keys are on wears its own ring (one ring, §471).</summary>
     protected internal override bool RingsOwnKeys => focused is { FocusVisible: true };
@@ -568,6 +652,9 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
             Redrawn();
         }
     }
+
+    /// <summary>§788: a press elsewhere in the folder ends the editing, as one beside the controls does (<see cref="CardPress"/>).</summary>
+    protected internal override void PressedElsewhere() => OwnKeys(false);
 
     // --- The drawing -----------------------------------------------------------------------------
 
@@ -605,15 +692,19 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
 
     // --- The pointer -----------------------------------------------------------------------------
 
-    /// <summary>The control under <paramref name="point"/> that answers a pointer, or null.</summary>
+    /// <summary>
+    /// The control under <paramref name="point"/> that answers a pointer, or null. §792: a greyed one on top takes
+    /// the pointer and answers nothing, as in the panel (QuickPanel.Topmost): the press went through it to the row
+    /// under it, and a click on an opened network's greyed "Next" shut its card.
+    /// </summary>
     private Widget? Under(Vector2 point)
     {
         for (var index = placed.Count - 1; index >= 0; index--)
         {
             var widget = placed[index];
-            if (Shown(widget) && widget.Enabled && widget.HitTestVisible && widget.Contains(Local(widget, point)))
+            if (Shown(widget) && widget.HitTestVisible && widget.Contains(Local(widget, point)))
             {
-                return widget;
+                return widget.Enabled ? widget : null;
             }
         }
         return null;
@@ -810,7 +901,10 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
         return used;
     }
 
-    /// <summary>Up and Down walk the controls, Enter and Space click the one ringed; past an end, the folder's.</summary>
+    /// <summary>
+    /// Up and Down walk the controls, Enter and Space click the one ringed; past an end, the folder's. Home and End
+    /// go to the first and the last, Page Up and Down a window of the line further (§766).
+    /// </summary>
     private bool Walk(int key)
     {
         var stops = Stops();
@@ -825,7 +919,23 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
                     Focus(null, visible: false);
                     return false;
                 }
-                Focus(stops[next], visible: true);
+                KeysTo(stops[next]);
+                return true;
+            }
+            case VK.VK_HOME or VK.VK_END or VK.VK_PRIOR or VK.VK_NEXT when stops.Count > 0:
+            {
+                // What shows of the rows: the line as it was last given, less the title's row, which stays; all of
+                // the page where it was never given less. From nowhere a page is an end, as a folder's line has it.
+                var window = MathF.Max(1, given > header ? given - header : height);
+                var next = key is VK.VK_PRIOR or VK.VK_NEXT && at >= 0
+                    ? LineFocus.Page(stops.ConvertAll(stop => new FocusPart(0, stop.Bounds)), at, window, down: key == VK.VK_NEXT)
+                    : key is VK.VK_HOME or VK.VK_PRIOR ? 0 : stops.Count - 1;
+                if (next == at)
+                {
+                    // Already there: the folder's, whose own rule goes on (Home to its first line, End to its last).
+                    return false;
+                }
+                KeysTo(stops[next]);
                 return true;
             }
             case VK.VK_RETURN or VK.VK_SPACE when focused is { Enabled: true, Clicked: { } click }:
@@ -834,6 +944,13 @@ internal sealed unsafe class QuickPageTile : CellIsland, IListContent, IListScro
             default:
                 return false;
         }
+    }
+
+    /// <summary>The keys onto <paramref name="stop"/>, ringed, and into sight where the line's rows scroll (§766).</summary>
+    private void KeysTo(Widget stop)
+    {
+        Focus(stop, visible: true);
+        reveal = stop;
     }
 
     /// <summary>

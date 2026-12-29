@@ -42,7 +42,7 @@ public sealed partial class UntranslatedTests
     {
         ["de"] =
         [
-            // §726: what the add list calls them too.
+            // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
@@ -100,7 +100,7 @@ public sealed partial class UntranslatedTests
         ],
         ["fr"] =
         [
-            // §726: what the add list calls them too.
+            // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam", "core.accounts.gmail.important",
@@ -133,8 +133,8 @@ public sealed partial class UntranslatedTests
             "settings.widget.volume.direction.header", "settings.widget.spatialFormat.header",
             // §462: a paper's "Grain", the French word too.
             "settings.appearance.styles.patternGrain",
-            // sun (§368): civil twilight is "civil", an arc an "Arc", a place's "Latitude, longitude".
-            "core.widgetStyle.sun.arc", "dock.sun.civil", "settings.widget.weather.place.coordinates",
+            // sun (§368): an arc is an "Arc", a place's "Latitude, longitude".
+            "core.widgetStyle.sun.arc", "settings.widget.weather.place.coordinates",
             // The sports' Football and Baseball, French words too (§369).
             "core.sports.soccer", "core.sports.baseball",
             // A mail server's Port (§338), the word Windows writes too.
@@ -151,7 +151,7 @@ public sealed partial class UntranslatedTests
             "core.preset.notificationsGroup.title", "core.preset.contactsGroup.title", "core.preset.notesGroup.title",
             "core.market.choice.max", "core.market.label.month", "core.market.label.sixMonths", "core.market.label.yearToDate",
             "core.market.label.max", "core.accounts.defaultBook",
-            "dock.widgetMenu.pause", "dock.menu.widget", "dock.quickLink.terminal", "dock.uia.menu", "dock.quick.sound.volume",
+            "dock.widgetMenu.pause", "dock.menu.widget", "dock.quickLink.terminal", "dock.uia.menu",
             "dock.quick.sound.microphone", "dock.clock.pause",
             "settings.localization.formats.section",
             "settings.accounts.gives.contacts", "settings.about.version",
@@ -167,7 +167,7 @@ public sealed partial class UntranslatedTests
         ],
         ["es"] =
         [
-            // §726: what the add list calls them too.
+            // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
@@ -181,8 +181,6 @@ public sealed partial class UntranslatedTests
             "dock.sports.round.final",
             // §485: ⚙ › General, as es's Windows names its page.
             "settings.general.header",
-            // sun (§368): civil twilight is "civil".
-            "dock.sun.civil",
             // §394: one error is "1 error" in Spanish too.
             "dock.edit.errors.one",
             // The widgets' styles (§209), each the word of the widget it was: Agenda, Volume, Disk, Week.
@@ -194,13 +192,13 @@ public sealed partial class UntranslatedTests
             "core.market.label.yearToDate",
             "dock.menu.widget", "dock.quickLink.terminal", "dock.badge.error",
             "settings.layouts.type.dock",
-            "widget.security.protections", "widget.switch.hotspotShort",
+            "widget.switch.hotspotShort",
             "settings.iconPicker.icon.robot", "settings.accounts.color.header",
         ],
         ["zh-Hans"] = [],
         ["pt-BR"] =
         [
-            // §726: what the add list calls them too.
+            // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
@@ -214,8 +212,8 @@ public sealed partial class UntranslatedTests
             "dock.sports.round.final",
             // sports (§479): a table's points, "Pts" (pontos), as Brazilian sites write it.
             "dock.sports.column.points",
-            // sun (§368): civil twilight is "civil", a place's "Latitude, longitude".
-            "dock.sun.civil", "settings.widget.weather.place.coordinates",
+            // sun (§368): a place's "Latitude, longitude".
+            "settings.widget.weather.place.coordinates",
             // The widgets' styles (§209), each the word of the widget it was: Agenda, Volume, Disk, Week.
             "core.widgetStyle.calendar.agenda",
             // The Clock app's lap table: Windows says Total here too.
@@ -225,7 +223,7 @@ public sealed partial class UntranslatedTests
             "core.barMenu.powerShellAdmin", "core.widget.widgetsBoard.title", "core.widget.soundVolume.title", "settings.tray.volume",
             "core.market.label.day", "core.market.label.fiveDays", "core.market.label.month", "core.market.label.sixMonths",
             "dock.menu.widget", "dock.quickLink.terminal", "dock.quickLink.admin", "dock.uia.menu",
-            "dock.quick.sound.volume", "dock.clipboard.count.one", "dock.folder.items.one",
+            "dock.clipboard.count.one", "dock.folder.items.one",
             "settings.license.usage.layouts", "settings.online.section",
             "settings.layouts.header",
             "settings.layouts.type.dock",
@@ -257,13 +255,13 @@ public sealed partial class UntranslatedTests
             "core.face.timer.title", "core.widget.soundVolume.title", "settings.tray.volume", "core.widget.timer.title",
             "core.action.multitasking", "core.preset.timerGroup.title", "core.market.label.month",
             "core.market.label.sixMonths", "core.market.label.yearToDate", "core.market.label.max", "dock.menu.widget",
-            "dock.quickLink.desktop", "dock.uia.start", "dock.uia.menu", "dock.quick.sound.volume",
+            "dock.quickLink.desktop", "dock.uia.start", "dock.uia.menu",
             "dock.quick.sound.output", "dock.quick.sound.input", "dock.quick.wifi.password", "dock.clock.timer",
             "settings.accounts.passwordHeader", "settings.accounts.serverHeader",
             "settings.online.section",
             "settings.widget.items.size.standard", "settings.layouts.type.dock", "settings.iconPicker.icon.pc",
             "settings.iconPicker.icon.mouse", "settings.iconPicker.icon.robot", "widget.part.start",
-            "widget.security.protections", "widget.sound.volume", "widget.switch.hotspotShort",
+            "widget.sound.volume", "widget.switch.hotspotShort",
         ],
         ["zh-Hant"] =
         [
@@ -320,7 +318,7 @@ public sealed partial class UntranslatedTests
         ],
         ["nl"] =
         [
-            // §726: what the add list calls them too.
+            // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
@@ -351,7 +349,7 @@ public sealed partial class UntranslatedTests
             "core.market.choice.max", "core.market.label.day", "core.market.label.fiveDays", "core.market.label.month",
             "core.market.label.sixMonths", "core.market.label.yearToDate", "core.market.label.max", "dock.menu.widget",
             "dock.quickLink.terminal", "dock.uia.start", "dock.uia.menu", "dock.badge.alarm", "dock.jump.recent",
-            "dock.quick.sound.volume", "dock.quick.wifi.open", "dock.clock.timer", "dock.clock.focus",
+            "dock.quick.wifi.open", "dock.clock.timer", "dock.clock.focus",
             "dock.stopwatch.title", "dock.alarm.title", "settings.nav.accounts",
             "settings.accounts.serverHeader", "settings.online.section",
             "settings.widget.items.size.compact", "dock.edit.size.compact", "settings.widget.colorFilter.header", "settings.layouts.type.header",
@@ -359,7 +357,7 @@ public sealed partial class UntranslatedTests
             "settings.iconPicker.icon.stopwatch", "settings.iconPicker.icon.bus", "settings.iconPicker.icon.tag",
             "settings.iconPicker.icon.robot", "widget.part.start", "widget.media.media", "widget.performance.processor",
             "widget.performance.processorShare", "widget.performance.adapter", "widget.performance.threads",
-            "widget.note.format.code", "widget.security.protections", "widget.sound.volume",
+            "widget.note.format.code", "widget.sound.volume",
             "widget.switch.hotspotShort",
             // A match on now, "Live" as Dutch sports pages write it (§485).
             "dock.sports.live", "dock.sports.tip.live",
@@ -402,7 +400,7 @@ public sealed partial class UntranslatedTests
             "core.preset.diskGroup.title", "core.drive.type.drive",
             "core.market.label.yearToDate", "dock.widgetMenu.editFolder", "dock.menu.widget", "dock.quickLink.terminal",
             "dock.quickLink.admin", "dock.quickLink.fileExplorer", "dock.quickLink.desktop", "dock.uia.menu",
-            "dock.badge.alarm", "dock.quick.sound.volume", "dock.quick.sound.output", "dock.quick.sound.input",
+            "dock.badge.alarm", "dock.quick.sound.output", "dock.quick.sound.input",
             "dock.clock.timer", "dock.stopwatch.title", "dock.alarm.title",
             "settings.accounts.serverHeader",
             "settings.widget.performance.disk.header",
@@ -410,7 +408,7 @@ public sealed partial class UntranslatedTests
             "settings.widget.colorFilter.header", "settings.layouts.type.dock", "settings.iconPicker.icon.fileExplorer",
             "settings.iconPicker.icon.stopwatch", "settings.iconPicker.icon.bus", "settings.iconPicker.icon.tag",
             "settings.iconPicker.icon.robot", "widget.keyboard.keyboard", "widget.media.media",
-            "widget.performance.disk", "widget.security.protections", "widget.sound.volume",
+            "widget.performance.disk", "widget.sound.volume",
             "widget.switch.hotspotShort",
         ],
         ["vi"] =
@@ -478,8 +476,8 @@ public sealed partial class UntranslatedTests
             // §459: a style's Font, the word Windows writes too.
             "settings.appearance.styles.font",
             "settings.widget.spatialFormat.header",
-            // sun (§368): civil twilight is "civil", an arc an "Arc".
-            "core.widgetStyle.sun.arc", "dock.sun.civil",
+            // sun (§368): an arc is an "Arc".
+            "core.widgetStyle.sun.arc",
             // Baseball, a Romanian word too (§369).
             "core.sports.baseball",
             // A mail server's Port (§338), the word Windows writes too.
@@ -754,11 +752,7 @@ public sealed partial class UntranslatedTests
             "dock.quick.power.mode",
             "dock.quick.rotation.name",
             "dock.quick.sound.input",
-            "dock.quick.sound.inputDevice",
-            "dock.quick.sound.mixer",
             "dock.quick.sound.output",
-            "dock.quick.sound.outputDevice",
-            "dock.quick.sound.volume",
             "dock.quick.spatial.name",
             "dock.quick.vpn.error",
             "dock.quick.wifi.password",
@@ -788,7 +782,6 @@ public sealed partial class UntranslatedTests
             "dock.stopwatch.lap",
             "dock.stopwatch.lapNumber",
             "dock.stopwatch.title",
-            "dock.sun.civil",
             "dock.sun.polarDay",
             "dock.sun.polarNight",
             "dock.tides.high",
@@ -922,7 +915,6 @@ public sealed partial class UntranslatedTests
             "widget.rss.age.minutes",
             "widget.rss.age.weeks",
             "widget.rss.age.years",
-            "widget.security.protections",
             "widget.sound.inputDevice",
             "widget.sound.outputDevice",
             "widget.sound.volume",

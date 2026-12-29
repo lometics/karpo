@@ -121,7 +121,7 @@ public sealed class SportsCompetitionTests
     }
 
     [Fact]
-    public void ACupsKnockoutIsReadAMonthAtATimeAndAMonthOverOnce()
+    public async Task ACupsKnockoutIsReadAMonthAtATimeAndAMonthOverOnce()
     {
         var stages = SportsAnswers.Stages(SavedSports.Answer("wc-now"));
         Assert.Equal(["Group", "Round of 32", "Rd of 16", "Quarterfinals", "Semifinals", "3rd-Place Match", "Final"], stages.Select(stage => stage.Label));
@@ -146,18 +146,18 @@ public sealed class SportsCompetitionTests
             asked.Add(url);
             return Task.FromResult(SavedSports.Answer(url.Contains("202606", StringComparison.Ordinal) ? "wc-june-knockout" : "wc-july"));
         }
-        var (matches, months) = SportsStore.Knockout(SavedSports.WorldCup(), stages, null, SavedSports.CupsSavedUtc, Get, CancellationToken.None).GetAwaiter().GetResult();
+        var (matches, months) = await SportsStore.Knockout(SavedSports.WorldCup(), stages, null, SavedSports.CupsSavedUtc, Get, CancellationToken.None);
         Assert.Equal(32, matches.Count);
         Assert.Equal(["202606", "202607"], months);
         Assert.Equal(2, asked.Count);
         // Read again: both months are over and kept, so nothing is asked.
         var last = new SportsAnswer { Knockout = matches, KnockoutMonths = months };
-        var (again, _) = SportsStore.Knockout(SavedSports.WorldCup(), stages, last, SavedSports.CupsSavedUtc.AddHours(1), Get, CancellationToken.None).GetAwaiter().GetResult();
+        var (again, _) = await SportsStore.Knockout(SavedSports.WorldCup(), stages, last, SavedSports.CupsSavedUtc.AddHours(1), Get, CancellationToken.None);
         Assert.Equal(2, asked.Count);
         Assert.Equal(matches.Select(match => match.Id), again.Select(match => match.Id));
         // A month not over yet is asked every time, and one that fails keeps what the last answer held of it.
         Task<string> Fails(string url, CancellationToken cancel, string list) => throw new HttpRequestException("offline");
-        var (kept, keptMonths) = SportsStore.Knockout(SavedSports.WorldCup(), stages, last, new DateTime(2026, 7, 20, 0, 0, 0, DateTimeKind.Utc), Fails, CancellationToken.None).GetAwaiter().GetResult();
+        var (kept, keptMonths) = await SportsStore.Knockout(SavedSports.WorldCup(), stages, last, new DateTime(2026, 7, 20, 0, 0, 0, DateTimeKind.Utc), Fails, CancellationToken.None);
         Assert.Equal(32, kept.Count);
         Assert.Equal(["202606"], keptMonths);
     }

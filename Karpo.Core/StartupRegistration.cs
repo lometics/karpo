@@ -14,7 +14,7 @@
 // Explorer\StartupApproved\Run: a binary value named like the Run value, whose
 // first byte is even while the entry is enabled and odd once it was switched off
 // (the time it was switched off follows). Karpo respects it: switched off there,
-// the entry stays and Windows doesn't start it, and the settings app says so.
+// the entry stays and Windows doesn't start it, and the menu's switch says so (StartupSwitch.cs).
 // Turning "Start with Windows" on in Karpo's settings is the person asking for it,
 // so that clears Task Manager's "disabled" by deleting the value, which is what an
 // entry nobody has switched looks like (enabled). Writing Task Manager's own bytes
@@ -263,7 +263,7 @@ public static partial class StartupRegistration
         return Registry.CurrentUser;
     }
 
-    /// <summary>The state now, for the settings app's card.</summary>
+    /// <summary>The state now, for the menu's switch (StartupSwitch.Windows).</summary>
     public static StartupState Current()
     {
         using var root = Root(writing: false)!;
@@ -304,7 +304,7 @@ public static partial class StartupRegistration
     }
 
     /// <summary>
-    /// For the settings app when the person turns "Start with Windows" off: the entry goes at once,
+    /// For the menu's switch (StartupSwitch.Windows) when the person turns "Start with Windows" off: the entry goes at once,
     /// even with the dock not running (it would otherwise start once more at the next sign-in).
     /// </summary>
     public static bool Unregister()
@@ -327,7 +327,7 @@ public static partial class StartupRegistration
         }
     }
 
-    /// <summary>For the settings app when the person turns "Start with Windows" on: <see cref="Approve"/> on the real keys.</summary>
+    /// <summary>For the menu's switch (StartupSwitch.Windows) when the person turns "Start with Windows" on: <see cref="Approve"/> on the real keys.</summary>
     public static bool ApproveHere()
     {
         try

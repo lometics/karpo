@@ -301,6 +301,21 @@ public static class ToneRules
         return (card, text, accent, pattern, own is null ? groundPattern : barPattern);
     }
 
+    /// <summary>
+    /// §726: what a plate's text is read on in <paramref name="dressing"/>, as <see cref="Dress"/> makes it readable on:
+    /// its card where that is solid, a fainter one and what is under it both, else the ground — each with the patterns
+    /// drawn on it too. What a widget lays under its own words (a graph, GraphBackdrop) is weighed against these.
+    /// </summary>
+    public static Argb[] PlateSurfaces(Dressing dressing, bool windowsDark)
+    {
+        var (palette, dark) = Dress(dressing, windowsDark);
+        var onGround = Of(dressing.Plate.Background) is null;
+        var under = onGround ? Seen(palette.Taskbar, WindowsBackground(dark)) : WindowsBackground(windowsDark);
+        Argb[] On(Argb ground) => palette.Card is { A: >= Solid } solid ? [Seen(solid, ground)] : palette.Card is { } faint ? [ground, Seen(faint, ground)] : [ground];
+        Argb[] bare = [.. On(under), .. onGround && palette.TaskbarPattern is { } lined ? On(Blend(lined.Ink, under)) : []];
+        return palette.CardPattern is { } drawn ? [.. bare, .. bare.Select(surface => Blend(drawn.Ink, surface))] : bare;
+    }
+
     /// <summary>§462: a pattern at half its ink; none where that is next to nothing.</summary>
     private static Patterned? Fainter(Patterned pattern) => pattern.Ink.A <= 2 ? null : pattern with { Ink = pattern.Ink with { A = (byte)(pattern.Ink.A / 2) } };
 
@@ -450,34 +465,5 @@ public sealed class ColorListConverter : JsonConverter<List<string>?>
             writer.WriteStringValue(text);
         }
         writer.WriteEndArray();
-    }
-}
-
-/// <summary>
-/// A colour's text as the file has it; a number, a switch, a list or anything else where a colour's
-/// text belongs reads as Inherited, rather than making the whole file unreadable.
-/// </summary>
-public sealed class ColorTextConverter : JsonConverter<string?>
-{
-    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType == JsonTokenType.String)
-        {
-            return reader.GetString();
-        }
-        reader.Skip();
-        return null;
-    }
-
-    public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
-    {
-        if (value is null)
-        {
-            writer.WriteNullValue();
-        }
-        else
-        {
-            writer.WriteStringValue(value);
-        }
     }
 }

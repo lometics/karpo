@@ -1,7 +1,7 @@
 // A layout holding every ready-made group (2026-10-11: "make a layout with all the premade groups,
 // then i will rearrange them how i want them to look and then you can take that as the default
 // again"). Karpo.exe --add-preset-layout writes it into the person's config.json, through the same
-// load and save as both apps (ConfigFile.cs), so a running dock merges it in on its next reload.
+// load and save as the dock's (ConfigFile.cs), so a running dock merges it in on its next reload.
 //
 // It is a new bar's (Config.FirstLayout): its type, size and show, and its own buttons — Start, the
 // pins, the open apps, the system icons, the keyboard and show desktop — without the groups a new
@@ -116,7 +116,7 @@ public static class PresetLayout
     }
 
     /// <summary>
-    /// Karpo.exe --add-preset-layout: loads config.json as both apps do, puts the layout in
+    /// Karpo.exe --add-preset-layout: loads config.json as the dock does, puts the layout in
     /// (<see cref="Build"/>) and saves, merged with whatever else wrote the file. Returns it.
     /// Throws <see cref="IOException"/> when the file can't be written.
     /// </summary>

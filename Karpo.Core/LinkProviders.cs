@@ -96,13 +96,13 @@ public static class LinkProviders
     /// <summary>The finance site of a config that never chose: Yahoo Finance, where the prices come from (§308).</summary>
     public const MarketsProvider DefaultMarkets = MarketsProvider.Yahoo;
 
-    /// <summary>Every map, in the order the settings app lists them.</summary>
+    /// <summary>Every map, in the order the menu lists them (KarpoMenu.Online.cs).</summary>
     public static readonly MapProvider[] Maps = Enum.GetValues<MapProvider>();
 
-    /// <summary>Every weather site, in the order the settings app lists them.</summary>
+    /// <summary>Every weather site, in the order the menu lists them.</summary>
     public static readonly WeatherProvider[] Weathers = Enum.GetValues<WeatherProvider>();
 
-    /// <summary>Every finance site, in the order the settings app lists them.</summary>
+    /// <summary>Every finance site, in the order the menu lists them.</summary>
     public static readonly MarketsProvider[] Markets = Enum.GetValues<MarketsProvider>();
 
     /// <summary>The zoom a map opens at where none is asked: a town and its surroundings.</summary>
@@ -130,7 +130,7 @@ public static class LinkProviders
 
     // --- Names: each its own, in no language ---------------------------------------------------------
 
-    /// <summary>What a map is called, as the settings app lists it.</summary>
+    /// <summary>What a map is called, as the menu lists it.</summary>
     public static string Name(this MapProvider provider) => provider switch
     {
         MapProvider.Google => "Google Maps", // not-ui: the map's name
@@ -140,7 +140,7 @@ public static class LinkProviders
         _ => "OpenStreetMap", // not-ui: the map's name
     };
 
-    /// <summary>What a weather site is called, as the settings app lists it.</summary>
+    /// <summary>What a weather site is called, as the menu lists it.</summary>
     public static string Name(this WeatherProvider provider) => provider switch
     {
         WeatherProvider.Msn => "MSN Weather", // not-ui: the site's name
@@ -149,7 +149,7 @@ public static class LinkProviders
         _ => "weather.com", // not-ui: the site's name
     };
 
-    /// <summary>What a finance site is called, as the settings app lists it.</summary>
+    /// <summary>What a finance site is called, as the menu lists it.</summary>
     public static string Name(this MarketsProvider provider) => provider switch
     {
         MarketsProvider.Google => "Google Finance", // not-ui: the site's name

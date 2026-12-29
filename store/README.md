@@ -23,7 +23,7 @@ app on the stage (`scripts/stage`), never a drawing of it; only the headline aro
 ./scripts/publish.ps1 -Output "$PWD\artifacts\stage\dock-aot"   # the dock the stage runs, as it ships
 node store/wallpapers.mjs                                       # the stage's wallpapers, once (store/wallpapers.json)
 dotnet run scripts/stage/Stage.cs -- store shots                # every scene, to artifacts/store/shots
-dotnet run scripts/stage/Stage.cs -- store shots edit           # or one scene
+dotnet run scripts/stage/Stage.cs -- store shots day            # or one scene
 dotnet run scripts/stage/Stage.cs -- store catalog              # the folder of nearly every widget, at 160 %
 dotnet run scripts/stage/Stage.cs -- store site                 # the website's own scenes (site.txt on site.json), to artifacts/store/shots/site
 node store/compose.mjs                                          # every language, to artifacts/store/images
@@ -51,8 +51,7 @@ Remove-Item Env:STAGE_LANGUAGE
 node store/compose.mjs
 ```
 
-Look through `artifacts/store/images` afterwards: a scene that lost its flyout shows the bare desktop,
-and `edit` clicks the add list's "+" where it is in English.
+Look through `artifacts/store/images` afterwards: a scene that lost its flyout shows the bare desktop.
 
 The stage opens its own desktop on the left display, so run it while nobody uses the PC: Karpo's own
 edit mode (its dimmed screen) or a click elsewhere spoils a scene. The hour doesn't matter: the stage's
@@ -112,22 +111,22 @@ Out of `compose.mjs`, all PNG:
 
 Poster art (2:3) and box art (1:1, 1080/2160) are only for games and Xbox; Karpo needs neither.
 
-The screenshots, in order: your day (the pitch), the bar's buttons, every button opens more, files, your
-PC, folders, more than 100 widgets, accounts, your look. The first two show in search results, so they carry
-the pitch on their own; ten is the Store's most. Edit mode, privacy, layouts and the bar on
-any edge are left to the description.
+The screenshots, in order: your day (the pitch), the bar's buttons, every button opens more, files and your
+PC, accounts, folders, more than 100 widgets, any edge of the screen, your look. The first two show in search
+results, so they carry the pitch on their own; ten is the Store's most. Edit mode, privacy and layouts are left
+to the description.
 
 ## Before the first submission
 
 1. **The account.** Karpo is published from the person's own, verified developer account (publisher "Nathan Walser"), decided on 2026-11-22 while Lometics GmbH's company account waits for its verification. Microsoft documents no way to turn an individual account into a company one, and no way to move an app between accounts but a support request: ask them in writing before counting on a move. The account still needs its **tax and payout details** before the add-on can charge anything.
-2. **The names "Karpo" and "Karpo 1"** are reserved (the second on 2026-12-28, docs/widgets.md §722): Partner Center's product "Karpo", Store ID `9MXKV2VWR2CP`, identity `NathanWalser.Karpo`. (A product "Karpos" beside it was a slip of the name; it holds nothing.) The listing's name must match the package's `DisplayName`, now "Karpo 1".
+2. **The names "Karpo" and "Karpo 1"** are reserved (the second on 2026-12-28, docs/widgets.md §800): Partner Center's product "Karpo", Store ID `9MXKV2VWR2CP`, identity `NathanWalser.Karpo`. (A product "Karpos" beside it was a slip of the name; it holds nothing.) The listing's name must match the package's `DisplayName`, now "Karpo 1".
 3. **The package** is made by `scripts/package.ps1 -Version 1.0.0` (docs/widgets.md §710), or by the release workflow from a tag (`.github/workflows/release.yml`): `artifacts/package/Karpo_1.0.0_x64.msix`, unsigned, since the Store signs what it publishes. What it holds:
    - Partner Center's identity (`package/AppxManifest.xml`): Package/Identity/Name, Publisher and PublisherDisplayName.
    - The languages it supports, all 40, by their listings' tags. A listing language must be one the package declares.
    - `runFullTrust`, and `windows.startupTask` in place of the Run entry and the logon task, which a packaged copy no longer makes (a scheduled task outlives an uninstall, policy 10.2.7).
    - `unvirtualizedResources`, for what Karpo writes for Windows to read and for its own two folders, and nothing else: on Windows 11 a list of eight keys and two folders, on Windows 10 (which knows no list) the redirection turned off whole. A restricted capability the Store must grant; it refused 1.0.2's, which asked for everything (docs/widgets.md §718, the words under "Submission options", and `docs/unvirtualized-resources.md` for the reviewers).
    - The logos in `package/Images` (`node store/compose.mjs --package`, then copied there).
-   - **Not tried in its package yet.** Before the first submission, with Developer Mode on: `Add-AppxPackage -Register artifacts\package\layout\AppxManifest.xml`, start it, start apps from it, turn Start with Windows off and on, end it from Task Manager (the guard starts it again), and uninstall it while it runs: Windows' taskbar must be back afterwards. An uninstall runs none of Karpo's code, so a taskbar left hidden would stay hidden.
+   - **Tried in its package on 2026-11-22** (docs/widgets.md §715); not tried there: a purchase that goes through, and a start by the startup task at sign-in. Before a submission, with Developer Mode on: `Add-AppxPackage -Register artifacts\package\layout\AppxManifest.xml`, start it, start apps from it, turn Start with Windows off and on, end it from Task Manager (the guard starts it again), and uninstall it while it runs: Windows' taskbar must be back afterwards. An uninstall runs none of Karpo's code, so a taskbar left hidden would stay hidden.
 4. **The Karpo Pro add-on** exists (below): `karpo-pro`, Store ID `9NT4RFR5R3BN`, which is `StoreIds.ProAddOn` (`Karpo.Core/Licensing.cs`). It can be submitted only once the app is published, so publish the app first as "available but not discoverable, direct link only", buy Pro once to see the whole purchase work, and then make it public.
 5. **Take each language's own captures** (above) on an idle PC. The English set was captured on 2026-11-12.
 6. **Have native speakers read the listings** where you can. They're careful translations, not reviewed ones.
@@ -205,7 +204,8 @@ language before submitting. Short, sort and voice titles are Xbox fields: leave 
 
 ## Submission options
 
-Both answers hold 500 characters at most; these are the ones handed in on 2026-11-22.
+Both answers hold 500 characters at most; these are the ones handed in, the first on 2026-11-22 and the second on
+2026-12-05.
 
 **Restricted capability `runFullTrust`, why it's needed:**
 
@@ -237,7 +237,9 @@ files and settings". Measured since: the apps it starts run outside the package 
 > back as it was.
 
 (Out of date since §703: the gear has no Quit Karpo any more. Karpo ends with `karpo --quit` from Win+R, or with the
-taskbar menu's Quit Karpo where the person added that row; say whichever the submitted build has.)
+taskbar menu's Quit Karpo where the person added that row; say whichever the submitted build has. Out of date too:
+the menu's row is **Taskbar settings** (§581), the gear's page is **General**, and **Accounts** is an entry of its own
+beside it.)
 
 **Notes for certification, 1.0.3** (2026-12-05), as saved in Partner Center › Supplemental info › Additional Testing
 Information (6,000 characters at most; Submission options only links there now): `store/certification-notes.txt`. How to
@@ -252,7 +254,7 @@ full-width". Keep the resource promise plain and numberless: Karpo is light on m
 
 ## Concepts
 
-Pictures tried before any is chosen for the listing: `concepts.json` (each one's words and layout given in full) over the captures of `concepts.txt` (`dotnet run scripts/stage/Stage.cs -- store concepts [scene]`), in English alone. `node store/compose.mjs --concepts [id ...]` renders them to `artifacts/store/concepts`, numbered. One that is chosen moves to `listing/<lang>.json` and `pictures` in `compose.mjs`, and is translated. The `combo`, `slim` and `standard` layouts of `config.json` are built like the person's own bar: buttons wearing two faces (the weather and the air, Wi-Fi and the sound, the date and the bell), folders for the files and for the PC.
+Pictures tried before any is chosen for the listing: `concepts.json` (each one's words and layout given in full) over the captures of `concepts.txt` (`dotnet run scripts/stage/Stage.cs -- store concepts [scene]`), in English alone. `node store/compose.mjs --concepts [id ...]` renders them to `artifacts/store/concepts`, numbered. One that is chosen moves to `listing/<lang>.json` and `frames` in `panorama.mjs`, and is translated. The `combo`, `slim` and `standard` layouts of `config.json` are built like the person's own bar: buttons wearing two faces (the weather and the air, Wi-Fi and the sound, the date and the bell), folders for the files and for the PC.
 
 ## Where it stands
 

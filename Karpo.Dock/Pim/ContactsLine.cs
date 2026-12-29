@@ -513,6 +513,9 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     /// <summary>The box has the keys: the folder hands this line every key first, and every character.</summary>
     protected internal override bool CardTyping => box.Focused;
 
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => box.CaretBox;
+
     /// <summary>A press elsewhere in the folder: the box lets the keys go, keeping what was typed.</summary>
     protected internal override void CardStopTyping()
     {
@@ -560,7 +563,7 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         var rows = Rows();
-        var copying = key == 'C' && (ControlHeld ?? KeyState.Down(VK.VK_CONTROL)) && selected is not null;
+        var copying = key == 'C' && Held().HasFlag(Mods.Control) && selected is not null;
         if (box.Focused)
         {
             switch (key)
@@ -599,6 +602,17 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
                     return false;
                 }
                 Pick(next, rows);
+                return true;
+            }
+            // §761: Home and End, the first row and the last; there already, the folder's.
+            case VK.VK_HOME or VK.VK_END when at >= 0:
+            {
+                var to = key == VK.VK_HOME ? 0 : rows.Count - 1;
+                if (to == at)
+                {
+                    return false;
+                }
+                Pick(to, rows);
                 return true;
             }
             case VK.VK_RETURN or VK.VK_SPACE when at >= 0:
@@ -661,9 +675,10 @@ internal sealed unsafe class ContactsLine : CellIsland, IListContent, IListScrol
         return Math.Clamp(selected + (down ? 1 : -1), 0, count - 1);
     }
 
+    // §764: Ctrl is a shortcut's only without Alt: the two together are AltGr, which types (ą, ć, €).
     private static Mods Held() =>
         (KeyState.Down(VK.VK_SHIFT) ? Mods.Shift : Mods.None)
-        | ((ControlHeld ?? KeyState.Down(VK.VK_CONTROL)) ? Mods.Control : Mods.None);
+        | ((ControlHeld ?? KeyState.ShortcutControl) ? Mods.Control : Mods.None);
 
     // --- The pointer ----------------------------------------------------------------------------------
 

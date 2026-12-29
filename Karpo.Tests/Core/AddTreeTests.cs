@@ -200,6 +200,70 @@ public sealed class AddTreeTests
         var popular = AddTree.On(page)[0].Rows.TakeWhile(row => row is not AddRule).ToList();
         Assert.InRange(popular.Count, 6, 10);
         Assert.All(popular, row => Assert.True(Assert.IsType<AddPick>(row).Again));
+        // §727: none of the handful a spare; it stands whatever fits across.
+        Assert.All(popular, row => Assert.False(((AddPick)row).Spare));
+    }
+
+    /// <summary>
+    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's spares are a run of
+    /// their own between its handful and what a bar or a folder is arranged with, each again from its home, none of them
+    /// one the handful has — and enough of them to fill the last row of tiles up to eight across, whatever fits.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void PopularsSparesFillItsLastRow(WidgetType page)
+    {
+        var popular = AddTree.On(page)[0].Rows.OfType<AddPick>().ToList();
+        var spares = popular.Where(pick => pick.Spare).ToList();
+        Assert.True(spares.Count >= 7, $"{spares.Count} spares");
+        Assert.All(spares, pick => Assert.True(pick.Again, pick.Key));
+        var first = popular.FindIndex(pick => pick.Spare);
+        Assert.All(popular.Take(first), pick => Assert.True(pick is { Again: true, Spare: false }, pick.Key));
+        Assert.All(popular.Skip(first + spares.Count), pick => Assert.True(pick is { Again: false, Spare: false }, pick.Key));
+        Assert.Equal(popular.Count, popular.Select(pick => pick.Key).Distinct(StringComparer.Ordinal).Count());
+        // Only Popular has them.
+        Assert.DoesNotContain(AddTree.Picks(AddTree.On(page)[1].Rows), pick => pick.Spare);
+        var held = popular.Count - spares.Count;
+        for (var across = 1; across <= 8; across++)
+        {
+            var shown = AddTree.Filling(held, spares.Count, across);
+            Assert.InRange(shown, 0, across - 1);
+            Assert.True((held + shown) % across == 0, $"{held} and {shown} spares, {across} across");
+        }
+    }
+
+    /// <summary>§727: as many spares as fill the last row; none where it is full already, or where they would not fill it.</summary>
+    [Theory]
+    [InlineData(9, 8, 5, 1)]
+    [InlineData(10, 8, 5, 0)]
+    [InlineData(11, 8, 5, 4)]
+    [InlineData(9, 8, 4, 3)]
+    [InlineData(9, 8, 3, 0)]
+    [InlineData(9, 8, 1, 0)]
+    [InlineData(9, 8, 8, 7)]
+    [InlineData(9, 2, 6, 0)]
+    [InlineData(9, 0, 5, 0)]
+    [InlineData(9, 8, 0, 0)]
+    public void SparesFillTheLastRowOrStayAway(int held, int spares, int across, int shown) =>
+        Assert.Equal(shown, AddTree.Filling(held, spares, across));
+
+    /// <summary>
+    /// §728 (the add page's Battery and Quick settings both read as a pill): Quick settings' icon is a switch with its
+    /// thumb (ToggleRight) and the battery's a part-full battery (Battery6), whose outline and cap show at 16 px — not the
+    /// switch's bare track (ToggleFilled) and the full battery (Battery10) they were, a pill each. Nothing the add list
+    /// offers on either page wears one of those two.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Pages))]
+    public void TheBatteryAndQuickSettingsAreToldApart(WidgetType page)
+    {
+        const string track = "\uEC11", full = "\uE83F";
+        Assert.Equal("\uF19F", AddTree.QuickSettings.Glyph);
+        Assert.Equal("\uE856", WidgetInfos.Battery.Glyph);
+        Assert.Equal(WidgetInfos.Battery.Glyph, Presets.All.Single(preset => preset.Id == Presets.BatteryId).Glyph);
+        var sections = AddTree.On(page);
+        Assert.All(sections.SelectMany(section => AddTree.Picks(section.Rows)), pick => Assert.True(pick.Glyph is not (track or full), pick.Key));
+        Assert.All(sections.SelectMany(section => Folders(section.Rows)), folder => Assert.True(folder.Shelf.Glyph is not (track or full), folder.Shelf.Id));
     }
 
     /// <summary>Every folder has its name in every language, and a glyph where it is a row.</summary>

@@ -55,9 +55,6 @@ public readonly record struct DriveVolume(
     ulong Total,
     ulong Free)
 {
-    /// <summary>Whether its size was read: false for a card reader without a card, or a share out of reach.</summary>
-    public bool SpaceKnown => Total > 0;
-
     /// <summary>"Local Disk (C:)", as Explorer names a drive.</summary>
     public string Title => DriveTargets.Title(Label, Letter);
 }

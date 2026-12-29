@@ -5,7 +5,7 @@
 // refusal adds nothing, removes nothing, and says why with a way to ⚙ › Karpo Pro (§340). §339: the edit bar's
 // ⚙ › Karpo Pro shows the same licence (MenuLicence), sells Pro over the bar and asks the Store again.
 //
-// §723: Pro turning on is seen and thanked for at once (ProThanks says when and how): a purchase brings ⚙ › Karpo Pro back
+// §801: Pro turning on is seen and thanked for at once (ProThanks says when and how): a purchase brings ⚙ › Karpo Pro back
 // open over its bar, saying thank you under one burst of confetti; Pro first confirmed otherwise says so there in edit mode,
 // else in a small flyout at the bar. While the copy is the free version the Store is asked again as edit mode begins, as a page
 // the limit shows on opens (OpenPanel) and as an add is refused.
@@ -34,10 +34,10 @@ public sealed unsafe partial class Dock
         license.Start();
     }
 
-    /// <summary>§723: the dock's thread, for what the Store answers on another; null before <see cref="StartLicense"/>.</summary>
+    /// <summary>§801: the dock's thread, for what the Store answers on another; null before <see cref="StartLicense"/>.</summary>
     private Windows.System.DispatcherQueue? licenseQueue;
 
-    /// <summary>§723: <paramref name="work"/> on the dock's thread; nothing once the dock is gone.</summary>
+    /// <summary>§801: <paramref name="work"/> on the dock's thread; nothing once the dock is gone.</summary>
     private void OnDock(Action work) => licenseQueue?.TryEnqueue(() => Troubles.Guard("license: the dock's part", () =>
     {
         if (!disposed)
@@ -46,16 +46,16 @@ public sealed unsafe partial class Dock
         }
     }));
 
-    /// <summary>§723: when Pro turning on is celebrated, and how.</summary>
+    /// <summary>§801: when Pro turning on is celebrated, and how.</summary>
     private readonly ProThanks thanks = new();
 
-    /// <summary>§723: Pro was thanked for since the dock started: ⚙ › Karpo Pro's words say so.</summary>
+    /// <summary>§801: Pro was thanked for since the dock started: ⚙ › Karpo Pro's words say so.</summary>
     private bool proThanked;
 
-    /// <summary>§723: an app in full screen on a display of Karpo's (or no bar to say anything at): no flyout over it.</summary>
+    /// <summary>§801: an app in full screen on a display of Karpo's (or no bar to say anything at): no flyout over it.</summary>
     private bool FullScreenInFront => windows.Count == 0 || windows.Exists(window => keeper.IsFullscreen(window.Id));
 
-    /// <summary>§723: edit mode begins: the Store asked again while the copy is the free version, and a thank-you still owed said.</summary>
+    /// <summary>§801: edit mode begins: the Store asked again while the copy is the free version, and a thank-you still owed said.</summary>
     private void LicenseOnEdit()
     {
         license.AskWhileFree();
@@ -70,7 +70,7 @@ public sealed unsafe partial class Dock
     }
 
     /// <summary>
-    /// §723: Pro turned on, thanked for as <paramref name="how"/> says: ⚙ › Karpo Pro open on display <paramref name="displayId"/>
+    /// §801: Pro turned on, thanked for as <paramref name="how"/> says: ⚙ › Karpo Pro open on display <paramref name="displayId"/>
     /// (null: where edit mode is, else the main one), at the licence's rows, and one burst of confetti over it; or a flyout at the
     /// main display's bar.
     /// </summary>
@@ -205,7 +205,7 @@ public sealed unsafe partial class Dock
 
     /// <summary>
     /// §339: Get Karpo Pro from ⚙: once the menu has gone, the Store's own purchase dialog over ⚙'s bar
-    /// (StoreLicense.PurchaseProAsync hands it the window), how it ended said under its row. §723: bought, ⚙ › Karpo Pro
+    /// (StoreLicense.PurchaseProAsync hands it the window), how it ended said under its row. §801: bought, ⚙ › Karpo Pro
     /// comes back open on the display it was bought on, whatever the dialog closed, thanks and celebrates (<see cref="Thank"/>).
     /// </summary>
     private void BuyPro() => Later(() =>

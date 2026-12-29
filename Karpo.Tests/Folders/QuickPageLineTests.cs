@@ -16,6 +16,7 @@ using Karpo.Dock;
 using Karpo.Dock.QuickSettings;
 using Karpo.Dock.QuickSettings.Controls;
 using Karpo.Dock.QuickSettings.Services;
+using Karpo.Tests.Edit;
 using Karpo.Tests.Islands;
 using TerraFX.Interop.DirectX;
 using TerraFX.Interop.Windows;
@@ -258,6 +259,95 @@ public sealed unsafe class QuickPageLineTests
         Assert.True(key.Focused);
     });
 
+    /// <summary>
+    /// §788 (§22, backlog 35) in a real folder window: with a network's key being typed, a press on another line of
+    /// the folder ends the editing too — no caret, no keys —, as one beside the controls on its own line does. Red
+    /// first: the field kept the keys, and what was typed next went into it.
+    /// </summary>
+    [UiFact]
+    public void APressOnAnotherLineOfTheFolderEndsTheEditing()
+    {
+        WindowShots.OnHiddenDesktop("quick-line-away", (gfx, instance) =>
+        {
+            using var line = new Line(gfx, Presets.WifiId, new Samples(), scale: 1f);
+            line.Folder.Closed();
+            // The footer's buttons open nothing of this PC's.
+            ActionsTile.Opener = _ => { };
+            try
+            {
+                using var flyout = new FolderFlyout(gfx, instance, 0);
+                flyout.Show(gfx, line.Look, 1f, new POINT { x = 1600, y = 1040 }, new RECT { left = 0, top = 0, right = 1920, bottom = 1040 }, Edge.Bottom, line.Folder, FlyoutAlign.End);
+                var lines = line.Folder.Tiles.Select(tile => tile.Island).ToList();
+                var page = lines.IndexOf(line.Tile);
+                var footer = lines.FindIndex(island => island is ActionsTile);
+                Assert.True(page >= 0 && footer >= 0);
+                LPARAM Client(POINT screen)
+                {
+                    Assert.True(TerraFX.Interop.Windows.Windows.ScreenToClient(flyout.Hwnd, &screen));
+                    return (LPARAM)(nint)((screen.y << 16) | (screen.x & 0xFFFF));
+                }
+                void ClickOn(string name)
+                {
+                    var on = flyout.LineOnScreen(page);
+                    // Laid out as the folder lays it: where its controls stand now.
+                    _ = flyout.Message(WM.WM_MOUSEMOVE, 0, Client(new POINT { x = on.left + 2, y = on.top + 2 }));
+                    var widget = line.Tile.Placed.First(placed => placed.Name == name);
+                    var at = widget.Bounds;
+                    var (top, bottom) = widget is ListRow row ? (at.top + row.Over, at.bottom - row.Under - row.Below) : (at.top, at.bottom);
+                    var point = Client(new POINT { x = on.left + (int)((at.left + at.right) / 2), y = on.top + (int)((top + bottom) / 2) });
+                    _ = flyout.Message(WM.WM_MOUSEMOVE, 0, point);
+                    _ = flyout.Message(WM.WM_LBUTTONDOWN, 1, point);
+                    _ = flyout.Message(WM.WM_LBUTTONUP, 0, point);
+                    line.Pump();
+                    WindowShots.Settle();
+                }
+                ClickOn("FRITZ!Box 7590 KL");
+                ClickOn("Connect");
+                foreach (var typed in "carrots")
+                {
+                    _ = flyout.Message(WM.WM_CHAR, (WPARAM)(nuint)typed, 0);
+                }
+                var key = Assert.IsType<TextField>(line.Tile.Placed.First(placed => placed.Name == "Network security key"));
+                Assert.Equal(("carrots", true), (key.Text, key.Focused));
+
+                var foot = flyout.LineOnScreen(footer);
+                _ = flyout.Message(WM.WM_LBUTTONDOWN, 1, Client(new POINT { x = (foot.left + foot.right) / 2, y = (foot.top + foot.bottom) / 2 }));
+                Assert.False(key.Focused, "the key's field kept the keys under a press on another line");
+                Assert.Null(line.Tile.Focused);
+                // Let go off the folder: no line's click.
+                _ = flyout.Message(WM.WM_LBUTTONUP, 0, Client(new POINT { x = foot.left - 300, y = foot.top }));
+                _ = flyout.Message(WM.WM_CHAR, (WPARAM)(nuint)'x', 0);
+                Assert.Equal("carrots", key.Text);
+            }
+            finally
+            {
+                ActionsTile.Opener = null;
+            }
+        });
+    }
+
+    /// <summary>
+    /// §792: a greyed button takes its press and does nothing with it, as in the panel. Red first: the press went
+    /// through "Next", greyed until a key is typed, to the network's row under it, which shut its card.
+    /// </summary>
+    [UiFact]
+    public void APressOnAGreyedButtonIsNotTheRowsUnderIt() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        Assert.False(line.Find("Next")!.Enabled);
+        line.Click("Next");
+        Assert.NotNull(line.Find("Network security key"));
+        Assert.NotNull(line.Find("Next"));
+
+        // Typed in, the same press is its click.
+        line.Click("Network security key");
+        line.Type("carrots!");
+        line.Click("Next");
+        Assert.Null(line.Find("Network security key"));
+    });
+
     /// <summary>The hidden network joins as Windows' own list joins it: Connect, its name, then its key.</summary>
     [UiFact]
     public void TheHiddenNetworkJoinsByItsName() => OnStaThread(gfx =>
@@ -368,6 +458,178 @@ public sealed unsafe class QuickPageLineTests
             Assert.True(++steps < 40, "the keys never left the line");
         }
         Assert.Null(line.Tile.Focused);
+    });
+
+    /// <summary>
+    /// §766: a line given less than its page, as a page in a folder's column is, scrolls its rows under its title.
+    /// A row the keys come to under the line's foot is scrolled into sight (before, the ring went on down out of
+    /// sight), once, so the wheel takes the rows where it likes afterwards. End and Home go to the last control and the
+    /// first, Page Down and Page Up a window of the line further; a key that is already there is the folder's.
+    /// </summary>
+    [UiFact]
+    public void TheKeysBringARowIntoSightAndGoToTheEnds() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples { Wifi = new SampleWifi { Many = 12 } });
+        var style = line.Style;
+        var rows = line.Placed.OfType<ListRow>().ToList();
+        Assert.Equal(12, rows.Count);
+        var pitch = rows[2].Bounds.top - rows[1].Bounds.top;
+        var title = line.Placed.OfType<Label>().First(label => label.Text == "Wi-Fi").Bounds.bottom;
+        // The title's row and three networks' worth under it.
+        var box = line.Box with { bottom = title + (3 * pitch) };
+        ListScrolled Laid() => line.Tile.Scrolled(box, style, WidgetSurface.List);
+        // In sight as the line is drawn next: under the title's row, over the line's foot.
+        bool Shows(Widget widget)
+        {
+            var laid = Laid();
+            return widget.Bounds.top - laid.Offset >= laid.Head - 0.5f && widget.Bounds.bottom - laid.Offset <= box.bottom + 0.5f;
+        }
+        Assert.True(Laid().Scrolls);
+        Assert.Equal(0, line.Tile.ListScroll);
+        Assert.False(Shows(rows[5]));
+
+        while (line.Tile.Focused != rows[5])
+        {
+            Assert.True(line.Key(VK.VK_DOWN), "the sixth network was never reached");
+            if (line.Tile.Focused is ListRow on)
+            {
+                Assert.True(Shows(on), $"{on.Name} has the keys out of sight");
+            }
+        }
+        Assert.True(line.Tile.ListScroll > 0);
+        line.Tile.ListScroll = 0;
+        Assert.Equal(0, Laid().Offset);
+
+        // Page Down and Up: three networks further, the window, and back; past what there is, the end.
+        while (line.Tile.Focused != rows[1])
+        {
+            Assert.True(line.Key(VK.VK_UP), "the second network was never reached");
+        }
+        Assert.True(line.Key(VK.VK_NEXT));
+        Assert.Same(rows[4], line.Tile.Focused);
+        Assert.True(Shows(rows[4]));
+        Assert.True(line.Key(VK.VK_PRIOR));
+        Assert.Same(rows[1], line.Tile.Focused);
+        Assert.True(Shows(rows[1]));
+        Assert.True(line.Key(VK.VK_PRIOR));
+        Assert.Equal("Refresh", line.Tile.Focused?.Name);
+        Assert.False(line.Key(VK.VK_PRIOR), "Page Up on the first control is the folder's");
+
+        // End and Home; pressed again where they already are, the folder's, the keys staying.
+        Assert.True(line.Key(VK.VK_END));
+        Assert.Same(rows[^1], line.Tile.Focused);
+        Assert.True(line.Tile.Focused!.FocusVisible);
+        Assert.True(Shows(rows[^1]));
+        Assert.False(line.Key(VK.VK_END), "End on the last control is the folder's");
+        Assert.False(line.Key(VK.VK_NEXT), "Page Down on the last control is the folder's");
+        Assert.Same(rows[^1], line.Tile.Focused);
+        Assert.True(line.Key(VK.VK_HOME));
+        Assert.Equal("Refresh", line.Tile.Focused?.Name);
+        Assert.False(line.Key(VK.VK_HOME), "Home on the first control is the folder's");
+    });
+
+    /// <summary>
+    /// §767: the control the keys are on goes as it is pressed (Connect, once the network is joined and its card
+    /// closes): the keys stay in the page, on the network's row, ringed, and Down goes on from there. Before, they
+    /// went nowhere and the next Down started over from the title. A control the pointer pressed lets go as it did.
+    /// </summary>
+    [UiFact]
+    public void TheKeysStayInThePageWhenTheirControlGoes() => OnStaThread(gfx =>
+    {
+        var samples = new Samples();
+        using var line = new Line(gfx, Presets.WifiId, samples);
+        _ = line.Placed;
+        void DownTo(string name)
+        {
+            for (var steps = 0; line.Tile.Focused?.Name != name; steps++)
+            {
+                Assert.True(steps < 40 && line.Key(VK.VK_DOWN), $"{name} was never reached");
+            }
+        }
+        DownTo("Café Central Guest");
+        Assert.True(line.Key(VK.VK_RETURN));
+        DownTo("Connect");
+        Assert.True(line.Key(VK.VK_RETURN));
+        Assert.Contains(samples.Wifi.Read().Networks, network => network.Ssid == "Café Central Guest" && network.Connected);
+        Assert.Null(line.Find("Connect"));
+        var row = Assert.IsType<ListRow>(line.Find("Café Central Guest"));
+        Assert.Same(row, line.Tile.Focused);
+        Assert.True(row.Focused && row.FocusVisible);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.NotSame(row, line.Tile.Focused);
+        Assert.IsType<ListRow>(line.Tile.Focused);
+
+        // The pointer's press on a control that goes: nothing has the keys, as before.
+        line.Click("Café Central Guest");
+        line.Click("Disconnect");
+        Assert.Null(line.Find("Disconnect"));
+        Assert.Null(line.Tile.Focused);
+    });
+
+    /// <summary>
+    /// §771: a page's field with the keys says where its caret stands, in the line's space, for the folder to put an
+    /// IME's composition window there: in the field, further along as its key is typed, and nowhere once another
+    /// control has the keys. It said nothing, and the window opened at the folder's corner.
+    /// </summary>
+    [UiFact]
+    public void APagesFieldSaysWhereItsCaretStandsForAnIme() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        _ = line.Placed;
+        Assert.Null(line.Tile.FieldCaret);
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        var key = Assert.IsType<TextField>(line.Find("Network security key"));
+        Assert.Same(key, line.Tile.Focused);
+        var empty = Assert.NotNull(line.Tile.FieldCaret);
+        line.Type("carrots!");
+        var typed = Assert.NotNull(line.Tile.FieldCaret);
+        var at = Assert.IsType<TextField>(line.Find("Network security key")).Bounds;
+        Assert.True(typed.left > empty.left);
+        Assert.True(typed.left >= at.left && typed.right <= at.right, $"the caret at {typed.left} is not across the field, {at.left} to {at.right}");
+        Assert.True(typed.top >= at.top && typed.bottom <= at.bottom && typed.bottom > typed.top, $"the caret from {typed.top} to {typed.bottom} is not in the field, {at.top} to {at.bottom}");
+        // On to Next: a button has the keys, and there is no caret to compose at.
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Next", line.Tile.Focused?.Name);
+        Assert.Null(line.Tile.FieldCaret);
+    });
+
+    /// <summary>
+    /// §769: the keys walk a row of controls as it is read. The title's Refresh stands before its switch, an asked
+    /// key's Next before its Cancel and a joined network's Properties before its Disconnect, so Down from the key's
+    /// field reaches Next first, as Tab in a dialog of Windows reaches the default button before Cancel; where each
+    /// stands is as it was (Cancel at the far end).
+    /// </summary>
+    [UiFact]
+    public void TheKeysWalkARowOfControlsAsItIsRead() => OnStaThread(gfx =>
+    {
+        using var line = new Line(gfx, Presets.WifiId, new Samples());
+        int At(string name) => line.Placed.ToList().FindIndex(widget => widget.Name == name);
+        void Reads(string first, string then)
+        {
+            Assert.True(At(first) >= 0 && At(first) < At(then), $"{first} is not walked before {then}");
+            Assert.True(line.Find(first)!.Bounds.right <= line.Find(then)!.Bounds.left, $"{first} does not stand before {then}");
+        }
+        Reads("Refresh", "Wi-Fi");
+        line.Click("Rabbit Hole");
+        Reads("Properties", "Disconnect");
+        line.Click("FRITZ!Box 7590 KL");
+        line.Click("Connect");
+        line.Type("carrots!");
+        Reads("Next", "Cancel");
+        Assert.IsType<TextField>(line.Tile.Focused);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Next", line.Tile.Focused?.Name);
+        Assert.True(line.Key(VK.VK_DOWN));
+        Assert.Equal("Cancel", line.Tile.Focused?.Name);
+
+        // Bluetooth's too: a device's buttons as they stand.
+        using var bluetooth = new Line(gfx, Presets.BluetoothId, new Samples());
+        bluetooth.Click("WH-1000XM5");
+        var remove = bluetooth.Placed.ToList().FindIndex(widget => widget.Name == "Remove device");
+        var disconnect = bluetooth.Placed.ToList().FindIndex(widget => widget.Name == "Disconnect");
+        Assert.True(remove >= 0 && remove < disconnect);
+        Assert.True(bluetooth.Placed[remove].Bounds.right <= bluetooth.Placed[disconnect].Bounds.left);
     });
 
     // --- The cables -----------------------------------------------------------------------------------

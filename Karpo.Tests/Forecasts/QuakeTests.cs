@@ -353,7 +353,7 @@ public sealed class QuakeTests
         weather.Weather!.Quakes = new QuakeOptions { Radius = 100 };
         weather.Normalize();
         Assert.Null(weather.Weather.Quakes);
-        island.Folder.Put(weather);
+        island.Folder!.Put(weather);
         island.Normalize();
         var config = Karpo.Tests.Core.Configs.With(island);
         var json = config.ToJson();

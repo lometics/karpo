@@ -49,7 +49,7 @@ public sealed unsafe class GhostSamplesTests
         "dock.markets.noSymbolTitle", "dock.markets.loading", "dock.markets.loadingRate", "dock.markets.unreachable", "dock.markets.unreadable", "dock.markets.notQuoted",
         "widget.markets.loading", "widget.rss.noFeed", "widget.rss.noFeedShort", "widget.rss.loading", "widget.rss.nothing", "dock.rss.unreachable", "dock.rss.unreadable",
         "dock.calendar.noEvents", "dock.calendar.loading", "dock.calendar.noCalendars", "widget.calendar.nothingComing",
-        "dock.meeting.none", "dock.meeting.noneAhead", "dock.meeting.noCalendar",
+        "dock.meeting.none", "dock.meeting.noneAhead",
         "dock.mail.noAccount", "dock.mail.cannotRead", "dock.mail.inboxEmpty", "dock.contacts.none", "dock.setup.noContactsAccount",
         "dock.setup.button", "dock.setup.short",
     ];

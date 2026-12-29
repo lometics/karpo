@@ -127,7 +127,7 @@ public sealed class AddListPresetsTests
             var folder = bar.Single(island => island.Id == id);
             Assert.Equal(preset.Folder, folder.Kind);
             Assert.Equal(section, folder.Section);
-            Assert.Equal(preset.Face?.Kind ?? FolderFaces.IconId, folder.Folder.Face.Kind);
+            Assert.Equal(preset.Face?.Kind ?? FolderFaces.IconId, folder.Folder!.Face.Kind);
             Assert.Equal(Presets.ItemsOn(preset, PresetsTests.Laptop).Count, folder.Folder.Cells.Count);
             Assert.All(Karpo.Core.Folders.All([folder]), entry => Assert.DoesNotContain(entry.Island.Id, before));
         }

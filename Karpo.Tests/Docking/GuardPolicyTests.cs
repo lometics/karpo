@@ -63,7 +63,7 @@ public sealed class GuardPolicyTests
     [InlineData(0x4B510001u)]
     [InlineData(0x4B510002u)]
     [InlineData(0x4B510003u)]
-    [InlineData(0x4B510004u)] // §725: Windows starts the new version; a guard starting the old one would hold the update up.
+    [InlineData(0x4B510004u)] // §803: Windows starts the new version; a guard starting the old one would hold the update up.
     public void A_dock_Karpo_asked_to_quit_stays_down(uint code)
     {
         var decision = Ended(code);

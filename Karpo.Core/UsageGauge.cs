@@ -1,4 +1,4 @@
-// §726: what is used of the free version as gauges, as Themia's Licence page has them: an arch — up the left, over the top, down
+// §804: what is used of the free version as gauges, as Themia's Licence page has them: an arch — up the left, over the top, down
 // the right, its corners round — filled from the left as far as is used; with Pro full, in a rainbow that passes along it. The
 // arch's middle line is worked out here, so the tests hold it; the settings panel strokes it (SettingsPanel.Gauges.cs, GaugeRainbows).
 
@@ -14,7 +14,7 @@ public sealed record UsageGauge(string Text, string Value, double Share, bool Un
     public string? Short { get; init; }
 }
 
-/// <summary>§726: a gauge's arch, pure.</summary>
+/// <summary>§804: a gauge's arch, pure.</summary>
 public static class GaugeArch
 {
     /// <summary>How finely a corner is walked.</summary>

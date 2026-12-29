@@ -71,8 +71,8 @@ public sealed unsafe partial class SceneTreeTests
     {
         var folder = Karpo.Tests.Core.Configs.FolderKind(FolderView.List).New();
         folder.Folder!.Put(ListKind.Clock.New());
-        folder.Folder.Put(ListKind.Clock.New());
-        folder.Folder.Put(ListKind.WeatherNow.New());
+        folder.Folder!.Put(ListKind.Clock.New());
+        folder.Folder!.Put(ListKind.WeatherNow.New());
         return AddCounts.Placed([BarKind.Start.New(), BarKind.Search.New(), BarKind.TaskView.New(), BarKind.Apps.New(), BarKind.Tray.New(),
             BarKind.Volume.New(), BarKind.WifiSwitch.New(), BarKind.KeepAwake.New(), BarKind.KeepAwake.New(), folder]);
     }

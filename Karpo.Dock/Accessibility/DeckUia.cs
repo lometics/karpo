@@ -63,7 +63,7 @@ internal static class DeckUia
                 things.Add((new PanelHit(PanelHitKind.Preview, Key: row.Key), LookPreview.NameOf(shows), UiaRole.Image, UiaPattern.None, null, true, line));
                 continue;
             }
-            // §726: the gauges an image too, named for what they say.
+            // §804: the gauges an image too, named for what they say.
             if (row.Kind == PanelRowKind.Gauges)
             {
                 things.Add((new PanelHit(PanelHitKind.Preview, Key: row.Key), row.Text, UiaRole.Image, UiaPattern.None, null, true, line));

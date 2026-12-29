@@ -1,6 +1,6 @@
 // Settings made new again (2026-10-20, docs\widgets.md §266: "reset settings file should also be
-// possible"): config.json as a new install of Karpo writes it on this PC, from the settings app's
-// About page ("Reset") or Karpo.exe --reset-settings.
+// possible"): config.json as a new install of Karpo writes it on this PC, from the edit bar's
+// Back up and reset (KarpoMenu.Backup.cs; first the settings app's About page, "Reset") or Karpo.exe --reset-settings.
 //
 // A new install's config is what Load makes when there is no file (Config.Defaults): the layout
 // Windows 11's own taskbar has, with the apps pinned to it now (Config.FirstLayout), and every
@@ -64,7 +64,7 @@ public static class ConfigReset
     }
 
     /// <summary>
-    /// Resets <paramref name="scope"/> in config.json: loads it as both apps do and resets that
+    /// Resets <paramref name="scope"/> in config.json: loads it as the dock does and resets that
     /// (<see cref="ResetFile(Config, ResetScope, out string?)"/>). For a script, Karpo.exe
     /// --reset-settings.
     /// </summary>

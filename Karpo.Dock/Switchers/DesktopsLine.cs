@@ -99,6 +99,12 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     // The row the keys are on (a desktop's key, or AddKey); null for none.
     private string? keyed;
 
+    // §761: whether the keys have just chosen a row, to bring it into sight once (ScrollReveal).
+    // §763: where the keys' desktop stood among the others when last seen, so one closed under them leaves them
+    // on the desktop now in its place (KeysKept).
+    private bool reveal;
+    private int keyedAt;
+
     // The desktop a click chose, for the dock to switch to once the folder has gone.
     private int? switchTo;
 
@@ -214,6 +220,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
         hot = default;
         hotId = 0;
         keyed = null;
+        reveal = false;
         _ = press.Up();
         grabbed = null;
         lifted = cancelled = selecting = false;
@@ -307,6 +314,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
         motion = style.Look.Motion;
         var height = RowHeight(style);
         var desks = Desks();
+        KeysKept(desks);
         var rows = new List<Row>(desks.Count + 1);
         var y = 0f;
         foreach (var desk in desks)
@@ -325,6 +333,51 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     /// <summary>All of them, where the line has room for a row: the rest scrolls (ListScroll.cs).</summary>
     public float ScrollHeight(float width, float height, in TileStyle style) =>
         height + 0.5f < RowHeight(style) ? 0 : Lay(style).Natural;
+
+    /// <summary>
+    /// §761: the row the keys just chose, from the content's top, once; then nothing until they choose another: a
+    /// scrolled line brings it into sight.
+    /// </summary>
+    public (float Top, float Bottom)? ScrollReveal(float width, in TileStyle style)
+    {
+        if (!reveal)
+        {
+            return null;
+        }
+        reveal = false;
+        var plan = Lay(style);
+        foreach (var row in plan.Rows)
+        {
+            if ((row.Desk?.Key ?? AddKey) == keyed)
+            {
+                return (row.Top, row.Top + plan.RowHeight);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// §763: the desktop the keys are on gone from <paramref name="desks"/> — closed by Delete, or in Task View —
+    /// they are on the one now in its place, or the last; on "New desktop" where none is left. Never on nothing.
+    /// </summary>
+    private void KeysKept(IReadOnlyList<Desk> desks)
+    {
+        if (keyed is not { } on || on == AddKey || renaming is not null)
+        {
+            return;
+        }
+        for (var index = 0; index < desks.Count; index++)
+        {
+            if (desks[index].Key == on)
+            {
+                keyedAt = index;
+                return;
+            }
+        }
+        keyedAt = Math.Clamp(keyedAt, 0, Math.Max(0, desks.Count - 1));
+        keyed = desks.Count > 0 ? desks[keyedAt].Key : AddKey;
+        reveal = true;
+    }
 
     // --- Where things are ---------------------------------------------------------------------------
 
@@ -528,7 +581,8 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
                 if (desktops?.Remove(desk.Index) == true)
                 {
                     Reread();
-                    keyed = keyed == desk.Key ? null : keyed;
+                    // §763: the keys were on it: they are on the desktop now in its place, not on nothing.
+                    KeysKept(Desks());
                 }
                 Rest();
                 return default;
@@ -575,6 +629,9 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     internal InlineEditor Editor => editor;
 
     protected internal override bool CardTyping => renaming is not null;
+
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => editor.CaretBox;
 
     /// <summary>Stops typing; <paramref name="keep"/>: the name typed is given to the desktop where it is one and new.</summary>
     private void Stop(bool keep)
@@ -626,7 +683,8 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
-        var control = KeyState.Down(VK.VK_CONTROL);
+        // §764: never with Alt, which with Ctrl is AltGr typing a letter.
+        var control = KeyState.ShortcutControl;
         if (renaming is { } typing)
         {
             switch (key)
@@ -649,6 +707,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
             return true;
         }
         var desks = Desks();
+        KeysKept(desks);
         var keys = desks.Select(desk => desk.Key).Append(AddKey).ToList();
         var at = keyed is { } on ? keys.IndexOf(on) : -1;
         switch (key)
@@ -662,6 +721,7 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
                 if (to >= 0 && to < desks.Count && ActionsOf(desks[at], desks.Count).CanMove)
                 {
                     Reorder(desks, at, to, lifted: null);
+                    reveal = true;
                 }
                 return true;
             case VK.VK_UP or VK.VK_DOWN:
@@ -674,6 +734,20 @@ internal sealed unsafe class DesktopsLine : CellIsland, IListContent, IListScrol
                     return false;
                 }
                 keyed = keys[next];
+                reveal = true;
+                Redrawn();
+                return true;
+            }
+            // §761: Home and End, the first desktop and "New desktop"; there already, the folder's.
+            case VK.VK_HOME or VK.VK_END when at >= 0:
+            {
+                var end = key == VK.VK_HOME ? 0 : keys.Count - 1;
+                if (end == at)
+                {
+                    return false;
+                }
+                keyed = keys[end];
+                reveal = true;
                 Redrawn();
                 return true;
             }

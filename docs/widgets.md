@@ -43725,7 +43725,1778 @@ same two lines, put in Karpo's formal register in German, Czech, Ukrainian, Roma
 Tests: `SignInPageTests` (the mark, the lines, the warning, right to left, encoding, nothing fetched). Looked at as
 headless Chrome renders in light, dark and Arabic.
 
-## §722 Karpo 1, and Karpo Pro at $9.99 (2026-12-28)
+## §722 A block's words end before its Join (2026-12-23)
+
+In the day and the week view a meeting's Join stands on its block against the right edge, the words beside it
+(§208). The layout wraps the words in the room the Join leaves (`CalendarLayout.JoinIn`), but a title's last line
+"takes the rest" and is cut where it is drawn, and the painter cut it at the block's edge: in a week's column
+"Team check-in", half an hour long, ran under the camera, its last letters behind the button (the README's picture,
+Saturday). The same for any title longer than its block has lines for: "Daily stand", "Quarterly pl" with the camera
+on them.
+
+- **A line beside the Join is cut short of it** (`CalendarPainter.LineRoom`): a line of the title or the details
+  whose band the Join stands in is drawn in the room the layout wrapped it in, 5 DIP short of the Join, and ends
+  in the ellipsis there ("Team c…"). A line under the Join, in a block taller than the button, keeps the block's
+  whole width; so does every line over a Join at the block's foot.
+- **The now-line breaks off for the same boxes** (`CalendarPainter.WordBoxes` asks the same room), so it no longer
+  stops for words that are not drawn.
+- Where the Join goes, and when a block has none, is §208's and did not move.
+
+Tests: `JoinEverywhereTests.ABlocksWordsEndBeforeItsJoin` (meetings of 15, 30, 45, 60 and 120 minutes and two at
+once, titles longer than their blocks, in the day and the week view one to three lists wide, at 100 and 150 %,
+100 and 150 % text: no box of a block's words meets its Join; before, "Team check-in" in a 540 px week had words
+at 747–795 under its Join at 778–798). Pictured: `join-words-<dark|light>-<100|150>.png`
+(`JoinBesideWordsPictures`), looked at before and after.
+
+## §723 An unread message has a dot (2026-12-23)
+
+The mail's messages were told apart by their sender's weight alone (§95: "semibold while unread"), 14 semibold
+against 14 regular in the same ink. Side by side it can be seen; down a list of five it reads as one list, and a
+screen reader was told nothing: a message's button was named by when it came, its sender and its subject.
+
+- **An unread message has a dot in the accent** on its sender's line, 6 DIP at the list's text and as much larger
+  as the text is (`MailIsland.UnreadDotDip`), a circle as the month's and the now-line's are: in the list's leading
+  column, under the header's envelope, which is in the accent for the same reason. Where several inboxes show,
+  each message's inbox has its bar in the middle of that column, and the dot stands before it, on the gutter. A
+  read message's column is empty (or its bar alone).
+- **The sender stays semibold while unread** (§95), the subject and the first words as they were: no words in the
+  accent (§388), no envelope per row (§95).
+- **To a screen reader the message says "Unread" first**: the dot is a piece of the line with that word
+  (`dock.mail.unread`, in every language), and a row's name is its pieces' words in order
+  (`FolderFlyout.StopNames`): "Unread, 4m, Sandra Gerber, Lunch on Friday? …". A read one's name is as it was.
+- The line on one row is as it was: the newest message and how many are unread.
+
+Tests: `MailCardTests.AnUnreadMessageHasADotAndSaysSoFirst` (the three unread of five have the piece, first of
+their row and saying the word, on the sender's line, inside the leading column, clear of the inbox's bar; at 100
+and 150 % and at 225 % text), `MailCardTests.OnlyAnUnreadMessagesLeadingColumnIsInked` (drawn: ink at the dot, none
+in a read message's column; dark and light, 100 and 150 %), `MailPresetTests.NarratorSaysWhichMessagesAreUnread`
+(the opened folder's UIA tree). Pictured: `mail-unread-<dark|light>-<100|150>.png` (`UnreadPictures`: one inbox, two
+inboxes) and a "Two inboxes" panel on `mail-preset-<dark|light>.png`.
+
+## §724 Down a side bar, the time over a date is told from the date (2026-12-23)
+
+The time-and-date face down a bar on a side is the time's parts one over another (§162) and the date's rows under
+them (§598), all in one size, one weight and one ink, 4 px apart: at 13:11 on 13 November a 48-DIP bar read "13",
+"11", "13/11", "2026", four rows of a date (the Store's side-bar picture).
+
+- **The time's rows are in the strong weight** (`DateTimeFaceDrawing.SideTimeWeight`), and measured in it
+  (`ClockFaceDrawing.SideTime`'s weight), so they still fit across every bar.
+- **The date's rows are in the quieter ink** (`IslandInk.Secondary`), as a clock's label under its time is. With
+  high contrast both are the text colour, as everywhere, and the weight and the room say it.
+- **The date stands half as far again under the time**: 3 DIP or three leadings, where it was 2 or two.
+- Still one row a part, never one line and never turned (§162); the date still has its month and its year and is
+  never larger than the time (§598). Across a bar nothing moved: Windows' two lines, both regular in the primary
+  ink (§118). The clock face alone is as it was.
+
+Tests: `SideFacePictures.DownASideBarTheTimeIsStrongAndTheDateQuiet` (as drawn: the time's rows semibold in the
+primary ink, the date's regular in the secondary and no larger, every row inside the room, the date further under
+the time than the time's rows are apart; six thicknesses, dark and light, 100 and 150 %; across a bar two regular
+lines in the primary ink), `SideFacePictures.TheClocksRowsFitAcrossEverySideBar` now measures the time over a date
+in its own weight. Pictured: `side-faces-<islands|floating>-<dark|light>-<100|150>.png`, looked at before and after.
+
+## §725 The toggles row stays icons only; what tells on from off is held in every look (2026-12-23)
+
+Asked: whether a toggle that is on can be told from one that is off, as Windows' quick settings tell them, and whether
+each tile should have its name under it, as Windows' have.
+
+**The names: left alone.** §68 decided the row ("Icon-only row … No details/arrow: pure on/off") and the folders' audit
+kept it ("The toggles row stays icons only (§68, 'no details/arrow')"). So a tile's name is its tooltip, which says where
+it stands too ("Wi-Fi: on", "Airplane mode: off", "Energy saver isn't available on this PC"), and that is what a screen
+reader calls its button (§471: a stop is named by its tooltip).
+
+**On and off: nothing changed.** `TogglesTile.PaintCard` already draws Windows' own tile: the accent behind the glyph
+while a toggle is on (`QuickTheme.Accent`, the glyph in `TextOnAccent`), a control's fill and its hairline while it is off
+(`ControlFill`, `ControlStroke`, the glyph in the text's colour), a disabled fill and ink for one this PC has not. Weighed
+for every palette, dark and light, Windows' own look and high contrast, on what a folder's line stands on there: the two
+fills are 4.9:1 apart at the least (Graphite, dark; 6.2:1 in Karpo's own look, light and dark), the glyph reads at
+5.2:1 at the least on the accent (Moss, light) and 8.9:1 on a toggle that is off. WCAG 1.4.11 asks 3:1 of what is not
+text. Looked at in every look at 100 and 150 %: the accent's tile is the one thing in the row that is filled.
+
+Tests: `ToggleTilesTests.AToggleThatIsOnIsToldFromOneThatIsOffInEveryLook` (3:1 between the fills and for the glyph on
+each, every look; the figures to `toggle-contrast.txt`), `EveryToggleSaysItsNameAndWhereItStands` (every toggle's tooltip
+and its button's name to a screen reader, the same words), `TheTogglesInEveryLook` (the sheets
+`toggle-looks-<dark|light>-<100|150>.png`).
+
+## §726 A graph gives way under its words, and a share's change reads on its own chart (2026-12-23)
+
+A share on the bar writes "+0.36%" in green over its own green chart (§24: the chart is the widget's ground, at 0.28 of
+its strength under the words). Green on Karpo's dark card reads at 4.95:1; over the chart's line there it read at
+3.2:1, the red over its own at 2.7:1. On the light card the green read at 2.8:1 and the red at 3.7:1 before any chart
+was under them.
+
+The fade alone cannot give a colour 4.5:1 on a ground it does not read on bare, so there are two rules now
+(`GraphBackdrop`, `MarketChart.Over`):
+
+- **How much of a graph shows under words is computed** (`GraphBackdrop.Under`): 0.28 as before where every word still
+  reads at 4.5:1 on the graph's strongest pixel under it; else less, by steps of 0.02, the most that leaves them that;
+  none where no strength does. The words are the look's own text and quieter text; what they stand on is what the look
+  makes its text readable on (`ToneRules.PlateSurfaces` on a bar: the card, the bar under a faint one, each with its
+  pattern's ink; a folder's line's own background in a list, `GraphBackdrop.Grounds`). A word that reads under 4.5:1 on
+  the ground bare is held to that instead: §462's rule for a pattern (never under what the text reads at on the same
+  surface bare; it gives way, fainter, else none). A pixel of the graph is weighed at sixteen strengths between none and
+  all of it, and against 4.55:1 for what rounding takes.
+- **A share's change keeps its hue and is made to read** (`GraphBackdrop.Readable`): the green or the red as it is where
+  it reads at 4.5:1 on the ground and on every shade of the chart under it, else mixed towards white on a dark ground
+  and black on a light one, by twentieths, the least that does (`ToneRules.Readable`). On Karpo's dark card the green
+  is #83CA93 and the red #F0948F; on its light card #266835 and #A13630. The chart itself keeps the full colours. Flat,
+  stale and high contrast are written in the look's quiet ink as before.
+
+The same holds for a share's line in a list (`MarketIsland.Ticker`) and for the performance graphs, which share the
+fade (`PerformanceIsland`: the processor's, the memory's, the graphics', the disk's and the network's, on the bar and in
+a list): their accent gives way under the look's text by the first rule.
+
+What it comes to: in Windows' own look and in Karpo's, dark and light, every chart keeps 0.28 (held by the test) and
+only the change's colour is different. In the palettes with a mid-tone card the chart is fainter under the words where
+the quiet text has little to spare, 0.12 to 0.26: a flat or stale share's grey chart in the dark Daylight, Paper, Bloom,
+Ember, Blueprint and Moss and the light Bloom and Moss, a red one and candles in the dark Ember and the light Moss too
+(40 of the 248 cases the test weighs; `market-contrast.txt` lists them). In Ember's light mode the quiet text reads at 4.15:1 on its card bare (it is the text at 78 %), so
+nothing lighter may run under it: the chart shows beside the words and not under them (0 to 0.02 there), and across a
+horizontal bar, where the words are the whole button, not at all. The change there is its green or red mixed nearly to
+white (#CFEBD6, #FBE4E3): no green and no red reads at 4.5:1 on that orange, and its sign says which way. Both are the
+owner's to weigh: a quiet text that reads on Ember's light card would give the chart its room back.
+
+Tests: `MarketContrastTests`: the rule (`AGraphGivesWayWhereItsWordsWouldNotRead`, `AColourOverItsOwnGraphIsMadeToRead`);
+every look, a line and candles, up, down, flat and stale, each ink on every shade of the chart at the strength the
+face draws it (`EveryWordOfAShareReadsOverItsChartInEveryLook`; the figures to `market-contrast.txt`); the performance
+graphs on the bar and in a list (`AReadingsGraphLeavesItsWordsReadableInEveryLook`); and on the pixels the face draws
+(`AShareOnTheBarReadsOnThePixelsOfItsChart`, KARPO_UI_TESTS: each word's ink against the brightest and the darkest
+pixel of the chart under it, 100 and 150 %, every look; sheets `market-contrast-<dark|light>-<100|150>.png`). Run on
+the drawing as it was, the pixel test names 253 words under 4.5:1 (the red over its own chart 2.75:1 on Karpo's dark
+card, 2.33:1 on Daylight's); now none. The performance graphs' own picture (`GraphsBehindTheirWords`) is as it was but
+for a share's change.
+
+## §727 Popular's rows of tiles are whole (2026-12-23)
+
+The add page's Popular (§136: a fixed list; §578: tiles; §593: as many across as 200 DIP each fit in the edit bar's
+width) showed nine tiles five to a row on the bar's page: four in the second row and a hole. The number across follows
+the edit bar, which is as wide as its entries' words in the language and narrower on a small display, so no one count
+fills every width: eleven on a folder's page, three to eight across.
+
+Popular's fixed handful stands as it is. After it Popular has **spares** (`AddTree.Popular`, `AddLeaf.Spare`): what
+people add next, in a fixed order, each again from its home as the handful is — Quick settings, Bluetooth,
+Notifications, Timer, Processor, Mail, Stock, Brightness (on a folder's page the row of toggles, Bluetooth, the
+notifications, the timer, the processor, the mail, the markets, the brightness). The page shows as many of them, from
+the first, as fill the tiles' last row (`AddTree.Filling`, `PanelLayout.Filled`), none where the handful fills it, and
+none where there are not enough of them to fill it (no width the page takes). What a bar or a folder is arranged with
+(Folder; Heading, Separator) stays last. A spare that is not shown is no tile, no stop of the keys and no element of
+the tree; the search lists each widget once as before (a row shown again has no words of its own).
+
+On the bar's page, five across: Clock, Calendar, Weather, Sound, Wi-Fi / Battery, Media, Pin, Quick settings, Folder.
+
+Tests: `AddTreeTests.PopularsSparesFillItsLastRow` (the spares a run of their own, again, none of the handful, enough
+for eight across on both pages), `SparesFillTheLastRowOrStayAway` (the count), `SettingsPanelTests.PopularsTilesFillTheirRows`
+(the page laid at 100 and 150 %, the bar at its own width and held to narrower displays, both pages: every row whole,
+the handful in order, the first spares, the arranging rows last, no stop for a spare not shown), and
+`SceneTreeTests.TheAddPagesPopularFillsItsRows` (KARPO_UI_TESTS: the page as drawn, `add-popular-<dark|light>-<100|150>.png`).
+
+## §728 The battery's icon and Quick settings' are told apart (2026-12-23)
+
+On the add page the Battery tile and the Quick settings folder both showed a pill: the battery's was Battery10 (U+E83F),
+which at 16 px is a filled slab whose cap is one pixel, and Quick settings' was ToggleFilled (U+EC11), the bare track
+Windows layers its toggle switch from, a pill with nothing in it.
+
+- Quick settings, the row of toggles and Windows' quick settings' button: ToggleRight (U+F19F), the switch with its
+  thumb, the glyph Windows has for a toggle that is a picture of its own.
+- The battery (the widget, its ready-made folder, a folder's battery face in the settings): Battery6 (U+E856), of the
+  family Windows' own battery icon is, part full so its outline and its cap show at 16 px. The live glyph on the bar
+  is the level's as before (`SystemStatus`); the icon picker's "battery" is the full one as before.
+
+Both are in Segoe Fluent Icons and in Segoe MDL2 Assets.
+
+Tests: `AddTreeTests.TheBatteryAndQuickSettingsAreToldApart` (the two glyphs; nothing the add list offers on either
+page wears the bare track or the full battery); the pictures of §727 show them.
+
+## §729 A region left without a stop hands the keyboard on; a bar left without any gives the keys back (2026-12-23)
+
+The person, 2026-12-23: "make sure that keyboard navigation, languages, screenreader stuff, and general interactivity is
+implemented properly everywhere. go and audit and fix as well then."
+
+Every surface the keys reach was walked against §470's one model (and §471, §362 item 7, §520, §551, §575): the bar,
+the window lists, the menus, the settings pages and the bar being edited, the open folder and its lines, the quick
+settings pages and the text boxes. What was found broken and is mended is this entry and the ones after it, to
+§771, one entry a behaviour. None changes a recorded decision: each mends a case the record did not reach. What was
+found and left for the person to say is at the end of its part and gathered under §771.
+
+The keyboard audit, on a bar with no pins and one open app: Win+T, the arrow into its window list, Delete. The
+window closed, its button went, and from then on no key did anything: not Esc, not Tab, not the arrows. The bar
+still had the keys; only a click elsewhere or Win+B got out of it.
+
+`DockWindow.KeepKeyFocus` finds the keyboard's stop again after every build of the bar. Where its region had no
+stop left it took the ring away and nothing else: the bar stayed the one the keys were on (`Dock.keyed`) and in
+front, with no stop for a key to act on (`KeysKey` answers none then).
+
+- **Another region has stops**: the keyboard goes on to the first region along the bar that has one, at its first
+  stop (`Dock.KeptStop`), as Tab would have taken it there. A screen reader is told, as for any move.
+- **The bar has no stop at all**: the keyboard leaves the bar and the keys go back to the window that had them
+  (`LeaveKeys`, as Esc; §730 says where they go when that window is gone).
+
+The rule a build keeps the keyboard by is one function now (`KeptStop`: the same stop, else the nearest app
+button, else its region's last, else the next region), so the tests reach all of it.
+
+Tests: `BarKeysTests.TheKeyboardStaysOnItsStopOrTheNearest`, `ARegionLeftEmptyHandsTheKeyboardToTheNextOne`,
+`ABarWithNoStopLeftLetsTheKeyboardGo`. By hand (Karpo the taskbar, no pins, one app open): Win+T, the arrow into
+the list, Delete: the ring is on Start (or the first stop the bar has); Esc gives the keys back.
+
+## §730 Esc never leaves the bar in front without the keys (2026-12-23)
+
+The keyboard audit: Win+T from an app, the arrow onto its window's card, Delete, Esc. The ring went and nothing
+came to the front: the bar kept the foreground without showing it, and what was typed next went nowhere until a
+click. The same after Enter on the button of the app the keys came from (which minimizes it) and Esc — the
+keys went to the minimized window —, and whenever the keys had come onto the bar from one of Karpo's own flyouts,
+which is no window to go back to. Once the bar was in front that way, the next Win+T and Esc ended there again.
+
+`LeaveKeys` gave the keys back only to the window `EnterKeys` had kept, and only while it was still a window;
+otherwise it did nothing. Now the window they go to is decided by one rule (`Dock.KeysBackTo`):
+
+1. the window that had them, while it is there, in sight and not minimized;
+2. else the app window used last that is (`Apps.Recency`, this desktop's), brought forward as a click on its
+   button brings it (`Apps.Activate`) — what Windows itself goes on to when a window closes or is minimized;
+3. else the desktop (`GetShellWindow`), as `Desktops` leaves an empty desktop.
+
+So Esc on the bar always ends with the keys somewhere a person can see.
+
+Tests: `BarKeysTests.TheKeysGoBackToTheWindowThatHadThem`, `WithItsWindowGoneTheKeysGoToTheNextInLine`. By hand:
+Win+T from Notepad with another window open, Up, Delete, Esc: the other window is in front and typing reaches it;
+with nothing else open, the desktop has the keys (an arrow moves its selection).
+
+## §731 The ring leaves a bar whose keys went to another app (2026-12-23)
+
+The keyboard audit: Win+T, the menu key on an app button (its jump list opens and has the keys), then a click on
+another app, or the Windows key. The jump list closed and the ring stayed on the bar, which no longer had the
+keys. A bar that hides by itself stayed in sight for good (a bar the keyboard is on is kept up, `KeptUp`), and the
+next Win+T counted as pressed "again" and went to the second button. The same after Enter on an app button, a
+click on a card of its window list, or Win+N while the ring was on the bar: each brings a window forward.
+
+The keyboard left a bar in one place only: the bar's own WM_ACTIVATE (`KeysDeactivated`). That misses two cases.
+A flyout the bar handed the keys to is one of Karpo's own windows, so the keyboard rightly stays (§470: the bar
+keeps the keys through Karpo's own windows), and when that flyout then loses them to another app the bar is told
+nothing: it was not active any more. And while the dock is handling a message of its own (`busy`), a message sent
+to a bar in the middle of it goes by unread: the bar's deactivation as its own Enter brings an app forward is one.
+
+Now the foreground watch (`FrontWatch`, EVENT_SYSTEM_FOREGROUND, which the full screen look already hears and
+which is kept for afterwards while the dock is busy) ends it too: when a window comes to the front that is not
+one of Karpo's own, the keyboard leaves the bar it was on (`Dock.KeysFrontChanged`, `KeysGone`), nothing handed
+back, since the keys are already where the person put them. One of Karpo's flyouts in front changes nothing, as
+before, and nothing in front (between two windows) is waited out.
+
+Tests: `BarKeysTests.TheKeyboardLeavesTheBarForAnotherAppAndNotForKarposOwnWindows`. By hand, a bar that hides
+by itself: Win+T, the menu key, click another window: the jump list and the ring go and the bar hides; Win+T,
+Enter on an app: the ring goes as the app comes forward; Win+T, the menu key, Esc: the ring is still on the button.
+
+## §732 A key held down acts once on the bar, but for the keys that move (2026-12-23)
+
+The keyboard audit: Win+T, the arrow onto a window's card, Delete held a moment too long. Window after window
+closed, and when the last one of an app nothing pins went, its button with it, the keys were found on the first
+card of the app that took its place — and the next repeat closed that app's window too. Esc held put the list
+away and left the bar in one go; Space held on a switch flipped it back and forth; Enter held on a button of
+several windows put its list up and away again.
+
+The bar's keys never read whether a key was a repeat (bit 30 of WM_KEYDOWN's lParam), which edit mode's have
+read since its keymap was written (`EditKeys.cs`: "a press that removes, copies, pastes, opens or selects again
+with every repeat is a key stuck, not a wish").
+
+- **The rule** (`Dock.ActsOnce`): Enter, Space, Delete, Esc, the menu key and Shift+F10 act once a press; their
+  repeats are taken and do nothing. The arrows, Tab, Home and End step on while held, as Windows' own do.
+  Edit mode's rule for the same keys, but for Esc: there it steps a level out with every repeat, here one press
+  is one level — the list away, or the bar left — because the level after the bar is another app's window.
+  The same holds for a key still down as the keys come back to the bar: Enter held on a jump list's row, or Esc
+  on a flyout the bar opened, no longer acts on the button behind it.
+- **Delete on a list's last window** puts the keys back on the button before it asks the window to close
+  (`Dock.LastListed`; a tab's card counts as the window it is in). Where the button goes with its window, the
+  button that takes its place has the keys and shows its list, as any button the keys come onto does, and they
+  are not in its cards. (Where it was the bar's last button the keys go to the one before it, §729, whose list
+  is not put up until an arrow comes onto it: a build of the bar moves the ring and opens nothing.)
+
+Not the bar's to stop: a key held as a folder or a menu opens repeats into that folder or menu, which has the keys
+by then.
+
+Tests: `BarKeysTests.AKeyHeldDownActsOnce`, `TheKeysThatMoveStepOnWhileHeld`, `TheBarsHeldKeysAreEditModes`,
+`ClosingAListsLastWindowIsKnown`. By hand: three Notepads, Win+T, Up, Delete held: one closes; let go and press
+again for the next.
+
+## §733 In a window list, Shift+F10 opens the window's menu and Home and End are the first and the last card (2026-12-23)
+
+The keyboard audit, with the keys on a window's card (Win+T, the arrow into the list):
+
+- **Shift+F10** opened the app's jump list. The menu key beside it opened the window's own menu, as §362 item 7
+  says ("the menu key opens its window's menu"), and §470 has the two as one key ("Menu key, Shift+F10"). The
+  list's keys (`Dock.ListKey`) knew the menu key alone, so Shift+F10 fell through to the button under the list.
+  Both ask through one rule now (`Dock.MenuKey`), on a card as on a stop.
+- **Home and End** went to the bar's first and last button and the list closed. In the cards they are the cards'
+  now: the first and the last (`ListMove.First`, `Last`, from `Dock.ListStep`), as §470 has Home and End for the
+  thing the keys are in ("the first, the last stop of the region or the line"). On the button they are the
+  bar's, as before.
+
+Tests: `BarKeysTests.HomeAndEndAreTheFirstAndTheLastCard`, `ShiftF10IsTheMenuKey`; the arrows' cases stay in
+`AppButtonRulesTests.AnArrowMovesInTheListByTheBarsEdge`. By hand: three windows of one app, Win+T, Up, End: the
+last card is lit; Home: the first; Shift+F10: Restore, Move, Size, … Close of that window.
+
+## §734 The menu key opens a widget's menu at the widget, and on "…" and the tray's chevron it is their right click (2026-12-23)
+
+The keyboard audit: Win+T, Tab to the widgets, the menu key on the clock. Its menu opened wherever the mouse
+pointer happened to be along the bar — at the other end of it, with the pointer there — and not at the clock the
+ring was on. Start's menu and an app's jump list opened at their own buttons.
+
+`Dock.Context`, the right click, hung a widget's menu (its own rows, `IWidgetMenu`; its menu at rest,
+`OptionsFlyout`) from the pointer's place along the bar (`DockWindow.PointerAnchor`), which is right for a right
+click and wrong for the keys: the point `KeyAct` handed it, the stop's middle, was never read. `Context` now
+takes `keys`, and asked by them hangs the menu from the stop itself (`DockWindow.Anchor(hit)`, the middle of its
+inner side), as Start's and an app's are. The pointer's right click is as it was.
+
+**"…" and the tray's chevron.** The menu key on either opened its list, as Enter does. §470 has the menu key as
+"the right click (`Dock.Context`) on any stop", and their right click is their widget's menu (the app buttons',
+the tray's). The menu key opens that now, at the stop; Enter and Space open the list as before.
+
+No test: which point a menu is handed is wiring between `KeyAct` and `Context`. By hand: the pointer at the far
+left of a bar, Win+T, Tab to the widgets on the right, the menu key: the menu stands over the widget with the
+ring; Win+B, the menu key on the chevron: the tray's menu, Enter: the hidden icons.
+
+UI Automation's "Menu" act (`Dock.Uia.cs`, `ActFor`) asks the same way: a menu a screen reader asks for stands at
+its item too, not at the pointer.
+
+## §735 Edit mode ends the bar's keys and never begins them (2026-12-23)
+
+The keyboard audit, two ways into the same muddle:
+
+- **Win+T or Win+B in edit mode.** A ring came onto an app button or the tray beside edit mode's own focus, and
+  no key moved it: a bar being arranged hands its keys to edit mode (`Dock.EditKey`) before the bar's own are
+  asked. It stayed until edit mode ended.
+- **Win+T, then Win+Alt+Enter** (the taskbar's settings, §520). Edit mode began with the ring still on the
+  button. And it took the window in front as the one to go back to, which was the bar itself, the keys being on
+  it: Esc out of edit mode then left the bar in front, no ring on it, no window with the keys, and typing went
+  nowhere.
+
+Now:
+
+- The bar's keys never begin on a bar being arranged (`Dock.EnterKeys`, and `EnterKeysAt`, the screen reader's
+  way in): Win+T and Win+B do nothing in edit mode, whose keys are its own (§470: Tab, the arrows, F6).
+- Edit mode beginning ends them (`Dock.KeysToEdit`, from `BeginEdit`): the ring goes, a list they held with it,
+  nothing handed back, as edit mode takes the keys next. Where their bar was in front, edit mode goes back, as
+  it ends, to the window the keys would have gone back to (`KeysBack`, §730: the one that had them, else the
+  next in line), not to the bar.
+- Beside it, the keys going from one display's bar to another's (Win+T with the pointer on the other display)
+  put away the list they held on the first, as leaving a bar does: it stayed up over a bar without the ring.
+
+No test of its own: the guards are one condition each, and where the keys go back to is `KeysBackTo`'s
+(`BarKeysTests.TheKeysGoBackToTheWindowThatHadThem`, `WithItsWindowGoneTheKeysGoToTheNextInLine`). By hand:
+Notepad in front, Win+T, Win+Alt+Enter: edit mode, no ring on the app button; Esc, Esc: Notepad has the keys
+and types. In edit mode, Win+T: nothing.
+
+### Left open: the bar
+
+Nothing is recorded for either, so neither was changed:
+
+- **Enter on an app button of several windows whose list is already up** (the keys on it, Win+T) only puts the
+  list away, as the next click on such a button does (`TileClicked`); a second Enter opens it again. §362 item 1
+  decided what a click on such a button does; nothing says what Enter does while the keys hold the list up.
+- **Win+T and Win+B in edit mode** do nothing (§735). They could instead put edit mode's focus on the first
+  app button or on the tray.
+
+## §736 Space acts once (2026-12-23)
+
+Windows makes a character of every key that types (`Program.cs` translates each message), so a Space the menu had acted
+on arrived a second time as the character " ", and a field took it:
+
+- Space on "Label ›" opened the level, its field's words selected, and the space was typed over them: the label was a
+  space. On a field's own row under the pointer likewise.
+- Space on a switch of a list long enough for a filter (§279) flipped it; the space then went to the filter, which took
+  the keys and hid every row without a space in its words.
+- In a control's list (§521) letters typed run together to the row they start, a space among them, but Space's key
+  picked the lit row before its character came: "New Mexico" could not be typed to past "New Jersey".
+- The Space still down from opening a menu was typed into the field it opened on, with every repeat.
+
+Now (`Flyout.Heard`, `spaceActed`): a Space pressed while no field has the keys is the menu's, for as long as it is
+held, and its character is dropped; the next key pressed, or Space let go, ends that. Pressed in a field it is typed,
+as it was. A Space among letters being typed into a control's list (`Flyout.Jumping`, within the second they run
+together in) is one of them and picks nothing; with none typed it picks, and a list shown again starts with none typed.
+(A space's character before any letter had ever been typed into a control's list threw, caught by the window procedure:
+"no letters yet" was no string. It jumps nowhere.) A letter typed on a row under a filter still goes to the filter (§279).
+
+Tests: `MenuKeysTests` (`ASpaceThatOpensALineOfTextIsNotTypedIntoIt`, `TheSpaceThatOpenedAMenuIsNotTypedIntoItsField`,
+`ASpaceThatFlipsARowUnderAFilterLeavesTheFilterAlone`, `ASpaceAmongLettersTypedIntoAControlsListIsOneOfThem`), each
+sending the key down and then its character, as Windows does; the tests before sent one or the other.
+
+## §737 The Menu key and Shift+F10 in the overflows (2026-12-23)
+
+§470: "Menu key, Shift+F10 | what a right click on it opens". In the tray's overflow, behind "…" and in the status
+icons' flyout a right click on an item opens its menu (`Flyout.ContextClicks`); the two keys did nothing there, so a
+hidden tray icon's menu, a hidden app's jump list and a status icon's settings could not be opened from the keys.
+
+Now (`Flyout.ContextKey`): where right clicks count, the Menu key and Shift+F10 (a system key: WM_SYSKEYDOWN) on the lit
+row say what the right click's release says (`FlyoutEventKind.Context`), and that the keys asked
+(`FlyoutEvent.ByKeys`); not a repeat of the key, not with no row lit, not on a row that opens a submenu. What opens
+stands by the item, not at the pointer, which is anywhere (`Dock.ContextChosen`): a hidden tray icon is sent the
+keyboard's menu request at its place (`Tray.Key`, as the Menu key on an icon on the bar sends it, §470), a status icon's
+menu opens from its arrow, a hidden app's jump list from "…" as before. Enter and Space on a hidden tray icon are the
+keyboard's select at its place too, not a click where the pointer happens to be (`Dock.Chosen`, `Topic.Overflow`: the
+pointer's own click there was always a `Release`).
+
+Tests: `MenuKeysTests.TheMenuKeyAndShiftF10AreARightClickOnTheLitRow` (both keys, the row named and the keys said;
+nothing for F10 alone, a repeat, no row lit, a row with a submenu, a menu that takes no right clicks). What the dock
+sends the icon's app is `Tray.Key`, which `Dock.Keys.cs` already uses: not tested again here, and not tried by hand.
+
+## §738 Up, Down, Home, End and Left in a list that scrolls (2026-12-23)
+
+What stands still over a list that scrolls and under it (a level's head, its filter or its search, a menu's foot:
+§271, §276) is placed among the rows wherever the scroll stands, and the keys went by place alone:
+
+- Up took the field for the row above whenever it was nearer than the real one: from the first row under a heading
+  with the list scrolled, and from any row the wheel had left half under the field. The keys jumped to the field and the
+  rows above were never reached. Down likewise onto a menu's foot.
+- From the field, Down went to a row hidden under it rather than the first in sight.
+- Home lit the level's head and End the foot's row without the list moving: the keys said the first row and the list
+  showed its middle.
+- Left on a row of a level goes back (§268) unless the menu is a grid, and a grid was known by a row standing level
+  with the first: the head's place, scrolled, came level with a row's, and Left moved up a row instead.
+
+Now (`Flyout.Nearest`, `IntoBand`): Up and Down keep to the rows that scroll while there is one that way, and go on to
+what stands still only past the first or the last; from what stands still, onto the first row in sight under it (one
+more than half hidden is not) or the last in sight over the foot. Home and End take the list to its top and its end as
+well. A menu whose first row stands still is no grid (`Flyout.IsGrid`). A menu with nothing standing still goes as it
+did.
+
+Tests: `MenuKeysTests.UpAndDownKeepToTheRowsOfAListThatScrolls` — a level of thirty rows under two headings: down a row
+at a time and back up, each step the next row and never the field; the field from the first row alone; a row lit
+half under the field, the field then the nearer of the two above it; Down from the field over a scrolled list; End
+and Home with the list's scroll; Left going back with the head's place on a row's.
+
+## §739 Page Up and Page Down (2026-12-23)
+
+§470: "Page Up, Page Down | a window's worth further in a line that scrolls". No menu took them: a list of every time
+zone or every font was walked a row at a time.
+
+Now (`Flyout.Paged`): Page Down and Page Up go on as Down and Up go, as many rows as the rows' room holds — from the row
+left to the last one a window from it reaches —, stop at the list's last and first row, and reach what stands still
+over or under the list only as one step from there. In a filter's or a search's field they are the rows' too (a line of
+text has no use for them): Page Down from the field lands on the last row of the first window. They go on while held.
+A colour's picker keeps its own (§523).
+
+Tests: `MenuKeysTests.PageUpAndPageDownGoAWindowsWorthOfRows` (a filtered level from its field to its end and back, each
+step a window's worth and no more; a held key; a plain menu longer than its room). `MenuTextFieldTests` still holds that
+the field itself ignores the two keys.
+
+## §740 A stepper in a mirrored menu (2026-12-23)
+
+A mirrored menu turns a stepper's buttons (`Flyout.Retained.cs`): "−" stands on the right. Left still stepped down, so
+the key pointing at "+" took one off. The segments already went as they stood (§253, `SegmentStep`).
+
+Now Left and Right step a stepper the way its buttons stand; "−" and "+" (and the number pad's) mean fewer and more in
+every language. A colour's sliders are untouched: they read left to right everywhere (§523).
+
+Tests: `MenuKeysTests.LeftAndRightStepAStepperTheWayItsButtonsStand` (English and Arabic, where the buttons stand and
+what each key steps).
+
+## §741 Escape shuts a submenu a click opened (2026-12-23)
+
+§246, §268: Escape shuts a cascading submenu before the menu. It did only while the keys were in the submenu; with one
+opened by a click, the pointer still on its row, Escape closed the whole menu.
+
+Now Escape shuts the deepest submenu that stands open, the keys in it or not, and lights the row it opened from; the
+next Escape closes the next, and the last the menu (`Flyout.Press`).
+
+Tests: `MenuKeysTests.EscapeShutsASubmenuAClickOpenedBeforeTheMenu` (one submenu, and two deep).
+
+## §742 A key held down acts once (2026-12-23)
+
+A menu took every repeat of a held key as a press: Enter held a moment too long on a widget opened its menu and picked
+its first row; on "Label ›" it opened the field, kept it and opened it again, for as long as it was held; Delete ran on
+from one thing to the next. The bar has had the rule since edit mode's keys (`EditKeys.cs`): a press that removes,
+picks or opens again with every repeat is a key stuck, not a wish.
+
+Now (`Flyout.Key`, `Repeats`): a repeat is taken and does nothing — it is not handed on to what the menu stands over
+either (`PassesKey`) — but for the keys that move (the arrows, Tab, Home, End, Page Up, Page Down), a stepper's Left,
+Right, "−" and "+", which step on, and whatever is typed into a field that has the keys. A switch (AM/PM) is flipped
+once. Enter never repeats, in a field either. The Menu key's repeat opens nothing (§737).
+
+Tests: `MenuKeysTests.AKeyHeldDownActsOnce`.
+
+## §743 Delete on a toggle of a widget's list (2026-12-23)
+
+Each toggle of a toggles line's list has a remove button at its row's end (`OptionMenu.OrderedList`). The button had
+no key, so Delete on its row was no key of the menu's and went on to what the menu stood over: in edit mode the
+selected widget, which was removed whole. On a folder's face the same button has had Delete since §222 ("Delete on
+it is its remove button").
+
+Now Delete is that button's key: the toggle goes, the menu stays, and its tooltip says "Remove (Del)" as a face's does.
+
+Tests: `MenuKeysTests` (`ATogglesRemoveButtonHasDeleteForItsKey`, `DeleteOnATogglesRowTakesThatToggleOff`: the button's
+command, the menu open, nothing handed on).
+
+## §744 AltGr in a field (2026-12-23)
+
+A menu's field took Ctrl with a letter for a shortcut with Alt down too, which is AltGr. On a Polish keyboard AltGr+A,
+which types ą, first selected everything, and ą replaced it; AltGr+X cut, AltGr+V pasted, AltGr+C copied. The bar's
+shortcuts have left Ctrl+Alt alone for the same reason since the edit keys.
+
+Now a field's shortcuts and its word-wise keys need Ctrl without Alt (`Flyout.FieldKeyDown`).
+
+Tests: `MenuKeysTests.AltGrTypesItsLetterIntoAField`.
+
+## §745 Tab from a field goes round (2026-12-23)
+
+Tab and Shift+Tab go round a menu's rows (§470), and from a field they go on to the rows round it as Down and Up do
+(§246). At an end they stopped as Down and Up stop: from a field on the last row Tab did nothing, and Shift+Tab from
+one on the first.
+
+Now Tab from a field on the last row goes on to the first, and Shift+Tab from one on the first to the last
+(`Flyout.Leave`); Up and Down stop at the ends as before.
+
+Tests: `MenuKeysTests.TabFromAFieldGoesRoundPastTheEnds`; `MenuTextFieldTests` still holds that the field hands Tab on.
+
+## §746 The keys reach every choice of a picker that scrolls, and it opens on the one in force (2026-12-23)
+
+The person, with the keys alone on the Appearance page's Font: Tab walked the fonts the picker's band showed and then left
+the picker; the two hundred under the band could not be reached, and opened it showed the top of the list, not the font set.
+
+§670's inline picker keeps a long body in a band of its own that scrolls (`PickerBand`, `pickerScrolls`). The keys' stops
+were the controls drawn (`Controls`), which leaves out every cell outside the band; and nothing scrolled a body but the
+wheel.
+
+- **Stops.** Of a picker's body the keys stop on every cell, those scrolled out of its band too (`PanelLayout.Stops` →
+  `PickerStops`). The pointer, the painting and a hit's box keep to what the band shows.
+- **Into sight.** The keys on a cell bring it whole into its band (`PanelLayout.PickerScrollTo`: up to its top less the
+  body's padding — to the very top where nothing stands over it —, down to its bottom), and the page then brings the cell
+  itself into the page's sight, not the row's top (`EditDeck.Focus`).
+- **Opened on its choice.** A picker opened by its head, inline from a row or folded from a tool, scrolls each body that
+  scrolls to the choice in force (`EditDeck.ShowChosen`, `PanelLayout.PickerChosen`), as a ComboBox's list opens on what it
+  is set to.
+
+Tests: `PanelKeysTests.TheKeysStopOnEveryChoiceOfABodyThatScrolls`, `TheChoiceInForceIsFoundOutOfTheBandToo` (the layout
+alone), `TabWalksPastTheBandAndAPickerOpensOnItsChoice` (a deck on a hidden desktop: sixty choices walked by Tab, each in
+its band as the keys reach it; opened on the fortieth).
+
+## §747 A colour mixed by the keys on a settings page (2026-12-23)
+
+The person, with the keys on a colour's spectrum, hue or opacity on a settings page: the ring showed and no key did anything;
+the popup picker's mixer has had its keys since §523.
+
+The inline mixer's three parts (`PanelHitKind.Mix`) now take the popup's keys, by the same rule (`PanelMix.Stepped`, which
+says what `Flyout.MixKey` says): on the spectrum the four arrows move its point a step and Page Up and Page Down the value
+ten; on a track Left and Right a step, Page Up and Page Down ten, Home and End its ends. Never mirrored (§523: the spectrum
+and the sliders read left to right in every language). A track's Up and Down, the spectrum's Home and End are not the
+mixer's.
+
+- **Worn, then kept once.** Each step is worn as a drag's is (`EditDeckAction.Mix` with `FlyoutEventKind.Mix`); the run of
+  them is one mix, kept once (`MixKept`: one change, one step of the undo, one recent colour — §670): by Enter or Space, as
+  the keys leave the mixer for anything but another of its three parts (`EditDeck.Focus`), at a press anywhere, as anything
+  else is acted on, as the keys go to another window, and as its page closes or another opens (`Dock.KeepPanelMix`).
+- **Escape** puts the colour back (`MixUndone`) and does nothing else that time (`Dock.EscapeHeard` asks
+  `EditDeck.CancelMix` first; a drag's mix the same).
+- The pointer moving over the page while the keys mix mixes nothing: a mix is the keys' or a drag's (`mixKeys`).
+
+A mix left worn when its page went used to stay worn, and held the hover try-ons back (`mixing` never cleared); the page
+closing now keeps it.
+
+Tests: `PanelKeysTests.AKeyStepsTheColourAsThePopupPickersDoes`, `TheOpacityStepsTheAlphaAndOtherKeysAreNotTheMixers`
+(the rule), `TheKeysMixAColourOnItsSpectrumAndTracks` (a deck on a hidden desktop: steps worn, one keep by Enter, by
+leaving, Escape putting back, the ends sending nothing).
+
+## §748 The flyout closed from inside hands the keys to its entry on the edit bar (2026-12-23)
+
+The person, with the keys inside a settings page: Escape closed the page and the keys were gone — in no window of Karpo's,
+or on whichever Windows picked —, and Tab did nothing or began at the edit bar's first entry.
+
+The flyout is a window of its own and had the keys; hidden, nothing gave them on. Now the edit bar, shown with no page
+while the flyout's window has the keys, takes them in its own window, on the entry the page hung from (`EditDeck.Opening`,
+`EntryOf`: its own entry — §628 the one it stands under —, Add, the errors' indicator), its ring showing where the keys were
+in use. Closed while another window has them (a press on the dim hands them to the bar being arranged) the edit bar takes
+none; the add page, which gives the keys back to the window it took them from (§650, `FlyoutHost.TakeKeys`), is as it was.
+
+Tests: `PanelKeysTests.TheFlyoutClosedFromInsideLeavesTheKeysOnItsEntry`, `TheFlyoutClosedFromOutsideTakesNoKeys` (decks on
+a hidden desktop).
+
+## §749 A row removed by the keys hands them to the row in its place (2026-12-23)
+
+The person, removing public holidays' countries with the keys: Enter on a country's Remove took it away and the keys with
+it — no ring, and Tab began again at the edit bar's first entry, so every further Remove was the whole walk again.
+
+§541 kept the keys on a row whose controls changed; a row gone altogether was not thought of. Now (`PanelLayout.Heir`, asked
+by `EditDeck.Open` of the layout that was): the keys go to the same control — its kind, its place among its row's — of a row
+of the same list, the one after it first (it stands where the gone one stood), then those before it; with no such row left,
+to the head of what held it (the expander); with that gone too, to the nearest thing left on the page.
+
+Tests: `PanelKeysTests.ARowGoneHandsTheKeysToTheRowInItsPlace` (the layouts alone: the middle, the last, the first, the
+only one, the list shut, all of it gone, a thing never shown), `ARowRemovedByTheKeysLeavesThemOnTheNextRow` (a deck on a
+hidden desktop, Tab going on from there).
+
+## §750 Home and End on the bar put out an edit bar's button's ring (2026-12-23)
+
+The person, in edit mode with the keys on a section's "not shown" button: Home or End rang a block of the bar and left the
+button's ring on — two rings, and Enter pressed the button, not the block the keys had gone to.
+
+Home and End are the bar's (`EditKey`, `FocusEnd`); they now take the keys from the edit bar's button first
+(`ClearRailFocus`, as a press on the bar does): one ring at a time (§471), and Enter is the block's.
+
+No test of its own: one call, in the dock's key handler, which nothing can drive without the real keys.
+
+## §751 Space, Enter and the menu key wait while a widget follows the pointer (2026-12-23)
+
+The person, after Ctrl+V in edit mode, the copy on the pointer: Enter or Space selected it under the pointer, or opened its
+folder or its menu, the copy still carried.
+
+The block with the keys is the copy itself while it follows (`DockWindow.Follow`). Enter does not place it — a click does
+(§7) —, so the keys that press a block (`EditKeys.WaitsWhileFollowing`: Click, Open, Menu) are taken and do nothing till it
+is put down or Escape calls it off. On the bar; a folder standing open arranged keeps its own keys as they were.
+
+Tests: `EditBarKeysTests.TheKeysThatPressABlockWaitWhileAWidgetFollowsThePointer`.
+
+## §752 Several widgets removed together hand the keys to one that stays (2026-12-23)
+
+The person, deleting the last two widgets of a bar, selected together: the keys were on nothing afterwards.
+
+Each bar was told of the removed blocks one at a time and moved the keys to the neighbour in the layout as it still was —
+onto the other one going. Now it is told of them together (`DockWindow.Removed(keys)`, from Delete and Ctrl+X) and the keys
+go to the nearest block that stays (`Dock.FocusAfter`): the next along the bar, else the nearest before; none where none
+stays.
+
+Tests: `EditBarKeysTests.SeveralRemovedHandTheKeysToABlockThatStays`.
+
+## §753 A delete asked from an open folder is asked over the folder (2026-12-23)
+
+The person, arranging a folder with the keys and deleting something of several that asks first ("Delete 3 widgets?"):
+answered, the keys were on the bar under the folder, not in the folder they had been in.
+
+The question (`DeleteAsk`, Windows' task dialog) is modal to the window it is asked over, and Windows hands the keys back to
+that window; `RemoveSelected` asked over the bar whatever had the keys. Asked from a folder standing open it is now asked
+over the folder, as a question from a folder's own menu already is (`Dock.OptionPicked`).
+
+No test of its own: which window a system dialog is asked over, in the dock's own code.
+
+## §754 The arrows inside a settings page (2026-12-23)
+
+The person, with the keys inside a settings page or the add page's results: the arrows did nothing — Tab alone walked a
+page, one thing at a time, and Down came into a page from its entry (§575) with no way back but Shift+Tab.
+
+Inside the flyout the four arrows now go to the nearest thing that way (`PanelLayout.Toward`, by `FocusNav.Toward` as a
+folder's lines are walked): Up and Down from row to row, Left and Right along a row and no further (only what stands
+beside it). Where things stand is the page's, its scroll set aside, so a row scrolled out of sight is where it is, and
+the search and the way back, which do not scroll, stay over everything; the thing gone to is scrolled into sight as Tab's
+is. Inside a picker's body that scrolls (§746) its own cells first, those out of its band too, so a column is walked
+to its end before the arrows leave it. **Up from the top** of a page goes back to its entry on the edit bar, as Down came
+in from it.
+
+Whose arrows come first: a colour's spectrum's four and a track's Left and Right (§747; a track's Up and Down go on to
+the next row, as the popup's do, §523), a tab strip's Left and Right (§592), those of a box being typed in and of the add
+page's search (§521, §575), Ctrl+Up and Ctrl+Down on a row put in order (§551). With Shift or Alt they are nobody's, as
+before. Not mirrored: the page is not drawn mirrored, so Left is the screen's left.
+
+Tests: `PanelKeysTests.TheArrowsWalkAPageByWhereItsThingsStand`, `TheArrowsWalkABodyThatScrollsToItsEnd` (the layout
+alone), `TheArrowsWalkAPageAndUpFromItsTopIsItsEntry` (a deck on a hidden desktop).
+
+## §755 A stop that goes or moves takes the keys with it (2026-12-23)
+
+The keys on a clipboard row's Delete, Enter: the row went, and the ring stayed drawn where it had been, round a stop
+the line no longer had. Left, Right, Up and Down then did nothing (in a folder of several lines they jumped to the
+line beside), until Tab. The same after a notification was dismissed, a group closed, "Clear all". In the mixer an
+app that started or closed put the keys on another app's slider without a key pressed: Right then turned the wrong
+app's volume, or nothing.
+
+The folder kept the stop the keys were on as a number and a box (`keyPart`) and never looked at it again when the
+lines changed.
+
+- **Found again** (`FolderFlyout.KeysFoundAgain`, at the end of `FolderChanged`): the stop is looked for by its
+  target in the line as it is now. There with another box (a row pinned, an item gone over it): the ring is where it
+  is now, scrolled into sight. Gone: the keys are on the stop now nearest where it stood, which for a deleted row is
+  the same button of the row that came up into its place; on the line whole where it has no stop left. A screen
+  reader is told where they went.
+- **The arrows never start from a stop that is not there** (`KeyAtRest`): the line's first stop going down or right,
+  its last going up or left, as from a line whole.
+- **The mixer's targets are its controls' own** (`SoundPartTile.TargetOf`), not their place in the layout: a control
+  keeps the number it was given for as long as it is placed, and one newly placed gets the next. A line laid out
+  afresh still numbers them by their place, one up, so nothing kept in a test or a picture moved.
+
+Costs one more look at the focused line's stops per change of the folder, and only while the keys are on a stop.
+
+Tests: `FolderKeysTests.AStopThatGoesLeavesTheKeysOnTheOneStandingThere` (a row gone over the keys' row, Delete by
+Enter, Left after it, "Clear all", the four arrows after that); `SoundSliderKeysTests.AnAppThatClosesLeavesTheKeysOnTheSliderTheyWereOn`
+(a made-up machine's app closes; Right still steps the app the keys were on). Both in the real folder on a hidden
+desktop.
+
+## §756 A page opened by the keys has them on its first line (2026-12-23)
+
+Enter on the Wi-Fi line's ">" opened its page with the keys on whichever of the page's lines had the number the
+Wi-Fi line had in the folder, or on its last where the page was shorter: in the quick settings, on the footer's
+pencil. Nothing showed where they were until an arrow was pressed, and that arrow started from there.
+
+The folder kept the focused line as a number across the swap of its lines (`FolderChanged`, `LayOut`'s clamp).
+
+- **Opened by the keys** (the ring was showing): the keys are on the page's first line, its first stop, as a folder
+  opened by the keys has them (`TakeKeys`), and a screen reader is told.
+- **Opened by the pointer**: the keys are on no line, and the first arrow goes to the first.
+- **Back** (Escape, Backspace, the head): on the line the page was of, as before, and now on the stop of it
+  that opened the page, its ">", where before they were on the line whole once anything had been walked in the page.
+
+Tests: `FolderKeysTests.APageOpenedByTheKeysHasThemOnItsFirstLine` (the quick settings' Wi-Fi page: opened by Enter,
+where the keys are, Escape and where they are again). `QuickPagesTests.BackFromAPageLightsWhereThePointerIsAndTheKeysStayOnTheLine`
+holds as it was.
+
+## §757 The line typed in has the folder's keys (2026-12-23)
+
+Karpo's search opened with a click: the box has the caret, a word is typed, the best match is lit, and Enter did
+nothing. Opened from the keyboard, the same Enter opened it.
+
+Enter that opens something is left by the search's line for the folder, whose click on the line it is
+(`WinSearchLine.CardKey`, `FolderFlyout.Activate`), and the folder acts on the line its keys are on. A folder opened
+by the pointer has its keys on no line, while the search's box takes the caret as it shows.
+
+- **A key or a character for a line that is typing puts the folder's keys on that line first** (`FolderFlyout.Typing`,
+  `KeysOnOwn`): on its own stop, no ring drawn for it (the caret says where the keys are; the ring comes with the
+  first key that walks). So what the line leaves is done on it: Enter is its click, Tab goes to the line after it.
+  The contacts' line, which opens the same way, has the same.
+
+Tests: `FolderKeysTests.SearchOpenedByThePointerOpensItsBestMatchOnEnter` (a fake index; typed "pa" as `WM_CHAR`,
+Enter as `WM_KEYDOWN`; the folder forwards the line's click and the best match is what the dock would open).
+
+## §758 A line's own Left and Right go the way the line shows (2026-12-23)
+
+In Arabic, Urdu and Persian a folder's line is painted mirrored (§36, Mirror.cs): the month's days, a week's, the
+weather's hours and days and the search's chips run from the right. The folder's own arrows already follow that
+(`KeyAtRest`: a line's stops and a slider's steps go the other way across; a level's way back is §268's "Left (Right
+in a mirrored menu)"), and so do the folder contents' grid (§498) and the Start's apps. The lines that walk their own
+keys did not: in the month Right went to the day drawn at the left, in the weather's hours Right from the
+line's edge came onto the hour at the far right and then ran leftwards, and Ctrl+Right stepped the search to the chip
+at its left.
+
+- **One helper** (`Mirror.Key`): Left for Right and Right for Left where the line is mirrored, every other key as it
+  is. A line that walks across asks it once, as its key comes in: the month (`MonthTile.CardKey`), the day and week
+  views (`CalendarViewTile.CardKey`), the weather's strips (`WeatherLineTile.CardKey`: the hours' graph and list, the
+  days in columns and their graph), and the search's chips (`WinSearchLine.CardKey`; Ctrl+Tab is the chip after in
+  every language).
+- **Not swapped once for all in the folder** (`FolderFlyout.Key`): a text box's Left and Right are the caret's, in the
+  text and not across the line, and the lines that already answer for themselves would have been turned twice.
+- Up, Down, Page Up, Page Down and Home are what they were.
+
+Tests: `MirroredKeysTests`, each line asked in English and in Arabic: the month (Right is the day after, in Arabic the
+day before; Down the week under in both), the day and week views, the four weather strips (what Right reads in English,
+Left reads in Arabic; Right comes on at the last), the days down a list (Up and Down in both), the chips.
+
+## §759 A key that acts, held down, acts once (2026-12-23)
+
+Delete held a moment too long on a desktop's row closed that desktop and the next and the next. Space held on a task
+ticked it and the one that came into its place. Enter held on a clipboard row's Delete emptied the history; on a switch
+it turned it on, off, on. And the Enter that opened a folder from the bar, still down as the folder took the keys,
+clicked its first line.
+
+Windows repeats a key held down as more key-downs, and the folder gave each to the line as a new press. Only a folder
+being arranged told them apart (`EditKeys.Of`, its `repeat`).
+
+- **At rest, the repeats of Enter, Space, Delete, F2 and the menu key (Shift+F10) are taken and do nothing**
+  (`FolderFlyout.HeldAct`, asked before anything else of the message): the key acts as it goes down, and again only
+  once it has been let go.
+- **The arrows, Tab, Home, End and the Page keys repeat as ever**: a held Down walks on.
+- **In a text box every key repeats** — a line that is typing, or a page's field (`TextHasKeys`): a held Delete eats
+  the words, a held Enter in a note makes lines. What counts is where the keys were as the key went down, so the
+  Enter that started a task does not also end it.
+- **The clipboard's Enter** still chooses its row as it is let go (§471): its repeats were nothing to that line
+  already, and are now nothing to the folder either.
+
+Tests: `FolderKeysTests.AHeldKeyThatActsActsOnce` (a made-up clipboard in the real folder: Enter on a row's Delete with
+four repeats deletes one row; let go and pressed, the next; a repeat with no press of its own does nothing; a held
+Down walks two rows; Enter held on a row chooses it only as it is let go) and
+`TodoKeysTests.InTheFolderAHeldSpaceTicksOnceAndTheSpaceThatClicksIsNotTyped`.
+
+## §760 The Space that clicks is not typed too (2026-12-23)
+
+Space on "Add a task" started a task that began with a space. Space on a notification's reply box, and on the Wi-Fi
+page's "Connect", which gives the key's field the keys: the same space in front of what was typed. Space on a
+converter's field chose its amount, as Enter does, and then replaced it with a space. Space on a contact opened the
+card and put a space in the search, which then found nobody.
+
+Windows sends a character after the key-down of a key that types, and Space is both: the folder's click
+(`KeyAtRest`, a line's own `CardKey`) and then `WM_CHAR ' '`, which went to whichever line was typing by then, or
+took a character as the start of a search.
+
+- **The character after a Space that went down while no text box had the keys is nothing** (`FolderFlyout.HeldAct`,
+  with §759's key): taken, and given to no line. One place, for every line.
+- **In a text box a space is a space**: a line typing, or a page's field that has the keys (`TextHasKeys`), gets the
+  key and its character as before.
+
+Tests: `TodoKeysTests.InTheFolderAHeldSpaceTicksOnceAndTheSpaceThatClicksIsNotTyped` sends both messages for every
+Space, as the window gets them: on "Add a task" the box opens empty, and in it "a", two spaces and "b" read "a  b".
+
+## §761 The keys walk all of a line's own rows: the row they come to is in sight, Home and End are its ends, and the search's "Clear search history" is theirs (2026-12-23)
+
+In a to-do list or a desktops line held shorter than its rows, Down walked on under the line's edge: the ring was on a
+row nobody could see, and Space ticked it unseen. The contacts and the folder contents already brought their row into
+sight (`IListScroll.ScrollReveal`).
+
+Home and End on any of these lines left it at once for the folder's first line or its last, whatever row the keys were
+on: in a list of thirty tasks there was no key for its first.
+
+In Karpo's search, "Clear search history" over the searches made lately was a click's alone: no key came onto it.
+`KeyboardSweepTests` says so ("1 of its 16 targets are no stop"), on the commit this work started from too: it has
+been red since the home came (§655), against §471's "every target of every kind is reached by the keys".
+
+- **The row the keys come to is scrolled into sight** in the to-do list (`TodoTile.ScrollReveal`; "Add a task" is the
+  foot that stays, so nothing moves for it) and the desktops (`DesktopsLine.ScrollReveal`), asked once per move as the
+  contacts' is.
+- **Home and End are the line's first row and its last** in the to-do list, the desktops, the contacts (without the
+  box: in it they are the caret's) and the folder contents (`FolderContentsView.WalkTo`). **There already, the key is
+  the folder's**, which goes on to its first line or its last as before: twice Home is where once was.
+- Page Up and Page Down are not walked by these lines yet: they do nothing in them, as before.
+- **"Clear search history" is walked where it stands**, over the searches made lately (`WinSearchLine`: `Heading`,
+  `Walk`): Up from the first of them is on it, ringed and lit; Enter there forgets them all, and the keys are on no
+  row. **The first Down from the box goes past it**, to the first search: Down, Enter never forgets everything.
+  A group's "Show all" is not walked: Ctrl+Tab and the chips do what it does.
+
+Tests: `TodoKeysTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheListsEnds` (twelve tasks in a line of six rows),
+`DesktopsPresetTests.TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheEnds` (nine rows in three),
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`,
+`FolderViewsTests.HomeAndEndAreTheFirstItemAndTheLast` (ten items as medium icons),
+`WinSearchLineTests.ClearSearchHistoryIsWalkedByTheKeys`; and `KeyboardSweepTests` no longer names the search.
+
+Still red in `KeyboardSweepTests`, and not mended here: the pinned apps ("no ring round stop 19"). §641 has "more
+scroll under 'Pinned'", and the line does not scroll: a sized line draws in its form (`CellIsland.Scrolled`, §432)
+before it is asked what scrolls, so the pins past the third line are cut for the pointer and walked unseen by the keys.
+
+## §762 The to-do list's keys stay on their task (2026-12-23)
+
+The keys on a task, and a task typed on a phone came in over it as To Do was read again: the ring was now on the task
+above, and Delete deleted that one. A task added here left the ring on the new task rather than on "Add a task".
+
+The line kept the row the keys chose as its place in the rows (`chosen`), and the rows are laid anew whenever the list
+changes.
+
+- **Kept by what it is** (`TodoTile.Kept`, `Choose`): the row's kind and its task. Wherever that row stands now, the
+  keys are on it, found as the line is drawn and as a key comes.
+- **Gone** (deleted, ticked away): the row now in its place, or the last, as before — so Delete, Delete, Delete still
+  clears a list from one place.
+
+Tests: `TodoKeysTests.TheKeysStayOnTheirTaskWhenAnotherComesInOverIt` (a notebook of its own: the keys on B, a task
+added at the top, Delete deletes B; again with the line not drawn in between).
+
+## §763 A desktop closed under the keys leaves them on the next (2026-12-23)
+
+Delete on a desktop's row closed it and left the keys on nothing: no ring, and the next Down started from the top.
+
+- **The keys are on the desktop now in its place**, on the last where it was the last, on "New desktop" where none is
+  left (`DesktopsLine.KeysKept`): the line remembers where the keys' desktop stood among the others, and looks as it
+  is laid out and as a key comes. A desktop closed in Task View under the keys is the same.
+- With §759 a held Delete closes one desktop; pressed again it closes the one that came up.
+
+Tests: `DesktopsPresetTests.DeleteLeavesTheKeysOnTheDesktopNowInItsPlace` (made-up desktops: one in the middle, the
+last, one closed from outside; F2 after Delete renames the desktop that came up).
+
+## §764 AltGr types, and is no Ctrl shortcut (2026-12-23)
+
+AltGr reaches a window as Ctrl with Alt. On a Polish keyboard AltGr+A is ą and AltGr+C ć; on a Czech and a Hungarian
+one AltGr+V is @. In the search's box, the contacts' and a task's, the letter's key was first taken as Ctrl+A, Ctrl+C
+or Ctrl+V: ą replaced everything typed, ć put the best match's path on the clipboard, and @ pasted the clipboard in
+front of itself.
+
+§87 already has the rule for the note's toolbar keys: "never with Alt held, since Ctrl+Alt is AltGr".
+
+- **Ctrl is a shortcut's only without Alt**, where these lines read it: the search (`WinSearchLine.Mods`), the
+  contacts (`ContactsLine.Held`, and its Ctrl+C), a task's box (`TodoTile.CardKey`), a desktop's name
+  (`DesktopsLine.CardKey`), a converter's field (`MarketConverter.Key`) and a notification's reply
+  (`NotificationPartTile.CardKey`). The key is then one that types, and its character is typed.
+- Ctrl alone is what it was.
+
+Tests: `FolderKeysTests.AltGrTypesInTheSearchAndIsNoShortcut` (ć and ą typed after "packing", nothing copied; Ctrl+C
+copies), `TodoKeysTests.AltGrTypesInATasksBox`, `DesktopsPresetTests.AltGrTypesInADesktopsName`,
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`. The keys held are each test's own
+(`KeyState.Held`); none is pressed.
+
+## §765 A letter typed with AltGr is not a shortcut (2026-12-23)
+
+AltGr is Ctrl+Alt to Windows, and several keyboards type a letter of their own with it: Polish ą on AltGr+A, ć on
+C, ź on X, ż on Z; US International æ on Z, © on C. A text field of a page (a Wi-Fi key, a network's name, a
+desktop's name), a line's text box (a task, a desktop, a reply) and a note took the key for Ctrl+A, Ctrl+C, Ctrl+X,
+Ctrl+V, Ctrl+Z or Ctrl+Y before the letter arrived. So a person typing "Krak" and then ą had everything selected by
+the key and replaced by the letter: the field said "ą". AltGr+X cut what was selected to the clipboard, AltGr+V
+pasted over it, and in a note AltGr+Z took the last words back and AltGr+Y put them on again.
+
+§87 already kept the note's toolbar keys off Ctrl+Alt ("never with Alt held, since Ctrl+Alt is AltGr typing € or @
+on German and Swiss keyboards"). The same rule now holds for every letter shortcut of the three editors: Ctrl
+without Alt.
+
+- `TextField.Key` reads Alt itself (`KeyState.Down(VK_MENU)`), since no host passes it (`Mods` has Shift and
+  Control), so the folder's page, the Rename desktop flyout, the contacts' and Windows search's boxes are all covered.
+- `InlineEditor.Key` the same, for its callers pass Shift and Control alone.
+- `NoteTile.CardKey` had Alt in hand for the toolbar and now asks it of Select all, Copy, Cut, Paste, Undo and Redo.
+
+The key is then left as any other AltGr letter was (AltGr+E for € never was a shortcut), and the letter goes in at
+the caret as a character. Ctrl alone is as before, and so are Shift+Delete, Shift+Insert and Ctrl+Insert.
+
+Tests: `AltGrLettersTests` (a field and a line's box: AltGr+A selects nothing and ą goes in after "Krak"; AltGr+C
+and AltGr+X are not taken; Ctrl+A still selects all) and `NotebookLinesTests.AltGrLettersTypeInANote` (the same in a
+note, with AltGr+Z, Y, C and X, with Shift too; Ctrl+Z and Ctrl+A as before). The keys are held through
+`KeyState.Held`. Nothing is selected where a copy or a cut could reach the clipboard, and Ctrl+V, which shares the
+rule, is not pressed: failing, it would read this PC's clipboard.
+
+## §766 The keys bring a page's control into sight, and Home, End and the Page keys walk it (2026-12-23)
+
+The Wi-Fi's and Bluetooth's lines are a fixed height (20 rows in their presets, 16 as a page in a folder's column,
+`FolderPages`) and scroll their rows under the title (§88). Down walked the networks, and past the line's foot the ring went on down out of sight: the person pressed
+Enter on a network they could not see. Only the wheel brought it back. And §470's model has Home and End go to the
+first and the last stop of a line and Page Up and Down a window further in a line that scrolls; in a page of
+controls they did nothing at all.
+
+- **Into sight** (`QuickPageTile.ScrollReveal`, as the contacts' and a folder's contents have it): the control the
+  keys come to is handed to the line's scroll once, with room for its ring, and the next drawing shows it whole under
+  the title's row. Once: the wheel takes the rows where it likes afterwards. A control of the title's row always
+  shows and asks nothing. The field a page gives the keys itself (a network's key after Connect) is brought into
+  sight the same way.
+- **Home, End**: the first control and the last. **Page Up, Page Down**: the control a window of the line further
+  (`LineFocus.Page`, the folder's own rule), the window being the line as it was last given less the title's row; from
+  nowhere, an end. Pressed where the keys already are, the key is the folder's, whose rule goes on: its first line, its
+  last. In a field being typed in they stay the field's.
+
+Tests: `QuickPageLineTests.TheKeysBringARowIntoSightAndGoToTheEnds` (twelve made-up networks in a line three rows
+tall: every row Down comes to shows, the sixth too; scrolled away by hand it stays away; Page Down from the second
+network is the fifth and Page Up the second again; End, Home, and each again is not taken).
+
+## §767 The keys stay in a page when their control goes (2026-12-23)
+
+A page takes controls away as they are pressed: "Connect" goes once the network is joined (or becomes
+"Connecting…"), a device's Connect and Remove become "Connecting…", the mobile hotspot's "Show password" is
+replaced by "Hide password". Pressed by the keys, the control went and the keys with it: no ring anywhere in the
+page, and the next Down started over from the title's row. With the eye that was every press: Space showed the
+password, and Space again did nothing.
+
+Now a control that wore the ring hands the keys on (`QuickPageTile.Heir`, as the layout comes in):
+
+1. to the control standing in its very box, if there is one: "Hide password" for "Show password", so Space
+   shows and hides and shows;
+2. else to the nearest control still there before it in the order the keys walked: a network's or a device's row
+   for its "Connect", its key's field or its "Remove device";
+3. else to the nearest after it; with nothing left, to nothing, as before.
+
+It is ringed as the one before was, and brought into sight (§766). A control the pointer pressed wore no ring
+and lets go to nothing, as it did; so does a field the page itself gave the keys.
+
+Tests: `QuickPageLineTests.TheKeysStayInThePageWhenTheirControlGoes` (a made-up open network joined by Down and
+Enter: the keys are on its row, ringed, and Down goes on to the next network; the same network disconnected by the
+pointer leaves the keys on nothing) and `HotspotPresetTests.TheEyeKeepsTheKeysAndIsWalkedBeforeCopy` (Space on the
+eye twice, the keys on it each time).
+
+## §768 A page's own head leaves the arrows to the folder (2026-12-23)
+
+The head of the sound and the accessibility pages ("< Sound output") is the way back and one stop of the folder,
+with the folder's ring round it. With the keys on it, the first Left or Right did nothing: the head took it and lit
+a second ring of its own inside the folder's, and only the second press moved. The ring stayed until the pointer
+came over the head.
+
+The head takes Enter and Space alone, which go back (§421: "Enter or Space with the keys on a page's head"). Every
+other key is the folder's from the first press, and the folder's ring is the one ring (§471); the head's own is gone
+(`PageHeadTile.CardKey`, no `keyed`).
+
+Tests: `QuickPagesTests.APagesHeadLeavesTheArrowsToTheFolder` (the accessibility page's head: Left, Right, Up and
+Down are not taken, the first press included; Enter goes back, and Space).
+
+## §769 A row of controls is walked as it is read (2026-12-23)
+
+`PageLayout.Buttons` places a row of buttons from the right, Cancel first so that it stands at the far end with the
+default button before it, as Windows' dialogs have them. The keys walked them in the order placed, so from a key's
+field Down came to Cancel before Next, and in Rename desktop Tab came to Cancel before Save: Tab and Enter threw
+the name away. The title's row had the same turn (the switch before Refresh, which stands before it), and so had
+the hotspot's Copy and eye and a joined network's Disconnect and Properties.
+
+The keys now walk each row from its start, where every control stands as it did:
+
+- `PageLayout.Buttons` and `PageLayout.Title` place from the right and hand the controls on from the left;
+- `HotspotPage` places the eye before Copy, `WifiPage` a joined network's Properties before its Disconnect.
+
+So: Refresh, then the Wi-Fi's switch; the key's field, Next, Cancel; the name, Save, Cancel; the eye, Copy;
+Properties, Disconnect. A device of Bluetooth's has "Remove device" standing before "Connect", and is walked so too.
+What a screen reader lists follows the same order.
+
+Tests: `QuickPageLineTests.TheKeysWalkARowOfControlsAsItIsRead` (each pair stands and is walked in that order; Down
+from a typed key is Next, then Cancel; Bluetooth's pair), `QuickFlyoutOffscreenTests.RenameTabsToSaveBeforeCancel`
+(Tab, Tab, Up, and Enter on Save saves), `HotspotPresetTests.TheEyeKeepsTheKeysAndIsWalkedBeforeCopy`.
+
+### Found and left: quick settings pages
+
+- **Escape in a page's field** closes the page (or the folder) instead of letting go of the field first. §470's
+  table says "one level back: a field lets go, a page goes back"; §88 leaves Escape to the folder whatever has the
+  keys in a page ("A field being typed in takes every key but Tab and Escape"). The two do not agree for a field
+  of a page; left for the person to say.
+- **Left and Right between controls side by side** in a page (Next and Cancel, the eye and Copy) do nothing in the
+  page and go to the folder; §88 and §248 have Up and Down walk a page's controls. Left as decided.
+- **Bluetooth's "Remove device" is now walked before "Connect"**, because it stands before it (§769), and it
+  removes at once. If the keys should reach Connect first, the two should change places on the page, which is the
+  person's to say.
+
+## §770 A text box's Ctrl shortcuts are Ctrl without Alt, by one rule (2026-12-23)
+
+AltGr is Ctrl+Alt to Windows, and on many keyboards it types a letter: Polish ą on A, ć on C, ź on X, ż on Z; Czech,
+Hungarian and Slovak @ on V. Karpo's text boxes read Ctrl alone, so the key was taken for Ctrl+A, Ctrl+C, Ctrl+X, Ctrl+V or
+Ctrl+Z first: "Krak" and AltGr+A selected everything and the ą that followed replaced it; AltGr+V pasted the clipboard in
+front of the @; in a note AltGr+Z undid. §87 already said "never with Alt held, since Ctrl+Alt is AltGr", for the note's
+formatting keys alone.
+
+§744 (a menu's field), §764 (the lines' boxes) and §765 (a page's field, a line's text box, a note) each mended
+their own; this entry makes them one rule and closes the last two boxes:
+
+- **One rule**: `KeyState.Shortcut(control, alt)` — Ctrl without Alt — and `KeyState.ShortcutControl`, the same read from
+  the keys as they stood for the message. Every text box of the dock reads its shortcuts' Ctrl through it: a menu's field
+  (`Flyout.Fields.cs`), a page's field (`TextField.Key`, which the Rename flyout, a quick page, the contacts' and the
+  search's box share), a line's text box (`InlineEditor.Key`: the to-do list, a desktop's name, the converter, a
+  notification's reply), a note (`NoteTile.CardKey`, its select all, copy, cut, paste, undo and redo), the contacts' Ctrl+C
+  and the search's.
+- **The edit bar's boxes** (a settings page's text and number boxes, the add page's search and a picker's:
+  `Dock.EditDeck.cs`) read Ctrl alone still, and are mended here.
+
+Ctrl alone is every shortcut it was, the caret's by words too.
+
+Tests: `ShortcutKeysTests` (the rule's four cases; the keys held read by it; a menu's field, which is the edit bar's box
+too, leaves its words alone under AltGr+A and selects them under Ctrl+A), beside `AltGrLettersTests`,
+`MenuKeysTests.AltGrTypesItsLetterIntoAField`, `FolderKeysTests.AltGrTypesInTheSearchAndIsNoShortcut`,
+`TodoKeysTests.AltGrTypesInATasksBox`, `DesktopsPresetTests.AltGrTypesInADesktopsName`,
+`ContactsPresetTests.AltGrCopiesNothingAndHomeAndEndAreTheRowsEnds`, `NotebookLinesTests.AltGrLettersTypeInANote`. The keys
+are held through `KeyState.Held`, never the person's keyboard, and no test presses Ctrl+V.
+
+## §771 An IME composes at the caret of every text box of a folder, and of the Rename flyout (2026-12-23)
+
+Typing Chinese, Japanese or Korean, the IME shows what is being composed in a window of its own, and its candidates
+under it. Karpo puts that window at the caret as a composition starts (`WM_IME_STARTCOMPOSITION`): §87 did it for a note,
+and a menu's field has it. No other text box of a folder said where its caret is: Karpo's search, the contacts' search, a
+field of a quick settings page shown as a line (a Wi-Fi key, a hotspot's name), a task, a desktop's name, a notification's
+reply, the converter's amount; nor did the Rename flyout's name. There the window opened at the corner of the folder or
+the flyout, or where the last note had left it, far from the box being typed in.
+
+- **`TextField.CaretBox`**: where its caret stands, in the space the field is placed in, measured as `Paint` draws it
+  (shown or blinked off); null while the field has not the keys.
+- **`InlineEditor.CaretBox`**: where its caret was last painted, in its line's space; null until it is painted since it
+  began.
+- **The search, the contacts, the to-do list, the desktops, the notifications and the converter** say it as their line's
+  caret (`CardCaret`), which the folder already asks for.
+- **A page's field** is no typing line (the page takes its keys itself), so the folder asks the page by name
+  (`QuickPageTile.FieldCaret`) where no line is typing (`FolderFlyout.ComposingAt`).
+- **The Rename flyout** hears the message and places the window from its field's layer (`QuickPanel.ComposingAt`).
+- **One placing** of the two windows, `FlyoutHost.ComposeAt`, for the folder, the flyout and a menu's field, which each
+  had the same lines.
+
+Not done: the edit bar's boxes (a settings page's text and number boxes, the add page's search). Their keys are the bar's
+window's and their box is drawn in the flyout's window beside it, so the caret has to be carried from one window's space
+to the other's; left, at the end of this file. In a line drawn mirrored (Arabic, Urdu, Persian) the caret is not mirrored
+for the IME; those languages type without a composition window.
+
+Tests: `WinSearchLineTests.TheBoxSaysWhereItsCaretStandsForAnIme`, `QuickPageLineTests.APagesFieldSaysWhereItsCaretStandsForAnIme`,
+`QuickFlyoutOffscreenTests.RenameSaysWhereItsCaretStandsForAnIme`, `TodoKeysTests.ATasksBoxSaysWhereItsCaretStandsForAnIme`:
+the caret is in its box, moves along as words are typed, and is nowhere once the box lets the keys go. No test starts an
+IME; where Windows then puts its window is Windows'.
+
+### Found and left by the keyboard audit, for the person to say
+
+Gathered from the parts above and from what the audit found beside them; nothing of it was changed.
+
+- **Escape in a text box of a quick settings page** (a Wi-Fi key, a hidden network's name) closes the page, or the folder,
+  at once. §470's table: "one level back: a field lets go, a page goes back"; §88: "A field being typed in takes every key
+  but Tab and Escape", Escape being the folder's. The two disagree for a field in a page.
+- **Arabic, Urdu, Persian: Left and Right along the edit bar's entries and along a page's tab strip** go the other way
+  round (`Dock.EditDeck.cs`, `(key == VK.VK_RIGHT) != Mirror.On`; §592: "mirrored right to left"), but the edit bar and its
+  pages are not drawn mirrored (no `Mirror.Begin` in `SettingsPanel*.cs`, `Dock.EditDeck.cs`, `EditRail.cs`; only the back
+  arrow and the chevrons turn). So Right goes to the entry drawn at the left. Either the bar and the strip are drawn
+  mirrored (the languages' work) or those two lines are unmirrored; not both.
+- **No key goes from the bar's widgets to the edit bar** (its entries, Add, Done): §7, "The display's edit bar is the
+  pointer's". Tab skips the "+" buttons on the bar (§300). A copy following the pointer is put down by a click alone (§7,
+  §298; §751 only keeps Enter from pressing it). Tab walks the one bar that has the keys (§7). So a widget is added to
+  the bar, and one is duplicated, by the pointer only.
+- **Enter on an app button whose window list the keys hold up** puts the list away; a second Enter shows it again (§362
+  item 1 decides the click; nothing says what Enter does there).
+- **Win+T and Win+B in edit mode** do nothing now (§735); they could put edit mode's focus on the first app button or on
+  the tray.
+- **A window card's thumbnail toolbar and media buttons** (previous, play, next; an app's own buttons) have no key; its
+  close cross has Delete (§362 item 7).
+- **The year view's days are stops of the arrows** (§471: "Its arrows and every day are the folder's stops, walked where
+  they stand"), 122 of them in a folder's tree; Tab goes line to line, so they are no Tab stops. Left as decided.
+- **Type to jump** is a control's list's alone (§521); a plain menu ignores letters.
+- **A thing's Acts and a colour's swatch tool** in a menu's row have no key (`OptionMenu.cs`); the toggles' Remove has Delete
+  now (§743).
+- **Page Up and Page Down in a line that walks its own rows** (the to-do list, the contacts, a folder's contents, the
+  desktops) do nothing yet; Home and End are their ends now (§761).
+- **The pinned apps' line does not scroll** under "Pinned" (§641) where it is a sized line (§432, `CellIsland.Scrolled`):
+  pins past its form are walked by the keys unseen, which `KeyboardSweepTests` says of StartPins on the base as well.
+- **Bluetooth's "Remove device" is walked before "Connect"** now, standing before it (§769); it removes at once.
+- **The IME's composition window at the edit bar's boxes** (a settings page's text and number boxes, the add page's search)
+  is not placed (`Dock.EditDeck.cs` hears no `WM_IME_STARTCOMPOSITION`): the keys are the bar's window's, the box is drawn in
+  the flyout's window. Every other text box has it (§771).
+- **Right to left: what is typed into a page's field, the contacts' and the search's box** is drawn under the line's mirror
+  (`TextField` draws its words itself, with no `Mirror.Keep`), against "Right to left"'s "a text box being typed in" kept
+  upright.
+
+## §772 The steps of a failed sign-in are said in the person's language (2026-12-23)
+
+The languages' audit of 2026-12-23 is this entry and the five after it (to §777): Karpo read in each of its 40
+languages (English and 39 translations, `Karpo.Core\Strings\*.json`). Each says what was wrong, what changed and how
+it is tested.
+
+**What was wrong.** A CalDAV/CardDAV or an IMAP sign-in that finds no server says what it tried:
+"Für example.com hat kein CalDAV- oder CardDAV-Server geantwortet. Versucht: …". The sentence was
+translated; what stood in `{tried}` was not. `DavDiscovery` and `MailDiscovery` named their steps with
+English constants (`"the domain's .well-known address"`, `"what the domain announces (SRV)"`,
+`"the server you typed"`, `"the usual server names"`, `"what you typed"`) and wrote two outcomes in
+English (`"no calendars or address books there"`, `"refused the password"`) straight into the list.
+They are lowercase, so the ratchet (`HardCodedEnglishTests`: a capital and a space) never saw them.
+
+**What changed.** Six keys beside `core.accounts.noMailServer`, in all 40 files:
+`core.accounts.tried.wellKnown`, `.announced`, `.typed`, `.usual`, `.nothingThere`
+("{step} ({host}): no calendars or address books there") and `.refusedPassword`
+("{host}: refused the password"). The constants stay what a candidate is told apart by (the tests
+and `MailCandidate.Step` compare them); `DavDiscovery.Said` and `MailDiscovery.Said` give a step's
+words where the list is written. "autoconfig" and "SRV" are names and stay. What a server or .NET
+itself says (`refused.Message`, `error.Message`) is still theirs: text Karpo is given, not Karpo's.
+
+**Tested.** `TriedWordsTests` (German: each step differs from its constant and reads as the file has
+it; a protocol's name and an unknown step stay as they are). `UntranslatedTests` holds the six keys
+translated in every language; `StringFileTests` their places.
+
+## §773 Days, months, times and decimal signs come from the region, not from .NET's invariant culture (2026-12-23)
+
+**What was wrong.** The dock runs with `InvariantGlobalization`, so `CultureInfo.CurrentCulture` is
+the invariant culture for everybody: Sunday first, "Monday", "Dec", "14:05", a decimal point. `Nls`
+and `RegionFormats` exist because of that, and these places went round them:
+
+| Where | What a person saw | Now |
+|---|---|---|
+| An alarm's "Repeat on" rows (`OptionRows.Lines.cs`) | "Sunday … Saturday" in English, the week from Sunday, in every language and region; the dock never filled `OptionDevices.FirstDay` | the region's day names (`RegionFormats.DayName`), from the day Karpo's weeks start on (`Nls.FirstDayOfWeek`, set in `Dock.MenuSources`; the region's own where nobody says) |
+| The same rows' summary, "Mon, Wed" (`OptionMenu.GroupValue`) | English abbreviations | `Nls.ShortDayName`, as the alarm's own line says them |
+| A markets chart's month under its axis (`MarketReading`) | "Dec" | `Nls.ShortMonthName` (new: `LOCALE_SABBREVMONTHNAME1`, the calendar's where it is not Gregorian) |
+| A calendar line with no event, its day (`CalendarIsland`) | the picture "dddd, d MMMM" for every region ("Wednesday, 23 December" in the US) | `Nls.LongDateWithoutYear` |
+| An account's "Synced at …", "Synced 10 October at …", "events from October 2026 to …" (`AccountSyncRows`) | invariant "14:05" and English months | `RegionFormats.ShortTime`, `MonthDay`, `YearMonth` (new) |
+| An import's "Exported from PC on …" (`TransferSummary`) | invariant "10/11/2026 14:05" | `RegionFormats.ShortDateAndTime` |
+| Windows search's file sizes, "1.5 KB" (`WinSearchRank.SizeText`) | a point in every region | the region's decimal sign (`NumberMarks.Region`) |
+| The top processes' "12.3%" (`ProcessTop.Percent`, and its measured room) | a point in every region | the region's decimal sign (`Nls.DecimalSeparator`) |
+
+**Limits, on purpose.** The three in Core and the accounts (`AccountSyncRows`, `TransferSummary`,
+`WinSearchRank`) follow the region as Windows has it; a time format chosen in Karpo's own Formats
+menu is read in the dock only (`Nls`, "the only place an override is read") and does not reach them.
+Day and month names are the region's, not Karpo's language's, as every date of Karpo's is (§36).
+
+**Tested.** `RegionWordsTests` (a day named in de-DE, fr-FR, en-US; an alarm's seven rows in the
+region's names from the day given and from the region's own; a month's short name in de-DE; the
+region's time without seconds, day without year, month with it). `MenuValuesTests.AGroupSaysWhatItComesTo`
+(the summary in de-DE: "Mo, Mi"). `ProcessTopTests.TheTenthIsSetOffByTheRegionsDecimalSign`,
+`WinSearchRankTests.ASizeReadsAsFileExplorerSaysIt` ("1,5 KB"). `AccountSyncRowsTests` now expects the
+region's forms.
+
+## §774 No static keeps a word of S (2026-12-23)
+
+**What was wrong.** "Never cache a text" (§36): Karpo changes its language while it runs. The
+layouts line kept its Status's "Add" in a `static readonly` array (`LayoutsLine.Add`), read once in
+the language Karpo started in; after the person chose another, the one button of that line stayed in
+the old one until Karpo was restarted.
+
+**What changed.** `LayoutsLine.Add` is a property that reads `S.SettingsCommonAdd` when asked. Every
+other word kept in a field is an instance's of something the dock rebuilds at a language change (a
+tile, a page, a flyout: `Dock.Apply` closes the flyout and arranges the bars), or is keyed by
+`Strings.Language` (`CellIsland.Measured`, `SystemStatus`, `HolidayCalendar`).
+
+**Tested.** `CachedWordsTests.NoStaticKeepsAWordOfS` reads the C# of Karpo.Core, Karpo.Dock and
+Karpo.Accounts (Roslyn) and fails on a static field or a static property's initialiser that reads
+`S.Something` outside a lambda; `TheCheckTellsAKeptWordFromOneReadWhenAsked` holds the check itself.
+
+## §775 A singular that does not say its count is for exactly one; Arabic's and Romanian's counts read at every count (2026-12-23)
+
+**What was wrong.** A pair's `.one` is picked by the language's rule (`Languages.IsOne`): one in most,
+nought and one in French, Hindi and others, every count ending in one but eleven in Russian and
+Ukrainian. That is right for "{count} уведомление" (21 уведомление) and wrong for a `.one` that does
+not say its count: `dock.processes.endContent.one`, "Its process ends at once…", was said in Ukrainian
+for an app with 21 or 31 processes ("Його процес завершиться…") and in French for none.
+
+Arabic and Romanian have forms Karpo has no keys for (§36: they take `.other`, which a translator
+words to read at every count). Six texts did not: they put a singular noun after the count.
+
+**What changed.** The generator (`StringsGenerator.Emit`) picks a `.one` that has no `{count}` place
+only for exactly one: `Strings.IsOne(count) && count == 1`. A `.one` that says its count keeps the
+language's rule. And the texts, reworded with the count set apart or the unit abbreviated, as their
+files already do elsewhere:
+
+| Key | Was | Now |
+|---|---|---|
+| ar `dock.sports.tip.finishedDaysAgo.other` (2 to 30) | انتهت قبل {count} يوم | انتهت قبل أيام ({count}) |
+| ar `settings.accounts.mailFoldersInboxAnd.other` | …و{count} مجلدات أخرى | …ومجلدات أخرى ({count}) |
+| ar `settings.online.update.everyMinutes` (5, 15, 30) | كل {minutes} دقيقة | كل {minutes} د |
+| ar `settings.online.update.everyHours` (2, 3…) | كل {hours} ساعة | كل {hours} س |
+| ar `settings.widget.performance.pace.seconds` (2 to 30) | كل {seconds} ثانية | كل {seconds} ث |
+| ro `dock.sports.tip.finishedDaysAgo.other` (2 to 30; "de zile" from 20) | Încheiat acum {count} zile | Încheiat acum câteva zile ({count}) |
+
+**Limits.** Karpo still has two forms a pair. Russian's, Ukrainian's, Polish's and Czech's few and
+many, Romanian's "de" and Arabic's dual, few and many are right only because each `.other` is worded
+round them ("Элементов: {count}", "Elementy: {count}", "العناصر: {count}"); all 32 pairs and the 84
+other texts with a number were read in ru, uk, pl, cs, ro and ar for this. A new text has to be worded
+the same way, and nothing but a reader checks that.
+
+**Tested.** `StringsTests.ASingularThatDoesNotSayItsCountIsSaidForExactlyOne` (en, uk at 1, 2, 5, 11,
+21, 22, 31, 101, ru at 21, fr at 0 and 1, ja at 1), `ASingularThatSaysItsCountKeepsTheLanguagesRule`
+(ru at 11, 21, 22), `ArabicAndRomanianCountsReadAtEveryCount`.
+
+## §776 The files' small mistakes, and the checks that hold them (2026-12-23)
+
+**What was wrong**, found by reading all 39 translations against English by script:
+
+- ur `settings.about.import.changeLine` and `.pins` kept English's "→" in a line that reads right to
+  left, so "before → after" pointed from the new value to the old; Arabic and Persian already wrote "←".
+- ar `widget.todo.deleteText` quoted with German's „…“; every other Arabic text uses «…».
+- fa `dock.quick.wifi.wepKey` wrote one of its four numbers as a word ("پنج یا 13 … 10 یا 26").
+- ko `dock.air.unreadable` and `dock.air.pollenNone` ended in a full stop where the label has none in
+  English or in their Korean neighbours.
+- sw wrote "Mipangilio" for both "Layouts" and "Settings", so the taskbar's menu had the same word
+  twice (`core.barMenu.layouts`, `core.barMenu.windowsSettings`), and the licence's usage said
+  "Settings" for "Layouts". Swahili's page already calls them "Mipangilio ya pau".
+
+**What changed.** Those texts. Nothing else was wrong mechanically: no doubled spaces, no "..." for
+"…", no control or replacement characters, every "…"-ended text "…"-ended in every language, every
+shortcut written with the language's own key caps.
+
+**Tested.** `StringFileTests`: `NoTextHasDoubledSpacesThreeDotsOrUnseenCharacters`,
+`ATranslationEndsInAnEllipsisWhereEnglishDoes`, `AnArrowPointsTheWayTheLanguageReads`,
+`AShortcutIsWrittenWithTheLanguagesOwnKeyCaps`, each over every file.
+
+## §777 Names in the language's own order, and a letter's other forms in a search (2026-12-23)
+
+**What was wrong.** Lists by name were sorted with `StringComparer.CurrentCultureIgnoreCase`, the
+invariant culture's in the dock, so by code point: "Österreich" and "Ägypten" after "Zypern" in the
+holidays' countries, "Łódź" after "Zakopane", a font or an app with an accented first letter at the
+end. And the search of the add list, the menus, Start and Windows search (`CatalogueSearch.Fold`) folded Latin's accents only:
+"istanbul" did not find "İstanbul" (.NET's invariant casing leaves "İ"), "οδος" not "Οδός", "еще" not
+"Ещё", and an Arabic word typed without its vowel marks or with a plain alef not the one written with
+them.
+
+**What changed.** `NameOrder` (Karpo.Core) compares with Windows' `CompareStringEx` in the language
+Karpo speaks (`Languages.Tag`), case ignored, read at each comparison. It sorts the holidays'
+countries (in the language their names are in), the fonts, the sports teams, Windows search's apps and
+hits of equal score, the cast and VPN lists, the apps a pin offers, the faults' names and Gmail's
+labels. `Fold` takes "İ" as "i", "ς" as "σ", "ё" as "е", Greek's accented vowels as plain ones, and
+drops Arabic's vowel marks and tatweel, every alef a plain one. The contacts' own fold
+(`ContactSearch.Fold`) takes "İ" and "ё" the same way: "ibrahim" finds "İbrahim".
+
+**Limits.** Device lists that were ordinal on purpose (Wi-Fi names, Bluetooth, sound apps, network
+adapters) stay so. There are still three folds (`CatalogueSearch.Fold`, `ContactSearch.Fold`,
+`TimeZoneSearch.Fold`), each with its own table; making them one is housekeeping, not done here.
+
+**Tested.** `NameOrderTests` (de, pl, tr, es, cs orders; case; nulls; "Here" following the language;
+an unknown language; the countries in German). `CatalogueSearchTests.ALettersOtherFormsNeverDecide`,
+`ContactSearchTests.ATurkishCapitalAndARussianYoAreFoundByTheLetterTyped`.
+
+## §778 What changes under the keyboard is said (2026-12-23)
+
+Karpo told UI Automation where the keyboard is (`Uia.FocusMoved`) and nothing else. A switch switched by Space, a
+slider stepped by an arrow, a group opened, a row chosen, a dropdown's new choice: the tree had the new state the
+next time it was asked, and nobody was told to ask. Narrator said "Bluetooth, off" on arriving and stayed silent
+when it went on.
+
+Now the element with the keyboard is held against what a screen reader last heard of it (`Entry.Said`), and what
+differs is raised as property-changed events (`UiaRaiseAutomationPropertyChangedEvent`): the toggle state, the
+expand/collapse state, the selection, a slider's value, a value read beside a pattern, the item status, the name,
+enabled. `UiaChanges.Between` says which (pure); `UiaChanges.Moved` says the element became another one with nobody
+having said so (its content made again under the same keys), which is raised as the focus moving.
+
+The look is a timer of the window's own (`Uia.CheckTimer`), armed from the dock's one window procedure
+(`Uia.Touched`): 80 ms after something a person did (a key, a click, a screen reader's act; `Uia.IsInput`), else at
+most every 500 ms, and only while the keyboard is in a window and a client listens. Without a screen reader nothing
+is built and no timer runs.
+
+Two things are deliberately not told. A text box's words (`UiaRole.Edit`): typing is said as it is typed, by the
+screen reader's own echo. And a name that changed with nobody at the keys (`UiaChanges.OnItsOwn`): a clock's and a
+meter's change all day, and a focus resting on one would talk for ever; a state, a value and a status are still told
+when they change by themselves (a switch Windows took a moment to switch).
+
+Tests: `NarratorTests.WhatChangesUnderTheKeyboardIsToldAsItsPropertiesChanging`.
+
+## §779 Place in its set, out of sight, shortcut, and a value beside a pattern (2026-12-23)
+
+The providers answered no `PositionInSet`/`SizeOfSet`, so Narrator said "Pin to taskbar, menu item" and never
+"2 of 7"; `IsOffscreen` was never answered, so what a scrolled panel had cut away read as there; a menu row's
+shortcut ("Ctrl+C") was drawn and not said; and an element had one pattern, so a dropdown could open or say its
+choice, not both.
+
+Now: a list item, a menu item and a tab say their place among their own kind under their parent
+(`UiaTree.PlaceOf`: a header between two rows is not counted); an element wholly outside its room is off screen
+(`UiaTree.Offscreen`; the room is its window's, or `UiaNode.Room` where it stands in another, as a submenu's rows
+do); `UiaNode.Accelerator` is `AcceleratorKey`; and `UiaNode.Value` beside another pattern is a read-only
+`IValueProvider` next to it (a dropdown: Expand and its choice).
+
+Tests: `NarratorTests.AnItemSaysWhereItStandsAmongItsOwnAndWhetherItShows`,
+`NarratorTests.TheProvidersAnswerPlaceShortcutSightAndAValueBesideAPattern` (the providers called through their own
+tables, as a client calls them).
+
+## §780 A line's own keys are followed (2026-12-23)
+
+A folder's line that walks its own keys (the month's days, a calendar view, the to-dos, a note, a quick settings
+page inside a folder) is one stop of the folder's (§471), and that stop was all a screen reader had: the arrows
+moved a ring from day to day, from task to task, and Narrator said nothing, because to UI Automation the focus had
+not moved.
+
+Now what the line's keys are on is an element under that stop while they are on it, and it is the focused one, so
+each press is said (`FolderFlyout.OwnKeyedNode`; its id carries `OwnBit`, the line and the target, so it is another
+element as the keys move and the same one while they stay). The line says what it is where a name is not enough
+(`CellIsland.OwnKeyedSaid`): a day is its date in full, "Today", how many events and the holiday's name
+(`CalendarLines.DaySaid`); a task is a tick box, ticked or not, with "Important" and its due day as its status, and
+the box a task is typed in an edit box with its words; a note is an edit box with its text; a control of a quick
+settings page is what `PanelAccess.Describe` says of it. Any other line's is named as a stop is (its tooltip, else
+its words), found by `LineFocus.Part`. Pressed by a screen reader it is Enter on it, toggled Space, posted as the
+keys' own press; only while the line's keys are still on it, since they are the only way onto another.
+
+Tests: `KeyboardSweepTests.NarratorFollowsALinesOwnKeys` (the month), `NotebookLinesTests.TheTaskTheKeysChoseIsSaidAsATickBox`.
+
+## §781 A cascading submenu is in its menu's tree (2026-12-23)
+
+Only a root menu's window has a tree (`MenuAccess`). A submenu that opens beside its row is another window with
+none, so Right on "Sort by" took the keys into a list Narrator could not see: silence until Escape.
+
+Now the rows of an open side submenu are the children of the row that opened it, in the root's tree, to any depth
+(ids `depth << 16 | row`), each standing where its own window shows it (`UiaNode.Room`); the row the keys are on
+there is the focused element, and the move is told (`Flyout.UiaKeysMoved`). A row that opens a submenu is
+expand/collapse (collapsed, expanded while it is open) instead of a plain button; a row's shortcut is its
+accelerator, and what it opens its help. Asked by a screen reader, a row inside a submenu is focused or chosen
+there, and a parent row collapses its submenu.
+
+Left as it was: a menu that configures (the edit deck's side menus), which already had its own tree, and
+`ElementProviderFromPoint` over a submenu's own window, which still finds nothing (the rows are reached by the keys
+and by walking the tree).
+
+Tests: `InlineMenuTests.ACascadingMenusSubmenuIsInItsTree`.
+
+## §782 Every stop of the bar's keys takes the focus (2026-12-23)
+
+On a bar only an app button, "…", a tray icon and the chevron answered `IsKeyboardFocusable`; Start, Search, Task
+view, a widget's cell, the clock and show desktop did not, though Win+T and the arrows stop at every one of them.
+A screen reader that checks before following (NVDA does) dropped the focus there.
+
+Now an entry is focusable exactly where the keys stop (`KeyStops.RegionOf`), one rule for both.
+
+Tests: `NarratorTests.EveryEntryTheKeysStopAtTakesTheFocus`; `TheTreeSaysWhatEachEntryIsAndWhereItStands` updated.
+
+## §783 A panel's text boxes, chosen rows, segments and dropdowns say what they are (2026-12-23)
+
+In a panel of controls (the quick settings, search, the mail, a share, the settings pages):
+
+- a text box was an edit with a name and no value: what was typed could not be read back, nor set, and an empty
+  one with a placeholder had no name at all. It is a value now (read, and set by a screen reader), named by its
+  label, else its placeholder; the placeholder is its help where it has both; a password box says it is one and
+  gives no value.
+- a list's chosen row (the connected network, the playing device) said nothing of being chosen. It is a selection
+  item, selected. Its status is its detail and the words at its end, no longer the glyph drawn there.
+- a segmented control's parts were buttons by their name, and nothing at all where they had only their text. They
+  are list items, the chosen one selected, and say "2 of 3" (§779).
+- a dropdown was a button by its name, its choice unsaid. It is a combo box, collapsed, with its choice as its value.
+- every control's `AutomationId` was its localized name, so it changed with the language and two controls of one
+  name shared it. It is the control's kind and place now (`Button1`, `Slider4`).
+
+Tests: `NarratorTests.APanelsTextBoxesRowsSegmentsAndDropdownsSayWhatTheyAre`; `APanelsControlsSayWhatTheyAre`
+(the ids).
+
+## §784 An alarm ringing and a timer over are told (2026-12-23)
+
+An alarm rang and a countdown ran out with a sound, a line that changed and a mark on a shut folder: nothing a
+screen reader says. A person who cannot see the bar heard a chime and did not know whose.
+
+Now both are a notification on the first bar's window (`Dock.Tell`, `Uia.Announce`): "Gym, Ringing" (the alarm's
+name, else "Alarm"; `Dock.RingingSaid`), "The timer is over", "Focus time is over" — the words the line and the face
+show, so no new strings. Nothing is opened and nothing takes the focus, as before.
+
+Tests: `AlarmTests.ARingingAlarmIsToldByItsName`.
+
+## §785 A folder's line says which it is and what it shows (2026-12-23)
+
+In an open folder every line and card was called by its widget's kind (`Info.Title`). A folder of nine apps was
+"Pin, button" nine times; the battery's line "Battery" without its charge; the clock's "Clock" without the time; an
+alarm's switch "Alarm, button" with no word of being on or off; a stop named by what it shows could be named by a
+glyph of the icon font, which a screen reader says as nothing or as a code point.
+
+Now a line is called as the bar's cell of the same widget is (`FolderFlyout.LineSaid`, after `Dock.DescribeCell`):
+why this PC hasn't got it, else its tooltip's first line (a pin its app, the battery its charge, a meter its
+reading), the rest its help. With no tooltip, a row the folder draws itself is called by the name drawn on it, and a
+card by its widget and the words it shows that are no stop's (`FolderFlyout.LineName`: at most eight pieces, 240
+characters; a clock's time, an alarm's name, time and "Rings in 8 h"). A card that walks its own keys stays its
+widget alone: what it holds is said as the keys walk it (§780).
+
+A stop that is more than a button says so (`CellIsland.StopSaid`): a switch line, the switch beside a page's way in,
+each button of a row of toggles and an alarm's switch are toggles with their state (the alarm's called by its name
+and time), so §778 says "on" as they are switched; an alarm's Snooze and Dismiss are named when drawn as glyphs.
+A switch whose state Windows tells no app stays a button named as it reads. Toggled by a screen reader, such a stop
+is Enter on it, as invoked. A slider is a slider at its level, where it was a button that said nothing of it: the
+brightness line's, and every control of a sound line as the sound page's own is (`PanelAccess.Describe`: the volume
+and an app's sliders, a mute, a device's row and whether it is the one in use). Set by a screen reader it is stepped
+there from where it stands, as the keys step it (`CellIsland.CardStep`), and §778 says the level as the arrows
+move it. A day of the year's view, which is a stop of the folder's (§471), says its date in full
+and "Today": by its number alone a stop of every month shown was called "24".
+
+Only words name anything (`FolderFlyout.Speakable`): a piece that is a glyph of the icon font alone, or a plate
+other pieces stand on, is left out of a line's and a stop's name.
+
+Tests: `KeyboardSweepTests.ALineIsCalledByItsWidgetAndTheWordsItShows` (pure),
+`KeyboardSweepTests.ALineSaysWhatItShowsAndASwitchWhereItStands` (a clock, a switch, Wi-Fi with its page, an alarm,
+a row of toggles and a pin in one folder; the alarm's switch toggled by a screen reader),
+`KeyboardSweepTests.AYearsDaysSayTheirDates`, `KeyboardSweepTests.ASliderStepsByTheKeys` (the brightness, read and
+set), `FolderSliderTests.ASliderInAListLineFollowsTheDrag` (the volume, read and set).
+
+## §786 The window list's cards are in the bar's tree (2026-12-23)
+
+Win+T on a button with windows puts their list up and the arrows walk its cards (§362): Enter brings one forward,
+Delete closes it. The list is a window with no tree, so a screen reader said the button and then nothing: the cards
+were walked and chosen in silence.
+
+Now the cards of the list standing over a button are that button's children in the bar's tree (`Dock.CardsSaid`,
+`BarUia.WithCards`): list items by their windows' titles (the app's own thumbnail tooltip where it set one, as the
+card is headed), standing where the list shows them (`UiaNode.Room`: the list's own room), "1 of 3"; the card the
+keys are on is the focused element and each arrow is told (`Dock.ListKey`). Pressed by a screen reader a card is
+its click; focused while the keys are on its button, the keys go onto it.
+
+Left as it was: a card's close cross and an app's thumbnail buttons, which the keys do not reach either (Delete
+closes a card's window); `ElementProviderFromPoint` over the list's own window.
+
+Tests: `NarratorTests.AWindowListsCardsAreUnderTheirButton` (the tree; the list itself needs running apps).
+
+## §787 Small turns of the wheel add up to a notch (2026-12-23)
+
+A precision touchpad, and a wheel that turns freely, send many small turns (a few units each) where a notched wheel
+sends 120 at once. Three places read each message by itself:
+
+- **The bar's volume, brightness and sound face** (`VolumeIsland.Wheel`, `BrightnessIsland.Step`,
+  `FolderIsland.Wheel`) took any turn short of a notch for a whole one — "a notch each, never nothing" —, so two fingers
+  moved a centimetre over the volume widget stepped it once per message: twenty, thirty steps of two, the volume from 40
+  to 100 in one stroke. They keep what a turn leaves short of a notch now and step once it is whole
+  (`SliderMath.Notches`, the rule the panel's and the folders' sliders already had as `SliderMath.Wheel`). A notch is
+  still two, a notched wheel is unchanged.
+- **A menu's scroll** (`Flyout`, WM_MOUSEWHEEL) moved by `delta / 120 × step` and rounded the place to a whole px in
+  the same line: a turn of a unit or two was under half a px, rounded away every time, and a long menu (the time zones,
+  a settings level) did not move under a slow two-finger scroll at all. What the rounding leaves is owed to the next
+  turn (`Flyout.WheelScroll`). A notch scrolls what it did; a stepper under the pointer still takes the wheel (§502).
+
+Tests: `QuickSettingsTests.SmallTurnsOfTheWheelAddUpToANotch`, `StepperWheelTests.SmallTurnsOfTheWheelScrollAMenu`
+(pure); `SoundIconTests.TheWheelStepsTheVolumeTwoANotchBetweenTheEnds`,
+`CardPointerTests.APressThatMovesNothingAfterTheWheelDoesNotTick`,
+`BrightnessWidgetTests.OnlyItsOwnScreenSetsTheBarsDisplayAlone` (KARPO_UI_TESTS=1: turns of 10, 30 and 40 that step
+only once they make 120).
+
+By hand, on a real touchpad: two fingers over the bar's volume and brightness, and down a long menu, slowly.
+
+## §788 A press elsewhere takes the keys out of a menu's field and a page's text box (2026-12-23)
+
+Backlog 35, where it still stood: "After clicking into a text field, clicking empty space doesn't take the focus or
+selection away". §22 ("A click on nothing in particular ends the editing") settled it for the quick panel, §521 and
+§525 for the settings panel's boxes, and the notes', to-dos' and contacts' lines end their typing at a press elsewhere
+in their folder. Two places were left.
+
+- **A menu's field** (`Flyout.Fields.cs`; §219): only the keys took the keys out of it (Escape, Tab, the arrows onto
+  another row). A press on another row that leaves the level standing (a tick, a switch, a stepper), or on the
+  level's own room (a heading, a rule: every other px is a row's, §379), left the caret blinking and the words
+  selected, and what was typed next still went into the box. A left press that is not a field's now lets the field
+  with the keys go (`FieldPressedAway`, `FieldLeft`):
+  - on the menu's room at once; on a row once the button is up and the press has been that row's click
+    (`FieldLeftAfter`, from `Flyout.Message`). The click first: one that shuts the level or the menu (its head, a row
+    with a level of its own, a choice) leaves the field as it always did, and nothing moves under a press — not the
+    rows that go with a line's suggestions, not a menu shown again for what the line kept. Only the field the press
+    went down off lets go, never one a level the click opened gave the keys to.
+  - a line's words are kept and its suggestions go, as on every other way out of it (§332); a search keeps its words
+    and its rows (the level is still the search's: a key typed over one of its results goes back into it, as
+    before); a filter keeps filtering.
+  - a press on a colour's spectrum or slider puts back a hex typed and not kept first: the colour mixed by hand is
+    the one kept (§523), where the half-typed hex was kept over it as the menu closed.
+
+  The pointer only roaming still takes nothing (§219), and a press outside the menu closes it as ever.
+- **The clear button of a menu's field** counted from the press that gave the box the keys: a box without the keys
+  shows no button, but a press at its far end — to put the caret after the last letter, the hex box's above all (§559:
+  not focused as its picker opens) — emptied it. It is a button only where it showed as the press came
+  (`FieldPressed`).
+- **A quick page's text box in a folder** (a network's key, a hotspot's name: `QuickPageTile`): a press beside the
+  controls on its own line ended the editing (§88), a press on another line of the folder or on the folder's own room
+  did not: the line is not one of the lines that type (`CellIsland.TypingOn`), so the folder never told it. Every
+  other line is told of the press now (`CellIsland.PressedElsewhere`, nothing by default), and the page's line lets
+  its control go as it does for the press beside them.
+
+Tests (KARPO_UI_TESTS=1): `MenuFieldTests.APressOnTheMenusRoomTakesTheKeysOutOfTheField`,
+`.AClickOnAnotherRowTakesTheKeysAndIsStillItsClick`, `.APressWhereNoClearButtonShowsEmptiesNothing`;
+`QuickPageLineTests.APressOnAnotherLineOfTheFolderEndsTheEditing` (a real folder window).
+
+Left as it is: a right press elsewhere in a folder does not end a line's typing (its release opens that line's menu
+over the folder, and the words are there when it closes); the settings panel's add-page search keeps the keys under a
+press on the page's empty room (§525, §650: typing anywhere on the page searches).
+
+## §789 A tooltip comes once the pointer has rested, and a press sends it away (2026-12-23)
+
+§500 has the tooltip "the host's own — the menu's, the folder's, the bar's — after Windows' hover time, as their
+buttons' are". The bar's did not wait: it came the moment the pointer crossed a button, so a pointer on its way
+across the bar trailed a tooltip from button to button, an open app's button flashed its name for the 80 ms before
+its window list opened (PreviewHover), and a click left the tooltip standing over the button it had just pressed.
+
+- **The bar** (`TipRest`, `DockWindow.ShowTooltip`): the tip comes once the pointer has rested on the button for
+  Windows' hover time (SPI_GETMOUSEHOVERTIME, 400 ms unless changed; the bar's timer `TIP`). With one up, the next
+  button's comes at once, as Windows moves a tooltip along its taskbar — also across the gap between two buttons
+  (100 ms, Windows' reshow time). A button going down, any of the three, sends it away, and what was pressed has none
+  again until the pointer has been somewhere else. The bar laid out again under a still pointer (a window renamed)
+  neither starts the wait again nor takes the tip down. A demo's bar (`--demo`) shows its tooltip from the start, as
+  before; what a button says for a moment (`Say`, "can't close…") is not waited for.
+- **A desktop without the input** (a test's hidden one; `InputDesktop.Here`, as `PointerOn` already asks): there the
+  pointer is a posted message, and Windows, which has no pointer on that desktop, answers the hover's watch with a
+  leave in the same millisecond — no wait would ever end. The tip comes as the button is crossed there, as before,
+  which is what `InputReachesTheBarsTests` needs up to ask whether a tooltip's window takes the pointer from its bar
+  (§360). Found by that test after the wait went in: it saw no tooltip at all.
+- **A folder** (`FolderFlyout.Tips.cs`) already waited, but its tip came back 400 ms after every click on the part
+  it was for: over the arrow someone was stepping the months with, at every pause. The part pressed has none again
+  until the pointer has been elsewhere, or the folder has closed (`tipSpent`).
+
+Tests: `TipRestTests` (pure, the rules against a clock of the test's own: the rest, a pointer crossing, the bar laid
+out again, one button to the next, the gap, a press, leaving the bar);
+`FolderTipTests.ATipStaysAwayAfterAPressUntilThePointerHasBeenElsewhere` (KARPO_UI_TESTS=1: the calendar folder's
+"next month" arrow); `InputReachesTheBarsTests.InputReachesTheBars` (KARPO_UI_TESTS=1: the staged dock's tooltip up over
+its buttons). The wait itself on a bar needs a bar on the real desktop: by hand — rest on Start, slide along the
+app buttons, click one, rest again on it, leave and come back.
+
+## §790 Only the left button drags on a bar (2026-12-23)
+
+A press on a bar at rest may become a drag: the bar's edge pulled, a slider's thumb, a widget moved along an unlocked
+bar (§663), the bar carried to another edge (§534). All but the last began for the wheel's button too.
+
+- A middle click is a click of its own (a new window of the app, the sound face's mute; any other widget's click).
+  Held and moved a few px on a widget of an unlocked bar, it turned edit mode on with the widget on the pointer — and
+  edit mode ignores a middle release, so the widget stayed on the pointer until the next left click. On a slider's
+  track it set the level where it landed; on the bar's edge it resized the bar.
+- `DockWindow.Pressed` begins a drag for the left button alone. The middle button's press and release are the click
+  they were.
+- A pressed button whose press lost the mouse to another window (with a widget or a tray icon held) kept its pressed
+  look, its release never coming: it springs back as the hold is dropped (`DockWindow.CaptureChanged`).
+
+No test: the gate is one condition in a bar's window procedure, which only a bar on the real desktop runs. By hand, on
+an unlocked bar: middle-press an app button and move a little (a new window, no edit mode); middle click the volume
+slider's track (the level stays).
+
+## §791 A window list is its app's, not its place's (2026-12-23)
+
+The open window list is kept by its button's place along the bar (`Preview.Tile`). When windows come and go the bar's
+buttons are worked out again and the list is laid out again for the button at that place (`Dock.RefreshPreview`). An
+app that is not pinned loses its button with its last window — closed from its card's ×, the pointer still there —
+and the next app's button moves into its place: the list filled with the next app's windows under the pointer, and
+the second click of someone closing windows one after another closed one of those.
+
+The list is laid out again only while one of the windows it listed is still among those its button lists
+(`PreviewHover.SameApp`); otherwise it closes, as it always did when the place was left empty. A window more or less
+of the same app lays it out again as before; a list a click or the keys hold (§362) closes with its app in the same
+way.
+
+Tests: `PreviewHoverTests.A_list_whose_button_place_is_another_apps_is_not_that_apps` (pure). By hand: two unpinned
+apps side by side, the first with one window; hover it, close the window from the list's ×.
+
+## §792 A greyed control of a page takes its press (2026-12-23)
+
+In a folder, a quick page's hit test (`QuickPageTile.Under`) skipped a control that is greyed and went on to what
+lies under it. An opened network's "Next" is greyed until a key is typed and lies over the network's row, whose click
+shuts its card (§605): a click on the greyed button shut the card, the "Connect automatically" tick and the card's
+place lost. The quick panel never did this (`QuickPanel.Topmost` finds the greyed control and does nothing with it).
+
+A greyed control on top takes the pointer and answers nothing, in a folder as in the panel: no hover, no press, no
+tooltip of the row behind it. Labels and backgrounds let the pointer through as before (`Widget.HitTestVisible`).
+
+Test (KARPO_UI_TESTS=1): `QuickPageLineTests.APressOnAGreyedButtonIsNotTheRowsUnderIt`.
+
+## §793 A rebuild's end makes nothing where every style was asked for (2026-12-23)
+
+The performance pass of 2026-12-23 is this entry and the four after it (to §797).
+
+**How it was measured.** `Karpo.exe --smoke --rounds 400 --every 100 --only rebuild` (Release, not AOT), on a PC that
+was building other things at the time, so every figure is the cycles of the dock's own thread (`QueryThreadCycleTime`)
+and the bytes that thread made (`GC.GetAllocatedBytesForCurrentThread`), a round, over the last 360 rounds, never the
+clock. The scopes that counted them, around the phases of a round and of `Scene.Update`, and a listener for the
+runtime's allocation samples (`GCAllocationTick`: the type of about every hundredth kilobyte made), were put in for the
+measuring and are not in the tree. The smoke's bar has a widget of every kind: 34 widgets, 21 of them with cells of
+their own, and a round opens and closes four windows and changes the tray's pictures, so a round is one rebuild of the
+bar, then a tick and a minute of every widget.
+
+**Before any of it**, a round: the rebuild 17.5 to 19.4 Mcyc and 295 to 311 KB (the layout 2.3 to 2.4 Mcyc and 47 to
+53 KB, `Scene.Update` 14 to 16 Mcyc and 188 to 196 KB, the widgets' `Rebuilt` 0.5 Mcyc and 53 to 55 KB); a tick of the
+34 widgets 5.0 to 5.9 Mcyc and 65 to 68 KB; their minute 0.4 to 0.5 Mcyc and 16.5 to 17.4 KB. 0.37 to 0.41 MB made a
+round, and `Collector.WhenDue` (a collection every 4 MB made) collected 40 to 43 times in the 400 rounds. Level at 61
+to 62 MB private.
+
+**After the five**: the rebuild 15.7 Mcyc and 133 to 137 KB (`Scene.Update` 12.6 Mcyc and 80 KB, `Rebuilt` 0.3 Mcyc
+and 1 to 2 KB); a tick of the 34 widgets 5.1 Mcyc and 41.7 KB; their minute 0.4 Mcyc and 13.5 KB. 0.23 MB a round, 26
+collections in the 400 rounds. Memory at rest is as it was (62 to 64 MB private; nothing here holds more than a table
+of 43 entries). What is saved is mostly bytes not made, and so collections not run; the cycles are the smaller
+part, and one figure of them is within the noise of another run where this says so.
+
+**The two builds side by side**, without the scopes and the listener (which make bytes of their own), the same soak
+turn about, five times the old and three the new: 0.37 MB made a round → 0.18; 39 to 40 collections in the 400 rounds → 21; 61.8 to 65.8 MB
+private at the end → 61.4 to 63.7; the processor time of the whole run, start and all, 8.3 to 10.5 s → 7.9 to 9.4 s,
+which is no more than one run differs from the next.
+
+`CellIsland.Rebuilt` ends a rebuild for a widget: the styles it keeps surfaces for and no bar asked for this time are
+set aside (§359). It found them with `kept.Keys.Where(style => !asked.Contains(style)).ToList()`: a list, a closure,
+an iterator and a boxed enumerator of `IslandStyle`, which is 880 bytes, for every widget at every rebuild, to find
+none, which is what nearly every rebuild finds (a style goes when the look, the height or a display does).
+
+It is now a plain walk of the keys, and the list is made when the first style gone is found.
+
+`Rebuilt`, for the smoke's 34 widgets: 53 to 55 KB a rebuild → 0.8 to 2.3 KB; 0.50 to 0.52 Mcyc → 0.29 to 0.36 Mcyc.
+The iterator, the boxed enumerator and the delegate over `IslandStyle` were 182 of the 1 294 allocation samples of a
+soak before, the largest group after strings; there are none after.
+
+Tests: `HotPathTests.ARebuildThatAskedForEveryStyleMakesNothingAsItEnds` (the bytes `Rebuilt` makes over 50 rebuilds,
+less what its one look by style makes, for which see "`IslandStyle` as a key" below; and a style not asked for is
+still set aside and taken back, the same surface, when the next rebuild asks for it).
+
+## §794 A package family's version is worked out once for each reading of the packages (2026-12-23)
+
+A bar with the Snipping Tool's button asks at every drawing whether the app is installed
+(`Scene.ComposeButtons` → `WindowsButtons.Missing`), which `WindowsButtons.Version(family)` answers from the full
+names of the packages in the per-user repository. The names were already read at most every five seconds; but the
+answer was worked out from them at every asking, and working it out cuts every full name into its parts: on this PC,
+with 243 packages, 107 KB and 0.4 Mcyc at every drawing of the bar, more than a third of everything a rebuild made.
+
+What the names last read say of a family is now kept beside them, and cleared when they are read again. Nothing else
+changes: the same five seconds until an app installed meanwhile shows, the same answer, the tests' seam
+(`WindowsButtons.VersionOf`) where it was.
+
+`ComposeButtons`: 107.3 KB and 0.55 Mcyc a rebuild → 2.8 KB and 0.12 Mcyc.
+
+Tests: `HotPathTests.AFamilysVersionIsWorkedOutOnceForEachReadingOfThePackages` (five hundred askings work it out at
+most twice, a reading or two crossed; reads this person's package names, as the bar does). What the names say is
+`ShortcutWidgetTests`', unchanged.
+
+## §795 A face is found by its id in a table (2026-12-23)
+
+`FolderFace.Info` is `FolderFaces.Of(Kind)`, and nearly everything that reads or draws a folder asks it, several times
+a face. `FolderFaces.Find` answered with `All.FirstOrDefault(face => …)`: a walk of the 43 faces with a closure, a
+delegate and an enumerator made for each asking.
+
+It is now one look in a table of the faces by id, made once from `All`, the first of an id as `All` lists them (the
+ids are distinct, and a test holds that). An id is still its own spelling, null and an unknown id still find nothing.
+
+The closure, the delegate and the enumerator were 46 to 56 of a soak's allocation samples (of 1 132 to 1 294), which
+is 11 to 14 KB a round; there are none after. Seen in the phases with §796, which landed with it: the widgets' minute 16.3 KB → 13.5 KB.
+
+Tests: `HotPathTests.AFaceIsFoundByItsIdAndNothingIsMadeForIt` (every face found as itself, null, an unknown id and
+another case found nothing, `Of` falls back to the icon, the ids distinct, and a hundred looks for every face make
+under a kilobyte).
+
+## §796 A cell is measured once for each asking, and once for a tick (2026-12-23)
+
+What a cell is long comes from `CellIsland.Allot`: the widget's shape measured for the style (27 000 cycles and 450
+bytes on average in the smoke, and a `GetSystemPowerStatus` in it). A rebuild measured each cell three times: for the
+layout (`Measure`), for the layer's size (`Layers` → `CellSize`) and once more inside `Surface`, for the same style
+and so the same answer. A tick measured once to see whether a cell wants another length (`Moved`), found that none
+did, and then measured again for every cell it painted.
+
+- `Layers` gives `Surface` the size it has just worked out (a private overload; `Surface(index, style)` is as it was
+  for everyone else).
+- `Redraw` paints a cell at the length the dock was told, which `Moved` has just found to be the length it has now:
+  the same number, not worked out again. A style the dock was told nothing of, or a cell past what it was told, is
+  measured as before.
+
+By count: a cell in a rebuild 3 → 2, a tick of a widget with n cells n + 1 → 1. The smoke's round measures 114 times
+now; it was that and, by the same count, one more for each of the 21 cells in the layers and one more for each in the
+ticks. In the phases: the cells' layers 1.34 Mcyc and 15.9 KB a rebuild → 1.21 Mcyc and 10.4 to 12.3 KB; a tick of
+the 34 widgets 64.4 KB → 61.0 KB, its cycles within the noise (5.25 → 5.16 Mcyc).
+
+Tests: `HotPathTests.ACellIsMeasuredOnceForEachAskingAndOnceForATick` (two measurings for a rebuild, one for a tick,
+the cell painted again at the size it was laid out at, into the surface it had; and a length that changed is still
+noticed by the one measuring).
+
+## §797 A cell drawn as itself makes no closure (2026-12-23)
+
+`CellIsland` paints through one delegate kept for the purpose, "so a redraw allocates nothing". But `PaintBar` and
+`PaintOn` held, in their branch for a widget that is not on this PC (§247, §327), a lambda that takes hold of the
+style; and C# makes what a lambda takes hold of where the method begins, not where the lambda is. So every cell
+painted, greyed or not, made an object with its whole style in it, 900 bytes, and threw it away. It was the largest
+single type in the allocation samples once §793 was in (65 to 74 a soak, of 1 132 to 1 294).
+
+The greyed drawings are now methods of their own (`PaintCellGreyed`, `PaintDrawnGreyed`), so only a widget that is
+greyed makes one. The drawing is the same in both cases.
+
+A tick of the 34 widgets: 61.0 KB → 41.7 KB (a switch's tick 1.2 KB → 0.3 KB, the volume's 1.2 → 0.3, the
+brightness's 1.4 → 0.5); the type is gone from the samples. Cycles unchanged.
+
+Tests: `HotPathTests.ACellDrawnAsItselfMakesNothing` (200 drawings of a cell make nothing).
+
+### Measured and left as it is
+
+- **Idle** (`--smoke --idle 30`): 328 ms of processor time in the 30 s, 1.1 % of one core. The sources' timer thread
+  took 346 Mcyc of it, 310 in the 28 sources: the graphics sampler 240 (`D3DKMTQueryStatistics` for every engine of
+  every adapter, the idle ones every fourth second), the disk 28, the network 24, the processor 14, the memory 3.
+  So the graphics sampler alone is 8 Mcyc a second, more than a tick of all 34 widgets (5). That the performance
+  sources run whether or not a widget shows them is decided (2026-09-27, 2026-10-09), the every-fourth sweep is a
+  trade the sampler's own header records, and `SharedSamplerTests` holds its budget. Reading only the adapters a
+  widget follows would cut it further, at the price of a newly followed adapter saying nothing for its first second:
+  the owner's to decide.
+- **`IslandStyle` as a key.** It is 880 bytes, a hash of it 5 600 cycles and an equality 8 200, and a widget's
+  surfaces, lengths and askings are all kept by it: some 2.7 Mcyc of a round's 25, a tenth. And an equality makes
+  bytes: `Windows.UI.Color` is not `IEquatable<Color>`, so the record's equality compares each of a look's ten
+  colours through `ObjectEqualityComparer`, which boxes: 240 bytes an equality before the runtime has optimized it,
+  48 after (the 0.8 KB left in `Rebuilt` is its one look per widget). What the AOT build makes of it was not
+  measured. Making it cheaper means keying by something smaller than the style (a number a rebuild gives each style
+  it lays out), or the look holding its colours as `Argb`, or an equality written by hand that a field added later
+  would silently not be in: each reshapes `Look` or how the bar and the widgets speak to each other. Not done here.
+- **The machine read at every measuring** (`WidgetMachine.Read` → `GetSystemPowerStatus`): 1 200 cycles a time, 113
+  times a round, half a percent. Left.
+- **The disk sampler's handles**, opened and closed at every sample: decided (§557).
+- **A tick paints every kept cell again whether or not anything changed**: how widgets with an interval are made;
+  the heaviest in the smoke is a folder's face at 2.5 Mcyc a second.
+- **The tiles' part of a rebuild** (8.5 Mcyc of `Scene.Update`'s 12.6) is the smoke's four new windows and their
+  icons at every round: what a new window costs, not something done twice.
+- **The flyouts** (`--only flyouts`): 86 Mcyc and 369 KB a round for all of them opened and closed, mostly WinRT's own
+  objects. Nothing stood out.
+
+## §798 Housekeeping: what nothing reached is gone (2026-12-23)
+
+Asked: do housekeeping on the code, and make it simpler where that changes nothing Karpo does,
+shows, stores or says.
+
+**Words.** Thirty keys no code reads are gone from `en.json` and the 39 other language files, a
+line each (1,200 lines): the quick settings' sound, Bluetooth and VPN rows of an earlier panel
+(`dock.quick.sound.volume`, `.outputDevice`, `.inputDevice`, `.mixer`, `.noApps`, `.noOutput`,
+`.noOutputDetail`, `.moreVolume`, `.noMicrophone`, `dock.quick.bluetooth.addDevice`, `.settings`,
+`dock.quick.vpn.settings`), and `dock.edit.moreIcons`, `dock.meeting.noCalendar`,
+`dock.air.pollenNone`, `dock.tides.now`, `dock.sun.civil`, `dock.clock.focusing`,
+`dock.clock.endSession`, `dock.drives.empty`, `.denied`, `.unreadable`, `widget.brightness.none`,
+`widget.drive.freeOf`, `.free`, `.percentUsed`, `widget.performance.notAvailable`,
+`widget.security.noAntivirus`, `.protections`, and `core.folder.notInView.list`, whose one reader
+(`Folders.WhyNotAdded`) nothing called. A key counts as read when `S.<Member>` names it, a pair's
+stem is called with a count, or a composed key (`Strings.Text`, `English`, `List`, `Lookup` with a
+prefix) can reach it. `Strings.EnglishOf` finds a text's English through the first key with that
+text, so each removal was checked in every language to change no answer it gives; four unread keys
+that would have changed one stay (`dock.quick.on`, `dock.clipboard.picture`,
+`dock.stopwatch.total`, `dock.stopwatch.lapTime`). Seven more stay on purpose:
+`dock.edit.moreSettings` (the tests hold that no row says it), and six that read as names a screen
+reader would say (`dock.edit.fieldClear`, `widget.screenTime.previousDay`, `.nextDay`,
+`dock.quick.sound.mute`, `.muteMicrophone`, `.muteApp`).
+
+**Code nothing calls.** Left from the settings app (§341), in `Karpo.Core`: `BarLooks.SizesWith`,
+`FeedCheck.Unreachable`, `Folders.WhyNotAdded`, `Languages.ChosenAt`, `Languages.SetPreferred`
+with its import of `SetProcessPreferredUILanguages`, `LicenseView.WentWell`, the drive's
+`SpaceKnown`, and the converter `ColorTextConverter`. In `Karpo.Dock`: `Layout.WellDips` and
+`Layout.Aspect`, `RssIsland.Unbroken`, the classes `CellRoom` and `ArtBox`, the constants
+`Scene.CardInsetDip`, `Dock.CMD_MEMBER`, `Dock.GlyphUp` and `Dock.GlyphDown`, and the field
+`Flyout.Element.Surface`, which was read nowhere and never set. In the tests, seven helpers no test
+called. Each was unnamed anywhere in the solution, the tests and the scripts included, and the
+whole solution builds without it.
+
+**Warnings.** The Release build's warnings in the tests (a possible null, an assertion xUnit has a
+better form of, a test that blocked on a task where it could await it) and the dock's two are
+answered where they stand. What is left, and why, is in the build's own output: the tests of an
+`unsafe` class cannot await (C# does not allow it there), so they still block on their task with a
+time limit.
+
+**Comments and pages.** Comments that still spoke of the settings app, "both apps", WinUI or XAML
+as if they were there say what is there now; the build, store, accounts and resilience pages and
+the project files' headers do too. `docs\backlog.md` gives each item its state.
+
+Nothing here is seen, stored or said differently, so there is no test of its own: the suite passes
+as before, and `Localization\SettingsWordsUsedTests` and `UntranslatedTests` hold the words.
+
+## §799 Five menu tests follow the menus as they are (2026-12-24)
+
+Five tests that draw real menus (`KARPO_UI_TESTS=1`, which the runner does not set) were red on `master` itself, each
+for a change to a menu made after the test was written. None showed a fault in a menu; each test is put right.
+
+- **A number's row is opened by its words.** Since §521 every number's row opens a level of its field, and its
+  stepper stands at the row's end, as wide as its widest figure (§456). In the 480 px configuration menu the stepper's
+  "−" stands over the row's middle ("How long the slider is", "Days ahead"), where the tests' click lands: it stepped
+  the number and opened nothing. `Flyout.ClickWords` (tests only) clicks the row's words;
+  `InlineMenuTests.EveryWidgetsMenuOpensItsLevelsInPlace` and `MenuHitSweepTests.TheHeadGoesBackFromAnywhereOnIt` use
+  it for a number's row.
+- **A colour is under its section.** §592 and §626 put each colour under Taskbar, Taskbar Widgets, Flyouts or Flyout Widgets;
+  `EveryMenuSheet` still looked for "Outline" among the Look's own rows. Its tile is "Look → Taskbar → Outline".
+- **The weather's line has no styles** since §590 (its sizes are its forms); `MenuIconsTests.ThePickerAndTheMenusOnARealMenu`
+  still asked for its Style row. The case is gone; the calendar's, the performance's and the clock's stay.
+- **The icon picked is one not chosen.** `LevelAfterCommitTests` picked the first icon not named "Default (Folder)";
+  the picker's default is named after what it stands for now, so the test picked the default again, which changes
+  nothing. It picks the first icon that is not the chosen one.
+
+Tests: the five themselves, 31 of their classes' 31 passing on the hidden desktop.
+
+## §800 Karpo 1, and Karpo Pro at $9.99 (2026-12-28)
 
 The person: "in the end you should also rename karpo to be named Karpo 1", and of the price: "actually lets make it 9.99$".
 
@@ -43746,7 +45517,7 @@ wallpaper stood along their tops; they start at the bar's own edge now. The pict
 
 Tests: `ProductNameTests` (the package, every listing and About say one name; the identity stays).
 
-## §723 Karpo Pro bought is Karpo Pro at once, and thanked for (2026-12-29)
+## §801 Karpo Pro bought is Karpo Pro at once, and thanked for (2026-12-29)
 
 The person, of Themia, whose licensing this is: "i bought themia pro and it said themia pro is on in themia but it does not
 recognize it now. as soon as i buy it and come back to the app it should show the animation and a thank you message and properly
@@ -43787,7 +45558,7 @@ Tests: `LicensingTests` (the two answers, bought and not taken back, first once,
 `LicensePictures` (drawn: the page under its confetti, the flyout; the burst goes with its page, and none without animations).
 **Not tried**: a real purchase and a real collection, which take the Store's package.
 
-## §724 Rate Karpo, in About Karpo (2026-12-29)
+## §802 Rate Karpo, in About Karpo (2026-12-29)
 
 The person: "link rate app to microsoft store in both themia and karpo at the right location in the about page / section".
 
@@ -43796,7 +45567,7 @@ the Store app (`KarpoMenu.RateAddress`), as Themia's About does. One new word, "
 
 Tests: `KarpoMenuProTests.AboutKarpoShowsTheVersionAndOpensTheCredits`.
 
-## §725 The Store's updates go in while Karpo runs (2026-12-29)
+## §803 The Store's updates go in while Karpo runs (2026-12-29)
 
 The person, of Themia: "does the updating of themia work without problem while it is running? because themia will basically be
 running all the time this needs to work very smoothly, same for karpo", and "store says app was in use when it wanted to update".
@@ -43818,7 +45589,7 @@ where the app registered for it.
 Tests: `StoreUpdateRulesTests`, `GuardPolicyTests`, `DockExitTests`, `ClosingTests`, `EditEntriesTests`. **Not tried**: a real
 update of Karpo, which takes the next version in the Store.
 
-## §726 Karpo Pro's gauges, as Themia has them (2026-12-29)
+## §804 Karpo Pro's gauges, as Themia has them (2026-12-29)
 
 The person: "for karpo add similar look to how themia implements it with the pro licence and the gauges". ⚙ › Karpo Pro said each
 layout's widgets and the layouts a line each; it has Themia's gauges ([S-3571], [S-23621] there) in their place:
@@ -43832,7 +45603,7 @@ layout's widgets and the layouts a line each; it has Themia's gauges ([S-3571], 
 
 Tests: `GaugeArchTests`, `LicenseViewTests`, `KarpoMenuProTests`; pictures `LicensePictures.TheGaugesOfWhatIsUsed`.
 
-## §727 What's new, in About Karpo (2026-12-29)
+## §805 What's new, in About Karpo (2026-12-29)
 
 The person: "remove the changelog from both applications and just link to the web changelog, there is no value in having the
 changelog at two locations".

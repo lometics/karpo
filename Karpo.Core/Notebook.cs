@@ -1,5 +1,5 @@
-// The to-do lists and the notes (docs\widgets.md §87): one store, one file, read and written by both
-// apps — the dock's to-do and note lines, and the settings app's pickers, which make, rename and
+// The to-do lists and the notes (docs\widgets.md §87): one store, one file, read and written by two
+// things — the dock's to-do and note lines, and their menus' pickers (OptionRows.Lines.cs), which make, rename and
 // delete them.
 //
 // **Where.** %LOCALAPPDATA%\Karpo\notebook.json (Config.LocalFolder, which KARPO_CONFIG_DIR moves for
@@ -16,8 +16,8 @@
 //
 // **Writes.** Every change is a function of what the file says now, run under a named mutex for the
 // file and a lock in the process: the file is read again, the change applied, and the text written to
-// a temporary file and swapped in (the version before kept as notebook.json.bak). So the dock and the
-// settings app never lose each other's change, and a crash never leaves half a file.
+// a temporary file and swapped in (the version before kept as notebook.json.bak). So two Karpo
+// processes never lose each other's change, and a crash never leaves half a file.
 //
 // **Reads are tolerant.** A file that does not parse is kept aside as notebook.json.broken-<time> and
 // the backup read instead, else nothing: never written over. Inside a file that parses, whatever is
@@ -25,7 +25,7 @@
 // a task not done.
 //
 // **Live.** Changed is raised after this process's change and when the file changes under it (Watch:
-// the settings app's, a hand edit), so every line showing a list or a note shows it as it is.
+// another process's, a hand edit), so every line showing a list or a note shows it as it is.
 
 using System.Globalization;
 using System.Text;
@@ -559,7 +559,7 @@ public sealed class Notebook : IDisposable
     }
 
     /// <summary>
-    /// Follows the file: a change of the settings app's, or a hand edit, read a moment after it lands
+    /// Follows the file: a change of another process's, or a hand edit, read a moment after it lands
     /// (a writer's two renames are one change) and told through <see cref="Changed"/>.
     /// </summary>
     public void Watch()

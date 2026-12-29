@@ -226,6 +226,14 @@ internal static class ContactSearch
                 case 'ğ':
                     kept.Append('g');
                     break;
+                // §777: Turkish's dotted capital, which .NET's invariant casing leaves as it is: "ibrahim" finds "İbrahim".
+                case 'İ':
+                    kept.Append('i');
+                    break;
+                // Russian's "ё" is found as "е", as its own searches take it.
+                case 'ё':
+                    kept.Append('е');
+                    break;
                 // The two-letter ones, which are why this is a table and not a stripping of marks.
                 case 'ß':
                     kept.Append("ss");

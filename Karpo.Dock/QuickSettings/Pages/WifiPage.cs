@@ -438,11 +438,10 @@ internal sealed class WifiPage : QuickPage
         if (network.Connected)
         {
             layout.Gap(4);
-            var y = layout.Y;
-            layout.Buttons(right, disconnect);
             var width = MathF.Min(properties.NaturalWidth(context), right - left - context.D(104));
-            // The link's text lines up with the name above it.
-            layout.Put(properties, PopupPaint.Rect(left - context.D(11), y, width, context.T(32)));
+            // The link's text lines up with the name above it. Before Disconnect, as they are read (§769).
+            layout.Put(properties, PopupPaint.Rect(left - context.D(11), layout.Y, width, context.T(32)));
+            layout.Buttons(right, disconnect);
             return;
         }
         if (attempt is { Outcome: WifiOutcome.Connecting })

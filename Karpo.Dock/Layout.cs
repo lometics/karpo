@@ -3343,15 +3343,6 @@ public sealed class Layout
         return MathF.Max(IconPx(dpi, config), MathF.Min(Round(WellDip * UnitFor(dpi, config)), thickness - 2f * margin));
     }
 
-    /// <summary><see cref="WellPx"/> in DIPs, unrounded, for decisions every display must agree on.</summary>
-    private static float WellDips(Config config)
-    {
-        var height = EffectiveHeight(config);
-        var icon = config.IconDips();
-        var margin = MathF.Max(height * MarginShare, CardInsetDips(config));
-        return MathF.Max(icon, MathF.Min(WellDip * icon / BaseIconDip, height - 2f * margin));
-    }
-
     /// <summary>The square root of the bar's height over 48 DIPs: how much text, tray, clock and desktops grow.</summary>
     private static float GrowthFor(Config config) => MathF.Min(1f, MathF.Sqrt(EffectiveHeight(config) / BaseHeightDip));
 
@@ -3418,14 +3409,6 @@ public sealed class Layout
     /// <summary><see cref="SmallWellPx"/> in DIPs, unrounded.</summary>
     private static float SmallWellDips(Config config) =>
         MathF.Max(1, EffectiveHeight(config) - 2f * CardInsetDips(config));
-
-    /// <summary>The display's width over its height, within reason; 16:9 when unknown.</summary>
-    private static float Aspect(RECT monitor)
-    {
-        var width = monitor.right - monitor.left;
-        var height = monitor.bottom - monitor.top;
-        return width > 0 && height > 0 ? Math.Clamp((float)width / height, 0.5f, 3.5f) : 16f / 9f;
-    }
 
     /// <summary>
     /// tray: how many cells the tray part takes — one per icon on this bar. <see cref="Content.Tray"/>

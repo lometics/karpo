@@ -1,6 +1,6 @@
 // Searching the web: the one engine every web search Karpo opens goes to (Config.SearchEngine, on
 // the General page), and how its address is built. Plain text work, shared by the dock (the
-// weather's click, the air quality's, a clock's, a markets widget's) and the settings app, and tested without a window or the network.
+// weather's click, the air quality's, a clock's, a markets widget's) and its menus (KarpoMenu.Online.cs), and tested without a window or the network.
 //
 // There was a web search widget, a box on the bar with an engine of its own; it was taken out
 // (2026-10-11: "remove the web search widget alltogether", "you should be able to select the
@@ -44,7 +44,7 @@ public sealed class WindowsSearchOptions
 }
 
 /// <summary>What one engine is called and where it searches.</summary>
-/// <param name="Name">Its name, as the settings app shows it.</param>
+/// <param name="Name">Its name, as the menu shows it.</param>
 /// <param name="Search">Its search address, with <see cref="SearchUrls.Placeholder"/> for the query.</param>
 public readonly record struct EngineInfo(string Name, string Search);
 
@@ -62,7 +62,7 @@ public static class SearchUrls
     /// </summary>
     public const SearchEngine Default = SearchEngine.Google;
 
-    /// <summary>Every engine, in the order the settings app lists them.</summary>
+    /// <summary>Every engine, in the order the menu lists them.</summary>
     public static readonly SearchEngine[] All =
     [
         SearchEngine.Google, SearchEngine.Bing, SearchEngine.DuckDuckGo,
@@ -185,7 +185,7 @@ public static class SearchUrls
     }
 
     /// <summary>
-    /// Why <paramref name="template"/> can't be a custom search address, for the settings app;
+    /// Why <paramref name="template"/> can't be a custom search address, for the menu's row;
     /// null when it is a good one. An empty address is not an error: searches go to
     /// <see cref="Default"/> until there is one.
     /// </summary>
@@ -210,7 +210,7 @@ public static class SearchUrls
     /// <summary>
     /// What <paramref name="typed"/> is worth as the custom address, under its row: what is wrong with
     /// it, that searches go to <see cref="Default"/> until there is one, or where the words go. The
-    /// settings app's address box and the edit bar's ⚙ › Online › (§337) alike.
+    /// settings app's address box said it so, and the edit bar's ⚙ › Online › (§337) does.
     /// </summary>
     public static string Status(string typed) =>
         Problem(typed)

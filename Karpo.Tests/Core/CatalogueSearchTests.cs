@@ -53,6 +53,24 @@ public sealed class CatalogueSearchTests
         Assert.Equal("cafe", CatalogueSearch.Fold("CAFÉ"));
     }
 
+    /// <summary>
+    /// §777: what a language's own searches take as one letter is one here: Turkish's dotted capital, Greek's final
+    /// sigma, Russian's "ё", Arabic's vowel marks, stretch and alefs. Only Latin's accents were folded.
+    /// </summary>
+    [Theory]
+    [InlineData("istanbul", "İstanbul")]
+    [InlineData("İSTANBUL", "istanbul")]
+    [InlineData("ISPARTA", "ısparta")]
+    [InlineData("οδοσ", "Οδός")]
+    [InlineData("ΟΔΟΣ", "οδός")]
+    [InlineData("еще", "Ещё")]
+    [InlineData("ёлка", "Елка")]
+    [InlineData("الاعدادات", "الإعدادات")]
+    [InlineData("مدرسة", "مَدْرَسَة")]
+    [InlineData("كتاب", "كتـــاب")]
+    public void ALettersOtherFormsNeverDecide(string query, string title) =>
+        Assert.True(CatalogueSearch.Matches(query, title, null), $"\"{query}\" should find \"{title}\"");
+
     /// <summary>Every word typed has to be found, each anywhere in the name or the words: a second word narrows.</summary>
     [Fact]
     public void EveryWordNarrows()

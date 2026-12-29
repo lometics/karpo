@@ -4,8 +4,8 @@
 // The box searches as you type: a short wait after the last keystroke, so a
 // name isn't looked up letter by letter, and never twice for the same words.
 //
-// In the core: the settings app's place box and the place field of a weather menu on the bar
-// (docs\widgets.md §219) wait and search alike.
+// In the core: the place field of a weather menu on the bar
+// (docs\widgets.md §219) waits and searches by it, as the settings app's place box did.
 
 namespace Karpo.Core;
 

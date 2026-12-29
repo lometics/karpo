@@ -1,6 +1,6 @@
 // "Update online widgets": the one interval everything online updates at (OnlineUpdates.cs). What it
-// offers, in words, and where a value in the file stands among them: the settings app's General page
-// (SettingsModel.Online.cs) and the edit bar's ⚙ › Online › (KarpoMenu.Online.cs, §337) alike.
+// offers, in words, and where a value in the file stands among them: once the settings app's General page
+// (gone since §341), now the edit bar's ⚙ › Online › (KarpoMenu.Online.cs, §337).
 //
 // The person (2026-10-05): "there should be only one counter for online updates". So the weather's
 // and the stocks' own "Update" rows went, and this one took their choices — the two lists together,

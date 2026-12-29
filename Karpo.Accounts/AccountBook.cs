@@ -1,12 +1,12 @@
-// accounts.json on disk, which both apps change.
+// accounts.json on disk, which more than one writer changes.
 //
-// The settings app adds and removes accounts; the dock writes a Microsoft
+// The dock's menus add and remove accounts; the dock writes a Microsoft
 // account's refresh token back each time Microsoft hands out a new one. So
 // every change is a patch — "add this account", "remove that id", "this id's
 // secret is now this" — applied to the file as it is at that moment, under a
 // named mutex, and written the durable way (DurableFile): a temporary file,
 // through to the disk, swapped in with the version before kept as
-// accounts.json.bak. Two apps changing different accounts, or the same one in
+// accounts.json.bak. Two writers changing different accounts, or the same one in
 // turn, never undo each other, which a whole-list save would.
 //
 // The accounts are only what the file says when it read. A file another
@@ -266,7 +266,7 @@ public static class AccountBook
 }
 
 /// <summary>
-/// Tells when accounts.json changed on disk — an account added or removed in the settings app, or
+/// Tells when accounts.json changed on disk — an account added or removed in the dock's menus, or
 /// a token written back — so the dock reads the accounts again.
 /// </summary>
 public sealed class AccountWatch : IDisposable

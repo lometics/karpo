@@ -204,6 +204,73 @@ public sealed unsafe partial class QuickFlyoutOffscreenTests
     }
 
     /// <summary>
+    /// §769: Tab from the name reaches Save, then Cancel, as they are read and as Windows' dialogs go from the
+    /// field to the default button. Before, the buttons were walked as they were placed, from the right: Tab and
+    /// then Enter cancelled. Where they stand is as it was, Cancel at the far end.
+    /// </summary>
+    [UiFact]
+    public void RenameTabsToSaveBeforeCancel()
+    {
+        OnHiddenDesktop((gfx, instance) =>
+        {
+            var samples = new Samples();
+            using var flyout = new QuickFlyout(gfx, instance, 0, samples.Sources, ClassName);
+            Target = message => flyout.Message(message.Msg, message.WParam, message.LParam);
+            Show(flyout, gfx, LookFor(true), 1f, QuickKind.RenameDesktop);
+            var panel = flyout.Panel!;
+            var save = panel.Find("Save")!;
+            var cancel = panel.Find("Cancel")!;
+            Assert.True(save.Bounds.right <= cancel.Bounds.left);
+            Assert.True(panel.Find("Desktop name")!.Focused);
+            Key(flyout, VK.VK_TAB);
+            Assert.True(save.Focused, "Tab from the name is not on Save");
+            Key(flyout, VK.VK_TAB);
+            Assert.True(cancel.Focused, "Tab from Save is not on Cancel");
+            Key(flyout, VK.VK_UP);
+            Assert.True(save.Focused, "Up from Cancel is not on Save");
+            // Enter there saves the name as it stands, not cancels.
+            Key(flyout, VK.VK_RETURN);
+            Assert.False(flyout.IsOpen);
+            Assert.Equal("Work", samples.Desktops.Name);
+            Target = null;
+            Assert.Empty(Failures);
+        });
+    }
+
+    /// <summary>
+    /// §771: the Rename flyout says where its field's caret stands, in its window, for an IME's composition
+    /// window: in the panel, under the title, and nowhere once a button has the keys. It said nothing, and the window
+    /// opened at the flyout's corner.
+    /// </summary>
+    [UiFact]
+    public void RenameSaysWhereItsCaretStandsForAnIme()
+    {
+        OnHiddenDesktop((gfx, instance) =>
+        {
+            var samples = new Samples();
+            using var flyout = new QuickFlyout(gfx, instance, 0, samples.Sources, ClassName);
+            Target = message => flyout.Message(message.Msg, message.WParam, message.LParam);
+            Show(flyout, gfx, LookFor(true), 1f, QuickKind.RenameDesktop);
+            var panel = flyout.Panel!;
+            var name = panel.Find("Desktop name")!;
+            Assert.True(name.Focused);
+            var caret = Assert.NotNull(panel.ComposingAt);
+            RECT client;
+            Assert.True(GetClientRect(flyout.Hwnd, &client));
+            Assert.True(caret.left > 0 && caret.right < client.right, $"the caret at {caret.left} is not across the window, {client.right} wide");
+            Assert.True(caret.top > 0 && caret.bottom < client.bottom && caret.bottom > caret.top, $"the caret from {caret.top} to {caret.bottom} is not in the window, {client.bottom} tall");
+            // As tall as the field less its insets, and under the page's title: in the body, not at the panel's top.
+            Assert.True(caret.bottom - caret.top < name.Bounds.bottom - name.Bounds.top);
+            Assert.True(caret.top > name.Bounds.top, "the caret is not under the page's title");
+            Key(flyout, VK.VK_TAB);
+            Assert.False(name.Focused);
+            Assert.Null(panel.ComposingAt);
+            Target = null;
+            Assert.Empty(Failures);
+        });
+    }
+
+    /// <summary>
     /// The flake behind the test above: it once typed "Home offiX". Shift held on the person's keyboard
     /// reached the panel's keys, the test's Left became Shift+Left, and the "X" replaced the selected
     /// "c". Shift is held here as Windows reports it to this thread — its own key table, which no

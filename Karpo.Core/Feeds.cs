@@ -2,8 +2,8 @@
 // 2.0 (and the older RDF form of RSS 1.0) or Atom, read into its title, the site it belongs to and
 // its newest items.
 //
-// It is here, in Karpo.Core, because both apps read feeds: the dock for the widget, and the
-// settings app to prove an address is a feed before it is saved, as the stock's symbol is proved
+// It is here, in Karpo.Core, because two things read feeds: the dock for the widget, and the
+// widget's menu (FeedCheck.cs) to prove an address is a feed before it is saved, as the stock's symbol is proved
 // against the price service. One reader, so the two cannot disagree about what a feed is.
 //
 // **What a feed may do to Karpo: nothing.** It is somebody else's XML, so it is read as data and

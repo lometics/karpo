@@ -176,6 +176,8 @@ public sealed unsafe partial class Dock
         foreach (var chrome in chromes.Values)
         {
             cancelled |= chrome.Deck.CancelReorder();
+            // §747: a colour being mixed on a page is put back first, as a menu's picker's Escape puts it back (§523).
+            cancelled |= chrome.Deck.CancelMix();
         }
         // edit: the one keymap's Escape (EditKeys.cs), as an open folder's: what is carried goes back,
         // then the marching ants (Dock.EditCopy.cs), then an open folder, then edit mode ends.

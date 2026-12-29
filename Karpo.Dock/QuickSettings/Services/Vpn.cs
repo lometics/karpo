@@ -615,7 +615,7 @@ internal static class VpnChoices
 
     /// <summary>The connections as Windows' page orders them: by name.</summary>
     internal static IEnumerable<VpnConnection> Sorted(IEnumerable<VpnConnection> connections) =>
-        connections.OrderBy(connection => connection.Name, StringComparer.CurrentCultureIgnoreCase);
+        connections.OrderBy(connection => connection.Name, NameOrder.Here);
 
     /// <summary>What a click on the widget in a folder, or on the bar with one connection, does.</summary>
     internal enum Move

@@ -1608,6 +1608,38 @@ public sealed unsafe class FlyoutHost : IDisposable
     /// <summary>preview: the panel's top-left corner in the window's client px (the shadow's room around it).</summary>
     internal Vector2 PanelAt => new(panel.X, panel.Y);
 
+    /// <summary>
+    /// An IME's composition window of <paramref name="window"/> at a caret — <paramref name="x"/>, from
+    /// <paramref name="top"/> to <paramref name="bottom"/>, the window's client px —, and its candidates under it and
+    /// clear of it. Called as a composition starts (WM_IME_STARTCOMPOSITION); the default handling then composes there
+    /// and sends what was chosen as WM_CHAR.
+    /// </summary>
+    internal static void ComposeAt(HWND window, int x, int top, int bottom)
+    {
+        var context = ImmGetContext(window);
+        if (context == HIMC.NULL)
+        {
+            return;
+        }
+        try
+        {
+            var composition = new COMPOSITIONFORM { dwStyle = CFS_POINT, ptCurrentPos = new POINT { x = x, y = top } };
+            _ = ImmSetCompositionWindow(context, &composition);
+            var candidates = new CANDIDATEFORM
+            {
+                dwIndex = 0,
+                dwStyle = CFS_EXCLUDE,
+                ptCurrentPos = new POINT { x = x, y = bottom },
+                rcArea = new RECT { left = x, top = top, right = x + 1, bottom = bottom },
+            };
+            _ = ImmSetCandidateWindow(context, &candidates);
+        }
+        finally
+        {
+            _ = ImmReleaseContext(window, context);
+        }
+    }
+
     public Vector2 PanelSize => new(panel.W, panel.H);
 
     public RECT PanelOnScreen => new()

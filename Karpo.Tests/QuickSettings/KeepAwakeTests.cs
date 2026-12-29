@@ -78,7 +78,7 @@ public sealed class KeepAwakeTests
         Assert.Null(service.Left);
         // On until turned off says "On", nothing more.
         Assert.Null(awake.Detail);
-        Assert.Equal(1, heard.Count);
+        Assert.Single(heard);
 
         awake.Act();
         Assert.Equal(false, awake.On);

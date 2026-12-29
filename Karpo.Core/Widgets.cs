@@ -221,7 +221,7 @@ public enum WidgetOptionsKind
 /// bar's own parts have a drawing of their own inside a folder, which is what the tile values are.
 /// <para>
 /// This is a name rather than the factory docs\widgets.md gives the descriptor, because the
-/// classes live in Karpo.Dock and this list is shared with the settings app. Stage 4 turns it
+/// classes live in Karpo.Dock and this list is Karpo.Core's (once shared with the settings app). Stage 4 turns it
 /// into one paint method with a surface parameter, and the name goes with the two renderers.
 /// </para>
 /// </summary>

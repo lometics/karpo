@@ -117,6 +117,162 @@ public sealed unsafe class MailCardTests
         });
     }
 
+    // --- Unread (§723) --------------------------------------------------------------------------
+
+    /// <summary>The inbox as two accounts' are shown together: each message with its inbox's colour (MailStore.Shown).</summary>
+    private static List<MailItem> TwoInboxes() => [.. Linked().Select((message, at) => message with { Colour = at % 2 == 0 ? "#0078D4" : "#038387" })];
+
+    /// <summary>Message <paramref name="index"/>'s pieces, in the order they were laid out.</summary>
+    private static List<LinePiece> Row(IReadOnlyList<LinePiece> pieces, int index) =>
+        [.. pieces.Where(piece => piece.Name.EndsWith($" {index}", StringComparison.Ordinal))];
+
+    /// <summary>
+    /// §723: an unread message is marked and a read one is not. The mark is a dot on its sender's line in the
+    /// list's leading column, clear of its inbox's bar where several inboxes show, and it is the message's first
+    /// piece and says "Unread": a row's name to a screen reader is its pieces' words in their order
+    /// (FolderFlyout.StopNames). At 100 and 150 %, and at 225 % text.
+    /// </summary>
+    [Fact]
+    public void AnUnreadMessageHasADotAndSaysSoFirst()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var store = new MailStore(new AccountSet([]));
+            using var island = Make(gfx, store);
+            foreach (var (scale, text) in new[] { (1f, 1f), (1.5f, 1f), (1f, 2.25f) })
+            {
+                var look = TestLooks.LookFor(dark: true, text);
+                var style = FolderFlyout.StyleFor(scale, look, FlyoutTheme.For(look));
+                var form = ListForm.Of(gfx, style);
+                var width = FolderFlyout.ListWidth(scale);
+                foreach (var several in new[] { false, true })
+                {
+                    var at = $"{scale * 100:0} %, text ×{text}, {(several ? "two inboxes" : "one inbox")}";
+                    store.Answered(several ? TwoInboxes() : Linked(), unread: 3);
+                    var pieces = ((ILinePieces)island).LinePieces(PopupPaint.Rect(0, 0, width, island.ListHeight(width, style)), style);
+                    // The first, the second and the fourth are unread (Inbox).
+                    Assert.Equal(["unread 0", "unread 1", "unread 3"], pieces.Where(piece => piece.Name.StartsWith("unread ", StringComparison.Ordinal)).Select(piece => piece.Name));
+                    foreach (var index in new[] { 0, 1, 3 })
+                    {
+                        var row = Row(pieces, index);
+                        Assert.Equal($"unread {index}", row[0].Name);
+                        Assert.Equal(S.DockMailUnread, row[0].Text);
+                        var dot = row[0].Box;
+                        var sender = Assert.Single(row, piece => piece.Name == $"sender {index}").Box;
+                        Assert.True(dot.right - dot.left >= 5 * scale && dot.top >= sender.top - 0.5f && dot.bottom <= sender.bottom + 0.5f,
+                            $"{at}: the dot at {dot.top:0}..{dot.bottom:0}, {dot.right - dot.left:0} px across, its sender's line at {sender.top:0}..{sender.bottom:0}");
+                        Assert.True(dot.left >= form.Inset - 0.5f && dot.right <= form.Inset + form.Icon + 0.5f,
+                            $"{at}: the dot at {dot.left:0}..{dot.right:0}, the leading column at {form.Inset:0}..{form.Inset + form.Icon:0}");
+                        if (several)
+                        {
+                            var bar = Assert.Single(row, piece => piece.Name == $"inbox {index}").Box;
+                            Assert.True(dot.right < bar.left, $"{at}: the dot ends at {dot.right:0}, its inbox's bar begins at {bar.left:0}");
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// §723, as it is drawn: the dot is ink in the leading column on an unread message's sender's line, and a read
+    /// message's part of that column is empty — what tells the two apart at a glance, where the sender's weight alone
+    /// did not. Dark and light, at 100 and 150 %.
+    /// </summary>
+    [UiFact]
+    public void OnlyAnUnreadMessagesLeadingColumnIsInked()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var store = new MailStore(new AccountSet([]));
+            using var island = Make(gfx, store);
+            store.Answered(Linked(), unread: 3);
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    var look = TestLooks.LookFor(dark);
+                    var style = FolderFlyout.StyleFor(scale, look, FlyoutTheme.For(look));
+                    var form = ListForm.Of(gfx, style);
+                    var width = FolderFlyout.ListWidth(scale);
+                    var height = island.ListHeight(width, style);
+                    var box = PopupPaint.Rect(0, 0, width, height);
+                    var pieces = ((ILinePieces)island).LinePieces(box, style);
+                    Offscreen.Bitmap(width, height, dc => FolderFlyout.PaintContent(dc, island, box, style), bitmap =>
+                    {
+                        var (wide, tall) = ((uint)MathF.Ceiling(width), (uint)MathF.Ceiling(height));
+                        for (var index = 0; index < 5; index++)
+                        {
+                            var row = Row(pieces, index);
+                            var at = $"{(dark ? "dark" : "light")} at {scale * 100:0} %, message {index + 1}";
+                            if (row[0].Name == $"unread {index}")
+                            {
+                                var middle = Middle(row[0].Box);
+                                Assert.True(Offscreen.AlphaAt(bitmap, wide, tall, (int)middle.X, (int)middle.Y) > 200, $"{at}: no dot drawn at {middle.X:0}, {middle.Y:0}");
+                                continue;
+                            }
+                            // Read: nothing in the leading column from its sender's line to its subject's.
+                            var (top, bottom) = (row.Min(piece => piece.Box.top), row.Max(piece => piece.Box.bottom));
+                            var inked = false;
+                            for (var y = (int)top; y < (int)bottom && !inked; y++)
+                            {
+                                for (var x = (int)form.Inset; x < (int)(form.Inset + form.Icon) && !inked; x++)
+                                {
+                                    inked = Offscreen.AlphaAt(bitmap, wide, tall, x, y) > 24;
+                                }
+                            }
+                            Assert.False(inked, $"{at}: a read message with ink in the leading column");
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// The inbox's line with three unread of five, one inbox's and two inboxes' side by side, dark and light at 100
+    /// and 150 %: mail-unread-&lt;dark|light&gt;-&lt;100|150&gt;.png (§723).
+    /// </summary>
+    [UiFact]
+    public void UnreadPictures()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            using var one = new MailStore(new AccountSet([]));
+            using var two = new MailStore(new AccountSet([]));
+            one.Answered(Linked(), unread: 3);
+            two.Answered(TwoInboxes(), unread: 3);
+            using var alone = Make(gfx, one);
+            using var both = Make(gfx, two);
+            foreach (var dark in new[] { true, false })
+            {
+                foreach (var scale in new[] { 1f, 1.5f })
+                {
+                    var look = TestLooks.LookFor(dark);
+                    var style = FolderFlyout.StyleFor(scale, look, FlyoutTheme.For(look));
+                    var pad = PopupPaint.Round(16 * scale);
+                    var width = FolderFlyout.ListWidth(scale);
+                    var height = alone.ListHeight(width, style);
+                    Offscreen.Bitmap((2 * width) + (3 * pad), height + (2 * pad), dc =>
+                    {
+                        PopupPaint.Fill(dc, PopupPaint.Rect(0, 0, (2 * width) + (3 * pad), height + (2 * pad)), 0,
+                            PopupPaint.Ink(dark ? Windows.UI.Color.FromArgb(255, 0x1C, 0x1C, 0x1C) : Windows.UI.Color.FromArgb(255, 0xE8, 0xE8, 0xE8)));
+                        var x = pad;
+                        foreach (var line in new[] { alone, both })
+                        {
+                            var plate = PopupPaint.Rect(x, pad, width, height);
+                            PopupPaint.Fill(dc, plate, PopupPaint.Round(8 * scale), PopupPaint.Ink(style.Theme.Base));
+                            var context = dc;
+                            PopupPaint.Clipped(context, plate, PopupPaint.Round(8 * scale), () => Offscreen.Shifted(context, plate.left, plate.top, () =>
+                                FolderFlyout.PaintContent(context, line, PopupPaint.Rect(0, 0, width, height), style)));
+                            x += width + pad;
+                        }
+                    }, bitmap => Offscreen.Save(bitmap, Path.Combine(Offscreen.Pictures, $"mail-unread-{(dark ? "dark" : "light")}-{scale * 100:0}.png")));
+                }
+            }
+        });
+    }
+
     [Fact]
     public void AnInboxLineIsTallerWithMoreMessagesAndStopsAtEight()
     {

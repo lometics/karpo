@@ -156,7 +156,7 @@ public sealed class DarkModeTests
     /// Nothing else it hears reads it.
     /// </summary>
     [Fact]
-    public void AChangeMadeElsewhereIsHeard()
+    public async Task AChangeMadeElsewhereIsHeard()
     {
         var store = new Store { Apps = 1, System = 1 };
         using var mode = Started(store, out _, out var changes);
@@ -168,7 +168,7 @@ public sealed class DarkModeTests
 
         var changed = changes.Arm();
         mode.Heard(WM.WM_SETTINGCHANGE, 0);
-        Assert.True(changed.Wait(TimeSpan.FromSeconds(10)));
+        await changed.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.Equal(true, mode.On);
     }
 

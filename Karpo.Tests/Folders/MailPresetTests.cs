@@ -113,6 +113,38 @@ public sealed unsafe class MailPresetTests
     }
 
     /// <summary>
+    /// §723, to a screen reader: a message's button in the opened folder is named "Unread" first while it is
+    /// unread, then when it came, its sender and its subject; a read one's name has no such word.
+    /// </summary>
+    [UiFact]
+    public void NarratorSaysWhichMessagesAreUnread()
+    {
+        Karpo.Tests.Edit.WindowShots.OnHiddenDesktop("mail-unread-narrator", (gfx, instance) =>
+        {
+            using var store = new MailStore(new AccountSet([]));
+            store.Answered(Inbox(), unread: 3);
+            using var flyout = new FolderFlyout(gfx, instance, 0);
+            var folder = Made(gfx, store, $"{Owner}/{Holder().Id}-narrator");
+            try
+            {
+                flyout.Show(gfx, LookFor(true), 1f, new TerraFX.Interop.Windows.POINT { x = 1700, y = 1500 }, new TerraFX.Interop.Windows.RECT { right = 2400, bottom = 1500 },
+                    Karpo.Core.Edge.Bottom, folder, FlyoutAlign.End);
+                var names = Assert.Single(flyout.UiaTreeNow().Root.Children).Children.Select(stop => stop.Name).ToList();
+                var unread = Assert.Single(names, name => name.Contains("Sandra Gerber", StringComparison.Ordinal));
+                Assert.StartsWith($"{S.DockMailUnread}, ", unread, StringComparison.Ordinal);
+                Assert.Contains("Lunch on Friday?", unread, StringComparison.Ordinal);
+                var read = Assert.Single(names, name => name.Contains("Adrian Hager", StringComparison.Ordinal));
+                Assert.DoesNotContain(S.DockMailUnread, read, StringComparison.Ordinal);
+            }
+            finally
+            {
+                flyout.Hide();
+                folder.Dispose();
+            }
+        });
+    }
+
+    /// <summary>
     /// An empty inbox says so, as the panel did ("Your inbox is empty."), where the line said "All
     /// read" over nothing; with mail and none unread it is still "All read".
     /// </summary>
@@ -396,6 +428,7 @@ public sealed unsafe class MailPresetTests
                     Add("A message pressed", store => store.Answered(Inbox(), unread: 3), hover: "subject 2", press: true);
                     Add("Could not be refreshed", store => store.Answered(Inbox(), unread: 3, new Freshness(DateTime.UtcNow.AddHours(-1), true)));
                     Add("Twelve, eight shown", store => store.Answered(Inbox(12), unread: 7));
+                    Add("Two inboxes", store => store.Answered([.. Inbox().Select((message, at) => message with { Colour = at % 2 == 0 ? "#0078D4" : "#038387" })], unread: 3));
                     Add("Empty", store => store.Answered([], unread: 0));
                     Add("No account", store => store.NoAccountFound());
                     Add("Three unread: 225 % text", store => store.Answered(Inbox(), unread: 3), 2.25f);

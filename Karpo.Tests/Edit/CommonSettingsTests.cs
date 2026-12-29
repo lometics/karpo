@@ -134,7 +134,7 @@ public sealed class CommonSettingsTests
         _ = folder.Folder!.Put(ListKind.Clock.New());
         _ = folder.Folder!.Put(ListKind.Clock.New());
         config.DefaultLayout.Islands.Add(folder);
-        var ids = folder.Folder.Cells.Select(cell => cell.Island!.Id).ToList();
+        var ids = folder.Folder!.Cells.Select(cell => cell.Island!.Id).ToList();
         var before = config.Clone();
         var history = new EditHistory<Config>();
         // As the dock does it (Dock.OptionPicked): one copy, every widget in it, applied and recorded once.

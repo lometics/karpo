@@ -131,7 +131,7 @@ public sealed class DefaultBarTests
             var quick = Assert.Single(bar, island => island.Folder?.Face.Kind == FolderFaces.WifiId);
             var made = Presets.Folder(Presets.Find(Presets.QuickPanelId)!, new PresetMachine(battery, []));
 
-            Assert.Equal(battery ? [FolderFaces.WifiId, FolderFaces.SoundId, FolderFaces.BatteryId] : [FolderFaces.WifiId, FolderFaces.SoundId], quick.Folder.Faces.Select(face => face.Kind));
+            Assert.Equal(battery ? [FolderFaces.WifiId, FolderFaces.SoundId, FolderFaces.BatteryId] : [FolderFaces.WifiId, FolderFaces.SoundId], quick.Folder!.Faces.Select(face => face.Kind));
             Assert.Equal(made.Folder!.Cells.Select(cell => cell.Island.Kind), quick.Folder.Cells.Select(cell => cell.Island.Kind));
             Assert.Equal(FolderFaces.KeyboardId, bar[bar.IndexOf(quick) - 1].Folder?.Face.Kind);
             Assert.Equal(FolderFaces.DateTimeId, bar[bar.IndexOf(quick) + 1].Folder?.Face.Kind);
@@ -151,7 +151,7 @@ public sealed class DefaultBarTests
         var preset = Presets.Find(Presets.NotificationCenterId)!;
         var made = Presets.Folder(preset, new PresetMachine(false, []));
 
-        Assert.Equal([FolderFaces.DateTimeId, FolderFaces.NotificationsId], clock.Folder.Faces.Select(face => face.Kind));
+        Assert.Equal([FolderFaces.DateTimeId, FolderFaces.NotificationsId], clock.Folder!.Faces.Select(face => face.Kind));
         Assert.True(NotificationsFace.ShowsCount(clock.Folder.Faces[1]));
         Assert.Equal(DateTimeFace.Windows, clock.Folder.Face.Text(FolderFaces.DateTime.Option(DateTimeFace.Seconds)!));
         Assert.Equal(made.Folder!.Cells.Select(cell => cell.Island.Kind), clock.Folder.Cells.Select(cell => cell.Island.Kind));

@@ -998,6 +998,44 @@ public sealed class SettingsPanelTests
     }
 
     /// <summary>
+    /// §727 (nine tiles five to a row left a hole at the end of Popular's second row): Popular's rows of tiles are whole
+    /// however many fit across the page — the bar's page and a folder's, the edit bar as wide as its words make it and held
+    /// to a narrower display's, at 100 and 150 % —: its handful all there, in order, the first of its spares that fill the
+    /// last row after them, what a bar or a folder is arranged with last. A spare not shown is no tile and no stop of the
+    /// keys.
+    /// </summary>
+    [Theory]
+    [InlineData(WidgetType.Bar)]
+    [InlineData(WidgetType.List)]
+    public void PopularsTilesFillTheirRows(WidgetType on)
+    {
+        var page = AddPage(on: on);
+        var content = new SettingsContent([.. Entries().Pages, page]);
+        var picks = page.Rows.SkipWhile(row => row.Kind == PanelRowKind.Heading).TakeWhile(row => row.Kind == PanelRowKind.Pick).ToList();
+        var held = picks.Where(row => !row.Item.Spare).Select(row => row.Key).ToList();
+        var spares = picks.Where(row => row.Item.Spare).Select(row => row.Key).ToList();
+        Assert.False(picks[^1].Item.Spare);
+        HashSet<int> across = [];
+        foreach (var scale in new[] { 1f, 1.5f })
+        {
+            foreach (var widest in new[] { 0f, 1700, 1500, 1300, 1100, 900, 700, 500 })
+            {
+                var layout = new PanelLayout(new Words(), scale, new PanelInput(0, content, PanelPage.Add), PanelLayout.SizeOf(scale, 1548, widest * scale));
+                var popular = layout.Blocks.Where(block => block.Lines is [{ Tile: true, Inner: false }]).Select(block => block.Lines[0]).ToList();
+                var rows = popular.GroupBy(tile => tile.Rect.Y).Select(row => row.Count()).ToList();
+                across.Add(rows[0]);
+                Assert.True(rows.All(count => count == rows[0]), $"{on}, {widest} DIP at {scale}: rows of {string.Join(", ", rows)}");
+                Assert.Equal(held, popular.Where(tile => !tile.Row.Item.Spare).Select(tile => tile.Row.Key));
+                var shown = popular.Where(tile => tile.Row.Item.Spare).Select(tile => tile.Row.Key).ToList();
+                Assert.Equal(spares.Take(shown.Count), shown);
+                Assert.Equal(picks[^1].Key, popular[^1].Row.Key);
+                Assert.DoesNotContain(layout.Stops(), stop => spares.Skip(shown.Count).Contains(stop.Key));
+            }
+        }
+        Assert.True(across.Count >= 3, $"only {string.Join(", ", across)} across");
+    }
+
+    /// <summary>
     /// §578 (the person, 2026-11-09: "reset to default and add an entry should not get the dark big background buttons"): a row
     /// that only acts — a button with nothing to say before it — is its button alone, no card: Add a layout under the layouts,
     /// 8 off them, as wide as its glyph and words; §585 in an expander (Add an entry and Reset to default in the taskbar

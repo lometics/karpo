@@ -210,7 +210,7 @@ internal static unsafe class InstalledApps
             ComUtil.Release(ref items);
             folder->Release();
         }
-        return [.. found.DistinctBy(app => app.Target, StringComparer.OrdinalIgnoreCase).OrderBy(app => app.Name, StringComparer.CurrentCultureIgnoreCase)];
+        return [.. found.DistinctBy(app => app.Target, StringComparer.OrdinalIgnoreCase).OrderBy(app => app.Name, NameOrder.Here)];
     }
 }
 

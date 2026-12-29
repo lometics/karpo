@@ -1,4 +1,4 @@
-// §723: one burst of confetti over a panel as Karpo Pro turns on (Karpo.Core\Confetti.cs says where every piece is): a small
+// §801: one burst of confetti over a panel as Karpo Pro turns on (Karpo.Core\Confetti.cs says where every piece is): a small
 // sprite a piece over the panel's drawing, moved by the compositor alone — no timer a frame, nothing painted —, cut to the
 // panel, taking no pointer. Whoever shows it lets it go once it is over (EditDeck's timer).
 

@@ -816,6 +816,10 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
     /// <summary>keys: the line walks its editor itself (CellIsland.WalksItsOwnKeys).</summary>
     protected internal override bool WalksItsOwnKeys => true;
 
+    /// <summary>narrator (§780): the note is a text box named for it, its words its value — read where it rests, typed in while it is typed.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() =>
+        new(0, Note?.Title is { Length: > 0 } title ? title : S.WidgetNoteNewNote, UiaRole.Edit, default) { Pattern = typing ? UiaPattern.Value : UiaPattern.None, Value = Shown };
+
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         if (!typing)
@@ -830,6 +834,7 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
         var shift = KeyState.Down(VK.VK_SHIFT);
         var control = KeyState.Down(VK.VK_CONTROL);
         var alt = KeyState.Down(VK.VK_MENU);
+        var chord = KeyState.Shortcut(control, alt);
         var before = editor.Text;
         var keepGoal = false;
         switch (key)
@@ -892,7 +897,8 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_INSERT when control:
                 Copy();
                 break;
-            case 'A' when control:
+            // §765: these too are Ctrl without Alt: AltGr+A types ą on a Polish keyboard, AltGr+C ć, AltGr+Z ż.
+            case 'A' when chord:
                 editor.SelectAll();
                 break;
             // The toolbar's keys, as Word's and GitHub's are; never with Alt, which with Ctrl is AltGr typing € or @.
@@ -926,20 +932,20 @@ internal sealed unsafe class NoteTile : NotebookTile, IListContent, ILinePieces
             case VK.VK_OEM_PERIOD when control && shift && !alt:
                 _ = editor.Format(NoteFormat.Quote);
                 break;
-            case 'C' when control:
+            case 'C' when chord:
                 Copy();
                 break;
-            case 'X' when control:
+            case 'X' when chord:
                 Cut();
                 break;
-            case 'V' when control:
+            case 'V' when chord:
                 Paste();
                 break;
-            case 'Z' when control && shift:
-            case 'Y' when control:
+            case 'Z' when chord && shift:
+            case 'Y' when chord:
                 _ = editor.Redo();
                 break;
-            case 'Z' when control:
+            case 'Z' when chord:
                 _ = editor.Undo();
                 break;
             case VK.VK_SPACE:

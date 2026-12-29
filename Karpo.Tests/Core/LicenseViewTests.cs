@@ -57,7 +57,7 @@ public sealed class LicenseViewTests
                 new UsageGauge("Play · " + S.SettingsLicenseUsageWidgets, LicenseView.Of(0, LicenseRules.FreeWidgets), 0) { Short = "Play" },
             ],
             LicenseView.Usage(config, free));
-        // §726: one layout needs no name; with Pro two gauges, full and of no limit.
+        // §804: one layout needs no name; with Pro two gauges, full and of no limit.
         Assert.Equal(S.SettingsLicenseUsageWidgets, LicenseView.Usage(new Config { Layouts = [config.Layouts[0]] }, free)[1].Text);
         Assert.Equal(
             [

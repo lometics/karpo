@@ -1,6 +1,6 @@
 ﻿// Which notification icons stand on the bar, which wait in the hidden icon
 // menu behind the chevron, which show nowhere, and in what order — the rules
-// both apps follow, apart from any window so they can be tested.
+// the dock and the tray's menu follow, apart from any window so they can be tested.
 //
 // §347: each tray widget its own (the person, 2026-10-25: "scope these settings to the widget even").
 // A tray's icons are its options (BarItem.TrayIcons, TrayIconOptions): two trays — on two layouts, or

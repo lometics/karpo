@@ -80,7 +80,7 @@ public static class TrayCatalogue
 
     /// <summary>
     /// The dock writes <paramref name="icons"/> into <paramref name="folder"/>, the config's
-    /// (<see cref="Config.Folder"/>, which KARPO_CONFIG_DIR moves), where the settings app reads them
+    /// (<see cref="Config.Folder"/>, which KARPO_CONFIG_DIR moves), where its next start reads them
     /// (<see cref="Read"/>): the one place both name, so the two never look in different folders.
     /// Throws what writing the file throws.
     /// </summary>

@@ -1,5 +1,5 @@
 // The colour of each part of an account: every calendar, inbox and address book wears one, in the
-// settings app's Accounts page and on the bar (docs\accounts.md, "Colours").
+// edit bar's Accounts page and on the bar (docs\accounts.md, "Colours").
 //
 // "in the account settings you should be able to set colors for different calendars, email inboxes,
 // or contact lists." (2026-10-12)
@@ -7,8 +7,8 @@
 // A part's colour is, first that there is: the one the person picked (Account.Colours), the one the
 // account gives it (Graph's hexColor or Outlook's named colour, CalDAV's calendar-color), else one of
 // the palette's, by the part's place among its kind — the next the palette has that no account gives.
-// So two inboxes never start alike, picking a colour for one part moves no other, and the dock and the
-// settings app, which both work it out from the same accounts in the same order, say the same colour
+// So two inboxes never start alike, picking a colour for one part moves no other, and the dock's stores and the
+// Accounts page, which both work it out from the same accounts in the same order, say the same colour
 // without either writing it down. Nothing is written until the person picks one.
 //
 // The palette is Outlook's calendar colours, as Fluent's shared colours have them: twelve, a shade deep
@@ -84,7 +84,7 @@ public static class SourceColours
     /// <summary>
     /// The colours of one kind's parts (each its account and its <see cref="SyncKeys"/> key, with the
     /// colour the account gives it, in the order the accounts were added and list them), keyed
-    /// <see cref="Key"/>: what both apps draw.
+    /// <see cref="Key"/>: what the bar and the Accounts page draw.
     /// </summary>
     public static IReadOnlyDictionary<string, (string Colour, string Automatic)> Of(IEnumerable<(Account Account, string Key, string? Given)> parts)
     {

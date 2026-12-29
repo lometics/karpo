@@ -345,6 +345,24 @@ public sealed class AlarmTests
         Assert.Equal("07:00", options.Time);
     }
 
+    /// <summary>§784: a screen reader is told an alarm rings by its name, one with none as "Alarm"; so is one the config no longer has.</summary>
+    [Fact]
+    public void ARingingAlarmIsToldByItsName()
+    {
+        var folder = BarKind.FolderList.New();
+        foreach (var (id, name) in new[] { ("gym", " Gym "), ("plain", "") })
+        {
+            var line = ListKind.Alarm.New();
+            line.Id = id;
+            line.Alarm = new AlarmOptions { Time = "06:30", On = true, Name = name };
+            folder.Folder!.Put(line);
+        }
+        var config = Configs.With(folder);
+        Assert.Equal(TheDock.Listed(["Gym", S.DockAlarmRinging]), TheDock.RingingSaid(config, "gym"));
+        Assert.Equal(TheDock.Listed([S.DockAlarmTitle, S.DockAlarmRinging]), TheDock.RingingSaid(config, "plain"));
+        Assert.Equal(TheDock.Listed([S.DockAlarmTitle, S.DockAlarmRinging]), TheDock.RingingSaid(config, "gone"));
+    }
+
     /// <summary>
     /// A new alarm line has its record, 07:00 and off; what is set is written and read back; a
     /// file from before the alarm — no "alarm" anywhere — reads with everything else as it was.

@@ -407,6 +407,23 @@ internal sealed unsafe class FolderContentsView : IDisposable
         return true;
     }
 
+    /// <summary>
+    /// §761: Home and End: the keys to the first item the line shows, or the last. False where they are there
+    /// already, or on none: the folder's to move on, to its first line or its last.
+    /// </summary>
+    internal bool WalkTo(bool last)
+    {
+        var count = Math.Min(laidRows, Contents.Entries.Count);
+        var at = keyed >= OpenTarget ? keyed - OpenTarget : -1;
+        var to = last ? count - 1 : 0;
+        if (count == 0 || at < 0 || at == to)
+        {
+            return false;
+        }
+        Key(to);
+        return true;
+    }
+
     /// <summary>§498: whether the line shows its items in more than one column, where Left and Right walk them rather than go back.</summary>
     internal bool Grid => laidColumns > 1;
 

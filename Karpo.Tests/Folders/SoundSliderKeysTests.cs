@@ -82,12 +82,68 @@ public sealed class SoundSliderKeysTests
     }
 
     /// <summary>
+    /// §755: an app that closes takes its row from the mixer, and the rows under it come up. The keys were on the
+    /// second app's slider: they still are — its target is its own, not its place — the ring gone up with it, and
+    /// Right steps that app, never the one that closed nor nothing.
+    /// </summary>
+    [UiFact]
+    public void AnAppThatClosesLeavesTheKeysOnTheSliderTheyWereOn()
+    {
+        var machine = new Machine();
+        WindowShots.OnHiddenDesktop("keyboard-sound-mixer-closed", (gfx, instance) =>
+        {
+            Feedback.Forget();
+            Feedback.Play = _ => { };
+            SoundParts.Made = () => machine;
+            FolderIsland folder;
+            try
+            {
+                folder = ListFormPictures.Folder(gfx, ListFormPictures.Line(ListKind.SoundMixer));
+            }
+            finally
+            {
+                SoundParts.Made = null;
+            }
+            using var flyout = new FolderFlyout(gfx, instance, 0);
+            try
+            {
+                flyout.Show(gfx, ListFormPictures.LookFor(true) with { Animations = false }, 1f, new POINT { x = 1700, y = 1500 }, new RECT { right = 2400, bottom = 1500 }, Edge.Bottom, folder, FlyoutAlign.End);
+                var mixer = (SoundPartTile)folder.Tiles[0].Island;
+                Assert.Equal(["notepad", "paint"], mixer.State.Apps.Select(app => app.Key));
+                flyout.TakeKeys();
+                var sliders = mixer.LinePlaced.OfType<Slider>().ToList();
+                Assert.Equal(2, sliders.Count);
+                var paint = mixer.TargetOf(sliders[1]);
+                flyout.KeysOnStop(0, paint);
+                Assert.Equal((0, paint), flyout.KeyedOn);
+                var ring = flyout.KeyRingBox!.Value;
+
+                machine.Close("notepad");
+                _ = ((IIsland)folder).Refresh(gfx);
+                Assert.Equal(["paint"], mixer.State.Apps.Select(app => app.Key));
+                Assert.Equal((0, paint), flyout.KeyedOn);
+                Assert.Same(sliders[1], Assert.Single(mixer.LinePlaced.OfType<Slider>()));
+                Assert.True(flyout.KeyRingBox!.Value.top < ring.top, "the ring did not go up with the slider");
+                _ = flyout.Message(WM.WM_KEYDOWN, (WPARAM)(nuint)VK.VK_RIGHT, 0);
+                Assert.Equal((0, paint), flyout.KeyedOn);
+                Assert.Equal(31, (int)MathF.Round(machine.Apps["paint"] * 100));
+            }
+            finally
+            {
+                flyout.Hide();
+                folder.Dispose();
+                Feedback.Play = null;
+            }
+        });
+    }
+
+    /// <summary>
     /// The keys walked right along line <paramref name="index"/> onto its <paramref name="nth"/> slider; its target.
     /// Right walks from a stop that is no slider and steps one that is, so the walk ends on the first slider it meets.
     /// </summary>
     private static int SliderTarget(FolderFlyout flyout, SoundPartTile line, int index, int nth)
     {
-        var sliders = line.LinePlaced.Select((control, at) => (control, at)).Where(each => each.control is Slider).Select(each => each.at + 1).ToList();
+        var sliders = line.LinePlaced.OfType<Slider>().Select(line.TargetOf).ToList();
         Assert.True(sliders.Count > nth, "the line placed no slider");
         var target = sliders[nth];
         Assert.Contains(target, flyout.StopsOfLine(index).Select(stop => stop.Target));
@@ -159,6 +215,13 @@ public sealed class SoundSliderKeysTests
 
         public void SetAppMuted(string key, bool muted)
         {
+        }
+
+        /// <summary>The app keyed <paramref name="key"/> closed: its session went.</summary>
+        public void Close(string key)
+        {
+            _ = Apps.Remove(key);
+            news?.Add(SoundNews.Sessions);
         }
 
         public void Dispose()

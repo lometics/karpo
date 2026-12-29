@@ -3,11 +3,11 @@
 // refuses adds by; its words are LicenseView's, the page's own:
 //
 //  - **What this copy is** — Free, Pro, Developer, checking, the offline grace — and why, a note.
-//  - **What is in use**, as gauges (§726): the layouts ("1 of 2") and each layout's widgets ("12 of 20"), and what
+//  - **What is in use**, as gauges (§804): the layouts ("1 of 2") and each layout's widgets ("12 of 20"), and what
 //    counts as a widget, a note; with Pro two full ones of no limit ("12 · Unlimited").
 //  - **Get Karpo Pro**, with the Store's price once it is known: the Store's own dialog over the bar, how
 //    the purchase ended under it afterwards; greyed with why where Pro can't be bought here.
-//  - **A thank-you** in the state's place once Pro turned on (§723), until the dock starts again.
+//  - **A thank-you** in the state's place once Pro turned on (§801), until the dock starts again.
 //  - **Restore a purchase**: the Store asked again, how it went under it.
 //
 // The Store's rows are where the page had its Microsoft Store section: not for a developer build, and
@@ -28,7 +28,7 @@ public sealed record KarpoLicence(LicenseStatus Status, bool HasStore, bool CanP
     /// <summary>How the last purchase ended, in words (LicenseView.Purchase); null for none since the dock started.</summary>
     public string? Purchased { get; init; }
 
-    /// <summary>§723: Pro turned on since the dock started: its state's row says thank you.</summary>
+    /// <summary>§801: Pro turned on since the dock started: its state's row says thank you.</summary>
     public bool Thanked { get; init; }
 
     /// <summary>How asking the Store again went, in words; null for not asked.</summary>
@@ -47,7 +47,7 @@ public static partial class KarpoMenu
     /// <summary>The licence's state's row.</summary>
     public const string ProStatusRow = "ProStatus";
 
-    /// <summary>§726: the gauges' row.</summary>
+    /// <summary>§804: the gauges' row.</summary>
     public const string ProUsageRow = "ProUsage";
 
     /// <summary>What counts as a widget's row.</summary>
@@ -82,7 +82,7 @@ public static partial class KarpoMenu
         OptionRow In(OptionRow row) => row with { Group = S.SettingsLicenseProTitle, GroupGlyph = GlyphShop, GroupSummary = LicenseView.Title(status) };
         List<OptionRow> rows =
         [
-            // §723: as Pro turns on, the thank-you in its place, and what was got with it.
+            // §801: as Pro turns on, the thank-you in its place, and what was got with it.
             new OptionRow(ProStatusRow, OptionRowKind.Note, thanks ? S.SettingsLicensePurchased : LicenseView.Title(status))
             {
                 Glyph = status.IsLimited ? GlyphInfo : GlyphPro,
@@ -91,7 +91,7 @@ public static partial class KarpoMenu
         ];
         if (LicenseView.ShowsUsage(status))
         {
-            // §726: gauges, their figures as words for a screen reader and a menu.
+            // §804: gauges, their figures as words for a screen reader and a menu.
             var gauges = LicenseView.Usage(config, status);
             rows.Add(new OptionRow(ProUsageRow, OptionRowKind.Note, string.Join(", ", gauges.Select(gauge => gauge.Text + " " + gauge.Value)))
             {

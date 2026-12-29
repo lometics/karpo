@@ -19,9 +19,19 @@ public sealed record DavHome(Uri Principal, string Calendars, string Books, stri
 
 public sealed class DavDiscovery(IDnsLookup lookup)
 {
+    // What a step is told apart by; what the person reads of it is Said's (§772).
     internal const string WellKnown = "the domain's .well-known address";
     internal const string Announced = "what the domain announces (SRV)";
     internal const string Typed = "the server you typed";
+
+    /// <summary>§772: a step in the person's language, for the "Tried:" list of a failed sign-in.</summary>
+    internal static string Said(string step) => step switch
+    {
+        WellKnown => S.CoreAccountsTriedWellKnown,
+        Announced => S.CoreAccountsTriedAnnounced,
+        Typed => S.CoreAccountsTriedTyped,
+        _ => step,
+    };
 
     private const string Principal = "<current-user-principal/><displayname/>";
     private const string Homes = "<displayname/><c:calendar-home-set/><a:addressbook-home-set/>";
@@ -100,12 +110,12 @@ public sealed class DavDiscovery(IDnsLookup lookup)
                 {
                     return home;
                 }
-                tried.Add($"{step} ({url.Host}): no calendars or address books there");
+                tried.Add(S.CoreAccountsTriedNothingThere(step: Said(step), host: url.Host));
             }
             catch (Exception refused) when (refused is AccountException or HttpRequestException or IOException
                 || (refused is OperationCanceledException && !cancellation.IsCancellationRequested))
             {
-                tried.Add($"{step} ({url.Host}): {refused.Message}");
+                tried.Add($"{Said(step)} ({url.Host}): {refused.Message}");
             }
         }
         return null;

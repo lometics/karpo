@@ -111,7 +111,7 @@ public sealed unsafe class SideSystemTests
             // Several faces on one button: Windows' network, sound and battery button.
             var three = BarKind.FolderList.New();
             three.Id = "three";
-            three.Folder.Faces = [FolderFace.Of(FolderFaces.WifiId), FolderFace.Of(FolderFaces.SoundId), FolderFace.Of(FolderFaces.BatteryId)];
+            three.Folder!.Faces = [FolderFace.Of(FolderFaces.WifiId), FolderFace.Of(FolderFaces.SoundId), FolderFace.Of(FolderFaces.BatteryId)];
             three.Normalize();
             var faces = (CellIsland)Karpo.Dock.Islands.Create(Config.IslandKey(null, three.Id), three, gfx, config)!;
             _ = faces.Refresh(gfx);

@@ -260,13 +260,33 @@ internal sealed unsafe class CalendarViewTile : CalendarLineTile, IListContent, 
     /// <summary>keys: the day picked, which its own keys move.</summary>
     protected internal override int? OwnKeyedTarget => DayTarget + Picked.DayNumber;
 
+    /// <summary>narrator (§780): the day picked, which its keys move, said in full: its date, today, what is on it.</summary>
+    protected internal override UiaNode? OwnKeyedSaid() => CalendarLines.DaySaid(Store, Settings, Picked, Today);
+
+    /// <summary>
+    /// narrator (§785): a day of the year, a stop of the folder's, says its date in full — its number alone is
+    /// a day of every month's name. Its date and no more: a year has hundreds of them in a tree.
+    /// </summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen)
+    {
+        if (view != CalendarView.Year || !OwnKeysReach(target))
+        {
+            return null;
+        }
+        var day = DateOnly.FromDayNumber(target - DayTarget);
+        var date = Panels.Nls.LongDate(day);
+        return new UiaNode(0, day == Today ? Dock.Listed([date, S.DockCalendarToday]) : date, UiaRole.Button, default) { Pattern = UiaPattern.Invoke };
+    }
+
     /// <summary>
     /// The arrows move the day picked as the flyout's keys did (a day), Page Up and Down a day or a year, Home back
     /// to today; in the day and week views up and down scroll the hours an hour, and let go at their ends. In the
     /// year the arrows are the folder's, which walk its days: Page Up and Down still turn the year, Home goes to today.
+    /// §758: Left and Right are the day on that side as the line shows, the other way round where it is mirrored.
     /// </summary>
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
+        key = Mirror.Key(key);
         if (view == CalendarView.Year && FocusNav.WayOf(key) is not null)
         {
             return false;

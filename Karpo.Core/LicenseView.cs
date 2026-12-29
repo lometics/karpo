@@ -1,6 +1,6 @@
 // What the licence says (docs\widgets.md §138, §339): the licence's name and why it is what it is, how
-// much of the free version is in use, and how a purchase ended — the settings app's License page's
-// words, and the edit bar's ⚙ › Karpo Pro's (KarpoMenu.Pro.cs). The rules are Licensing.cs'
+// much of the free version is in use, and how a purchase ended — once the settings app's License page's
+// words, now the edit bar's ⚙ › Karpo Pro's (KarpoMenu.Pro.cs). The rules are Licensing.cs'
 // (LicenseRules, LicenseCount, LicenseGate); this is their words. §545: and the settings panel's side-list footer, how much
 // is placed against the limits (Footer): the free version a meter for each, Pro (or a developer build) what there is.
 
@@ -32,7 +32,7 @@ public static class LicenseView
         _ => S.SettingsLicenseFreeDetail(widgets: LicenseRules.FreeWidgets, layouts: LicenseRules.FreeLayouts),
     };
 
-    /// <summary>§726: whether the page has its gauges: where the free version's limits apply, and with Pro, which has none; a developer build has neither.</summary>
+    /// <summary>§804: whether the page has its gauges: where the free version's limits apply, and with Pro, which has none; a developer build has neither.</summary>
     public static bool ShowsUsage(LicenseStatus status) => status.IsLimited || (status.Tier == LicenseTier.Pro && status.Basis != LicenseBasis.DeveloperBuild);
 
     /// <summary>Whether the page has its Microsoft Store section: not for a developer build that acts as nothing but itself.</summary>
@@ -42,7 +42,7 @@ public static class LicenseView
     public static bool OffersPro(LicenseStatus status) => status.Tier != LicenseTier.Pro;
 
     /// <summary>
-    /// §726: what is in use, a gauge each: the layouts, then the widgets, which the limit counts on each layout by itself — of the
+    /// §804: what is in use, a gauge each: the layouts, then the widgets, which the limit counts on each layout by itself — of the
     /// one layout "Widgets", of several "Home · Widgets" each. With Pro two, all the widgets in one, full and of no limit.
     /// </summary>
     public static IReadOnlyList<UsageGauge> Usage(Config config, LicenseStatus status)
@@ -81,8 +81,4 @@ public static class LicenseView
         PurchaseOutcome.NotConfigured => S.SettingsLicenseNotOnSale,
         _ => S.SettingsLicenseStoreMissing,
     };
-
-    /// <summary>Whether a purchase's end is good news (or none at all) rather than a failure to say as one.</summary>
-    public static bool WentWell(PurchaseOutcome outcome) =>
-        outcome is PurchaseOutcome.Purchased or PurchaseOutcome.AlreadyOwned or PurchaseOutcome.Cancelled;
 }

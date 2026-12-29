@@ -133,16 +133,6 @@ public sealed unsafe class LevelAfterCommitTests
             }
         }
 
-        /// <summary>Edit mode, as a second start asks for it: §520 the edit bar's settings panel open on the Karpo page.</summary>
-        internal void EnterEditMode()
-        {
-            Wait(() => File.Exists(Path.Combine(dock.Folder, "stage-map.json")), "the dock never mapped its bars");
-            Pump(1500);
-            Assert.True(Host() is { } host && PostMessageW(host, SecondStart.Message, 0, 0), "no dock host");
-            Pump(1500);
-            Wait(() => Deck("Nav:") is not null, "the settings panel did not open");
-        }
-
         /// <summary>Whether the dock still runs.</summary>
         internal bool Running => dock.Running;
 
@@ -380,7 +370,7 @@ public sealed unsafe class LevelAfterCommitTests
         // A pick in a level of one choice goes back to the level it opened from (§392; it stayed there, §219).
         new("choice", (menu, model) => { _ = menu.Click(Row(menu, "Choice").Id); model.Answer(menu, [menu.Click(Row(menu, "B").Id)]); }, 2, model => $"Inner {model.Made}"),
         new("colour", (menu, model) => { _ = menu.Click(Row(menu, "Colour").Id); model.Answer(menu, [menu.Click(Row(menu, "Blue").Id)]); }, 2, model => $"Inner {model.Made}"),
-        new("icon", (menu, model) => { _ = menu.Click(Row(menu, S.SettingsFolderIconHeader).Id); model.Answer(menu, [menu.Click(menu.RowsShown.First(row => Flyout.IsTile(row) && row.Text != S.SettingsValueDefault("Folder")).Id)]); }, 2, model => $"Inner {model.Made}"),
+        new("icon", (menu, model) => { _ = menu.Click(Row(menu, S.SettingsFolderIconHeader).Id); model.Answer(menu, [menu.Click(menu.RowsShown.First(row => Flyout.IsTile(row) && row.Checked != true).Id)]); }, 2, model => $"Inner {model.Made}"),
         new("time", (menu, model) => { _ = menu.Click(Row(menu, "Time").Id); model.Answer(menu, ClickAt(menu, menu.StepperButton(Row(menu, S.DockEditHours).Id, more: true))); }, 3, _ => "Time"),
         new("search's pick", (menu, model) => { _ = menu.Click(Row(menu, S.SettingsWidgetClockZoneHeader).Id); Type(menu, "+9"); _ = Key(menu, VK.VK_DOWN); _ = Key(menu, VK.VK_RETURN); model.Answer(menu, Pump(menu)); }, 2, model => $"Inner {model.Made}"),
         // The person's own things: one renamed by its pencil, back on their level with its row lit; one named

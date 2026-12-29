@@ -68,7 +68,7 @@ public sealed class FolderModelTests
     {
         var list = FolderList.New();
         list.Folder!.Put(Apps.New().AsCell());
-        list.Folder.Put(Pin.New().AsCell());
+        list.Folder!.Put(Pin.New().AsCell());
 
         var again = Configs.RoundTrip(Configs.With(Start.New(), list), out var changed);
         var folders = Configs.Islands(again).Where(island => island.Folder is not null).ToList();

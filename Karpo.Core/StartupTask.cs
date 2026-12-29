@@ -212,7 +212,7 @@ public static partial class StartupRegistration
     private static Task taskQueue = Task.CompletedTask;
 
     /// <summary>
-    /// The dock, at start and when the setting changes, and the settings app when it turns it off:
+    /// The dock, at start and when the setting changes, and Unregister when the menu's switch turns it off:
     /// the logon task follows <paramref name="enabled"/> for this copy, off the caller's thread and in
     /// the order asked. <paramref name="log"/> hears a line when it changed something or couldn't.
     /// </summary>

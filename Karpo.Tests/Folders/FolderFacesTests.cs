@@ -30,7 +30,7 @@ public sealed unsafe class FolderFacesTests
     {
         var island = BarKind.FolderList.New();
         island.Id = "faces";
-        island.Folder.Faces = [.. faces];
+        island.Folder!.Faces = [.. faces];
         island.Normalize();
         return island;
     }

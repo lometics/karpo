@@ -251,8 +251,9 @@ public sealed unsafe class SideFacePictures
                         }
                         var both = DateTimeFaceDrawing.Plan(gfx, style, FolderFace.Of(FolderFaces.DateTimeId));
                         var rows = VerticalFit.Parts(ClockFaceDrawing.Time(DateTimeFaceDrawing.Settings(FolderFace.Of(FolderFaces.DateTimeId)), late));
+                        // §724: the time over a date is in the strong weight, and is measured in it.
                         failures.AddRange(rows
-                            .Where(part => TextLine.Template(gfx, part, both.TimePx, Weight.Regular).Width > room)
+                            .Where(part => TextLine.Template(gfx, part, both.TimePx, DateTimeFaceDrawing.SideTimeWeight).Width > room)
                             .Select(part => $"time and date at {thickness} DIP, {dpi} DPI, text ×{text}: \"{part}\" is wider than the {room:0.#} px room"));
                         if (both.TimeRows != rows.Length)
                         {
@@ -263,6 +264,94 @@ public sealed unsafe class SideFacePictures
             }
         });
         Assert.True(failures.Count == 0, $"{failures.Count} rows do not fit:\n{string.Join("\n", failures.Take(40))}");
+    }
+
+    /// <summary>
+    /// §724: down a side bar the time over a date is told from the date. The time's rows are in the strong weight
+    /// and the primary ink; the date's in the regular weight and the quieter ink, never larger, and further under
+    /// the time than a row is from the next — "13" over "11" over "13/11" over "2026", all alike, read as one date.
+    /// Every row inside the room a line has, at every thickness, dark and light, at 100 and 150 %. Across a bar
+    /// nothing moved: Windows' two lines, both regular and in the primary ink (§118).
+    /// </summary>
+    [UiFact]
+    public void DownASideBarTheTimeIsStrongAndTheDateQuiet()
+    {
+        static bool Same(DXGI_RGBA one, DXGI_RGBA two) =>
+            MathF.Abs(one.r - two.r) < 0.01f && MathF.Abs(one.g - two.g) < 0.01f && MathF.Abs(one.b - two.b) < 0.01f && MathF.Abs(one.a - two.a) < 0.01f;
+        var failures = new List<string>();
+        Offscreen.OnStaThread(gfx =>
+        {
+            var folder = FolderFaceTests.Folder(FolderFaces.DateTimeId);
+            var drawing = new DateTimeFaceDrawing();
+            foreach (var dark in new[] { true, false })
+            {
+                var look = LookFor(dark);
+                var inks = new IslandInk(look);
+                Assert.False(Same(inks.Text, inks.Secondary));
+                foreach (var dpi in new uint[] { 96, 144 })
+                {
+                    foreach (var thickness in Thicknesses)
+                    {
+                        foreach (var vertical in new[] { true, false })
+                        {
+                            var where = $"{(vertical ? "down" : "across")} a {thickness} DIP bar, {dpi} DPI, {(dark ? "dark" : "light")}";
+                            var config = new Config { Height = thickness };
+                            var style = vertical ? Side(thickness, dpi, look, floating: false)
+                                : new IslandStyle(dpi / 96f, Vertical: false, Layout.CellPx(dpi, config), Layout.IconPx(dpi, config), look);
+                            var context = new FaceContext(gfx, style, folder.Folder!);
+                            var plan = DateTimeFaceDrawing.Plan(gfx, style, context.Face);
+                            var (width, height) = vertical ? (style.Cell, plan.Along) : (plan.Along, style.Cell);
+                            var drawn = new List<PaintedStyle>();
+                            Offscreen.Bitmap(width, height, dc =>
+                            {
+                                PaintWatch.Styled = drawn.Add;
+                                try
+                                {
+                                    drawing.Paint(dc, context, PopupPaint.Rect(0, 0, width, height));
+                                }
+                                finally
+                                {
+                                    PaintWatch.Styled = null;
+                                }
+                            }, _ => { });
+                            var words = drawn.Where(piece => piece.What == PaintedKind.Text).ToList();
+                            if (!vertical)
+                            {
+                                if (words.Count != 2 || words.Any(piece => piece.Weight >= 600 || !Same(piece.Ink, inks.Text)))
+                                {
+                                    failures.Add($"{where}: not two regular lines in the primary ink");
+                                }
+                                continue;
+                            }
+                            var (time, date) = (words.Take(plan.TimeRows).ToList(), words.Skip(plan.TimeRows).ToList());
+                            if (time.Count < 2 || date.Count == 0)
+                            {
+                                failures.Add($"{where}: {time.Count} rows of time, {date.Count} of date");
+                                continue;
+                            }
+                            if (time.Any(row => row.Weight < 600 || !Same(row.Ink, inks.Text)))
+                            {
+                                failures.Add($"{where}: a row of the time is not strong in the primary ink");
+                            }
+                            if (date.Any(row => row.Weight >= 600 || !Same(row.Ink, inks.Secondary) || row.Px > time[0].Px + 0.01f))
+                            {
+                                failures.Add($"{where}: a row of the date is not regular in the quieter ink, or larger than the time");
+                            }
+                            var room = VerticalFit.Room(new Fit(style));
+                            failures.AddRange(words.Where(row => row.Box.right - row.Box.left > room + 0.5f || row.Box.top < -0.5f || row.Box.bottom > height + 0.5f)
+                                .Select(row => $"{where}: a row {row.Box.right - row.Box.left:0.#} px wide at {row.Box.top:0.#}..{row.Box.bottom:0.#} in {room:0.#} × {height:0.#}"));
+                            var between = time[1].Box.top - time[0].Box.bottom;
+                            var under = date[0].Box.top - time[^1].Box.bottom;
+                            if (under < between + (3 * style.Scale) - 0.5f)
+                            {
+                                failures.Add($"{where}: the date {under:0.#} px under the time, whose rows are {between:0.#} px apart");
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n{string.Join("\n", failures.Take(40))}");
     }
 
     /// <summary>A time's parts are its rows: the separators go, a designator is a row of its own.</summary>

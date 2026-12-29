@@ -127,6 +127,9 @@ public sealed unsafe partial class Dock : IDisposable
     /// </summary>
     private const uint MORPH_WATCH = 25;
 
+    /// <summary>§789: the pointer has rested on a button of a bar for Windows' hover time: its tooltip comes (TipRest).</summary>
+    private const uint TIP = 26;
+
     /// <summary>§703: Windows' panels off the bars placed once they are still (ShellPopups.SettleMs).</summary>
     private const uint POPUPS_SETTLE = 92;
 
@@ -155,7 +158,7 @@ public sealed unsafe partial class Dock : IDisposable
     private const uint DESKTOPS = 11;
     private const uint DESKTOP_RESTORE = 15;
 
-    /// <summary>§725: the next look for an update, or for the moment to put one in (Dock.Updates.cs).</summary>
+    /// <summary>§803: the next look for an update, or for the moment to put one in (Dock.Updates.cs).</summary>
     private const uint UPDATE = 39;
 
     /// <summary>
@@ -229,7 +232,6 @@ public sealed unsafe partial class Dock : IDisposable
     /// <summary>pins: the pin whose target is gone mended or removed.</summary>
     private const uint CMD_LOCATE = 15;
     private const uint CMD_JUMP = 100;
-    private const uint CMD_MEMBER = 1000;
     private const uint CMD_TRAY = 2000;
     /// <summary>app buttons: one per button behind "…", by its place among the bar's tiles.</summary>
     private const uint CMD_APP_OVERFLOW = 2500;
@@ -244,9 +246,6 @@ public sealed unsafe partial class Dock : IDisposable
     private const string GlyphTaskView = "\uE7C4";
     private const string GlyphClock = "\uE823";
     private const string GlyphEdit = "\uE70F";
-    // Segoe Fluent Icons: CaretSolidUp and CaretSolidDown, which Windows' own "move" rows use.
-    private const string GlyphUp = "\uEDDB";
-    private const string GlyphDown = "\uEDDC";
     // Edit mode's: Copy (a widget's Delete is Dock.Menus.cs's).
     private static readonly string GlyphCopy = char.ConvertFromUtf32(0xE8C8);
     // menus: AppIconDefault and Document for a tray icon or a jump list line
@@ -793,7 +792,7 @@ public sealed unsafe partial class Dock : IDisposable
         WatchWindowsPins();
         // licence: the Store asked from the start, so an add in edit mode already knows (Dock.License.cs).
         StartLicense();
-        // §725: and Karpo's updates from it, put in while nobody is at the PC (Dock.Updates.cs).
+        // §803: and Karpo's updates from it, put in while nobody is at the PC (Dock.Updates.cs).
         StartUpdates();
     }
 
@@ -1345,6 +1344,8 @@ public sealed unsafe partial class Dock : IDisposable
                     if ((nuint)wParam == 0)
                     {
                         DesktopCameToFront();
+                        // keys: and the keyboard leaves a bar whose keys went to another app (Dock.Keys.cs, §731).
+                        KeysFrontChanged();
                     }
                     break;
                 // §619: a window minimized or restored: the app buttons' active plate read again (Front).
@@ -1481,6 +1482,7 @@ public sealed unsafe partial class Dock : IDisposable
                 case WM.WM_LBUTTONDOWN:
                 case WM.WM_MBUTTONDOWN:
                     window.Pointed(x, y);
+                    window.TipPressed();
                     // start: whether Windows' Start shows as the Start button goes down, and when that
                     // was — a Start the press itself sent away went after it — for its click.
                     var pressedAt = unchecked((uint)GetMessageTime());
@@ -1531,6 +1533,7 @@ public sealed unsafe partial class Dock : IDisposable
                         break;
                     }
                     window.Pointed(x, y);
+                    window.TipPressed();
                     if (PressedOn(window, window.HitAt(x, y), PressButton.Right, ScreenOf(window.Hwnd, lParam)))
                     {
                         break;
@@ -1573,8 +1576,8 @@ public sealed unsafe partial class Dock : IDisposable
                     {
                         return (LRESULT)0;
                     }
-                    // keys: and of a bar the keyboard is on (Win+T, Win+B; Dock.Keys.cs).
-                    if (!Arranging(window) && KeysKey(window, (uint)(nuint)wParam))
+                    // keys: and of a bar the keyboard is on (Win+T, Win+B; Dock.Keys.cs), a repeat told apart too (§732).
+                    if (!Arranging(window) && KeysKey(window, (uint)(nuint)wParam, ((nint)lParam & (1 << 30)) != 0))
                     {
                         return (LRESULT)0;
                     }
@@ -3828,8 +3831,10 @@ public sealed unsafe partial class Dock : IDisposable
     /// (<see cref="PlaceOf"/>) — and a widget's right click is its own actions alone (§253), never
     /// the bar's: nothing that copies, removes or restyles it, which are edit mode's. In edit mode a
     /// widget's right click is its click's (<see cref="EditRightClick"/>, §214), the room's the bar's looks (§290).
+    /// Asked by the <paramref name="keys"/> (the menu key on a stop, Dock.Keys.cs), a widget's menu hangs from the
+    /// stop they are on, as Start's and an app's do: the pointer may be anywhere (§734).
     /// </summary>
-    private void Context(DockWindow window, Hit? hit, float x, float y)
+    private void Context(DockWindow window, Hit? hit, float x, float y, bool keys = false)
     {
         lastWindow = window;
         if (Arranging(window))
@@ -3839,6 +3844,7 @@ public sealed unsafe partial class Dock : IDisposable
         }
         var kind = hit?.Kind ?? HitKind.Panel;
         var index = hit?.Index ?? 0;
+        POINT At() => keys && hit is { } stop ? window.Anchor(stop) : window.PointerAnchor();
         switch (kind)
         {
             // The Start button's menu is Windows' quick links (Win+X), drawn by
@@ -3877,7 +3883,7 @@ public sealed unsafe partial class Dock : IDisposable
                 new Pending(Topic.WidgetOwn, window) { Hit = hit, Target = ownPlaced.Key, Cell = owned.Index },
                 [.. ownRows],
                 FlyoutLayout.List,
-                window.PointerAnchor());
+                At());
             return;
         }
         // Every other widget shows its own menu: an island's cells, and the taskbar's own buttons
@@ -3888,13 +3894,13 @@ public sealed unsafe partial class Dock : IDisposable
         {
             if (hit is { } on && window.Layout.PartOf(on) is var part and >= 0)
             {
-                OptionsFlyout(window, part, window.PointerAnchor(), on);
+                OptionsFlyout(window, part, At(), on);
             }
             return;
         }
         // The bar itself: the room between and around the widgets and the sections, and the grip band
         // (Dock.Menus.cs). This is the one menu "Edit" appears in, and its rows are fixed (Dock.BarMenu.cs).
-        ShowBarMenu(window, hit, window.PointerAnchor());
+        ShowBarMenu(window, hit, At());
     }
 
     // --- Edit mode --------------------------------------------------------
@@ -3936,6 +3942,8 @@ public sealed unsafe partial class Dock : IDisposable
         }
         EndEdit(rebuild: false);
         CloseFlyout();
+        // keys: the keyboard leaves a bar it was on (Win+T, then Win+Alt+Enter): edit mode's keys are its own (§735).
+        var keysFrom = KeysToEdit();
         ClosePreview(window);
         editor = window;
         editSelection.Clear();
@@ -3952,6 +3960,12 @@ public sealed unsafe partial class Dock : IDisposable
         ForgetBackupSaid();
         // §490: Windows' menus close as edit mode comes in, before its chrome shows — one thing open at a time.
         editReturn = Config.IsIsolated ? GetForegroundWindow() : WindowsPanels.ForEditMode(WindowsPanels.Instance, GetForegroundWindow());
+        // keys: begun from a bar that had the keys, the bar itself is in front: edit mode goes back to the
+        // window the keys came from, or it would end with the bar in front and nothing on it (§735).
+        if (keysFrom != HWND.NULL)
+        {
+            editReturn = keysFrom;
+        }
         // appbar: edit mode shows every bar, a full screen app in front or not (BarKeeper.Look).
         keeper.Look(windows, editing: true);
         // places: edit mode is every display's at once (the person, 2026-10-07), where the bars stand
@@ -4404,6 +4418,8 @@ public sealed unsafe partial class Dock : IDisposable
             Shares = OptionFields.SharesInUse(config),
             // §655: a row's way to a page of Windows' Settings (Windows search's Searching Windows), through the one launcher.
             Open = static address => _ = Launch.Open(address),
+            // §773: an alarm's days start on the day Karpo's weeks do.
+            FirstDay = Panels.Nls.FirstDayOfWeek(),
             // §304: what the person's widgets hold in each field of text, which the same field offers.
             Words = WordsInUse.Of(config),
             // tray: where each icon shows, a row per live icon (OptionTray, Dock.Tray.cs).
@@ -4608,6 +4624,9 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 return true;
             case EditKeyAct.First or EditKeyAct.Last:
+                // §750: the bar takes the keys from an edit bar's button, whose ring goes — one ring at a time (§471), and
+                // Enter presses the block it shows, not the button left behind.
+                ClearRailFocus();
                 window.FocusEnd(last: stroke.Act == EditKeyAct.Last);
                 return true;
             // edit: Delete, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, Ctrl+Z and Ctrl+Y: the selection's acts (Dock.EditSelect.cs), on
@@ -4617,6 +4636,12 @@ public sealed unsafe partial class Dock : IDisposable
                 SelectionAct(act, window, editSelection.KeysOn(window.WalkedKey, window.FocusedKey));
                 return true;
             case EditKeyAct.Click or EditKeyAct.Open or EditKeyAct.Menu:
+                // §751: nothing while a widget follows the pointer — the block with the keys is the one carried, and Enter
+                // does not place it, a click does (§7).
+                if (follow is not null && EditKeys.WaitsWhileFollowing(stroke.Act))
+                {
+                    return true;
+                }
                 // edit: an edit bar's button with the focus is pressed by the keys as by the pointer.
                 if (RailChosen())
                 {
@@ -5162,7 +5187,7 @@ public sealed unsafe partial class Dock : IDisposable
                 pending = null;
                 if (what is not null)
                 {
-                    Report(() => ContextChosen(what, happened.Id));
+                    Report(() => ContextChosen(what, happened.Id, happened.ByKeys));
                     FlyoutClosed(what);
                 }
                 break;
@@ -5222,9 +5247,10 @@ public sealed unsafe partial class Dock : IDisposable
     /// <summary>
     /// An item right-clicked in a flyout. A hidden tray icon gets all a right click on the bar
     /// sends, button down, up and the menu request, while the dock still holds the foreground its
-    /// flyout had, so the app may bring its menu to the front.
+    /// flyout had, so the app may bring its menu to the front. §737: asked by the Menu key or Shift+F10
+    /// (<paramref name="keys"/>), what opens stands by the item, as from the bar's own keys (Dock.Keys.cs), not at the pointer.
     /// </summary>
-    private void ContextChosen(Pending what, uint id)
+    private void ContextChosen(Pending what, uint id, bool keys = false)
     {
         // app buttons: a button behind "…" right-clicked is its jump list, by "…".
         if (what.Topic == Topic.AppOverflow)
@@ -5245,7 +5271,7 @@ public sealed unsafe partial class Dock : IDisposable
                     new Pending(Topic.WidgetOwn, from) { Hit = what.Hit, Target = what.Target, Cell = cell },
                     [.. rows],
                     FlyoutLayout.List,
-                    from.PointerAnchor());
+                    keys && what.Hit is { } arrow ? from.Anchor(arrow) : from.PointerAnchor());
             }
             return;
         }
@@ -5257,6 +5283,11 @@ public sealed unsafe partial class Dock : IDisposable
         if (what.Owner is { } owner)
         {
             PublishTrayRects(owner, what.Hit);
+        }
+        if (keys)
+        {
+            tray.Key(what.Hidden[(int)(id - CMD_TRAY)], menu: true, what.Owner?.Hwnd ?? HWND.NULL);
+            return;
         }
         tray.Click(what.Hidden[(int)(id - CMD_TRAY)], right: true, doubleClick: false, Cursor());
     }
@@ -5502,7 +5533,9 @@ public sealed unsafe partial class Dock : IDisposable
                     {
                         PublishTrayRects(owner, what.Hit);
                     }
-                    tray.Click(what.Hidden[(int)(id - CMD_TRAY)], false, false, Cursor());
+                    // §737: the keys' pick alone (the pointer's is a Release, OverflowPointer): the keyboard's select, at the
+                    // icon's place, as Enter on an icon on the bar sends it (Dock.Keys.cs), not a click wherever the pointer is.
+                    tray.Key(what.Hidden[(int)(id - CMD_TRAY)], menu: false, what.Owner?.Hwnd ?? HWND.NULL);
                 }
                 return;
             // The Start button's quick links.
@@ -6111,6 +6144,11 @@ public sealed unsafe partial class Dock : IDisposable
         if (index >= 0)
         {
             listed = owner.TileAt(index) is { } tile ? Listed(tile) : [];
+            // §791: the button at its place is another app's now, its own gone with its last window: the list goes.
+            if (!PreviewHover.SameApp(previewWindows.ConvertAll(window => window.Hwnd), listed.Select(window => window.Hwnd)))
+            {
+                listed = [];
+            }
         }
         else if (previewItem is { } item)
         {
@@ -7213,6 +7251,13 @@ public sealed unsafe partial class Dock : IDisposable
                 {
                     return Uia.Rebuild(hwnd, now: !dock.busy);
                 }
+                // §778: the element the keyboard is on looked at again, a moment after the messages that may have
+                // changed what it says (Uia.Touched, below).
+                if (msg == WM.WM_TIMER && (nuint)wParam == Uia.CheckTimer)
+                {
+                    Uia.Check(hwnd, now: !dock.busy);
+                    return 0;
+                }
                 if (msg == WM.WM_NCDESTROY)
                 {
                     Uia.Forget(hwnd);
@@ -7249,6 +7294,7 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 if (!dock.busy)
                 {
+                    Uia.Touched(Uia.IsInput(msg));
                     dock.busy = true;
                     try
                     {
@@ -7347,7 +7393,7 @@ public sealed unsafe partial class Dock : IDisposable
         || msg == WM_KARPO_NETWORK
         // §491: a launch off the dock's thread while a menu was open: what is open closes afterwards (Dock.Leave.cs).
         || msg == Launch.WM_KARPO_LEAVE
-        // §725: Windows closing Karpo for an update while a menu was open: the dock quits as soon as it is left.
+        // §803: Windows closing Karpo for an update while a menu was open: the dock quits as soon as it is left.
         || (msg == WM.WM_CLOSE && (uint)(nuint)wParam == (uint)DockHost.QuitBy.Update)
         // Like WM_SETTINGCHANGE, these change what the dock looks like.
         || msg is WM.WM_SYSCOLORCHANGE or WM.WM_THEMECHANGED or WM.WM_DWMCOLORIZATIONCOLORCHANGED
@@ -8950,6 +8996,8 @@ public sealed unsafe partial class Dock : IDisposable
             pressed = null;
             scene.Highlight(null, false);
             scene.Tooltip(dock.gfx, null, null);
+            Kill(TIP);
+            tipRest.Left();
             // And a tray icon's popup with it.
             dock.SendTrayHover(trayHover.Left());
             // preview: nothing waits to open, and a list up goes after the grace (PreviewHover).
@@ -9433,6 +9481,8 @@ public sealed unsafe partial class Dock : IDisposable
             if (OwnsOpenPreview || menu)
             {
                 tipPart = null;
+                Kill(TIP);
+                tipRest.Stop();
                 scene.Tooltip(d.gfx, null, null);
                 return;
             }
@@ -9580,16 +9630,63 @@ public sealed unsafe partial class Dock : IDisposable
         /// <summary>
         /// The tooltip for where the pointer is now, and which status icon it was for: the pointer
         /// going from one status icon of a folder's button to the next changes no hit, only this.
+        /// §789: it comes once the pointer has rested there for Windows' hover time (§500), at once in place of one
+        /// that is up, and not for what was just pressed (<see cref="TipRest{T}"/>); it came the moment the pointer
+        /// crossed a button.
         /// </summary>
         private void ShowTooltip(Hit? hit)
         {
             var (text, part) = TooltipFor(hit);
             tipPart = part;
-            scene.Tooltip(dock.gfx, text, text is null ? null : hit, part);
+            // A demo's pointer rests from its start (Demo). So does one on a desktop that has not the input (a test's
+            // hidden one, PointerOn): Windows has no pointer there and answers a posted move's hover with a leave at
+            // once, so no wait would end; the tip comes as the button is crossed, for what asks whether its window
+            // takes the pointer from the bar (§360).
+            var rests = scene.TipUp || dock.options.Demo.HasValue || !InputDesktop.Here();
+            switch (tipRest.Over(TipOf(hit, text, part), rests, Environment.TickCount64))
+            {
+                case TipAct.Show:
+                    Kill(TIP);
+                    scene.Tooltip(dock.gfx, text, hit, part);
+                    break;
+                case TipAct.Wait:
+                    Arm(TIP, HoverTimeMs);
+                    break;
+                case TipAct.Hide:
+                    Kill(TIP);
+                    scene.Tooltip(dock.gfx, null, null);
+                    break;
+            }
+        }
+
+        /// <summary>§789: what a tooltip is of, for its rules: the item and the part of it under the pointer; null where it says nothing.</summary>
+        private static (Hit Hit, RectF? Part)? TipOf(Hit? hit, string? text, RectF? part) =>
+            text is null || hit is not { } over ? null : (over, part);
+
+        /// <summary>§789: the wait is over (TIP): the tooltip of what the pointer still rests on, with nothing open over the bar.</summary>
+        private void TipRested()
+        {
+            var (text, part) = hovering && !Editing && !OwnsOpenPreview && !dock.FlyoutOpen ? TooltipFor(hovered) : (null, null);
+            if (tipRest.Rested(TipOf(hovered, text, part)))
+            {
+                tipPart = part;
+                scene.Tooltip(dock.gfx, text, hovered, part);
+            }
+        }
+
+        /// <summary>§789: a button went down on the bar: its tooltip goes, as Windows' does, and none comes for what was pressed while the pointer stays on it.</summary>
+        public void TipPressed()
+        {
+            Kill(TIP);
+            tipRest.Pressed();
+            scene.Tooltip(dock.gfx, null, null);
         }
 
         /// <summary>§382: the status icon whose tooltip is up, in its cell's px; null for none or a whole item's.</summary>
         private RectF? tipPart;
+
+        // §789: when the tooltip comes: what the wait is for and what a press sent away.
+        private readonly TipRest<(Hit Hit, RectF? Part)> tipRest = new();
 
         // --- Clicks ----------------------------------------------------------
 
@@ -9609,22 +9706,25 @@ public sealed unsafe partial class Dock : IDisposable
                 }
                 return;
             }
+            // §790: only the left button drags — the bar's edge, a slider's thumb, a widget along the bar —; the wheel's
+            // is its click alone (a new window, a mute). Held and jiggled on a widget it turned edit mode on and left the
+            // widget on the pointer, its release edit mode's to ignore; on a slider's track it set the level.
             // §534: a locked bar's grip drags nothing at rest; it is still the bar's, for its menu (Dock.BarMove.cs).
-            if (hit is { Kind: HitKind.ResizeGrip } && Arranges)
+            if (!middle && hit is { Kind: HitKind.ResizeGrip } && Arranges)
             {
                 BeginResize();
                 return;
             }
             // quick: a press on the volume slider grabs its thumb and takes the pointer (Dock.Quick.cs).
-            if (SliderPressed(hit, x, y))
+            if (!middle && SliderPressed(hit, x, y))
             {
                 return;
             }
-            // pins: a press on a pin or a folder may become a drag along the bar (Dock.Pins.cs); §663 not on a locked bar.
-            PinPressed(hit, x, y);
-            // §534: one on the bar's own room, unlocked, may become the bar carried to another edge (Dock.BarMove.cs).
             if (!middle)
             {
+                // pins: a press on a pin or a folder may become a drag along the bar (Dock.Pins.cs); §663 not on a locked bar.
+                PinPressed(hit, x, y);
+                // §534: one on the bar's own room, unlocked, may become the bar carried to another edge (Dock.BarMove.cs).
                 BarMovePressed(hit, x, y);
             }
             pressed = hit;
@@ -10387,16 +10487,18 @@ public sealed unsafe partial class Dock : IDisposable
         }
 
         /// <summary>The block keyed <paramref name="key"/> is going: the focus moves to its neighbour.</summary>
-        public void Removed(string key)
+        public void Removed(string key) => Removed([key]);
+
+        /// <summary>
+        /// §752: the blocks keyed <paramref name="keys"/> are going, together: the focus on one of them moves to the nearest
+        /// block that stays (<see cref="FocusAfter"/>) — told of them one at a time, it moved onto one going with it.
+        /// </summary>
+        public void Removed(IReadOnlyCollection<string> keys)
         {
-            if (focusKey != key)
+            if (focusKey is { } focused && keys.Contains(focused))
             {
-                return;
+                focusKey = FocusAfter([.. FocusOrder().Select(part => layout.Specs[part].Key)], focused, keys);
             }
-            var order = FocusOrder();
-            var at = order.IndexOf(layout.PartIndex(key));
-            var next = at < 0 || order.Count < 2 ? -1 : order[at + 1 < order.Count ? at + 1 : at - 1];
-            focusKey = next >= 0 ? layout.Specs[next].Key : null;
         }
 
         // --- Resizing --------------------------------------------------------
@@ -10503,6 +10605,8 @@ public sealed unsafe partial class Dock : IDisposable
                 CancelPinDrag();
                 // tray: so does a tray icon (Dock.Tray.cs).
                 CancelTrayDrag();
+                // §790: and what was pressed springs back: its release will not come.
+                scene.Press(Lit(pressed), false);
                 pressed = null;
                 scene.Highlight(null, false);
             }
@@ -10790,6 +10894,11 @@ public sealed unsafe partial class Dock : IDisposable
                     break;
                 case HOVER_WATCH:
                     HoverWatched();
+                    break;
+                // §789: the pointer rested on a button for Windows' hover time.
+                case TIP:
+                    Kill(TIP);
+                    TipRested();
                     break;
                 // peek: the pointer rested on Show desktop (Dock.PeekTablet.cs).
                 case DESKTOP_PEEK:

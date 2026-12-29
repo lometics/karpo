@@ -107,6 +107,12 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     private int chosen = -1;
     private bool keyed;
 
+    // §762: the row the keys chose by what it is — its kind and its task — so a list that changed under them (a
+    // task added, ticked or deleted, the list read again from To Do) keeps them on their row (Kept); and, §761,
+    // whether the keys have just chosen it, to bring it into sight once (ScrollReveal).
+    private (RowKind Kind, string? Id)? chosenRow;
+    private bool reveal;
+
     // A press: on which row and part, where, and a task being dragged into another place.
     private int pressedRow = -1;
     private Spot pressedPart;
@@ -307,6 +313,9 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
 
     protected internal override bool CardTyping => adding || renaming is not null;
 
+    /// <summary>§771: the box's caret, where the folder puts an IME's composition window.</summary>
+    protected internal override D2D_RECT_F? CardCaret => editor.CaretBox;
+
     protected override void Blink() => editor.Blink();
 
     public override void Visible(bool shown)
@@ -322,6 +331,8 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
             open = false;
             hot = chosen = pressedRow = -1;
             keyed = dragging = selecting = false;
+            chosenRow = null;
+            reveal = false;
         }
     }
 
@@ -391,6 +402,54 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     /// <summary>The list's name stays while its tasks scroll.</summary>
     public float ScrollHead(float width, float content, in TileStyle style) => HeaderRow(style);
 
+    /// <summary>
+    /// §761: the row the keys just chose, from the content's top, once; then nothing until they choose another: a
+    /// scrolled list brings it into sight. "Add a task" is the foot that stays: nothing to bring.
+    /// </summary>
+    public (float Top, float Bottom)? ScrollReveal(float width, in TileStyle style)
+    {
+        if (!reveal)
+        {
+            return null;
+        }
+        reveal = false;
+        var rows = Lay(width, style).Rows;
+        var at = keyed ? Kept(rows) : -1;
+        return at >= 0 && rows[at].Kind != RowKind.Add ? (rows[at].Box.top, rows[at].Box.bottom) : null;
+    }
+
+    /// <summary>
+    /// §762: where the row the keys chose stands in <paramref name="rows"/> now: the same row where it is still
+    /// there, wherever it moved; gone (deleted, ticked away), the row now at its place, or the last. -1 for none chosen.
+    /// </summary>
+    private int Kept(IReadOnlyList<Row> rows)
+    {
+        if (chosen < 0 || chosenRow is not { } on)
+        {
+            return chosen;
+        }
+        for (var index = 0; index < rows.Count; index++)
+        {
+            if (rows[index].Kind == on.Kind && rows[index].Item?.Id == on.Id)
+            {
+                return index;
+            }
+        }
+        var at = Math.Min(chosen, rows.Count - 1);
+        while (at < rows.Count - 1 && rows[at].Kind is RowKind.Header or RowKind.Note)
+        {
+            at++;
+        }
+        return at;
+    }
+
+    /// <summary>§762: the keys' row is <paramref name="index"/> of <paramref name="rows"/>, kept by what it is; -1 for none.</summary>
+    private void Choose(IReadOnlyList<Row> rows, int index)
+    {
+        chosen = index;
+        chosenRow = index >= 0 && index < rows.Count ? (rows[index].Kind, rows[index].Item?.Id) : null;
+    }
+
     /// <summary>"Add a task" stays at the line's foot while the tasks scroll.</summary>
     public float ScrollFoot(float width, float content, in TileStyle style) => ItemRow(style);
 
@@ -436,6 +495,8 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
         shown = plan;
         shownBox = box;
         shownStyle = style;
+        // §762: the keys' row where it stands now.
+        Choose(plan.Rows, Kept(plan.Rows));
         var theme = QuickTheme.For(style.Theme);
         var form = ListForm.Of(Gfx, style);
         var radius = style.Px(4);
@@ -913,6 +974,42 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     /// <summary>keys: the row its keys chose, by its target (its place from 1).</summary>
     protected internal override int? OwnKeyedTarget => keyed && chosen >= 0 ? chosen + 1 : 0;
 
+    /// <summary>
+    /// narrator (§780): the task its keys chose, a tick box: its words, done or not, and what stands at its end
+    /// (important, due); the box a task is typed in while one is. Its other rows (Add a task, Completed) are named
+    /// as they read.
+    /// </summary>
+    protected internal override UiaNode? OwnKeyedSaid()
+    {
+        if (CardTyping)
+        {
+            var words = renaming is { } id ? View.Open.Concat(View.Completed).FirstOrDefault(item => item.Id == id)?.Text : null;
+            return new UiaNode(0, words is { Length: > 0 } ? words : S.WidgetTodoAddTask, UiaRole.Edit, default) { Pattern = UiaPattern.Value, Value = editor.Text };
+        }
+        // The rows as they are now, as its keys count them (CardKey).
+        if (!keyed || chosen < 0 || shownBox.right <= shownBox.left
+            || Lay(shownBox.right - shownBox.left, shownStyle, shownBox.bottom - shownBox.top).Rows is not { } rows || chosen >= rows.Count
+            || rows[chosen] is not { Kind: RowKind.Task or RowKind.Done, Item: { } task } row)
+        {
+            return null;
+        }
+        var status = new List<string>();
+        if (task.Important)
+        {
+            status.Add(S.WidgetTodoImportant);
+        }
+        if (task.Due is { } due)
+        {
+            status.Add(S.WidgetTodoDueOn(Panels.Nls.MonthDay(due)));
+        }
+        return new UiaNode(0, task.Text, UiaRole.CheckBox, default)
+        {
+            Pattern = UiaPattern.Toggle,
+            On = row.Kind == RowKind.Done,
+            Status = status.Count > 0 ? string.Join(", ", status) : null,
+        };
+    }
+
     /// <summary>keys: the row its keys chose is ringed, but while a task is typed (one ring, §471).</summary>
     protected internal override bool RingsOwnKeys => keyed && chosen >= 0 && !CardTyping;
 
@@ -929,7 +1026,8 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
     protected internal override bool CardKey(int key, WidgetSurface surface)
     {
         var shift = KeyState.Down(VK.VK_SHIFT);
-        var control = KeyState.Down(VK.VK_CONTROL);
+        // §764: never with Alt, which with Ctrl is AltGr typing a letter.
+        var control = KeyState.ShortcutControl;
         if (CardTyping)
         {
             switch (key)
@@ -965,6 +1063,8 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
             ? Lay(shownBox.right - shownBox.left, shownStyle, shownBox.bottom - shownBox.top).Rows
             : Lay(PopupPaint.Round(360 * shownStyle.Scale), shownStyle).Rows;
         var choosable = Enumerable.Range(0, rows.Count).Where(index => rows[index].Kind is RowKind.Add or RowKind.Task or RowKind.Completed or RowKind.Done).ToList();
+        // §762: the keys' row where it stands now, not where it stood when they chose it.
+        Choose(rows, Kept(rows));
         var at = choosable.IndexOf(chosen);
         var alt = KeyState.Down(VK.VK_MENU);
         switch (key)
@@ -980,7 +1080,7 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
                         Book.MoveTask(moving.Id, to < order.Count ? order[to] : null);
                         chosen += key == VK.VK_UP ? -1 : 1;
                     }
-                    keyed = true;
+                    keyed = reveal = true;
                     return true;
                 }
                 return false;
@@ -991,11 +1091,23 @@ internal sealed unsafe class TodoTile : NotebookTile, IListContent, IListScroll,
                 {
                     // Past the first or the last row, the keys go on to the line before or after.
                     keyed = false;
-                    chosen = -1;
+                    Choose(rows, -1);
                     return false;
                 }
-                chosen = choosable[next];
-                keyed = true;
+                Choose(rows, choosable[next]);
+                keyed = reveal = true;
+                return true;
+            }
+            // §761: Home and End, the first row and the last ("Add a task"); there already, the folder's.
+            case VK.VK_HOME or VK.VK_END when at >= 0:
+            {
+                var to = key == VK.VK_HOME ? 0 : choosable.Count - 1;
+                if (to == at)
+                {
+                    return false;
+                }
+                Choose(rows, choosable[to]);
+                keyed = reveal = true;
                 return true;
             }
             case VK.VK_SPACE when at >= 0:

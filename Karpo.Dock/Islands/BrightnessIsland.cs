@@ -78,6 +78,9 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
     private bool modeHeld;
     private bool modeInside;
 
+    // §787: what the wheel has turned short of a notch.
+    private int wheelRest;
+
     // A drag: the display the widget was on when it took hold, where it took hold of the thumb, and
     // the level it last asked, which the bar draws until it lets go.
     private nint? held;
@@ -353,14 +356,20 @@ internal sealed unsafe class BrightnessIsland : CellIsland, ISliderIsland, IList
         {
             return false;
         }
-        var notches = delta / 120;
-        if (notches == 0)
+        // §787: a touchpad's small turns add up to a notch, none is one by itself.
+        var notches = SliderMath.Notches(delta, ref wheelRest);
+        if (notches != 0)
         {
-            notches = delta > 0 ? 1 : -1;
+            Ask(screen, level + (notches * 2));
         }
-        Ask(screen, level + (notches * 2));
         return true;
     }
+
+    /// <summary>narrator (§785): its slider is a slider at the level it shows on <paramref name="screen"/>, stepped as the keys step it.</summary>
+    protected internal override UiaNode? StopSaid(int target, nint screen) =>
+        target == SetLevelTarget && LevelOn(screen) is { } level
+            ? new UiaNode(0, Info.Title, UiaRole.Slider, default) { Pattern = UiaPattern.Range, Range = new UiaRange(level, 0, 100, 1, 10) }
+            : null;
 
     /// <summary>keys: the slider stepped by the folder's keys, a step a level of one, as Windows' own slider steps.</summary>
     protected internal override bool CardStep(int target, int steps, nint screen)

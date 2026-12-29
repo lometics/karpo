@@ -6,7 +6,7 @@
 // A face is a descriptor: an id the file stores, and the options it has — each a switch, a choice
 // of a few words, a line of text or a time zone — with their defaults. Its words are found by
 // its id (core.face.<face>.title, core.face.<face>.<option>.title, …), so the record holds no
-// text. The settings app draws a face's options from the descriptor alone, and the dock's drawing
+// text. The menus (OptionRows.cs) draw a face's options from the descriptor alone, and the dock's drawing
 // of a face is found by the same id (Karpo.Dock\Islands\FaceDrawings.cs). Adding a face is a
 // descriptor here, a drawing there, and its words; nothing else names one.
 //
@@ -19,7 +19,7 @@ using System.Text.Json.Serialization;
 
 namespace Karpo.Core;
 
-/// <summary>What kind of value a face's option is, which is also the control the settings app gives it.</summary>
+/// <summary>What kind of value a face's option is, which is also the control its menu gives it.</summary>
 public enum FaceOptionKind
 {
     /// <summary>On or off: a toggle.</summary>
@@ -36,13 +36,13 @@ public enum FaceOptionKind
 
     /// <summary>
     /// How often a performance face steps, a pace of <see cref="PerformanceChoices.Paces"/> in seconds ("5", <see cref="PerformanceOptions.Seconds"/>):
-    /// the settings app's pace list, the one a reading's line has.
+    /// the menu's pace list, the one a reading's line has.
     /// </summary>
     Pace,
 
     /// <summary>
     /// A graphics adapter as the settings file names it ("GPU 0: …", <see cref="PerformanceOptions.AdapterName"/>),
-    /// or empty for the main one: what this PC has, listed when the settings app shows it.
+    /// or empty for the main one: what this PC has, listed when the menu shows it.
     /// </summary>
     Adapter,
 
@@ -327,7 +327,7 @@ public sealed class FolderFace
     }
 }
 
-/// <summary>The faces a folder's button can wear, in the order the settings app offers them.</summary>
+/// <summary>The faces a folder's button can wear, in the order the face gallery offers them (FaceGallery.cs).</summary>
 public static class FolderFaces
 {
     public const string IconId = "icon";
@@ -908,9 +908,22 @@ public static class FolderFaces
     public static WidgetInfo? LineOf(FaceInfo face) =>
         face == Timer ? WidgetInfos.Timer : face == Focus ? WidgetInfos.Focus : face == Stopwatch ? WidgetInfos.Stopwatch : null;
 
+    /// <summary>§795: every face by its id, the first of an id as <see cref="All"/> lists them: a face asks for its own at every reading and drawing (<see cref="FolderFace.Info"/>).</summary>
+    private static readonly Dictionary<string, FaceInfo> ById = Indexed();
+
+    private static Dictionary<string, FaceInfo> Indexed()
+    {
+        var found = new Dictionary<string, FaceInfo>(All.Count, StringComparer.Ordinal);
+        foreach (var face in All)
+        {
+            found.TryAdd(face.Id, face);
+        }
+        return found;
+    }
+
     /// <summary>The face <paramref name="id"/>, or null for one this build does not know.</summary>
     public static FaceInfo? Find(string? id) =>
-        All.FirstOrDefault(face => string.Equals(face.Id, id, StringComparison.Ordinal));
+        id is not null && ById.TryGetValue(id, out var face) ? face : null;
 
     /// <summary>The face <paramref name="id"/>, or <see cref="Icon"/> for one this build does not know.</summary>
     public static FaceInfo Of(string? id) => Find(id) ?? Icon;

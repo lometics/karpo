@@ -286,43 +286,6 @@ internal sealed unsafe class Meter : Widget
     }
 }
 
-/// <summary>An album's art, or the note that stands in for it where a session has none.</summary>
-internal sealed unsafe class ArtBox : Widget
-{
-    private Pixels? art;
-
-    /// <summary>The Segoe Fluent note drawn when there is no art.</summary>
-    public string Glyph { get; init; } = "\uEC4F";
-
-    public Pixels? Art
-    {
-        get => art;
-        set
-        {
-            if (!ReferenceEquals(art, value))
-            {
-                art = value;
-                Invalidate();
-            }
-        }
-    }
-
-    public override bool HitTestVisible => false;
-
-    public override void Paint(ID2D1DeviceContext* dc, QuickContext context)
-    {
-        var radius = context.D(6);
-        if (art is { } picture)
-        {
-            PopupPaint.Picture(dc, picture, Local, radius);
-            return;
-        }
-        PopupPaint.Fill(dc, Local, radius, context.Theme.ControlAltFill);
-        var size = MathF.Round(MathF.Min(Width, Height) * 0.42f);
-        PopupPaint.Glyph(dc, context.Gfx, Glyph, size, context.Theme.TextSecondary, Local);
-    }
-}
-
 /// <summary>
 /// A small picture as it is — an app's icon, a site's favicon — fitted into the box, square corners,
 /// nothing behind it; nothing at all where there is none.

@@ -1,6 +1,6 @@
 // How Karpo writes dates, times and units, as lists to choose from: the settings app's Localization page
-// (SettingsModel.Formats.cs) and the edit bar's ⚙ › Formats › (KarpoMenu.Formats.cs, §337) offer and
-// read the same.
+// (gone since §341) offered them, and the edit bar's ⚙ › Formats › (KarpoMenu.Formats.cs, §337) offers and
+// reads the same.
 //
 // Every one of them is a list whose first entry follows Windows — the default, and what Karpo did before the
 // setting existed, "Default (22/05/2026)" with what Windows writes (§518; "Follow Windows" before) — followed by

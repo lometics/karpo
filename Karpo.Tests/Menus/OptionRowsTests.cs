@@ -310,7 +310,7 @@ public sealed class OptionRowsTests
         }
         Assert.True(missing.Count == 0, string.Join("; ", missing));
         // Nothing listed that the model no longer keeps.
-        Assert.Empty(RowOf.Keys.Concat(NoRow.Keys).Where(name => !kept.Contains(name)));
+        Assert.DoesNotContain(RowOf.Keys.Concat(NoRow.Keys), name => !kept.Contains(name));
 
         // A folder's faces: every option a face has, and what it has beside them, is a row of its
         // submenu while it shows (FaceRows.Rows, Shows).

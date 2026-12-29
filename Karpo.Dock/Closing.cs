@@ -41,7 +41,7 @@ internal enum QuitWay
     /// <summary>The edit bar's ⚙ Settings menu's Quit Karpo (§335).</summary>
     Menu,
 
-    /// <summary>§725: Windows closing Karpo for an update.</summary>
+    /// <summary>§803: Windows closing Karpo for an update.</summary>
     Update,
 
     /// <summary>Windows signing out, restarting or shutting down.</summary>

@@ -391,12 +391,12 @@ internal static unsafe class CalendarPainter
             var y = box.top + D(2);
             foreach (var line in says.Title)
             {
-                PopupPaint.Text(dc, gfx, line, says.Px, Weight.Semibold, theme.Text, left, y, room);
+                PopupPaint.Text(dc, gfx, line, says.Px, Weight.Semibold, theme.Text, left, y, LineRoom(plan, block, left, room, y, says.Line));
                 y += says.Line;
             }
             foreach (var line in says.Details)
             {
-                PopupPaint.Text(dc, gfx, line, says.Px, Weight.Regular, theme.TextSecondary, left, y, room);
+                PopupPaint.Text(dc, gfx, line, says.Px, Weight.Regular, theme.TextSecondary, left, y, LineRoom(plan, block, left, room, y, says.Line));
                 y += says.Line;
             }
         }
@@ -407,10 +407,24 @@ internal static unsafe class CalendarPainter
     }
 
     /// <summary>
+    /// How wide the line of a block's words from <paramref name="top"/> may be: the block's <paramref name="room"/>,
+    /// and beside the block's Join only the room the layout wrapped the words in (CalendarLayout.JoinIn: 5 DIP short
+    /// of the Join). The line that takes the rest of a title is cut where it is drawn, and it was cut at the
+    /// block's edge: under the Join (§722).
+    /// </summary>
+    private static float LineRoom(CalendarPlan plan, EventBlock block, float left, float room, float top, float line)
+    {
+        var join = block.Join;
+        return join.right > join.left && top < join.bottom && top + line > join.top
+            ? MathF.Max(1, MathF.Min(room, join.left - PopupPaint.Round(5 * plan.Scale) - left))
+            : room;
+    }
+
+    /// <summary>
     /// Where a block's words stand, a box per line as wide as its ink goes (within the block), as
     /// <see cref="Block"/> writes them: what the now-line breaks off for.
     /// </summary>
-    private static IEnumerable<D2D_RECT_F> WordBoxes(Gfx gfx, CalendarPlan plan, EventBlock block)
+    internal static IEnumerable<D2D_RECT_F> WordBoxes(Gfx gfx, CalendarPlan plan, EventBlock block)
     {
         float D(float dip) => PopupPaint.Round(dip * plan.Scale);
         var box = block.Box;
@@ -427,7 +441,8 @@ internal static unsafe class CalendarPainter
             {
                 yield break;
             }
-            var width = MathF.Min(room, PopupPaint.Measure(gfx, line, says.Px, weight, room).X);
+            var most = LineRoom(plan, block, left, room, y, says.Line);
+            var width = MathF.Min(most, PopupPaint.Measure(gfx, line, says.Px, weight, most).X);
             yield return new D2D_RECT_F(left, y, left + width, MathF.Min(box.bottom, y + says.Line));
             y += says.Line;
         }

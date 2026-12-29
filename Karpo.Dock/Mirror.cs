@@ -43,6 +43,17 @@ internal static unsafe class Mirror
     public static float Across(float x, float size, float width) => width - x - size;
 
     /// <summary>
+    /// keys: <paramref name="key"/> as a line drawn mirrored walks by it (§758): Left for Right and Right for Left
+    /// while mirrored, so an arrow goes to what stands on its side of the line as it shows; every other key itself.
+    /// </summary>
+    public static int Key(int key) => !On ? key : key switch
+    {
+        TerraFX.Interop.Windows.VK.VK_LEFT => TerraFX.Interop.Windows.VK.VK_RIGHT,
+        TerraFX.Interop.Windows.VK.VK_RIGHT => TerraFX.Interop.Windows.VK.VK_LEFT,
+        _ => key,
+    };
+
+    /// <summary>
     /// The parts of the drawing on this thread kept upright (<see cref="Keep"/>), each by its span
     /// across, in the drawing's own px: what <see cref="End"/> hands back for the pointer.
     /// </summary>

@@ -76,6 +76,13 @@ public sealed unsafe partial class Dock
         AlarmsDue();
     }
 
+    /// <summary>§784: what a screen reader is told as alarm <paramref name="id"/> of <paramref name="config"/> rings: its name, else "Alarm", and "Ringing".</summary>
+    internal static string RingingSaid(Config config, string id)
+    {
+        var name = AlarmsIn(config).FirstOrDefault(alarm => string.Equals(alarm.Id, id, StringComparison.OrdinalIgnoreCase)).Options?.Name;
+        return Listed([string.IsNullOrWhiteSpace(name) ? S.DockAlarmTitle : name.Trim(), S.DockAlarmRinging]);
+    }
+
     /// <summary>Every alarm widget of <paramref name="config"/>, with its own options, wherever it stands.</summary>
     internal static IEnumerable<(string Id, AlarmOptions Options)> AlarmsIn(Config config)
     {
@@ -128,9 +135,13 @@ public sealed unsafe partial class Dock
         Arm(ALARM, 1);
     }
 
-    /// <summary>An alarm began to ring: a folder that is shut holding it is marked until it is opened.</summary>
+    /// <summary>
+    /// An alarm began to ring: a folder that is shut holding it is marked until it is opened; §784 a screen reader is
+    /// told which, as its line says it ("Wake up, Ringing").
+    /// </summary>
     private void AlarmRang(string id)
     {
+        Tell(RingingSaid(config, id));
         foreach (var island in islands.Values)
         {
             if (island is FolderIsland { Showing: false } folder && folder.Holds(id))

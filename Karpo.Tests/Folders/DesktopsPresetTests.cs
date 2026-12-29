@@ -573,6 +573,125 @@ public sealed unsafe class DesktopsPresetTests
         });
     }
 
+    /// <summary>
+    /// §763: Delete closes the desktop the keys are on, and they are on the one now in its place — on the last where
+    /// it was the last — never on nothing: the next key acts on a row. One closed elsewhere (Task View) leaves them so too.
+    /// </summary>
+    [UiFact]
+    public void DeleteLeavesTheKeysOnTheDesktopNowInItsPlace()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var desktops = FakeDesktops.Of("One", "Two", "Three", "Four", "Five");
+            using var line = Line(gfx, desktops);
+            var style = StyleFor(1f, LookFor(true));
+            PaintOnce(line, Whole(line, style), style);
+            Holding(NoKeys, () =>
+            {
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.Equal("id1", line.Keyed);
+                Assert.True(line.KeyOn(VK.VK_DELETE, WidgetSurface.List));
+                Assert.Equal(["remove 1"], desktops.Said);
+                // "Three" stands where "Two" stood, and has the keys: F2 renames it.
+                Assert.Equal("id2", line.Keyed);
+                Assert.True(line.KeyOn(VK.VK_F2, WidgetSurface.List));
+                Assert.Equal("id2", line.Renaming);
+                Assert.True(line.KeyOn(VK.VK_ESCAPE, WidgetSurface.List));
+
+                // The last closed: the one before it, now the last.
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.Equal("id4", line.Keyed);
+                Assert.True(line.KeyOn(VK.VK_DELETE, WidgetSurface.List));
+                Assert.Equal("id3", line.Keyed);
+
+                // Closed in Task View under the keys: the same, once the line hears of it.
+                desktops.Desks.RemoveAt(2);
+                desktops.Tell();
+                PaintOnce(line, Whole(line, style), style);
+                Assert.Equal("id2", line.Keyed);
+                Assert.True(line.KeyOn(VK.VK_UP, WidgetSurface.List));
+                Assert.Equal("id0", line.Keyed);
+            });
+        });
+    }
+
+    /// <summary>
+    /// §761: in a line held shorter than its desktops, the row the keys come to is scrolled into sight; Home is the
+    /// first desktop and End "New desktop", and there already the key is the folder's.
+    /// </summary>
+    [UiFact]
+    public void TheKeysBringTheirRowIntoSightAndHomeAndEndAreTheEnds()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var desktops = FakeDesktops.Of("One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight");
+            using var line = Line(gfx, desktops);
+            var style = StyleFor(1f, LookFor(true));
+            var whole = Whole(line, style);
+            // Nine rows, "New desktop" the last; the line given three.
+            var row = (whole.bottom - whole.top) / 9;
+            var box = whole with { bottom = whole.top + (3 * row) };
+            Assert.True(line.Scrolled(box, style, WidgetSurface.List).Scrolls);
+            PaintOnce(line, box, style);
+            // Row `index` is in sight: all of it inside the window.
+            void InSight(int index)
+            {
+                var laid = line.Scrolled(box, style, WidgetSurface.List);
+                Assert.True(index * row >= laid.Offset - 0.5f && (index + 1) * row <= laid.Offset + (3 * row) + 0.5f,
+                    $"row {index} is out of sight: scrolled {laid.Offset} of {laid.Most}");
+            }
+            Holding(NoKeys, () =>
+            {
+                for (var step = 0; step < 6; step++)
+                {
+                    Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                }
+                Assert.Equal("id5", line.Keyed);
+                InSight(5);
+                Assert.True(line.KeyOn(VK.VK_HOME, WidgetSurface.List));
+                Assert.Equal("id0", line.Keyed);
+                InSight(0);
+                Assert.False(line.KeyOn(VK.VK_HOME, WidgetSurface.List));
+                Assert.True(line.KeyOn(VK.VK_END, WidgetSurface.List));
+                Assert.Equal(DesktopsLine.AddKey, line.Keyed);
+                InSight(8);
+                Assert.False(line.KeyOn(VK.VK_END, WidgetSurface.List));
+            });
+        });
+    }
+
+    /// <summary>
+    /// §764: AltGr comes as Ctrl with Alt, and types a letter (AltGr+A is ą on a Polish keyboard): in a desktop's
+    /// name it is typed after what is there, not taken as Ctrl+A, which chose the whole name for the letter to replace.
+    /// </summary>
+    [UiFact]
+    public void AltGrTypesInADesktopsName()
+    {
+        Offscreen.OnStaThread(gfx =>
+        {
+            var desktops = FakeDesktops.Of("One", "Two");
+            using var line = Line(gfx, desktops);
+            var style = StyleFor(1f, LookFor(true));
+            PaintOnce(line, Whole(line, style), style);
+            Holding(NoKeys, () =>
+            {
+                Assert.True(line.KeyOn(VK.VK_DOWN, WidgetSurface.List));
+                Assert.True(line.KeyOn(VK.VK_F2, WidgetSurface.List));
+                // The name is chosen whole as renaming starts: End lets it go, the caret after it.
+                Assert.True(line.KeyOn(VK.VK_END, WidgetSurface.List));
+            });
+            Holding(static key => key is VK.VK_CONTROL or VK.VK_MENU, () => Assert.True(line.KeyOn('A', WidgetSurface.List)));
+            Assert.True(line.CharOn('ą', WidgetSurface.List));
+            Assert.Equal("Oneą", line.Editor.Text);
+            Holding(static key => key == VK.VK_CONTROL, () => Assert.True(line.KeyOn('A', WidgetSurface.List)));
+            Assert.True(line.CharOn('x', WidgetSurface.List));
+            Assert.Equal("x", line.Editor.Text);
+            Holding(NoKeys, () => Assert.True(line.KeyOn(VK.VK_ESCAPE, WidgetSurface.List)));
+        });
+    }
+
     /// <summary>Draws the line once, as the folder does: what the keys and the slides read.</summary>
     private static void PaintOnce(DesktopsLine line, D2D_RECT_F box, in TileStyle style)
     {

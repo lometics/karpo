@@ -293,8 +293,8 @@ public sealed unsafe class FolderColumnsTests
         var battery = ListKind.Battery.New();
         battery.Id = "battery";
         island.Folder!.Put(clock, 0);
-        island.Folder.Put(battery, 0);
-        island.Folder.Lists.Add([]);
+        island.Folder!.Put(battery, 0);
+        island.Folder!.Lists.Add([]);
         return island;
     }
 

@@ -242,23 +242,34 @@ internal static unsafe class WindowsButtons
     private static string[] packagesRead = [];
     private static long packagesAt = long.MinValue / 2;
 
+    // §794: what was last read says of each family asked for, worked out once per reading: every full name
+    // cut into its parts again at every drawing of the bar was some 440 bytes a package, each time.
+    private static readonly Dictionary<string, Version?> VersionsRead = new(StringComparer.Ordinal);
+
+    /// <summary>tests: how often a family's version was worked out from the packages read (§794).</summary>
+    internal static int VersionsWorkedOut { get; private set; }
+
     /// <summary>
     /// The version of <paramref name="family"/> installed for this person, from the full names of the
     /// packages in Windows' per-user repository (read at most every few seconds); null where none is.
     /// </summary>
     public static Version? Version(string family)
     {
-        string[] packages;
         lock (PackagesGate)
         {
             if (Environment.TickCount64 - packagesAt > PackagesFreshMs)
             {
                 packagesRead = Packages();
                 packagesAt = Environment.TickCount64;
+                VersionsRead.Clear();
             }
-            packages = packagesRead;
+            if (!VersionsRead.TryGetValue(family, out var version))
+            {
+                VersionsRead[family] = version = Version(family, packagesRead);
+                VersionsWorkedOut++;
+            }
+            return version;
         }
-        return Version(family, packages);
     }
 
     /// <summary>

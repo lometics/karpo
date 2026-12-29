@@ -79,7 +79,7 @@ public sealed class KarpoMenuTests
         Assert.Equal([S.SettingsLicenseProTitle, S.DockSettingsBackup], karpo.Select(row => row.Group).Distinct());
         // §703: Quit Karpo on no row of the page.
         Assert.DoesNotContain(OptionRows.Flat(rows), row => row.Key == KarpoMenu.QuitRow || row.Title == S.SettingsAboutQuitHeader);
-        // §579: About Karpo the last section, §724 Rate Karpo its last row, the Store beside it.
+        // §579: About Karpo the last section, §802 Rate Karpo its last row, the Store beside it.
         Assert.Equal([KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.TakeLast(2).Select(row => row.Key));
     }
 

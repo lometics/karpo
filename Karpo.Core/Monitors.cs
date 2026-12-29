@@ -4,7 +4,7 @@
 // reconfiguration, so they can't key a setting. The monitor's device
 // interface path (\\?\DISPLAY#DEL41E6#...#{e6f07b5f-...}) stays the same for a
 // given monitor on a given port, and DisplayConfig also gives the name
-// Windows Settings shows for it. The dock and the settings app both list
+// Windows Settings shows for it. The dock's bars and its quick settings both list
 // displays through here, so they agree on the ids.
 
 using System.Runtime.InteropServices;

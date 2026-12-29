@@ -79,7 +79,7 @@ public sealed class LicenseRowsTests
         Assert.Equal(GetPro, rows[^1].Id);
     }
 
-    /// <summary>§723: Pro first confirmed at rest: the thank-you, which a click takes to ⚙ › Karpo Pro.</summary>
+    /// <summary>§801: Pro first confirmed at rest: the thank-you, which a click takes to ⚙ › Karpo Pro.</summary>
     [Fact]
     public void TheThankYouLeadsToKarpoPro()
     {

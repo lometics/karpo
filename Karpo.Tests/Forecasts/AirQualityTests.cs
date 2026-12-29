@@ -369,7 +369,7 @@ public sealed class AirQualityTests
         weather.Weather!.AirIndex = AirIndexes.European;
         weather.Normalize();
         Assert.Null(weather.Weather.AirIndex);
-        island.Folder.Put(weather);
+        island.Folder!.Put(weather);
         island.Normalize();
         var config = Karpo.Tests.Core.Configs.With(island);
         var json = config.ToJson();

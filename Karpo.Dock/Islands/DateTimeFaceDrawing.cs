@@ -15,7 +15,9 @@
 // them, each centred and each as large as the bar's width lets it be, the date no larger than the
 // time: the region's short date, its month and its year always, on one row where it fits, else on
 // as many as the bar asks (DateText.SideDate, §598: "28.12." over "2026", then "28" over "12" over
-// "2026"). Never turned, and nothing of it left out.
+// "2026"). Never turned, and nothing of it left out. The time's rows are in the strong weight and the
+// date's in the quieter ink, a little further under them (§724): rows of figures all alike read as
+// one date, "13" over "11" over "13/11" over "2026".
 
 using Karpo.Core;
 using Karpo.Dock.Native;
@@ -62,6 +64,9 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
     internal static ClockFaceSettings Settings(FolderFace face) =>
         new(Seconds: DateTimeFace.ShowsSeconds(face, WindowsClock.Seconds), Hours: ClockFace.Region, Zone: DateTimeFace.ZoneOf(face), Label: "", Timer: false);
 
+    /// <summary>Down a bar on its side, the weight of the time's rows: what tells them from the date's under them (§724).</summary>
+    internal const Weight SideTimeWeight = Weight.Semibold;
+
     /// <summary>Today in the face's zone: the date turns over at the zone's midnight, with its time.</summary>
     internal static DateOnly Today(FolderFace face) => DateOnly.FromDateTime(Clock.NowIn(DateTimeFace.ZoneOf(face)));
 
@@ -81,9 +86,10 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
         {
             // The date with its month and its year, on as many rows as the bar asks, never larger
             // than the time over it (§598).
-            var (timePx, timeHeight, rows) = ClockFaceDrawing.SideTime(gfx, settings, fit);
+            var (timePx, timeHeight, rows) = ClockFaceDrawing.SideTime(gfx, settings, fit, SideTimeWeight);
             var date = DateText.SideDate(gfx, fit, year: true, most: timePx);
-            var gap = MathF.Max(fit.Px(2), 2 * fit.Leading);
+            // §724: half as much again as between the clock's time and its label, so the time's rows are one block.
+            var gap = MathF.Max(fit.Px(3), 3 * fit.Leading);
             return new DateTimePlan(true, timePx, date.Px, timeHeight, date.Height, (rows * timeHeight) + gap + date.Length, rows, gap, date);
         }
         // Along the bar the time and the date as they read now (§244), in tabular figures: the
@@ -133,7 +139,8 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
     public void Paint(ID2D1DeviceContext* dc, in FaceContext context, D2D_RECT_F box)
     {
         var gfx = context.Gfx;
-        var ink = new IslandInk(context.Style.Look).Text;
+        var inks = new IslandInk(context.Style.Look);
+        var ink = inks.Text;
         var plan = Plan(gfx, context.Style, context.Face);
         var time = ClockFaceDrawing.Time(Settings(context.Face), DateTime.MinValue);
         var today = Today(context.Face);
@@ -142,10 +149,10 @@ internal sealed unsafe class DateTimeFaceDrawing : IFaceDrawing
             var top = TextLine.Round(box.top + ((box.bottom - box.top - plan.Along) / 2));
             foreach (var row in VerticalFit.Parts(time))
             {
-                FaceDrawings.Line(dc, gfx, row, plan.TimePx, ink, new D2D_RECT_F(box.left, top, box.right, top + plan.TimeHeight), plan.TimeHeight);
+                FaceDrawings.Line(dc, gfx, row, plan.TimePx, ink, new D2D_RECT_F(box.left, top, box.right, top + plan.TimeHeight), plan.TimeHeight, SideTimeWeight);
                 top += plan.TimeHeight;
             }
-            FaceDrawings.Rows(dc, gfx, DateText.SideForms(today, year: true)[plan.Date.Form], plan.Date, ink, box, top + plan.Gap);
+            FaceDrawings.Rows(dc, gfx, DateText.SideForms(today, year: true)[plan.Date.Form], plan.Date, inks.Secondary, box, top + plan.Gap);
             return;
         }
         var shortDate = Nls.ShortDate(today);

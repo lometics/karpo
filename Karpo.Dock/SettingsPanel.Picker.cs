@@ -27,6 +27,7 @@ using System.Numerics;
 using Karpo.Core;
 using TerraFX.Interop.DirectX;
 using Color = Windows.UI.Color;
+using VK = TerraFX.Interop.Windows.VK;
 
 namespace Karpo.Dock;
 
@@ -137,6 +138,54 @@ internal static class PanelPickers
         typed.Length == 0
         || item.Text.Contains(typed, StringComparison.CurrentCultureIgnoreCase)
         || item.Words?.Any(word => word.Contains(typed, StringComparison.CurrentCultureIgnoreCase)) == true;
+}
+
+/// <summary>
+/// §747: a colour mixed by the keys on an inline picker's mixer, by the popup picker's own rule (§523, Flyout.MixKey), so a
+/// colour is stepped one way wherever it is mixed.
+/// </summary>
+internal static class PanelMix
+{
+    /// <summary>
+    /// The colour <paramref name="key"/> steps to on <paramref name="part"/>, from <paramref name="color"/> (its hue held where a
+    /// grey has none: <paramref name="held"/>): on the spectrum Left and Right its saturation a step, Up and Down its brightness,
+    /// Page Up and Page Down its brightness ten; on a track Left and Right a step, Page Up and Page Down ten, Home and End its
+    /// ends. Never mirrored: the spectrum and the tracks read left to right in every language (§523). Null for a key that is
+    /// not the mixer's (a track's Up and Down, Tab).
+    /// </summary>
+    public static (Argb Color, Hsv Hsv)? Stepped(MixPart part, int key, Argb color, Hsv held)
+    {
+        var (s, v) = (ColorMix.Step / 100, ColorMix.PageStep / 100);
+        Hsv? stepped = (part, key) switch
+        {
+            (MixPart.Spectrum, VK.VK_LEFT) => held with { S = Math.Clamp(held.S - s, 0, 1) },
+            (MixPart.Spectrum, VK.VK_RIGHT) => held with { S = Math.Clamp(held.S + s, 0, 1) },
+            (MixPart.Spectrum, VK.VK_UP) => held with { V = Math.Clamp(held.V + s, 0, 1) },
+            (MixPart.Spectrum, VK.VK_DOWN) => held with { V = Math.Clamp(held.V - s, 0, 1) },
+            (MixPart.Spectrum, VK.VK_PRIOR) => held with { V = Math.Clamp(held.V + v, 0, 1) },
+            (MixPart.Spectrum, VK.VK_NEXT) => held with { V = Math.Clamp(held.V - v, 0, 1) },
+            (MixPart.Hue, VK.VK_LEFT or VK.VK_RIGHT or VK.VK_PRIOR or VK.VK_NEXT or VK.VK_HOME or VK.VK_END) => held with { H = Slide(held.H, key, ColorMix.MostHue) },
+            _ => null,
+        };
+        if (stepped is { } hsv)
+        {
+            return (ColorMix.ToArgb(hsv, color.A), hsv);
+        }
+        return part == MixPart.Opacity && key is VK.VK_LEFT or VK.VK_RIGHT or VK.VK_PRIOR or VK.VK_NEXT or VK.VK_HOME or VK.VK_END
+            ? (color with { A = ColorMix.Alpha(Slide(ColorMix.Opacity(color), key, ColorMix.MostOpacity)) }, held)
+            : null;
+    }
+
+    /// <summary>A track's value by a key: a step, ten, its ends.</summary>
+    private static double Slide(double value, int key, double most) => key switch
+    {
+        VK.VK_HOME => 0,
+        VK.VK_END => most,
+        VK.VK_LEFT => ColorMix.Stepped(Math.Round(value), -ColorMix.Step, most),
+        VK.VK_RIGHT => ColorMix.Stepped(Math.Round(value), ColorMix.Step, most),
+        VK.VK_NEXT => ColorMix.Stepped(Math.Round(value), -ColorMix.PageStep, most),
+        _ => ColorMix.Stepped(Math.Round(value), ColorMix.PageStep, most),
+    };
 }
 
 /// <summary>§670: an inline picker's metrics, in DIP (see the top of the file).</summary>
@@ -257,6 +306,47 @@ internal sealed partial class PanelLayout
         var band = PickerBand(line);
         return [.. cells.Select(cell => cell with { Rect = cell.Rect with { Y = cell.Rect.Y - by } }).Where(cell => cell.Rect.Bottom > band.Y && cell.Rect.Y < band.Bottom)];
     }
+
+    /// <summary>
+    /// §746: what the keys stop on in picker body <paramref name="line"/>, in their order: every cell that acts, those
+    /// scrolled out of its band too (<see cref="PickerCells"/> leaves them out: nothing to draw there, nothing to press) — the
+    /// keys reach the whole list, each brought into the band as they come to it (<see cref="PickerScrollTo"/>).
+    /// </summary>
+    public IEnumerable<PanelHit> PickerStops(PanelLine line) => Natural(line).Where(cell => !cell.Hit.IsNone).Select(cell => cell.Hit);
+
+    /// <summary>§754: the cells of picker body <paramref name="line"/> the keys stop on, each where it stands unscrolled (page px): what the arrows walk inside it.</summary>
+    private List<PickerCell> PickerNatural(PanelLine line) => [.. Natural(line).Where(cell => !cell.Hit.IsNone)];
+
+    /// <summary>
+    /// §746: how far the picker body holding cell <paramref name="hit"/> is scrolled (px) for the cell to stand whole in its
+    /// band, no further than it must — a pad under the band's top where it stood over it (its first line the body's top with
+    /// it: 0), its foot on the band's where it stood under —, and where the cell stands then (page px). Null where it is no
+    /// cell of a body that scrolls.
+    /// </summary>
+    public (float Scroll, RectF Rect)? PickerScrollTo(PanelHit hit)
+    {
+        if (hit.IsNone || LineOf(hit.Key) is not { Row.Kind: PanelRowKind.PickerBody } line || PickerOverflow(line) is not (> 0 and var over))
+        {
+            return null;
+        }
+        var cells = Natural(line);
+        if (cells.FindIndex(each => each.Hit == hit) is not (>= 0 and var at))
+        {
+            return null;
+        }
+        var cell = cells[at].Rect;
+        var band = PickerBand(line);
+        var was = PickerScroll(line);
+        var by = cell.Y - was < band.Y ? (cells.Exists(each => !each.Hit.IsNone && each.Rect.Y < cell.Y) ? cell.Y - band.Y - P(PickerMetrics.Pad) : 0)
+            : cell.Bottom - was > band.Bottom ? cell.Bottom - band.Bottom
+            : was;
+        by = Math.Clamp(by, 0, over);
+        return (by, cell with { Y = cell.Y - by });
+    }
+
+    /// <summary>§746: the cell of the choice in force of the picker body keyed <paramref name="body"/>; none where it has none, or is not shown.</summary>
+    public PanelHit PickerChosen(string body) =>
+        LineOf(body) is { Row.Kind: PanelRowKind.PickerBody } line ? Natural(line).Find(cell => cell is { Hit.IsNone: false, Item.Checked: true }).Hit : PanelHit.None;
 
     /// <summary>
     /// §670: every cell of picker body <paramref name="line"/> where it stands unscrolled (page px), in the order the keys reach
