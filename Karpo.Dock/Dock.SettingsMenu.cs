@@ -51,6 +51,8 @@ public sealed unsafe partial class Dock
         Licence = MenuLicence(),
         Backup = MenuBackup(),
         About = MenuAbout(),
+        // §809
+        Uninstall = MenuUninstall(),
     };
 
     /// <summary>

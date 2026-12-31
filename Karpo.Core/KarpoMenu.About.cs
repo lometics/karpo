@@ -5,6 +5,7 @@
 //    under it: a note.
 //  - **Lometics GmbH**, its mark (PublisherPicture) and one line under it, where the company is; opens lometics.com.
 //  - **Rate Karpo** (§802), a star; its button opens Karpo's rating in the Microsoft Store app.
+//  - **Uninstall Karpo** (§809), in the Store's copy alone; its button asks in Windows' dialog, then takes Karpo off (UninstallPlan.cs).
 //
 // §630 (the person, 2026-11-09: "remove open meteo callout in the about section"): no data source here. Open-Meteo's
 // CC BY 4.0 credit stands where its data is set, under a weather widget's Place (OptionFields.Place).
@@ -29,6 +30,9 @@ public sealed partial record KarpoServices
 {
     /// <summary>Karpo itself (<see cref="KarpoAbout"/>); null for none, and then no About Karpo row.</summary>
     public KarpoAbout? About { get; init; }
+
+    /// <summary>§809: takes Karpo off this PC, asked already; null where it can't take itself off (no package), and then no row for it.</summary>
+    public Action? Uninstall { get; init; }
 }
 
 public static partial class KarpoMenu
@@ -69,6 +73,20 @@ public static partial class KarpoMenu
     /// <summary>§802: Karpo's rating dialog in the Microsoft Store app.</summary>
     public const string RateAddress = "ms-windows-store://review/?ProductId=9MXKV2VWR2CP";
 
+    /// <summary>§809: Uninstall Karpo's row.</summary>
+    public const string UninstallRow = "AboutUninstall";
+
+    /// <summary>§809: its button, beside its row.</summary>
+    public const string UninstallActRow = "AboutUninstallAct";
+
+    /// <summary>§809: what it asks first: what goes, all of it.</summary>
+    public static DeleteQuestion UninstallQuestion => new(
+        S.SettingsAboutUninstallQuestion,
+        S.SettingsAboutUninstallMessage,
+        S.SettingsAboutUninstallButton,
+        S.SettingsCommonCancel,
+        0);
+
     /// <summary>What a menu draws Karpo's logo by (<see cref="OptionRow.Picture"/>): the dock's picture of assets\logo.</summary>
     public const string LogoPicture = "karpo:logo";
 
@@ -90,6 +108,9 @@ public static partial class KarpoMenu
 
     // FavoriteStar: a rating.
     private const string GlyphStar = "\uE734";
+
+    // AppIconDefault: an app of Windows'.
+    private const string GlyphApp = "\uECAA";
     private const string GlyphOpen = "\uE8A7";
 
     /// <summary>§579: About Karpo's heading's key: a section of the page of its own (KarpoMenu.Rows).</summary>
@@ -157,6 +178,26 @@ public static partial class KarpoMenu
                     return false;
                 },
             },
+            .. Uninstall(services),
         ];
     }
+
+    /// <summary>§809: Uninstall Karpo, a note, and the button that asks and does it; nothing where Karpo can't take itself off.</summary>
+    private static IReadOnlyList<OptionRow> Uninstall(KarpoServices services) => services.Uninstall is not { } uninstall
+        ? []
+        :
+        [
+            new OptionRow(UninstallRow, OptionRowKind.Note, S.SettingsAboutUninstallHeader) { Glyph = GlyphApp },
+            new OptionRow(UninstallActRow, OptionRowKind.Action, S.SettingsAboutUninstallButton)
+            {
+                Glyph = OptionGlyphs.Delete,
+                Beside = true,
+                Ask = UninstallQuestion,
+                Set = _ =>
+                {
+                    uninstall();
+                    return false;
+                },
+            },
+        ];
 }

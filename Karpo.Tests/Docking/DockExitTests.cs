@@ -12,6 +12,7 @@ public sealed class DockExitTests
     [InlineData(0x4B510001u, "Quit")]
     [InlineData(0x4B510002u, "Quit")]
     [InlineData(0x4B510004u, "Quit")]
+    [InlineData(0x4B510005u, "Quit")]
     [InlineData(0u, "Killed")]
     [InlineData(2u, "Fatal")]
     [InlineData(1u, "Killed")]
@@ -61,7 +62,7 @@ public sealed class DockExitTests
     [Fact]
     public void Kinds_that_differ_read_differently()
     {
-        uint[] codes = [0x4B510001, 0x4B510002, 0x4B510004, 0, 2, 1, 0xFFFFFFFF, 0xC0000005, 0xC0000409, 3];
+        uint[] codes = [0x4B510001, 0x4B510002, 0x4B510004, 0x4B510005, 0, 2, 1, 0xFFFFFFFF, 0xC0000005, 0xC0000409, 3];
         Assert.Equal(codes.Length, codes.Select(DockExit.Says).Distinct().Count());
     }
 

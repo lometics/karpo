@@ -148,7 +148,8 @@ The other settings are the user's own choices and are left as the user set them,
 Settings.
 
 **After an uninstall.** The Windows settings stay as the user last set them; they are Windows' settings, not Karpo's.
-Karpo's two folders stay as well, as Microsoft documents for unvirtualized locations: they hold the user's layouts,
+Karpo's own "Uninstall Karpo" (its settings, About Karpo) deletes its two folders after asking. Uninstalled from Windows,
+the folders stay, as Microsoft documents for unvirtualized locations: they hold the user's layouts,
 and a reinstall picks them up. They contain no executable code. The user can delete them at any time (`%APPDATA%\Karpo`
 and `%LOCALAPPDATA%\Karpo`); Karpo's settings have "Back up and reset" for the same purpose while it is installed.
 Everything else Karpo writes is inside the package and is removed with it.

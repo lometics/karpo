@@ -72,6 +72,19 @@ public sealed class GuardPolicyTests
         Assert.Contains("asked it to quit", decision.Says, StringComparison.Ordinal);
     }
 
+    /// <summary>§809: an uninstall is the guard's to finish, never a restart; not on a test config, and not over a newer dock.</summary>
+    [Fact]
+    public void A_dock_that_quit_to_be_uninstalled_has_Karpo_removed()
+    {
+        const uint uninstall = 0x4B510005;
+        var decision = Ended(uninstall);
+
+        Assert.Equal(GuardStep.Uninstall, decision.Step);
+        Assert.Contains("putting the Windows taskbar back", decision.Says, StringComparison.Ordinal);
+        Assert.Equal(GuardStep.LeaveToNewer, Ended(uninstall, newer: true).Step);
+        Assert.Equal(GuardStep.StayDown, GuardPolicy.Decide(uninstall, false, false, isolated: true, Restarts.None, Now).Step);
+    }
+
     /// <summary>
     /// Regression (2026-10-22 and -23): the app the dock was started from, updating itself, ended it
     /// with exit code 0, and the guard left Karpo down for hours. 0 without Karpo's quit is restarted.

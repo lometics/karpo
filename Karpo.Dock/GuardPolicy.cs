@@ -18,6 +18,7 @@
 // and the dock hands the same to its guard. Past the window the count starts again.
 
 using System.Globalization;
+using Karpo.Core;
 
 namespace Karpo.Dock;
 
@@ -76,6 +77,9 @@ internal enum GuardStep
 
     /// <summary>The taskbar goes back and the dock stays down: it was restarted as often as the window allows.</summary>
     GiveUp,
+
+    /// <summary>§809: the taskbar goes back, and Karpo is taken off this PC (<see cref="Uninstalling"/>).</summary>
+    Uninstall,
 }
 
 /// <summary>A decision, the count the restarted dock is handed, and the words for karpo.log.</summary>
@@ -113,6 +117,11 @@ internal static class GuardPolicy
         if (code is not uint exit)
         {
             return Stay("putting the Windows taskbar back; not starting it again without knowing how it ended");
+        }
+        // §809: never a dock on a test config, whose folders are not Karpo's.
+        if (exit == (uint)DockHost.QuitBy.Uninstall && !isolated)
+        {
+            return new(GuardStep.Uninstall, TimeSpan.Zero, Restarts.None, "putting the Windows taskbar back, and removing Karpo from this PC");
         }
         if (DockExit.Kind(exit) == ExitKind.Quit)
         {

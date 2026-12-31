@@ -551,6 +551,29 @@ public static partial class PackageIdentity
     /// </summary>
     public static string? AppUserModelId => FamilyName is { Length: > 0 } family ? family + "!" + ApplicationId : null;
 
+    /// <summary>§809: the package's full name ("NathanWalser.Karpo_1.0.6.0_x64__s8mm2zcbg0yjw"), what Windows removes it by; null without a package.</summary>
+    public static unsafe string? FullName()
+    {
+        try
+        {
+            uint length = 0;
+            if (GetCurrentPackageFullName(ref length, null) != ErrorInsufficientBuffer || length <= 1)
+            {
+                return null;
+            }
+            var name = new char[length];
+            fixed (char* text = name)
+            {
+                // The length counts the terminating null.
+                return GetCurrentPackageFullName(ref length, text) == 0 ? new string(name, 0, (int)length - 1) : null;
+            }
+        }
+        catch (Exception error) when (error is EntryPointNotFoundException or DllNotFoundException)
+        {
+            return null;
+        }
+    }
+
     private static unsafe string? ReadFamily()
     {
         try

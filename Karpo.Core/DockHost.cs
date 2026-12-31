@@ -35,5 +35,8 @@ public static class DockHost
 
         /// <summary>§803: Windows, which closes Karpo to put an update in and starts it again itself; the dock posts it to its host.</summary>
         Update = 0x4B510004,
+
+        /// <summary>§809: the Karpo page's Uninstall Karpo, asked already: the dock's guard takes the package off once the dock has gone.</summary>
+        Uninstall = 0x4B510005,
     }
 }

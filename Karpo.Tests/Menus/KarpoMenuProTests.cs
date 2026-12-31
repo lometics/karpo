@@ -226,6 +226,29 @@ public sealed class KarpoMenuProTests
     }
 
     /// <summary>
+    /// §809: Uninstall Karpo the last of About Karpo, only where Karpo can take itself off: a note, its button beside it
+    /// asking in Windows' dialog first, saying that the widgets, settings and accounts go too.
+    /// </summary>
+    [Fact]
+    public void AStoreCopyHasItsUninstallLastAndAsksFirst()
+    {
+        var gone = 0;
+        var services = With(about: new KarpoAbout("1.4.2", ".NET 10.0.1")) with { Uninstall = () => gone++ };
+        var rows = KarpoMenu.About(new Config(), services);
+
+        Assert.Equal([KarpoMenu.UninstallRow, KarpoMenu.UninstallActRow], rows.TakeLast(2).Select(row => row.Key));
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutUninstallHeader), (rows[^2].Kind, rows[^2].Title));
+        Assert.Equal((OptionRowKind.Action, S.SettingsAboutUninstallButton, true), (rows[^1].Kind, rows[^1].Title, rows[^1].Beside));
+        Assert.Equal((S.SettingsAboutUninstallQuestion, S.SettingsAboutUninstallMessage), (rows[^1].Ask!.Title, rows[^1].Ask!.Content));
+        var pick = new OptionPick(OptionMenu.FirstId, OptionPickKind.Act, Key: KarpoMenu.UninstallActRow);
+        Assert.False(TheDock.GoesAhead(rows[^1], pick, _ => false));
+        Assert.True(TheDock.GoesAhead(rows[^1], pick, _ => true));
+        Assert.Equal(0, gone);
+        Assert.False(Act(rows[^1]));
+        Assert.Equal(1, gone);
+    }
+
+    /// <summary>
     /// The three in ⚙'s third band, in their order, each a level; in the dock their notes are words (never
     /// greyed, no command of their own to pick), Karpo's logo the dock's picture of it, an act that asks (a
     /// reset) closes the menu and the others leave it standing (Stays).

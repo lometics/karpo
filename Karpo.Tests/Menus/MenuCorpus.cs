@@ -131,6 +131,7 @@ internal static class MenuCorpus
             Licence = new KarpoLicence(new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), true, true, () => { }, () => { }) { Price = "CHF 9.00" },
             Backup = new KarpoBackup(() => { }, () => { }, () => { }, _ => { }) { FilePath = @"C:\Users\Ada\AppData\Roaming\Karpo\config.json" },
             About = new KarpoAbout("1.4.2", ".NET 10.0.1"),
+            Uninstall = () => { },
         };
     }
 

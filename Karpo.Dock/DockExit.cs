@@ -11,6 +11,7 @@
 //   0x4B510002   it quit, Karpo.exe --quit asked              codes of the dock's one way out, given
 //   0x4B510003   it quit, the edit bar's Quit Karpo asked     nowhere else (Closing.ExitCode)
 //   0x4B510004   it quit, for an update of the Store's (§803): Windows starts the new version, no guard
+//   0x4B510005   it quit, to be uninstalled (§809): the guard removes the package (Uninstalling.cs)
 //   0            ended without quitting: another program ended it with 0, as a job or a process tree
 //                ended whole may (the app it was started from, updating itself, on 2026-10-22 and
 //                -23), or a WM_QUIT Karpo did not post (the dock says so first)
@@ -67,7 +68,8 @@ internal static unsafe class DockExit
 
     public static ExitKind Kind(uint code) => code switch
     {
-        (uint)DockHost.QuitBy.Settings or (uint)DockHost.QuitBy.Command or (uint)DockHost.QuitBy.Menu or (uint)DockHost.QuitBy.Update => ExitKind.Quit,
+        (uint)DockHost.QuitBy.Settings or (uint)DockHost.QuitBy.Command or (uint)DockHost.QuitBy.Menu or (uint)DockHost.QuitBy.Update
+            or (uint)DockHost.QuitBy.Uninstall => ExitKind.Quit,
         Fatal => ExitKind.Fatal,
         0 or 1 or 0xFFFFFFFF or 0x40010004 or 0xC000013A => ExitKind.Killed,
         StillActive => ExitKind.Unknown,
@@ -82,6 +84,7 @@ internal static unsafe class DockExit
         (uint)DockHost.QuitBy.Command => "it quit (asked by Karpo.exe --quit)",
         (uint)DockHost.QuitBy.Menu => "it quit (asked by the edit bar's Quit Karpo)",
         (uint)DockHost.QuitBy.Update => "it quit (asked by Windows, which updates Karpo and starts it again)",
+        (uint)DockHost.QuitBy.Uninstall => "it quit (asked by the Karpo page's Uninstall Karpo)",
         0 => "ended without quitting (another program ended it with 0, as a job or a process tree ended whole may, or a WM_QUIT Karpo did not post)",
         Fatal => "an error ended it (the entry before this one says which)",
         1 => "ended from outside (Task Manager, taskkill /F and Node's kill use 1), or by an error in a build from before exit code 2",

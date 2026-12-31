@@ -13,7 +13,8 @@
 //      Windows signs out or shuts down, not a dock on a test config, and never a fourth time
 //      within 10 minutes (2 s, 20 s and 120 s apart). The count goes to the restarted dock as
 //      `--restarts n@first`, and from it to its own guard; the flags after `--` (how it draws)
-//      go along too.
+//      go along too;
+//   4. after an uninstall asked for on the Karpo page (§809), takes Karpo off the PC instead (Uninstalling.cs).
 // The restarted dock is started outside every job this guard is in (DockLauncher), and every
 // step is a line in karpo.log.
 
@@ -52,6 +53,11 @@ internal static unsafe class DockGuard
             return;
         }
         Troubles.Write($"guard: {Taskbar.Restore()}");
+        if (decision.Step == GuardStep.Uninstall)
+        {
+            Uninstalling.Run();
+            return;
+        }
         if (decision.Step != GuardStep.Restart)
         {
             return;

@@ -45693,3 +45693,24 @@ Tests: `SettingsPanelTests.TheAddListIsAGalleryOfItsOwn`, `TheGallerysTilesStand
 `APictureIsTrueToSizeWhereItFits`, `APartOfTheDesktopIsCutFromIt`, `AddTreeTests.EverySubjectStandsInOneOfAFewTabs`,
 `EditDeckClickTests` (a tab clicked); pictures `SceneTreeTests.TheAddPagesGalleryPicturesEveryWidget`. **Not tried**: the page in
 a running Karpo on a real taskbar, and how fast the published build opens it.
+
+## §809 Karpo uninstalls itself (2026-12-31)
+
+The person: "can you add the same uninstall logic and download happy animation to karpo as well? the flow should be very similar
+for karpo and themia". The download's thank-you is the website's; in the app:
+
+- **Uninstall Karpo** is the last row of About Karpo, its button beside it, in the Store's copy alone: a build in no package has
+  nothing Windows could remove. Windows' dialog asks first and says that the widgets, settings and accounts go too.
+- **Then, in this order**: the goodbye page opens in Karpo's language (`https://karpo.app/<language>/goodbye/?v=<version>`,
+  `UninstallPlan.Goodbye`), the dock quits by its one way out (`DockHost.QuitBy.Uninstall`, 0x4B510005), Windows' taskbar comes
+  back, Karpo's two folders are deleted, and Windows removes the package.
+- **The guard does the removing** (`GuardStep.Uninstall`, `Uninstalling.cs`), not the dock: a removal ends every process of the
+  package, and a dock ended so reads as one to start again. A dock without a guard starts one first; where none starts, nothing
+  quits and Karpo's page in Windows Settings opens.
+- **The folders** stand outside the package (§718), so Windows' own uninstall leaves them, and Karpo's deletes them: only a full
+  path to a folder called Karpo, a link's target never, a file another program holds left where it is.
+- **Where Windows refuses**, karpo.log says why and Karpo's page in Windows Settings opens, with the same button.
+
+Tests: `UninstallTests`, `GuardPolicyTests.A_dock_that_quit_to_be_uninstalled_has_Karpo_removed`,
+`KarpoMenuProTests.AStoreCopyHasItsUninstallLastAndAsksFirst`, `ClosingTests`, `DockExitTests`; pictures `SceneTreeTests.UninstallSheets`. **Not tried**: the whole way in an
+installed package, from the click to Karpo gone.
