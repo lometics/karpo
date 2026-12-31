@@ -62,6 +62,28 @@ public sealed class SeeThroughPlanTests
         Assert.Equal(new Vector2(120, 60), cuts[1].From);
     }
 
+    /// <summary>
+    /// §810 (the person, 2026-12-31: "properly handle the case where the preview goes over the mouse when in the gallery"): nothing of
+    /// the ghost where the tile the pointer is on stands: the four parts round it, each its own part of the ghost's window, the
+    /// whole of the rectangle but the tile; and none over the page's search and tabs.
+    /// </summary>
+    [Fact]
+    public void TheTileUnderThePointerStandsClearOfTheGhost()
+    {
+        var folder = Sight(0, 0, 8, new RectF(200, 100, 300, 400));
+        var tile = new RectF(150, 100, 100, 80);
+        var cuts = SeeThroughPlan.Of(Page, [folder], kept: tile);
+        Assert.Equal([new RectF(100, 50, 300, 50), new RectF(100, 100, 50, 80), new RectF(250, 100, 150, 80), new RectF(100, 180, 300, 270)], cuts.Select(cut => cut.At));
+        Assert.Equal((300 * 400) - (100 * 80), cuts.Sum(cut => cut.At.Width * cut.At.Height));
+        Assert.All(cuts, cut => Assert.Equal((new RectF(100, 50, 300, 400), new Vector2(cut.At.X + 100, cut.At.Y + 50)), (cut.Whole, cut.From)));
+        // A tile half over it cuts its half alone; one beside it nothing; one over all of it leaves nothing.
+        Assert.Equal([new RectF(100, 50, 300, 50), new RectF(150, 100, 250, 80), new RectF(100, 180, 300, 270)], SeeThroughPlan.Of(Page, [folder], kept: new RectF(50, 100, 100, 80)).Select(cut => cut.At));
+        Assert.Equal(new RectF(100, 50, 300, 400), Assert.Single(SeeThroughPlan.Of(Page, [folder], kept: new RectF(400, 100, 100, 80))).At);
+        Assert.Empty(SeeThroughPlan.Of(Page, [folder], kept: new RectF(90, 40, 400, 500)));
+        // Under the search and the tabs alone.
+        Assert.Equal(new RectF(100, 90, 300, 360), Assert.Single(SeeThroughPlan.Of(Page, [folder], within: new RectF(0, 90, 800, 510))).At);
+    }
+
     [Fact]
     public void ARectanglesCornersAreNeverRounderThanItsHalf()
     {

@@ -229,7 +229,8 @@ public sealed class AddGhostStageTests(ITestOutputHelper output)
         static RECT Both(RECT a, RECT b) => new() { left = Math.Max(a.left, b.left), top = Math.Max(a.top, b.top), right = Math.Min(a.right, b.right), bottom = Math.Min(a.bottom, b.bottom) };
         List<RECT> under = [.. ghost.Select(rect => Both(rect, page)).Where(rect => rect.right - rect.left > 2 && rect.bottom - rect.top > 2)];
         // A line's card (the ghost's outline) stands inside its room (the stage map's line), a divider's a few px of it.
-        Assert.True(pieces.Count <= under.Count && (pieces.Count > 0) == under.Exists(rect => rect.bottom - rect.top >= 24), $"{words}: {pieces.Count} pieces see-through, {under.Count} lines under the page");
+        // §810: up to four of one round the tile the keys are on, none where that tile, the search or the tabs take all of it.
+        Assert.True(pieces.Count <= under.Count * 4 && (pieces.Count == 0 || under.Exists(rect => rect.bottom - rect.top >= 24)), $"{words}: {pieces.Count} pieces see-through, {under.Count} lines under the page");
         foreach (var piece in pieces)
         {
             Assert.True(piece.left >= page.left && piece.top >= page.top && piece.right <= page.right && piece.bottom <= page.bottom

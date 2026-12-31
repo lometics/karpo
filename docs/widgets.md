@@ -45714,3 +45714,27 @@ for karpo and themia". The download's thank-you is the website's; in the app:
 Tests: `UninstallTests`, `GuardPolicyTests.A_dock_that_quit_to_be_uninstalled_has_Karpo_removed`,
 `KarpoMenuProTests.AStoreCopyHasItsUninstallLastAndAsksFirst`, `ClosingTests`, `DockExitTests`; pictures `SceneTreeTests.UninstallSheets`. **Not tried**: the whole way in an
 installed package, from the click to Karpo gone.
+
+## §810 The gallery fits on its page (2026-12-31)
+
+The person, of §808's page: "improve the design of the karpo gallery. at the moment the entries are way to big. try to implement it
+that way that you dont have to scroll through it"; "you can make it the size of the themia gallery"; "properly handle the case where
+the preview goes over the mouse when in the gallery".
+
+- **The size of Themia's gallery** (`PanelLayout.GalleryWide`, `GalleryTall`): four fifths of the display either way, no less than
+  1200 × 640 where that fits, centred on the edit bar (it was as wide as the bar, §593). It ends under its last widget.
+- **A tab stands whole**: the tiles are as large as leaves nothing to scroll, from 232 DIP wide down to 138
+  (`PanelMetrics.PieceTileLeasts`). Where the smallest are still too tall, the page takes the rest of its display's height; only a
+  small display scrolls. The tab's subjects moved for it: Connections stands under System.
+- **Small tiles**: a folder is drawn as wide as its tile with a little desktop beside it, never taller than 1.1 of that; a widget of
+  the bar at three quarters. The name stands under it on one line, no icon before it: the picture shows it. Bar widgets and
+  folders share their columns, the bar's first (§808 gave each their own).
+- **The preview keeps off the pointer** (`SeeThroughPlan.Of`): the tile the pointer or the keys are on stands whole and clear, the
+  ghost cut out round it by 4 DIP, wherever its folder runs under the page; the search and the tabs stand clear too.
+- **The preview reads** where it runs under the page: §629 drew it under the tiles, and with a picture on each of them neither
+  could be read. It stands over them now, on the page's ground at four fifths (`EditLook.SeeThrough`). The page still takes the
+  pointer and the click everywhere.
+
+Tests: `SettingsPanelTests.TheGallerysTilesStandInColumnsWithoutHoles`, `TheAddPageIsAGallerysSize`, `APictureShowsItsWidgetWhole`,
+`SeeThroughPlanTests.TheTileUnderThePointerStandsClearOfTheGhost`; pictures `SceneTreeTests.TheAddPagesGalleryPicturesEveryWidget`
+(says how much each tab scrolls: none at 1920 × 1080 DIP) and `TheAddPageShowsItsGhostThroughItselfThereAlone` (`-mouse`).

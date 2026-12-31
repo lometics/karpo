@@ -6,12 +6,17 @@
 //    the folder the page adds into, FolderFlyout.ShowGhosts) where they run under the page: each one's part in the page
 //    (SeeThroughPlan), in its own rounded shape. Nothing else of the page changes, and nothing else behind it shows.
 //  - **How.** The page's ground is its own sprite under the page's drawing (EditDeck: PanelPainter.PaintFlyout without its
-//    ground). Between the two, a picture of each window the ghost stands in — the very visuals, a visual surface of its tree, as
-//    a carried block's (EditCarry) — cut to each of the ghost's rectangles, at EditLook.SeeThrough over the ground. So the page's
-//    ground thins there to the ghost while its tiles, their words and their cards stay over it as they are; the desktop, the
+//    ground). Over it all, a picture of each window the ghost stands in — the very visuals, a visual surface of its tree, as
+//    a carried block's (EditCarry) — cut to each of the ghost's rectangles, on the page's ground at EditLook.SeeThrough, so the
+//    tiles there fall back to what they still say of themselves and the ghost reads whole over them (§810: the gallery's
+//    pictures stood over it, and the two were one tangle); the desktop, the
 //    other windows, the rest of the bar and of the folder never show. The ghost is drawn live: it fades in and out, glides and
-//    grows as the ghost does, at once with Animations off. Pictures only: the page's input is its layout's, so a tile over the
+//    grows as the ghost does, at once with Animations off. Pictures only: the page's input is its layout's, so a tile under the
 //    ghost takes the pointer and the click as before.
+//  - **Never over the pointer** (§810, the person, 2026-12-31: "properly handle the case where the preview goes over the mouse when
+//    in the gallery"). The tile the pointer or the keys are on, whose ghost it is, stands whole and clear, the ghost cut out round
+//    it (SeeThroughPlan's kept); the next one the pointer comes to does in its place. The search and the tabs over the page stand
+//    clear too: the ghost shows where the page scrolls alone.
 
 using System.Numerics;
 using TerraFX.Interop.Windows;
@@ -39,10 +44,12 @@ internal static class SeeThroughPlan
 {
     /// <summary>
     /// The pieces of <paramref name="page"/> (screen px) <paramref name="sights"/> show through, in their order (the later over
-    /// the earlier): each of their rectangles' part in the page, none where one stands outside it.
+    /// the earlier): each of their rectangles' part in the page, none where one stands outside it; §810 in <paramref name="within"/>
+    /// of it alone (page px; null: all of it), and round <paramref name="kept"/> (page px; null: nothing), the tile the pointer is on.
     /// </summary>
-    public static List<SeeThroughCut> Of(RECT page, IReadOnlyList<GhostSight> sights)
+    public static List<SeeThroughCut> Of(RECT page, IReadOnlyList<GhostSight> sights, RectF? within = null, RectF? kept = null)
     {
+        var room = within is { } view ? new RectF(page.left + view.X, page.top + view.Y, view.Width, view.Height) : new RectF(page.left, page.top, page.right - page.left, page.bottom - page.top);
         List<SeeThroughCut> cuts = [];
         for (var index = 0; index < sights.Count; index++)
         {
@@ -50,28 +57,49 @@ internal static class SeeThroughPlan
             foreach (var rect in sights[index].Rects)
             {
                 var (x, y) = (sight.Origin.x + rect.X, sight.Origin.y + rect.Y);
-                var left = MathF.Max(x, page.left);
-                var top = MathF.Max(y, page.top);
-                var right = MathF.Min(x + rect.Width, page.right);
-                var bottom = MathF.Min(y + rect.Height, page.bottom);
+                var left = MathF.Max(x, room.X);
+                var top = MathF.Max(y, room.Y);
+                var right = MathF.Min(x + rect.Width, room.Right);
+                var bottom = MathF.Min(y + rect.Height, room.Bottom);
                 if (right <= left || bottom <= top)
                 {
                     continue;
                 }
-                cuts.Add(new SeeThroughCut(
-                    index,
-                    new RectF(left - page.left, top - page.top, right - left, bottom - top),
-                    new RectF(x - page.left, y - page.top, rect.Width, rect.Height),
-                    MathF.Max(0, MathF.Min(sight.Radius, MathF.Min(rect.Width, rect.Height) / 2)),
-                    new Vector2(left - sight.Origin.x, top - sight.Origin.y)));
+                foreach (var at in Round(new RectF(left - page.left, top - page.top, right - left, bottom - top), kept))
+                {
+                    cuts.Add(new SeeThroughCut(
+                        index,
+                        at,
+                        new RectF(x - page.left, y - page.top, rect.Width, rect.Height),
+                        MathF.Max(0, MathF.Min(sight.Radius, MathF.Min(rect.Width, rect.Height) / 2)),
+                        new Vector2(at.X + page.left - sight.Origin.x, at.Y + page.top - sight.Origin.y)));
+                }
             }
         }
         return cuts;
     }
+
+    /// <summary>§810: what of <paramref name="rect"/> stands outside <paramref name="kept"/>: over it, before it, after it, under it, none of them empty nor over another.</summary>
+    private static IEnumerable<RectF> Round(RectF rect, RectF? kept)
+    {
+        if (kept is not { } hole || hole.X >= rect.Right || hole.Right <= rect.X || hole.Y >= rect.Bottom || hole.Bottom <= rect.Y)
+        {
+            return [rect];
+        }
+        var (top, bottom) = (MathF.Max(rect.Y, hole.Y), MathF.Min(rect.Bottom, hole.Bottom));
+        RectF[] parts =
+        [
+            new(rect.X, rect.Y, rect.Width, top - rect.Y),
+            new(rect.X, top, hole.X - rect.X, bottom - top),
+            new(hole.Right, top, rect.Right - hole.Right, bottom - top),
+            new(rect.X, bottom, rect.Width, rect.Bottom - bottom),
+        ];
+        return parts.Where(part => part is { Width: > 0, Height: > 0 });
+    }
 }
 
 /// <summary>
-/// §629: what the add page shows under its drawing (see the top of the file): its ground, and over it the ghost where it stands
+/// §629: what the add page shows of its ghost (see the top of the file): its ground under its drawing, and over that the ghost where it stands
 /// behind the page, each piece a picture of the ghost's window cut to the ghost's shape; made as first placed, its pieces as first
 /// asked for and kept.
 /// </summary>
@@ -81,12 +109,15 @@ internal sealed class SeeThroughView : IDisposable
     private SpriteVisual? ground;
     private CompositionColorBrush? groundInk;
 
-    /// <summary>The pieces, at <see cref="EditLook.SeeThrough"/> over the ground.</summary>
+    /// <summary>The pieces, over all the page shows.</summary>
     private ContainerVisual? pieces;
 
     private readonly List<Piece> made = [];
 
-    private sealed record Piece(SpriteVisual Sprite, CompositionVisualSurface Surface, CompositionSurfaceBrush Brush, CompositionRoundedRectangleGeometry Shape, CompositionGeometricClip Clip);
+    /// <summary>§810: the ground each piece's ghost stands on, over the tiles there.</summary>
+    private CompositionColorBrush? veilInk;
+
+    private sealed record Piece(ContainerVisual Holder, SpriteVisual Veil, SpriteVisual Sprite, CompositionVisualSurface Surface, CompositionSurfaceBrush Brush, CompositionRoundedRectangleGeometry Shape, CompositionGeometricClip Clip);
 
     /// <summary>Tests only: the pieces shown now (page px), in their order.</summary>
     internal IReadOnlyList<SeeThroughCut> Shown { get; private set; } = [];
@@ -94,9 +125,9 @@ internal sealed class SeeThroughView : IDisposable
     /// <summary>
     /// Under <paramref name="drawing"/> in <paramref name="into"/> (the page's content), <paramref name="size"/> px: the ground in
     /// <paramref name="ink"/>, and over it each of <paramref name="sights"/> where it runs under the page at <paramref name="page"/>
-    /// (screen px).
+    /// (screen px), §810 in <paramref name="within"/> of it and round <paramref name="kept"/> (page px).
     /// </summary>
-    public void Place(Compositor c, ContainerVisual into, Visual drawing, Vector2 size, Color ink, RECT page, IReadOnlyList<GhostSight> sights)
+    public void Place(Compositor c, ContainerVisual into, Visual drawing, Vector2 size, Color ink, RECT page, IReadOnlyList<GhostSight> sights, RectF? within = null, RectF? kept = null)
     {
         if (holder is null)
         {
@@ -106,14 +137,14 @@ internal sealed class SeeThroughView : IDisposable
             ground.Brush = groundInk;
             holder.Children.InsertAtTop(ground);
             pieces = c.CreateContainerVisual();
-            pieces.Opacity = EditLook.SeeThrough;
-            holder.Children.InsertAtTop(pieces);
+            veilInk = c.CreateColorBrush();
         }
         if (!ReferenceEquals(holder.Parent, into))
         {
             try
             {
                 holder.Parent?.Children.Remove(holder);
+                pieces!.Parent?.Children.Remove(pieces);
             }
             catch (Exception error) when (error is ObjectDisposedException or System.Runtime.InteropServices.COMException)
             {
@@ -121,10 +152,18 @@ internal sealed class SeeThroughView : IDisposable
             }
             into.Children.InsertBelow(holder, drawing);
         }
+        // Over the drawing, made again as the page changes its size, and the pictures, which stand right over it.
+        if (!ReferenceEquals(into.Children.LastOrDefault(), pieces))
+        {
+            pieces!.Parent?.Children.Remove(pieces);
+            into.Children.InsertAtTop(pieces);
+        }
+        pieces!.Size = size;
+        veilInk!.Color = Color.FromArgb((byte)MathF.Round(ink.A * EditLook.SeeThrough), ink.R, ink.G, ink.B);
         holder.Size = size;
         ground!.Size = size;
         groundInk!.Color = ink;
-        Cut(c, SeeThroughPlan.Of(page, sights), sights);
+        Cut(c, SeeThroughPlan.Of(page, sights, within, kept), sights);
     }
 
     /// <summary>Nothing shows through any more, and nothing of the windows it showed is held.</summary>
@@ -143,9 +182,14 @@ internal sealed class SeeThroughView : IDisposable
             var clip = c.CreateGeometricClip(shape);
             var sprite = c.CreateSpriteVisual();
             sprite.Brush = brush;
-            sprite.Clip = clip;
-            pieces.Children.InsertAtTop(sprite);
-            made.Add(new Piece(sprite, surface, brush, shape, clip));
+            var veil = c.CreateSpriteVisual();
+            veil.Brush = veilInk;
+            var both = c.CreateContainerVisual();
+            both.Clip = clip;
+            both.Children.InsertAtTop(veil);
+            both.Children.InsertAtTop(sprite);
+            pieces.Children.InsertAtTop(both);
+            made.Add(new Piece(both, veil, sprite, surface, brush, shape, clip));
         }
         for (var index = 0; index < made.Count; index++)
         {
@@ -154,7 +198,7 @@ internal sealed class SeeThroughView : IDisposable
             {
                 if (index >= cuts.Count)
                 {
-                    piece.Sprite.IsVisible = false;
+                    piece.Holder.IsVisible = false;
                     piece.Surface.SourceVisual = null;
                     continue;
                 }
@@ -166,18 +210,20 @@ internal sealed class SeeThroughView : IDisposable
                 }
                 piece.Surface.SourceOffset = cut.From;
                 piece.Surface.SourceSize = cut.At.Size;
-                piece.Sprite.Offset = new Vector3(cut.At.X, cut.At.Y, 0);
+                piece.Holder.Offset = new Vector3(cut.At.X, cut.At.Y, 0);
+                piece.Holder.Size = cut.At.Size;
+                piece.Veil.Size = cut.At.Size;
                 piece.Sprite.Size = cut.At.Size;
                 // In the ghost's own shape: its whole rectangle's, corners and all, of which the piece is the part in the page.
                 piece.Shape.Offset = new Vector2(cut.Whole.X - cut.At.X, cut.Whole.Y - cut.At.Y);
                 piece.Shape.Size = cut.Whole.Size;
                 piece.Shape.CornerRadius = new Vector2(cut.Radius, cut.Radius);
-                piece.Sprite.IsVisible = true;
+                piece.Holder.IsVisible = true;
             }
             catch (Exception error) when (error is ObjectDisposedException or System.Runtime.InteropServices.COMException)
             {
                 // The window it showed was let go of: nothing of it to show.
-                piece.Sprite.IsVisible = false;
+                piece.Holder.IsVisible = false;
             }
         }
         Shown = cuts;
@@ -189,6 +235,8 @@ internal sealed class SeeThroughView : IDisposable
         {
             piece.Surface.SourceVisual = null;
             piece.Sprite.Dispose();
+            piece.Veil.Dispose();
+            piece.Holder.Dispose();
             piece.Clip.Dispose();
             piece.Shape.Dispose();
             piece.Brush.Dispose();
@@ -198,8 +246,9 @@ internal sealed class SeeThroughView : IDisposable
         pieces?.Dispose();
         ground?.Dispose();
         groundInk?.Dispose();
+        veilInk?.Dispose();
         holder?.Dispose();
-        (holder, pieces, ground, groundInk) = (null, null, null, null);
+        (holder, pieces, ground, groundInk, veilInk) = (null, null, null, null, null);
         Shown = [];
     }
 }

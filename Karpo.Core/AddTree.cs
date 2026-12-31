@@ -294,8 +294,8 @@ public static class AddTree
     public static readonly IReadOnlyList<AddShelf> Tabs =
     [
         Tab("tabTime", "time", "weather"),
-        Tab("tabControls", "quick", "sound", "connections", "screen", "accessibility"),
-        Tab("tabSystem", "system", "power"),
+        Tab("tabControls", "quick", "sound", "screen", "accessibility"),
+        Tab("tabSystem", "system", "connections", "power"),
         Tab("tabFiles", "notes", "files"),
         Tab("tabTaskbar", "taskbar", "windowsMenus"),
     ];

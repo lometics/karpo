@@ -146,7 +146,7 @@ public sealed unsafe partial class SceneTreeTests
     }
 
     /// <summary>The add page of <paramref name="type"/>'s widgets at the top of the bar, as wide, <paramref name="hovered"/>'s tile under the pointer.</summary>
-    private static void AddPage(Gfx gfx, uint dpi, EditDeck deck, Look look, WidgetType type, string? hovered, EditDeckState? state = null, RECT? clear = null)
+    private static void AddPage(Gfx gfx, uint dpi, EditDeck deck, Look look, WidgetType type, string? hovered, EditDeckState? state = null, RECT? clear = null, bool last = false)
     {
         // §808: every widget with its picture, all of them drawn, so what a test compares stands still.
         var page = SettingsPanelTests.AddPage(on: type, config: new Config());
@@ -160,7 +160,7 @@ public sealed unsafe partial class SceneTreeTests
             return;
         }
         // Its folder of the add tree opened, it in sight (EditDeck.Land).
-        var row = PanelRows.All(page.Rows).First(each => each is { Kind: PanelRowKind.Pick, Greyed: false } && each.Text == hovered);
+        var row = PanelRows.All(page.Rows).Where(each => each is { Kind: PanelRowKind.Pick, Greyed: false } && each.Text == hovered).ToList() is var found && last ? found[^1] : found[0];
         deck.Land(PanelPage.Add, row.Key, light: false);
         deck.DrawPictures();
         var tile = deck.Layout!.Blocks.SelectMany(block => block.Lines).First(each => each.Row.Key == row.Key);

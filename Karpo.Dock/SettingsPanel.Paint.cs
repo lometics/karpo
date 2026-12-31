@@ -746,7 +746,11 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         // (an account's line in Show from: its inbox's), never a glyph.
         // §685: a group's head in a card (an account's Calendars, Mail) its glyph too.
         // §807: or the logo of the service it is at.
-        if (!line.Inner || line.Tile || row is { Kind: PanelRowKind.Note, Item.Icon: FlyoutTile or FlyoutIcon.Picture } || row.Kind == PanelRowKind.Heading)
+        // §810: none in the gallery: its picture shows what it is.
+        if (line is { Tile: true, Row.Picture.Piece: not null })
+        {
+        }
+        else if (!line.Inner || line.Tile || row is { Kind: PanelRowKind.Note, Item.Icon: FlyoutTile or FlyoutIcon.Picture } || row.Kind == PanelRowKind.Heading)
         {
             Icon(row.Item.Icon is FlyoutTile && row.Kind == PanelRowKind.Color ? null : row.Item.Icon, layout.IconX(line) - line.Rect.X + at.X, mid, ink);
         }

@@ -948,7 +948,7 @@ public sealed class SettingsPanelTests
         PanelLayout At(float scroll, string typed = "", string? tab = null) =>
             new(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, tab is null ? null : new HashSet<string> { tab }, scroll, Filter: typed), PanelLayout.SizeOf(Scale, 1548));
         var layout = At(0);
-        // §593: as wide as the bar, whatever opened it.
+        // §810: no display's width known, the bar's.
         Assert.Equal(layout.Size.X, layout.FlyoutSize.X);
         Assert.Equal(new RectF(Px(16), Px(16), layout.Size.X - Px(32), Px(32)), layout.Filter);
         // The tabs 8 under the search, over the page; Popular first, another chosen in its place.
@@ -957,11 +957,14 @@ public sealed class SettingsPanelTests
         Assert.Equal(strip.Rows[0].Rows.Select(row => row.Key), layout.Blocks.Skip(1).Select(block => block.Row.Key));
         Assert.Equal(strip.Rows[2].Rows.Select(row => row.Key), At(0, tab: strip.Rows[2].Key).Blocks.Skip(1).Select(block => block.Row.Key));
         // Scrolled, the tiles move, the search and the tabs do not — and are pressed where they stand.
-        var down = At(200);
-        Assert.Equal(200, down.Scroll);
+        // §810: on a page too low for the smallest tiles alone.
+        PanelLayout Low(float scroll) => new(new Words(), Scale, new PanelInput(0, content, PanelPage.Add, Scroll: scroll), new System.Numerics.Vector2(0, Px(260)));
+        layout = Low(0);
+        var down = Low(20);
+        Assert.Equal(20, down.Scroll);
         Assert.Single(layout.Blocks, block => block.Row.Kind == PanelRowKind.Tabs);
         Assert.Equal(tabs, down.OnPanel(down.Standing!.Rect));
-        Assert.Equal(layout.OnPanel(layout.Blocks[1].Rect).Y - 200, down.OnPanel(down.Blocks[1].Rect).Y);
+        Assert.Equal(layout.OnPanel(layout.Blocks[1].Rect).Y - 20, down.OnPanel(down.Blocks[1].Rect).Y);
         foreach (var each in new[] { layout, down })
         {
             var third = each.Controls(each.Standing!)[2];
@@ -994,10 +997,9 @@ public sealed class SettingsPanelTests
     }
 
     /// <summary>
-    /// §808: the gallery's tiles stand in columns sharing the page's width, 4 apart, each under the column that ended highest, the bar's single
-    /// widgets, small, in columns of their own over the ready-made folders', so
-    /// none overlaps another and no hole stands between two of a column; each as tall as its picture and its words; as many
-    /// columns as 340 DIP each fit — 200 where no folder stands open among them —, one on a page narrower than that. Wherever the edit bar is held narrower too, at 100 and 150 %.
+    /// §808, §810: the gallery's tiles stand in columns sharing the page's width, 4 apart, each under the column that ended highest,
+    /// so none overlaps another and no hole stands between two of a column; each as tall as its picture and its name's line; as
+    /// large as leaves the tab whole on the page, a step larger not. At 100 and 150 %, wherever the display is narrower too.
     /// </summary>
     [Theory]
     [InlineData(WidgetType.Bar)]
@@ -1009,42 +1011,39 @@ public sealed class SettingsPanelTests
         HashSet<int> across = [];
         foreach (var scale in new[] { 1f, 1.5f })
         {
-            foreach (var widest in new[] { 0f, 1700, 1300, 900, 600 })
+            foreach (var (widest, high) in new[] { (0f, 0f), (1896, 825), (1300, 640), (900, 500), (600, 500) })
             {
                 foreach (var tab in page.Rows[0].Rows)
                 {
-                    var layout = new PanelLayout(new Words(), scale, new PanelInput(0, content, PanelPage.Add, new HashSet<string> { tab.Key }), PanelLayout.SizeOf(scale, 1548, widest * scale));
-                    // A line of tabs where the bar is as wide as it likes.
-                    Assert.True(widest > 0 || layout.Standing!.Rect.Height <= layout.P(48), $"the tabs {layout.Standing!.Rect.Height} px");
-                    var tiles = layout.Blocks.Skip(1).Where(block => block.Row.Kind == PanelRowKind.Pick).Select(block => Assert.Single(block.Lines)).ToList();
-                    Assert.Equal(tab.Rows.Count(row => row.Kind == PanelRowKind.Pick), tiles.Count);
+                    var layout = new PanelLayout(new Words(), scale, new PanelInput(0, content, PanelPage.Add, new HashSet<string> { tab.Key }), new System.Numerics.Vector2(widest * scale, high * scale));
                     var tight = layout.P(4);
                     var w = layout.FlyoutSize.X - (2 * layout.P(16));
-                    // The runs: a subject's small ones, its folders.
-                    List<List<PanelLine>> runs = [];
-                    PanelRow? last = null;
+                    // The runs: a subject's each.
+                    List<List<PanelLine>> runs = [[]];
                     foreach (var block in layout.Blocks.Skip(1))
                     {
                         if (block.Row.Kind != PanelRowKind.Pick)
                         {
-                            last = null;
+                            runs.Add([]);
                             continue;
                         }
-                        if (last is null || Small(last) != Small(block.Row))
-                        {
-                            Assert.False(last is not null && Small(block.Row), "a small one after a folder");
-                            runs.Add([]);
-                        }
-                        runs[^1].Add(block.Lines[0]);
-                        last = block.Row;
+                        runs[^1].Add(Assert.Single(block.Lines));
                     }
+                    _ = runs.RemoveAll(run => run.Count == 0);
+                    var tiles = runs.SelectMany(run => run).ToList();
+                    Assert.Equal(tab.Rows.Count(row => row.Kind == PanelRowKind.Pick), tiles.Count);
+                    // One width on the whole page: that of a step of the tiles' least, the largest the tab stands whole at.
+                    var each = Assert.Single(tiles.Select(tile => tile.Rect.Width).Distinct());
+                    var fits = (int)MathF.Floor((w + tight) / (each + tight));
+                    var steps = PanelMetrics.PieceTileLeasts.Select(least => Math.Max(1, (int)MathF.Floor((w + tight) / (layout.P(least) + tight)))).ToList();
+                    Assert.Contains(fits, steps);
+                    across.Add(fits);
+                    Assert.True(layout.MostScroll == 0 || fits == steps[^1], $"{tab.Text}: scrolls at {fits} across, {steps[^1]} would fit");
                     float under = 0;
                     foreach (var run in runs)
                     {
-                        var least = Small(run[0].Row) ? 200 : 340;
                         var columns = run.GroupBy(tile => tile.Rect.X).OrderBy(column => column.Key).Select(column => column.ToList()).ToList();
-                        Assert.Equal(Math.Min(Math.Max(1, (int)MathF.Floor((w + tight) / (layout.P(least) + tight))), run.Count), columns.Count);
-                        across.Add(columns.Count);
+                        Assert.Equal(Math.Min(fits, run.Count), columns.Count);
                         foreach (var column in columns)
                         {
                             Assert.Equal(run[0].Rect.Y, column[0].Rect.Y);
@@ -1058,35 +1057,52 @@ public sealed class SettingsPanelTests
                     {
                         var picture = layout.PictureOf(tile);
                         Assert.Equal((tile.Rect.X + layout.P(8), tile.Rect.Y + layout.P(8), tile.Rect.Width - (2 * layout.P(8))), (picture.X, picture.Y, picture.Width));
-                        Assert.InRange(picture.Height, layout.P(24), layout.P(LookPreview.PieceMostDip) + 1);
-                        Assert.True(layout.WordsOf(tile).Rect.Height >= layout.P(40), $"{tile.Row.Text}: no room for its name");
+                        Assert.InRange(picture.Height, layout.P(24), (picture.Width * LookPreview.PieceMostShare) + 1);
+                        Assert.True(layout.WordsOf(tile).Rect.Height >= layout.P(32), $"{tile.Row.Text}: no room for its name");
+                        // Its name as far in as its picture, near enough: no icon before it.
+                        Assert.Equal(picture.X + tight, layout.NameX(tile));
                     }
                 }
             }
         }
         Assert.True(across.Count >= 3, $"only {string.Join(", ", across)} across");
-
-        static bool Small(PanelRow row) => row.Picture!.Piece!.Open is null;
     }
 
     /// <summary>
-    /// §808: a widget stands in its picture at its true size; a folder of several lists wider than its tile, or one taller than a
-    /// picture may be, as much smaller as it takes — never larger —, whole, the room round it in proportion.
+    /// §810 (the person, 2026-12-31: "you can make it the size of the themia gallery"): the add page four fifths of its display, no
+    /// less than 1200 × 640 or the edit bar where they fit, never past the display's room.
     /// </summary>
     [Fact]
-    public void APictureIsTrueToSizeWhereItFits()
+    public void TheAddPageIsAGallerysSize()
+    {
+        Assert.Equal(1516, PanelLayout.GalleryWide(1050, 1896, 1));
+        Assert.Equal(1200, PanelLayout.GalleryWide(1050, 1300, 1));
+        Assert.Equal(1000, PanelLayout.GalleryWide(900, 1000, 1));
+        Assert.Equal(1800, PanelLayout.GalleryWide(1575, 1900, 1.5f));
+        Assert.Equal(1050, PanelLayout.GalleryWide(1050, 0, 1));
+        Assert.Equal(825, PanelLayout.GalleryTall(1032, 950, 1));
+        Assert.Equal(640, PanelLayout.GalleryTall(752, 670, 1));
+        Assert.Equal(500, PanelLayout.GalleryTall(600, 500, 1));
+    }
+
+    /// <summary>
+    /// §808, §810: a widget stands in its picture whole, its folder's lines and a little desktop beside them as wide as the tile,
+    /// smaller where it would stand taller than its share of that, never larger than true; one of the bar alone near its true size.
+    /// </summary>
+    [Fact]
+    public void APictureShowsItsWidgetWhole()
     {
         LookShown Of(BarItem? open, bool barred) => new(new Config(), new TaskbarLayout { Id = "a", Size = 48 }) { Itself = true, Piece = new GalleryPiece(open, barred) };
         var folder = BarKind.FolderList.New();
-        Assert.Equal((1f, 72f), LookPreview.PieceAt(Of(null, true), default, 340));
-        Assert.Equal((1f, 12f + 200 + 8 + 48), LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 200), 340));
-        Assert.Equal((1f, 12f + 60 + 12), LookPreview.PieceAt(Of(folder, false), new System.Numerics.Vector2(300, 60), 340));
-        Assert.Equal((0.5f, 134f), LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(632, 200), 340));
-        var (shrink, tall) = LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 1000), 340);
-        Assert.True(shrink < 1);
-        Assert.Equal(LookPreview.PieceMostDip, tall, 3);
+        Assert.Equal((0.75f, 54f), LookPreview.PieceAt(Of(null, true), default, 162));
+        Assert.Equal((0.5f, 134f), LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 200), 162));
+        Assert.Equal((0.5f, 42f), LookPreview.PieceAt(Of(folder, false), new System.Numerics.Vector2(300, 60), 162));
+        Assert.Equal((1f, 84f), LookPreview.PieceAt(Of(folder, false), new System.Numerics.Vector2(300, 60), 500));
+        var (shrink, tall) = LookPreview.PieceAt(Of(folder, true), new System.Numerics.Vector2(300, 1000), 162);
+        Assert.True(shrink < 0.5f);
+        Assert.Equal(162 * LookPreview.PieceMostShare, tall, 3);
         // A folder that has nothing to show: its face on the bar.
-        Assert.Equal((1f, 72f), LookPreview.PieceAt(Of(folder, true), default, 340));
+        Assert.Equal((0.75f, 54f), LookPreview.PieceAt(Of(folder, true), default, 162));
     }
 
     /// <summary>§808: a part of the desktop's one picture is that picture's own pixels there, its edge pixels past its edges.</summary>

@@ -570,7 +570,7 @@ internal static class PanelRows
 
     /// <summary>
     /// §808: a tab's widgets as the gallery sets them out: the bar's single widgets, small, over the ready-made folders, each run in
-    /// its order — so both are in sight as the tab opens, and no small one stands in a folder's wide column. A folder's page, all
+    /// its order — so the low tiles stand together. A folder's page, all
     /// lines, as it is.
     /// </summary>
     private static IEnumerable<FlyoutItem> SmallFirst(IEnumerable<FlyoutItem> picks) => picks.OrderBy(item => IsSmall(item) ? 0 : 1);

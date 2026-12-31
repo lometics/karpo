@@ -219,25 +219,29 @@ internal static class LookPreview
         shows.Piece is not null ? LookSample.Piece : shows.Itself ? LookSample.Itself : shows.Menu is not null ? LookSample.Menu : LookSample.Whole;
 
     /// <summary>
-    /// §808: how a gallery's picture of <paramref name="shows"/> stands in a tile <paramref name="wideDip"/> wide, its folder's
-    /// lines <paramref name="panel"/> (DIP) at their true size: how much smaller than true it is drawn (1: true) — only where the
-    /// lines are wider than the tile (a folder of several lists) or it would stand taller than <see cref="PieceMostDip"/> —,
-    /// and how tall the picture is so (DIP). A widget of the bar alone: its bar under a little desktop.
+    /// §808, §810: how a gallery's picture of <paramref name="shows"/> stands in a tile <paramref name="wideDip"/> wide, its
+    /// folder's lines <paramref name="panel"/> (DIP) at their true size: how much smaller than true it is drawn — its lines and a
+    /// little desktop beside them as wide as the tile, less where it would stand taller than <see cref="PieceMostShare"/> of that,
+    /// never larger than true —, and how tall the picture is so (DIP). A widget of the bar alone: its bar, a little smaller
+    /// (<see cref="PieceBarShrink"/>), under a little desktop.
     /// </summary>
     public static (float Shrink, float TallDip) PieceAt(LookShown shows, Vector2 panel, float wideDip)
     {
         var bar = shows.Piece!.Barred ? BarDip(shows.Layout) : 0;
         if (shows.Piece.Open is null || panel.X < 1 || panel.Y < 1)
         {
-            return (1, (2 * AroundDip) + bar);
+            return (PieceBarShrink, ((2 * AroundDip) + bar) * PieceBarShrink);
         }
         var tall = AroundDip + panel.Y + (bar > 0 ? OpenGapDip + bar : AroundDip);
-        var shrink = MathF.Min(1, MathF.Min((wideDip - (2 * AroundDip)) / panel.X, PieceMostDip / tall));
+        var shrink = MathF.Min(1, MathF.Min(wideDip / (panel.X + (2 * AroundDip)), PieceMostShare * wideDip / tall));
         return (shrink, tall * shrink);
     }
 
-    /// <summary>§808: the tallest a gallery's picture stands (DIP): a folder of the calendar's kind whole, a page of news shrunk to it.</summary>
-    public const float PieceMostDip = 480;
+    /// <summary>§810: the tallest a gallery's picture stands, of its width: a list of the calendar's kind whole, a page of news shrunk to it.</summary>
+    public const float PieceMostShare = 1.1f;
+
+    /// <summary>§810: how large a widget of the bar alone is pictured, of its true size: still plain, by folders half theirs.</summary>
+    public const float PieceBarShrink = 0.75f;
 
     /// <summary>How thick a sample draws <paramref name="layout"/>'s bar (DIP): its own size, at most <see cref="BarMostDip"/>.</summary>
     public static int BarDip(TaskbarLayout layout) => Math.Clamp(layout.Size, Config.MinHeight, (int)BarMostDip);
@@ -744,7 +748,7 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
         float P(float dip) => Px(dip, scale);
         var sight = new RectI(0, 0, (int)size.X, (int)size.Y);
         // §808: the gallery's pictures, each as tall as its widget, all the foot of one desktop.
-        var room = shows.Piece is null ? sight : sight with { Top = sight.Bottom - (int)MathF.Max(size.Y, P(LookPreview.PieceMostDip)) };
+        var room = shows.Piece is null ? sight : sight with { Top = sight.Bottom - (int)MathF.Max(size.Y, size.X * LookPreview.PieceMostShare) };
         // §613: the desktop's picture filling the room, sharp; where none can be read, the mode's quiet gradient.
         if (wallpaper is { } source && Picture(source, room, sight, 0) is { } whole)
         {

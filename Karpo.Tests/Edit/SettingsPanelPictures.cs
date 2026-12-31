@@ -338,7 +338,8 @@ public sealed unsafe partial class SceneTreeTests
         var (bar, page) = (deck.PanelOnScreen, deck.FlyoutOnScreen);
         Assert.Equal(PanelPage.Add, deck.Page);
         Assert.Null(deck.FlyoutBeak);
-        Assert.Equal((bar.left, bar.right), (page.left, page.right));
+        // §810: a gallery's width, about the bar's middle.
+        Assert.True(page.left <= bar.left && page.right >= bar.right && Math.Abs(page.left + page.right - bar.left - bar.right) <= 2, $"the add page {page.left}..{page.right} is not about the bar {bar.left}..{bar.right}");
         var gap = (int)MathF.Round(Beak.GapDip * deck.Layout!.Scale, MidpointRounding.AwayFromZero);
         Assert.True(Math.Abs(page.top - bar.bottom - gap) <= 1 || Math.Abs(bar.top - page.bottom - gap) <= 1,
             $"the add page {page.left},{page.top}..{page.right},{page.bottom} is not {gap} px off the bar {bar.left},{bar.top}..{bar.right},{bar.bottom}");

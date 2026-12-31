@@ -186,8 +186,22 @@ internal static class PanelMetrics
     /// </summary>
     public const float PictureTileLeast = 400;
 
-    /// <summary>§808: a tile of the add page's gallery at its narrowest: a folder's list at its true size, a little desktop round it.</summary>
-    public const float PieceTileLeast = 340;
+    /// <summary>
+    /// §810 (the person, 2026-12-31: "the entries are way to big. try to implement it that way that you dont have to scroll through
+    /// it"): the gallery's tiles at their narrowest, the first of these at which a tab stands whole in its page; the last where none does.
+    /// </summary>
+    public static readonly float[] PieceTileLeasts = [232, 212, 194, 178, 164, 150, 138];
+
+    /// <summary>§810: a gallery's tile's words: one line of Body, 6 over and under it, no icon — its picture shows what it is.</summary>
+    public const float PieceWords = 32;
+
+    /// <summary>§810 ("you can make it the size of the themia gallery"): the add page's share of its display either way, as Themia's gallery's.</summary>
+    public const float GalleryShare = 0.8f;
+
+    /// <summary>§810: the add page no smaller than this where its display has the room, as Themia's gallery.</summary>
+    public const float GalleryWideLeast = 1200;
+
+    public const float GalleryTallLeast = 640;
 
     // --- A page under another's entry (§628) -------------------------------------------------------
 
@@ -413,7 +427,8 @@ internal sealed partial class PanelLayout
     /// The most the bar may be wide (X, px: its display's room, EditDeckPlan.Widest) and a flyout tall (Y, px: the room on its
     /// side, PopupPlace.Room); 0 for no most (<see cref="SizeOf"/>).
     /// </param>
-    public PanelLayout(IPanelText text, float scale, PanelInput input, Vector2 room = default)
+    /// <param name="most">§810: how much taller than <paramref name="room"/> has it the add page may stand (px) before it scrolls; 0 for no taller.</param>
+    public PanelLayout(IPanelText text, float scale, PanelInput input, Vector2 room = default, float most = 0)
     {
         this.text = text;
         Scale = scale;
@@ -427,8 +442,8 @@ internal sealed partial class PanelLayout
             return;
         }
         Shown = shown;
-        // §593: the add page as wide as the bar it hangs from the whole of.
-        var wide = open == PanelPage.Add ? Size.X : MathF.Min(P(PanelMetrics.FlyoutWide), MathF.Floor(widest));
+        // §810: the add page a gallery's width.
+        var wide = open == PanelPage.Add ? GalleryWide(Size.X, room.X, scale) : MathF.Min(P(PanelMetrics.FlyoutWide), MathF.Floor(widest));
         var gutter = P(PanelMetrics.Gutter);
         // §575: the add list's own search over its rows, standing as they scroll under it.
         var top = 0f;
@@ -452,8 +467,20 @@ internal sealed partial class PanelLayout
             strip = new RectF(gutter, top + P(PanelMetrics.Gap), wide - (2 * gutter), Tall(tabs, gutter, wide - (2 * gutter)));
             top = strip.Bottom;
         }
-        LayPage(shown, input.Open ?? new HashSet<string>(), wide, top > 0 ? P(PanelMetrics.Gap) : gutter, tabs);
-        var tall = MathF.Max(top + P(PanelMetrics.OneLine), MathF.Min(top + ContentHeight, room.Y > 0 ? room.Y : float.MaxValue));
+        var from = top > 0 ? P(PanelMetrics.Gap) : gutter;
+        // §810: the gallery's tiles as large as leaves its tab whole in the room, nothing to scroll; the smallest where none does, the page taller then.
+        foreach (var least in open == PanelPage.Add ? PanelMetrics.PieceTileLeasts : [0])
+        {
+            pieceLeast = least;
+            (Blocks, ContentHeight) = ([], 0);
+            Spans.Clear();
+            LayPage(shown, input.Open ?? new HashSet<string>(), wide, from, tabs);
+            if (room.Y <= 0 || top + ContentHeight <= room.Y)
+            {
+                break;
+            }
+        }
+        var tall = MathF.Max(top + P(PanelMetrics.OneLine), MathF.Min(top + ContentHeight, room.Y > 0 ? MathF.Max(room.Y, most) : float.MaxValue));
         Viewport = new RectF(0, top, wide, tall - top);
         FlyoutSize = new Vector2(wide, tall);
         MostScroll = MathF.Max(0, ContentHeight - Viewport.Height);
@@ -466,6 +493,21 @@ internal sealed partial class PanelLayout
             Blocks.Insert(0, new PanelBlock(tabs, at, [Standing]));
         }
     }
+
+    /// <summary>§810: how narrow the gallery's tiles may stand (DIP), of <see cref="PanelMetrics.PieceTileLeasts"/>.</summary>
+    private float pieceLeast;
+
+    /// <summary>
+    /// §810: how wide the add page stands (px) under a bar <paramref name="bar"/> px wide where <paramref name="widest"/> px are
+    /// its display's (0: no most known, the bar's): four fifths of it, no less than <see cref="PanelMetrics.GalleryWideLeast"/>
+    /// or the bar where they fit.
+    /// </summary>
+    public static float GalleryWide(float bar, float widest, float scale) =>
+        widest <= 0 ? bar : MathF.Min(widest, MathF.Max(bar, MathF.Max(MathF.Floor(widest * PanelMetrics.GalleryShare), MathF.Round(PanelMetrics.GalleryWideLeast * scale))));
+
+    /// <summary>§810: how tall the add page may stand (px) in a work area <paramref name="work"/> px tall, <paramref name="room"/> of it on its side of the bar.</summary>
+    public static float GalleryTall(float work, float room, float scale) =>
+        MathF.Min(room, MathF.Max(MathF.Floor(work * PanelMetrics.GalleryShare), MathF.Round(PanelMetrics.GalleryTallLeast * scale)));
 
     public float Scale { get; }
 
@@ -537,7 +579,7 @@ internal sealed partial class PanelLayout
     /// <summary>§529: the header's line under its name: where it stands (page px).</summary>
     public RectF Place { get; private set; }
 
-    public List<PanelBlock> Blocks { get; } = [];
+    public List<PanelBlock> Blocks { get; private set; } = [];
 
     /// <summary>§551: where each line stands with what is shown under it (an open expander's rows, the rows nested under it), by its row's key (page px).</summary>
     public Dictionary<string, RectF> Spans { get; } = new(StringComparer.Ordinal);
@@ -778,9 +820,7 @@ internal sealed partial class PanelLayout
             if (row.Kind == PanelRowKind.Pick || row.Foot)
             {
                 var foot = row.Foot;
-                var run = shown.Skip(index).TakeWhile(each => foot ? each.Foot
-                    // §808: the gallery's small ones and its folders each columns of their own.
-                    : each.Kind == PanelRowKind.Pick && each.Picture?.Piece?.Open is null == row.Picture?.Piece?.Open is null).ToList();
+                var run = shown.Skip(index).TakeWhile(each => foot ? each.Foot : each.Kind == PanelRowKind.Pick).ToList();
                 y += foot && !first ? MathF.Max(gap, P(PanelMetrics.Gap)) : gap;
                 first = false;
                 // §599: a row that only acts at the end of the page's lines, where a card's controls end.
@@ -871,7 +911,7 @@ internal sealed partial class PanelLayout
         var each = MathF.Floor((w - ((columns - 1) * tight)) / columns);
         float Of(PanelRow row) =>
             (row.Picture is { } shows ? P(PanelMetrics.Gap) + PictureTall(shows, each - (2 * P(PanelMetrics.Gap))) : 0)
-            + (row.Second is null ? P(PanelMetrics.Tile)
+            + (row.Second is null ? P(row.Picture?.Piece is null ? PanelMetrics.Tile : PanelMetrics.PieceWords)
                 : MathF.Max(P(PanelMetrics.TileTwoLines), P(PanelMetrics.Gap) + P(PanelMetrics.BodyLine) + SecondTall(new PanelLine(row, new RectF(x, y, each, 0), Inner: false, Tile: true)) + P(PanelMetrics.Gap)));
         var tall = run.Select(Of).ToList();
         var most = tall.DefaultIfEmpty(0).Max();
@@ -890,14 +930,12 @@ internal sealed partial class PanelLayout
     /// <summary>
     /// §578, §593: how many of <paramref name="run"/>'s tiles stand side by side across <paramref name="w"/> px. §628: tiles
     /// that picture what they make (a layout preset's bar) as wide as 400 DIP each fit, their picture over their words
-    /// (PictureOf); §808 the gallery's as wide as a folder's list at its
-    /// true size, where one stands open among them; widgets of the bar alone as narrow as tiles of words.
+    /// (PictureOf); §810 the gallery's as wide as leaves its tab whole on the page (<see cref="pieceLeast"/>).
     /// </summary>
     internal int Across(IReadOnlyList<PanelRow> run, float w)
     {
         var tight = P(PanelMetrics.Tight);
-        var least = P(run.Any(row => row.Picture?.Piece?.Open is not null) ? PanelMetrics.PieceTileLeast
-            : run.Any(row => row.Picture?.Piece is not null) ? PanelMetrics.TileLeast
+        var least = P(run.Any(row => row.Picture?.Piece is not null) ? pieceLeast
             : run.Any(row => row.Picture is not null) ? PanelMetrics.PictureTileLeast : PanelMetrics.TileLeast);
         return Math.Max(1, (int)MathF.Floor((w + tight) / (least + tight)));
     }
@@ -1443,7 +1481,9 @@ internal sealed partial class PanelLayout
 
     /// <summary>§529: where <paramref name="line"/>'s name starts (page px): 48 DIP in; §578 a tile's 12 after its icon.</summary>
     public float NameX(PanelLine line) =>
-        line.Tile ? line.Rect.X + P(PanelMetrics.Label) + P(PanelMetrics.Icon) + P(PanelMetrics.Label)
+        // §810: under its picture, as far in as it, no icon before it.
+        line is { Tile: true, Row.Picture.Piece: not null } ? line.Rect.X + P(PanelMetrics.Gap) + P(PanelMetrics.Tight)
+        : line.Tile ? line.Rect.X + P(PanelMetrics.Label) + P(PanelMetrics.Icon) + P(PanelMetrics.Label)
         : line.Rect.X + LeadOf(line) + P(PanelMetrics.NameAt);
 
     /// <summary>§551: how much further in <paramref name="line"/>'s icon and name stand: a row put in order's handle's room; none for another.</summary>

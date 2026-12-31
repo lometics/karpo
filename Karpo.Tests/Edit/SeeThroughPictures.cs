@@ -52,7 +52,7 @@ public sealed unsafe partial class SceneTreeTests
                     {
                         open.Ghost = open.Keys.Single(each => each.EndsWith(path[path.IndexOf('/')..], StringComparison.Ordinal));
                         // The page over the folder, as where too little room is left beside it (EditDeck.AddLeastDip).
-                        AddPage(gfx, dpi, deck!, look, WidgetType.List, clock.Title, PictureState(folder: S.CoreWidgetFolderListTitle));
+                        AddPage(gfx, dpi, deck!, look, WidgetType.List, clock.Title, PictureState(folder: S.CoreWidgetFolderListTitle), last: true);
                         tilesOver += SeenThrough(deck!, open, $"seethrough-line-{mode}");
                     });
             }
@@ -74,7 +74,10 @@ public sealed unsafe partial class SceneTreeTests
         Assert.Empty(deck.SeeThroughOnScreen);
         var off = Captured(deck, $"{name}-off.png");
         deck.SeeThrough([sight]);
-        List<RECT> pieces = [.. SeeThroughPlan.Of(page, [sight]).Select(cut => new RECT
+        // §810: under the search and the tabs, round the tile under the pointer.
+        var clear = deck.Layout!.OnPanel(deck.Layout.Blocks.SelectMany(block => block.Lines).First(line => line.Row.Kind == PanelRowKind.Pick && line.Row.Item.Id == hovered).Rect);
+        var off4 = deck.Layout.P(4);
+        List<RECT> pieces = [.. SeeThroughPlan.Of(page, [sight], deck.Layout.Viewport, new RectF(clear.X - off4, clear.Y - off4, clear.Width + (2 * off4), clear.Height + (2 * off4))).Select(cut => new RECT
         {
             left = page.left + (int)MathF.Floor(cut.At.X),
             top = page.top + (int)MathF.Floor(cut.At.Y),
@@ -141,7 +144,16 @@ public sealed unsafe partial class SceneTreeTests
         {
             _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, EditDeckClickTests.At(deck, at!.Value, flyout: true));
             Assert.Equal(tile.Row.Item.Id, deck.Proposed);
+            // §810: and the ghost is off it at once, wherever it stands: never over the pointer.
+            var stands = deck.Layout.OnPanel(tile.Rect);
+            Assert.DoesNotContain(deck.SeeThroughOnScreen, piece => piece.left < page.left + stands.Right && piece.right > page.left + stands.X && piece.top < page.top + stands.Bottom && piece.bottom > page.top + stands.Y);
             tiles++;
+        }
+        // Such a tile under the pointer, as the page looks then: whole and clear, the ghost round it.
+        if (over.Where(each => each.Line.Row is { Kind: PanelRowKind.Pick, Greyed: false }).OrderByDescending(each => each.Line.Rect.Y).FirstOrDefault() is { Line: not null, At: { } mouse })
+        {
+            _ = deck.Message(deck.FlyoutHwnd, WM.WM_MOUSEMOVE, 0, EditDeckClickTests.At(deck, mouse, flyout: true));
+            _ = Captured(deck, $"{name}-mouse.png");
         }
         // The pick the picture shows under the pointer again.
         if (deck.Layout.Blocks.SelectMany(block => block.Lines).FirstOrDefault(line => line.Row.Kind == PanelRowKind.Pick && line.Row.Item.Id == hovered) is { } back)

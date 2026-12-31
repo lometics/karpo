@@ -2698,8 +2698,8 @@ public sealed unsafe class EditDeck : IDisposable
     private static FlyoutPlacement PlacementOf(EditDeckRoom room, EditDeckSpot spot) =>
         new(spot.Anchor, new RECT { left = room.Display.Left, top = room.Display.Top, right = room.Display.Right, bottom = room.Display.Bottom }, spot.Edge, GapDip: EditDeckPlan.MarginDip, Align: FlyoutAlign.Center, Margin: 0);
 
-    /// <summary>§575: the layout of <paramref name="at"/>: the bar no wider than its display's room, the flyout no taller than <paramref name="tall"/> px.</summary>
-    private PanelLayout LayOut(Placement at, float tall, bool bar = false)
+    /// <summary>§575: the layout of <paramref name="at"/>: the bar no wider than its display's room, the flyout no taller than <paramref name="tall"/> px, §810 the add page <paramref name="most"/> before it scrolls.</summary>
+    private PanelLayout LayOut(Placement at, float tall, bool bar = false, float most = 0)
     {
         using (Wearing(at))
         {
@@ -2707,7 +2707,7 @@ public sealed unsafe class EditDeck : IDisposable
             {
                 var finds = lookups.Count == 0 ? null : lookups.ToDictionary(each => each.Key, each => new PanelFinds(each.Value.Rows, each.Value.Said), StringComparer.Ordinal);
                 var input = new PanelInput(at.State.Errors, at.Content, bar ? null : at.Open, Memory.Opened, scroll, at.State.CanAdd, Filter: filter.Text, Searches: searches, Finds: finds, Scrolls: pickerScrolls);
-                return new PanelLayout(new GfxPanelText(at.Gfx, at.Look), at.Scale, input, new Vector2(EditDeckPlan.Widest(at.Room, at.Scale), tall));
+                return new PanelLayout(new GfxPanelText(at.Gfx, at.Look), at.Scale, input, new Vector2(EditDeckPlan.Widest(at.Room, at.Scale), tall), most);
             }
             var laid = Laid();
             // §682: a lookup's search made as it first shows answers at once where its finder asks no service: laid out again
@@ -2735,8 +2735,8 @@ public sealed unsafe class EditDeck : IDisposable
     /// <summary>
     /// Lays it out and shows it: the bar at its side; §575 the flyout of the entry open hung from it (PopupPlace: under it, over
     /// it at the display's foot, §578 centred on it, pushed in only at the work area's side), as tall as its page and no taller
-    /// than the room on its side; §593 the add page from the whole bar, as wide as it, no beak (the person, 2026-11-09: "i want
-    /// the add menu to be shown on the top in the same width as the edit bar all the time"): none else.
+    /// than the room on its side; §593 the add page from the whole bar, no beak; §810 a gallery's size, centred on it (the person,
+    /// 2026-12-31: "you can make it the size of the themia gallery").
     /// </summary>
     private void Open()
     {
@@ -2756,23 +2756,24 @@ public sealed unsafe class EditDeck : IDisposable
         var from = open is { } page && !adds
             ? bar.RectOf(page == PanelPage.Errors ? new PanelHit(PanelHitKind.Errors) : new PanelHit(PanelHitKind.Nav, Page: PanelRows.EntryOf(page)))
             : default;
-        var control = adds ? barAt : from.IsEmpty ? default : HungFrom(barAt, from);
+        var control = adds ? Under(barAt, (int)PanelLayout.GalleryWide(bar.Size.X, EditDeckPlan.Widest(room, scale), scale)) : from.IsEmpty ? default : HungFrom(barAt, from);
         var work = room.Inside;
         var workRect = new RECT { left = work.Left, top = work.Top, right = work.Right, bottom = work.Bottom };
         var none = control.right <= control.left;
         // §578 (the person, 2026-11-09: "the flyouts should be centered under the button"): centred on what it hangs from; §584
-        // its beak pointing at it, across a gap. §593 the add page, as wide as the bar and centred on it, flush with its sides,
-        // which keep their own margin (EditDeckPlan.Place); no beak — no one entry to point at.
+        // its beak pointing at it, across a gap. §593 the add page centred on the bar; no beak — no one entry to point at.
         var hung = new FlyoutPlacement(new POINT { x = control.left, y = control.bottom }, workRect, spot.Edge, GapDip: Beak.GapDip, Margin: adds ? 0 : null, Control: control, Beak: !adds);
         int Px(float dip) => (int)MathF.Round(dip * scale, MidpointRounding.AwayFromZero);
-        var tall = none ? 0 : MathF.Min(PopupPlace.Room(control, workRect, Px(Beak.GapDip), Px(hung.MarginDip)), MathF.Floor(work.Height * FlyoutPlacement.MostShare));
+        float side = none ? 0 : PopupPlace.Room(control, workRect, Px(Beak.GapDip), Px(adds ? EditDeckPlan.MarginDip : hung.MarginDip));
+        var tall = adds ? PanelLayout.GalleryTall(work.Height, side, scale) : MathF.Min(side, MathF.Floor(work.Height * FlyoutPlacement.MostShare));
         // §593: the add page into an open folder stops short of it, its "+" and where its ghost stands in sight — where that
         // leaves it a page's worth (AddLeast); over it else.
         if (adds && clear is { } folder)
         {
             tall = AddTall(tall, control, folder, spot.Edge, Px(Beak.GapDip), Px(AddLeastDip));
+            side = MathF.Max(tall, AddTall(side, control, folder, spot.Edge, Px(Beak.GapDip), Px(AddLeastDip)));
         }
-        var next = none ? bar : LayOut(at, MathF.Max(1, tall));
+        var next = none ? bar : LayOut(at, MathF.Max(1, tall), most: adds ? side : 0);
         scroll = next.Scroll;
         // §541: the keys on a control gone with the content made again (a reset, gone once its value is reset): on its row's
         // first control.
@@ -2862,6 +2863,13 @@ public sealed unsafe class EditDeck : IDisposable
         }
         var free = edge == Edge.Bottom ? control.top - gap - (folder.bottom + gap) : folder.top - gap - (control.bottom + gap);
         return free >= least && free >= tall / 2 ? MathF.Min(tall, free) : tall;
+    }
+
+    /// <summary>§810: <paramref name="bar"/> as what the add page <paramref name="wide"/> px wide hangs from: as wide as it, about the bar's middle.</summary>
+    private static RECT Under(RECT bar, int wide)
+    {
+        var left = ((bar.left + bar.right) / 2) - (wide / 2);
+        return bar with { left = left, right = left + wide };
     }
 
     /// <summary>
@@ -3016,7 +3024,8 @@ public sealed unsafe class EditDeck : IDisposable
     /// §629 (the person, 2026-11-09: "the add widget modal should be semi transparent in case the ghost preview is directly behind
     /// it. but it should only be semi transparent for the ghost preview and not for everything actually."): the add page's ghost
     /// — on a bar, a ghost folder's lines, a line of the folder it adds into — where it stands now; the page lets it show through
-    /// wherever it runs under it (SeeThroughView), nothing else. The dock's, as the ghost changes.
+    /// wherever it runs under it (SeeThroughView), nothing else; §810 never where the tile under the pointer or the keys stands.
+    /// The dock's, as the ghost changes.
     /// </summary>
     internal void SeeThrough(IReadOnlyList<GhostSight> ghosts)
     {
@@ -3032,7 +3041,22 @@ public sealed unsafe class EditDeck : IDisposable
             seeThrough.Clear();
             return;
         }
-        seeThrough.Place(at.Gfx.Compositor, drop.Content, shown.Sprite, shown.Sprite.Size, host.Theme.Ground, drop.PanelOnScreen, at.Open == PanelPage.Add ? sights : []);
+        seeThrough.Place(at.Gfx.Compositor, drop.Content, shown.Sprite, shown.Sprite.Size, host.Theme.Ground, drop.PanelOnScreen, at.Open == PanelPage.Add ? sights : [],
+            layout?.Viewport, KeptClear);
+    }
+
+    /// <summary>§810: the add page's tile the pointer or the keys are on, a tight space round it (page px): never under the ghost; null for none.</summary>
+    private RectF? KeptClear
+    {
+        get
+        {
+            if (layout is not { IsOpen: true } now || (now.LineOf(hot.Key) ?? (keys ? now.LineOf(focus.Key) : null)) is not { Tile: true } line)
+            {
+                return null;
+            }
+            var (at, off) = (now.OnPanel(line.Rect), now.P(PanelMetrics.Tight));
+            return new RectF(at.X - off, at.Y - off, at.Width + (2 * off), at.Height + (2 * off));
+        }
     }
 
     /// <summary>Tests only: §629 where the page shows its ghost through now (screen px), each piece; none for none.</summary>

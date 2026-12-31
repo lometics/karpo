@@ -52,7 +52,7 @@ public sealed unsafe partial class SceneTreeTests
                         var stood = Stopwatch.GetElapsedTime(since).TotalMilliseconds;
                         var first = deck.Previews!.Drawn;
                         deck.DrawPictures();
-                        Console.WriteLine($"{file} {tab.Text}: {tab.Rows.Count} widgets, the page after {stood:0} ms with {first}, all after {Stopwatch.GetElapsedTime(since).TotalMilliseconds:0} ms");
+                        Console.WriteLine($"{file} {tab.Text}: {tab.Rows.Count} widgets, the page after {stood:0} ms with {first}, all after {Stopwatch.GetElapsedTime(since).TotalMilliseconds:0} ms; {deck.Layout!.ContentHeight / deck.Layout.Scale:0} DIP tall, {deck.Layout.MostScroll / deck.Layout.Scale:0} to scroll");
                         var drawn = deck.Previews.Keys;
                         wrong.AddRange(tab.Rows.Where(row => row.Kind == PanelRowKind.Pick && !drawn.ContainsKey(row.Key)).Select(row => $"{tab.Text}: {row.Text} has no picture"));
                     });

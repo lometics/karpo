@@ -34,10 +34,10 @@ public static class EditLook
     public const float CarriedOutOpacity = 0.6f;
 
     /// <summary>
-    /// §629: how much of the add page's ghost shows through the page where it stands behind it — over the page's ground, under its
-    /// tiles (SeeThroughView): the page half see-through there, its tiles and words whole.
+    /// §629, §810: how much of the page's ground lies between its tiles and the ghost shown over them where it stands behind the page
+    /// (SeeThroughView): the ghost whole, the tiles under it still to be made out.
     /// </summary>
-    public const float SeeThrough = 0.5f;
+    public const float SeeThrough = 0.8f;
 
     /// <summary>The lifted shadow's blur, in DIPs.</summary>
     public const float LiftShadowBlurDip = 12;
