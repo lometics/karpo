@@ -515,23 +515,24 @@ internal sealed class HolidayCalendar : ICalendarSource
         {
             return;
         }
-        JsonArray years = [];
-        lock (gate)
-        {
-            foreach (var ((code, year), kept) in countries.SelectMany(each => held.Where(pair => pair.Key.Country == each).OrderByDescending(pair => pair.Value.FetchedUtc).Take(KeptYears)))
-            {
-                years.Add((JsonNode)new JsonObject
-                {
-                    ["country"] = code,
-                    ["year"] = year,
-                    ["fetchedUtc"] = kept.FetchedUtc,
-                    ["answer"] = kept.Answer,
-                });
-            }
-        }
-        var text = new JsonObject { ["version"] = 1, ["years"] = years }.ToJsonString();
+        // Gathered and written as one: two years answered at once would else write the older gathering last, a year short.
         lock (Writing)
         {
+            JsonArray years = [];
+            lock (gate)
+            {
+                foreach (var ((code, year), kept) in countries.SelectMany(each => held.Where(pair => pair.Key.Country == each).OrderByDescending(pair => pair.Value.FetchedUtc).Take(KeptYears)))
+                {
+                    years.Add((JsonNode)new JsonObject
+                    {
+                        ["country"] = code,
+                        ["year"] = year,
+                        ["fetchedUtc"] = kept.FetchedUtc,
+                        ["answer"] = kept.Answer,
+                    });
+                }
+            }
+            var text = new JsonObject { ["version"] = 1, ["years"] = years }.ToJsonString();
             try
             {
                 Directory.CreateDirectory(folder);
