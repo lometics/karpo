@@ -1835,12 +1835,12 @@ internal sealed unsafe partial class FolderIsland : CellIsland, IIsland, IWidget
 
     /// <summary>
     /// The button's length along the bar (WidgetShapes.Folder): its faces side by side
-    /// (<see cref="Along"/>) and its ends — exactly that, for a lone glyph as for many faces of words
-    /// (docs\widgets.md §275). No name after them: a folder has none (§427).
+    /// (<see cref="Along"/>) and its ends (docs\widgets.md §275), never shorter than the bar's cell is high
+    /// (§813): a lone glyph's button is a square, its glyph in the middle. No name after them: a folder has none (§427).
     /// </summary>
     internal static float Length(Gfx gfx, FolderOptions options, in IslandStyle style, WidgetMachine? machine = null,
         IReadOnlyList<FolderFace>? faces = null, FolderIsland? folder = null) =>
-        (2 * Ends(new Fit(style))) + Along(gfx, options, style, machine, faces, folder);
+        MathF.Max(style.Thickness, (2 * Ends(new Fit(style))) + Along(gfx, options, style, machine, faces, folder));
 
     /// <summary>
     /// The button's faces' length along the bar, side by side with the room between them and each

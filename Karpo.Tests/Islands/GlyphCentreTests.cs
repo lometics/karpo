@@ -60,11 +60,11 @@ public sealed unsafe class GlyphCentreTests
                     Assert.True(
                         MathF.Abs(centre - middle) <= 1,
                         $"speaker U+{char.ConvertToUtf32(glyph, 0):X4} in a {thickness} px cell: ink {ink.Left}..{ink.Right} centres on {centre}, the cell on {middle}");
-                    // And it is a glyph's worth of ink, not a stray pixel; the button no longer than the
-                    // bar is thick: the glyph and its ends (§275).
+                    // And it is a glyph's worth of ink, not a stray pixel; the button a square, or the glyph and
+                    // its ends where a thin bar is less than that (§275, §813).
                     // The quietest speaker is the narrowest of them: a third of the glyph's box.
                     Assert.True(ink.Right - ink.Left > thickness / 10, $"the widget drew next to nothing: ink {ink.Left}..{ink.Right} in {width}x{height} for U+{char.ConvertToUtf32(glyph, 0):X4}");
-                    Assert.True(width <= height, $"a {width} by {height} button");
+                    Assert.True(width >= height && (width == height || thickness < 40), $"a {width} by {height} button");
                 }
             }
         });

@@ -341,7 +341,7 @@ public sealed unsafe class NewsPresetTests
             {
                 var style = Bar(48, dpi);
                 var fit = new Fit(style);
-                var room = (2 * MathF.Max(fit.Edge, fit.Px(6))) + Karpo.Dock.Rss.RssIsland.FaceLength(gfx, style, headline: true).Along;
+                var room = (2 * FolderIsland.Ends(fit)) + Karpo.Dock.Rss.RssIsland.FaceLength(gfx, style, headline: true).Along;
                 var width = news.CellSize(0, style).Width;
                 Assert.True(none.CellSize(0, style).Width < width, $"\"no feed\" is as wide as a headline at {dpi} DPI");
                 Assert.True(waiting.CellSize(0, style).Width <= width, $"waiting is wider than a headline at {dpi} DPI");

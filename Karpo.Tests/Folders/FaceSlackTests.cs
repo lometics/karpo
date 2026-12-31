@@ -5,7 +5,7 @@
 //
 // Held for every face there is, alone in its button and between two others, across a bar and down
 // one, at 100 and 150 %: the button is its faces, the room between them and its two ends, in whole px
-// — never a cell for a lone glyph — and its ink fills that but for a glyph's own margin and a line's
+// — a square at the least (§813) — and its ink fills that but for a glyph's own margin and a line's
 // leading. And each face draws among others what it draws alone: the keyboard face second in the person's
 // "Tides" folder drew nothing, its indicator made only where it was the first face (§277).
 //
@@ -92,8 +92,8 @@ public sealed unsafe class FaceSlackTests
 
     /// <summary>
     /// Every face, alone in its button and between an icon and the power glyph, across a bar and down
-    /// one at 100 and 150 %: the button is exactly its faces, each with the count it shows past it, the
-    /// room between them and its two ends, in whole px — a lone glyph's never held to a cell — and the
+    /// one at 100 and 150 %: the button is its faces, each with the count it shows past it, the
+    /// room between them and its two ends, in whole px, a square at the least (§813) — and the
     /// ink of a lone face fills its room but for a glyph's own margin, its ends at the button's ends.
     /// </summary>
     [UiFact]
@@ -139,10 +139,11 @@ public sealed unsafe class FaceSlackTests
                     {
                         failures.Add($"{where}: its ink {first:0}-{last:0} px runs into the ends of a {length} px button");
                     }
-                    // Past the room a count is kept (§276), shown or not.
-                    if (length - face.Trail - (last - first) - (2 * ends) > margin + (2 * style.Scale))
+                    // Past the room a count is kept (§276), shown or not, and what makes a short one a square (§813).
+                    var content = Faces(alone) + (2 * ends);
+                    if (content - face.Trail - (last - first) - (2 * ends) > margin + (2 * style.Scale))
                     {
-                        failures.Add($"{where}: {length - face.Trail - (last - first) - (2 * ends):0} px of room past its ink, its count's and its ends");
+                        failures.Add($"{where}: {content - face.Trail - (last - first) - (2 * ends):0} px of room past its ink, its count's and its ends");
                     }
                 }
             }

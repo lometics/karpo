@@ -187,10 +187,9 @@ public sealed unsafe class CellOffscreenTests
                                     {
                                         var length = cells.Lengths is { } lengths && index < lengths.Count ? lengths[index] : cells.CellLength;
                                         var steps = length / cell;
-                                        // A folder's button is exactly its faces and its ends (cells.Exact, §275); every
-                                        // other widget is a cell at the least.
+                                        // A folder's button is its faces and its ends (cells.Exact, §275), off the grid; a cell at the least as every widget (§813).
                                         Assert.True(cells.Exact == island is FolderIsland, $"{where}: exact {cells.Exact}");
-                                        Assert.True(cells.Exact ? length >= 1f : steps >= 1f, $"{where}: cell {index} is {steps} cells");
+                                        Assert.True(steps >= 1f, $"{where}: cell {index} is {steps} cells");
                                         // As long as its content needs, not whole cells: whole pixels (docs 56).
                                         Assert.Equal(MathF.Round(length), length, 3);
                                     }

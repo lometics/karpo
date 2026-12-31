@@ -131,12 +131,15 @@ public static class TrayDrags
         // The icons this bar draws, which a tray with a set room may hold fewer of than there are to
         // show; and whether the dragged one is among them, moved along the bar.
         var drawn = Math.Min(Math.Max(0, shown), block.Count);
+        // §813: a block with room before its first cell is read from that cell on; the room itself is the cell's.
+        var lead = layout.TrayLead(part);
+        var start = block.Left + lead;
         return OnBar(
-            along,
-            block.Left,
+            along >= block.Left ? MathF.Max(along, start) : along,
+            start,
             // The block as long as its icons, not with the cell the drag gave it or took away
             // (Layout.TrayMoreOf), so the tray reads the pointer as it did before it grew or shrank.
-            block.Width - layout.TrayMoreOf(part) * layout.TrayStep,
+            block.Width - lead - layout.TrayMoreOf(part) * layout.TrayStep,
             // The chevron's cell and the gap after it, then one cell to the next.
             layout.TrayChevronOf(part) > 0f ? layout.TrayStep : 0f,
             layout.TrayStep,

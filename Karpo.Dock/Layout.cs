@@ -447,6 +447,7 @@ public sealed class Layout
     // and the icons a tray of a set size has room for (TrayHolds).
     private readonly int[] trayMore;
     private readonly int[] trayHolds;
+    private readonly float[] trayLeads;
 
     /// <summary>tray: a tray cell's length along the bar, so one cell's start to the next (<see cref="TrayStep"/>).</summary>
     private readonly float trayStep;
@@ -646,6 +647,12 @@ public sealed class Layout
     /// which a dragged icon lengthens instead (<see cref="TrayMoreOf"/>).
     /// </summary>
     public int TrayHolds(int part) => part >= 0 && part < trayHolds.Length ? trayHolds[part] : int.MaxValue;
+
+    /// <summary>
+    /// tray: the room before the first cell of tray part <paramref name="part"/>'s block, whose cells stand
+    /// in its middle where they are shorter than the block's least, a square (docs\widgets.md §813); else 0.
+    /// </summary>
+    public float TrayLead(int part) => part >= 0 && part < trayLeads.Length ? trayLeads[part] : 0f;
 
     /// <summary>
     /// tray: the bar's tray parts that take room, in the order along it. A layout may hold the tray
@@ -1025,6 +1032,7 @@ public sealed class Layout
         var trayOverflow = chevrons.Any(has => has);
         trayMore = new int[specs.Count];
         trayHolds = [.. specs.Select(_ => int.MaxValue)];
+        trayLeads = new float[specs.Count];
         // tray: the chevron's own cell. One tray cell's start is the last one's end, in every look:
         // the icons stand side by side with no gap between their cells, as Windows 11's do (the
         // person, 2026-10-08: "tray icons sit connected, with no gap between them"); the room
@@ -1137,10 +1145,16 @@ public sealed class Layout
                         trayMore[index] = Math.Max(more, -icons);
                         var trayCells = icons + trayMore[index] + (chevrons[index] ? 1 : 0);
                         (partLength, partCount) = (trayCells * trayStep, icons);
+                        if (partLength > 0f && partLength < gridCell)
+                        {
+                            // §813: no widget narrower than the bar's cell is high: one icon stands in the square's middle.
+                            trayLeads[index] = MathF.Round((gridCell - partLength) / 2f);
+                            partLength = gridCell;
+                        }
                     }
                     break;
                 case BarKind.ShowDesktop:
-                    (partLength, partCount) = (S(ShowDesktopDip), 1);
+                    (partLength, partCount) = (MathF.Max(gridCell, S(ShowDesktopDip)), 1);
                     break;
                 default:
                     if (measures.Cells[index] is { Count: > 0 } cells)
@@ -1226,6 +1240,7 @@ public sealed class Layout
                     trayHolds[index] = Math.Max(0, (int)MathF.Floor(room / MathF.Max(1f, trayStep)) - (chevrons[index] ? 1 : 0));
                 }
                 partLength = room;
+                trayLeads[index] = 0f;
             }
             if (partLength <= 0f)
             {
@@ -2093,9 +2108,9 @@ public sealed class Layout
 
     /// <summary>
     /// tray: where the <paramref name="index"/>th shown icon's cell starts inside the tray block,
-    /// the chevron's cell counted first when the bar has one.
+    /// the chevron's cell counted first when the bar has one, after the block's <see cref="TrayLead"/>.
     /// </summary>
-    private float TrayStart(int index, int part) => (TrayChevronOf(part) > 0f ? trayStep : 0f) + index * trayStep;
+    private float TrayStart(int index, int part) => TrayLead(part) + (TrayChevronOf(part) > 0f ? trayStep : 0f) + index * trayStep;
 
     /// <summary><paramref name="r"/> (this layout's px) on the screen, every pixel it touches.</summary>
     public RECT OnScreen(RectF r) => new()
@@ -3041,9 +3056,9 @@ public sealed class Layout
                 case BarKind.Tray:
                     // tray: each cell owns its length along the bar, so no point between two
                     // of them falls through.
-                    hit = offset < TrayStart(0, under) || CountOf(under) == 0
+                    hit = (TrayChevronOf(under) > 0f && offset < TrayStart(0, under)) || CountOf(under) == 0
                         ? Hit.TrayOverflow
-                        : Hit.Tray(Math.Min((int)((offset - TrayStart(0, under)) / MathF.Max(1f, trayStep)), CountOf(under) - 1));
+                        : Hit.Tray(Math.Clamp((int)((offset - TrayStart(0, under)) / MathF.Max(1f, trayStep)), 0, CountOf(under) - 1));
                     break;
                 default:
                     if (spec.Kind.IsIsland() || cellStarts[under] is not null)
@@ -3642,7 +3657,7 @@ public sealed class Layout
             case HitKind.Tray when kind == BarKind.Tray && hit.Index >= 0 && hit.Index < CountOf(index):
                 return Across(left + TrayStart(hit.Index, index), trayStep, TrayCell);
             case HitKind.TrayOverflow when kind == BarKind.Tray && TrayChevronOf(index) > 0f:
-                return Across(left, trayStep, TrayCell);
+                return Across(left + TrayLead(index), trayStep, TrayCell);
             case HitKind.ShowDesktop when kind == BarKind.ShowDesktop:
                 return Across(left, width, Thickness);
             case HitKind.Island when cellLengths[index] is { } lengths && hit.Index >= 0 && hit.Index < lengths.Length:

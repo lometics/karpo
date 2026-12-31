@@ -298,10 +298,10 @@ public sealed unsafe class FaceWidthTests
     /// <summary>The button's ends, each side of its faces (WidgetShapes.Folder): a text widget's, never under 8 DIP (§506).</summary>
     private static float Pad(in IslandStyle style) => MathF.Max(new Fit(style).Edge, new Fit(style).Px(8));
 
-    /// <summary>A folder's button of faces <paramref name="along"/> px long: they and its two ends, in whole px, and nothing more (§275).</summary>
-    internal static float Button(in IslandStyle style, float along) => MathF.Ceiling(along + (2 * Pad(style)) - 0.05f);
+    /// <summary>A folder's button of faces <paramref name="along"/> px long: they and its two ends, in whole px (§275), a square at the least (§813).</summary>
+    internal static float Button(in IslandStyle style, float along) => MathF.Ceiling(MathF.Max(style.Thickness, along + (2 * Pad(style))) - 0.05f);
 
-    /// <summary>A lone glyph face's button: the glyph, the count's <paramref name="trail"/> where one shows, and the two ends — never a cell (§275).</summary>
+    /// <summary>A lone glyph face's button: the glyph, the count's <paramref name="trail"/> where one shows, and the two ends, a square at the least (§275, §813).</summary>
     internal static float GlyphButton(in IslandStyle style, float trail = 0) => Button(style, new Fit(style).Glyph() + trail);
 
     /// <summary>

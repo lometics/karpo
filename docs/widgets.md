@@ -45772,3 +45772,18 @@ background image used for the widgets in karpo should be the desktop background 
 Tests: `SettingsPanelTests` (one size over all tabs and a search, the search level with the tabs, the keys' order, the spanned picture's part),
 `AddGhostStageTests`; the gallery drawn and looked at, on a real spanned wallpaper too.
 **Not tried**: the page in the running Karpo on the real taskbar.
+
+## §813 No widget is narrower than it is high (2026-12-31)
+
+"the minimum size of a karpo widget on the taskbar should be the same width as height. it can be wider but not narrower"
+
+- **A folder's button** (a preset with a lone glyph) was its glyph and its ends (§275), narrower than high on most bars: it is a square at the least now,
+  what it shows in its middle (`FolderIsland.Length`). Longer ones are their content and its ends as before; down a side bar the same.
+- **The tray's block** too: one icon, or the chevron alone, stands in the middle of a square (`Layout.TrayLead`), all of which is its own to click
+  and to drop on (`TrayDrags.OnLayout`). Its cells inside keep their 24 DIP (§516).
+- **Show desktop**: a square, 32 DIP before; its bare corner takes the same room.
+- Every other widget was a cell at the least already.
+
+Tests: `SquareLeastTests` (every part at five heights, three scales, across and down; the lone tray cell's place and clicks; the drop beside a lone
+chevron), `CellOffscreenTests`, `FaceWidthTests`, `FaceSlackTests`. `NewsPresetTests` and `GlyphCentreTests` still held the ends from before §506.
+**Not tried**: a real icon dragged onto a tray that is its chevron alone.

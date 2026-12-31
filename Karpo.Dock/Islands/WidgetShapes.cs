@@ -47,9 +47,9 @@ internal readonly record struct WidgetShape
 
     /// <summary>
     /// Whether each cell is exactly its content, in whole px, and never held to the grid: not
-    /// rounded up to whole cells, not one cell at the least, not held in the widget's range. A
-    /// folder's button is the case (docs\widgets.md §275): its faces and its ends, and nothing
-    /// more. Otherwise every cell is at least one grid cell and held in the range (<see cref="Layout.AllotCells"/>).
+    /// rounded up to whole cells, not held in the widget's range. A folder's button is the case
+    /// (docs\widgets.md §275): its faces and its ends, a square at the least (§813, in what it
+    /// measures). Otherwise every cell is at least one grid cell and held in the range (<see cref="Layout.AllotCells"/>).
     /// </summary>
     public bool Exact { get; init; }
 
@@ -297,7 +297,7 @@ internal static class WidgetShapes
     /// A folder's button: its faces (<see cref="FaceDrawings"/>) side by side, each the room what it
     /// shows now needs (docs\widgets.md §244), read from the folder being measured
     /// (<see cref="ShapeContext.Island"/>), its name where it shows one, and the button's ends —
-    /// exactly that, across a bar and down one, never a cell for a lone glyph (§275). It never
+    /// exactly that, across a bar and down one (§275), and a square where that is shorter than the bar's cell is high (§813). It never
     /// counts what is inside: a folder with one widget is as wide as one with nine. §474: Windows' own faces
     /// (<see cref="WindowsFaces"/>) the same, their faces the fixed ones (<see cref="FolderIsland.FacesOf"/>).
     /// </summary>
