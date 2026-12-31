@@ -1071,7 +1071,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             GhostsMoved?.Invoke();
         }
-        // §625: a pick's outlines alone, its lines as they will look; the empty ghost's room washed.
+        // §625, §812: a pick's lines as they will look, nothing round them; the empty ghost's room washed.
         ShowMoreGhosts(cards.Count - 1, wash: ghostEmpty && !ghosted);
         if (cards.Count == 0)
         {
@@ -1113,7 +1113,9 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             return;
         }
+        // §812 (the person, 2026-12-31: "the preview that is shown on hover should not have the different borders anymore"): a pick's lines alone.
         ((CompositionSpriteShape)ghostVisual.Shapes[0]).FillBrush = wash ? ghostFill : null;
+        ((CompositionSpriteShape)ghostVisual.Shapes[0]).StrokeBrush = wash ? ghostStroke : null;
         var c = host.Compositor;
         while (ghostMore.Count < count)
         {
@@ -1127,7 +1129,7 @@ public sealed unsafe partial class FolderFlyout : IDisposable
         {
             var (shape, _) = ghostMore[index];
             shape.FillBrush = index < count && wash ? ghostFill : null;
-            shape.StrokeBrush = index < count ? ghostStroke : null;
+            shape.StrokeBrush = index < count && wash ? ghostStroke : null;
             shape.StrokeThickness = edge;
         }
     }

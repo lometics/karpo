@@ -2001,8 +2001,8 @@ public sealed partial class Scene : IDisposable
             return;
         }
         // §593: the add page's ghost, laid out where it would go: the blue ghost round its block, as a carried block's; §621 round
-        // each of its cards where it wears several, never one round them all. §625 a pick's its outline alone, the widget in it
-        // as it will look; the empty one's room washed.
+        // each of its cards where it wears several, never one round them all. §625 a pick's as it
+        // will look, §812 no outline round it; the empty one's room washed and outlined.
         ShowGhost(view.Ghost is int ghost && ghost < parts.Length && parts[ghost] is not null ? layout.GhostRects(ghost) : [], wash: view.GhostEmpty);
         for (var part = 0; part < parts.Length; part++)
         {
@@ -2016,7 +2016,7 @@ public sealed partial class Scene : IDisposable
     /// edit: the blue ghost of a carried block at <paramref name="rects"/>, the room it takes where it would land
     /// (<see cref="Layout.BlockRect"/>); none for none. §621 the add page's ghost a rectangle a card of what it holds
     /// (<see cref="Layout.GhostRects"/>): each widget outlined on its own, the gaps between them clear. §625 <paramref name="wash"/>:
-    /// the accent's wash in it — a room with nothing in it yet; none over a widget, which shows as it will.
+    /// the accent's wash and outline — a room with nothing in it yet; §812 neither over a widget, which shows as it will.
     /// </summary>
     private void ShowGhost(IReadOnlyList<RectF> rects, bool wash = true)
     {
@@ -2040,7 +2040,7 @@ public sealed partial class Scene : IDisposable
             }
             var (box, outline) = shown.Boxes[index];
             box.FillBrush = wash ? brushes.TargetFill : null;
-            box.StrokeBrush = brushes.TargetStroke;
+            box.StrokeBrush = wash ? brushes.TargetStroke : null;
             box.StrokeThickness = ring;
             // edit: shown already, it glides to its new gap with the blocks giving way, as a folder's ghost does (a move's,
             // Motion.cs); come anew, it is put there. §617 and grows to its new size — the add page's empty ghost into the

@@ -237,6 +237,23 @@ internal static class LookPreview
         return (shrink, tall * shrink);
     }
 
+    /// <summary>
+    /// §613: the picture of <paramref name="source"/> filling <paramref name="room"/> (px). §812 (the person, 2026-12-31: "the background
+    /// image used for the widgets in karpo should be the desktop background image set by the user, or a part of it"): of one spanned over
+    /// the displays the part its own display shows, that display filling the room — not the whole picture, its middle in the room.
+    /// </summary>
+    public static WallpaperKey DesktopIn(WallpaperSource source, RectI room)
+    {
+        if (source is not { Fit: WallpaperFit.Span, Of: { Monitor: { Width: > 0, Height: > 0 } on, Desktop: var all } })
+        {
+            return new WallpaperKey(source with { Fit = WallpaperFit.Fill }, room, room, room, 0);
+        }
+        var by = Math.Max(room.Width / (double)on.Width, room.Height / (double)on.Height);
+        var (x, y) = (room.Left + ((room.Width - (on.Width * by)) / 2), room.Top + ((room.Height - (on.Height * by)) / 2));
+        RectI In(RectI rect) => new((int)Math.Round(x + ((rect.Left - on.Left) * by)), (int)Math.Round(y + ((rect.Top - on.Top) * by)), (int)Math.Round(x + ((rect.Right - on.Left) * by)), (int)Math.Round(y + ((rect.Bottom - on.Top) * by)));
+        return new WallpaperKey(source, In(on), In(all), room, 0);
+    }
+
     /// <summary>§810: the tallest a gallery's picture stands, of its width: a list of the calendar's kind whole, a page of news shrunk to it.</summary>
     public const float PieceMostShare = 1.1f;
 
@@ -888,7 +905,7 @@ internal sealed unsafe class LookPreviews(Gfx gfx) : IDisposable
     {
         // The whole room once, wherever it stands; every part of it cut from that (§808: the gallery's many pictures of one desktop).
         var whole = new RectI(0, 0, room.Width, room.Height);
-        var key = new WallpaperKey(source with { Fit = WallpaperFit.Fill }, whole, whole, whole, 0);
+        var key = LookPreview.DesktopIn(source, whole);
         if (!composed.TryGetValue(key, out var pixels))
         {
             if (composed.Count >= 4)

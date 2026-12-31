@@ -45753,3 +45753,22 @@ Tests: `SettingsPanelTests.TheGallerysTilesStandInColumnsWithoutHoles`, `TheAddP
 Tests: `SettingsPanelTests` (the subjects side by side under their headings, no tile over another, one width; the page too narrow for
 it); every tab drawn on a 1920×1080 DIP stand-in display and looked at: none scrolls.
 **Not tried**: the page in the running Karpo on the real taskbar.
+
+## §812 The gallery: one height, its search beside its tabs, a border on the widget under the pointer, the own wallpaper (2026-12-31)
+
+"the gallery should have the same height in every tab", "the preview that is shown on hover should not have the different borders
+anymore. but show borders around the current hover widget", "place the search bar to the right of the tabs like themia has it", "the
+background image used for the widgets in karpo should be the desktop background image set by the user, or a part of it."
+
+- **One height**: the page takes all its room (`PanelLayout.GalleryTall`: four fifths of the work area, 800 DIP or what there is where that is
+  less) whatever the tab and the search. §810's page growing for a tall tab is gone.
+- **Search**: at the end of the tabs' row, 280 DIP wide, a third of the row where that is less. The tabs stay while it finds something, none
+  chosen; pressing one takes the words away. The keys go tabs, search, widgets: Down from the search is the first widget.
+- **Borders**: a pick's preview on a bar or in a folder has no accent outline any more (`Scene.ShowGhost`, `FolderFlyout.ShowMoreGhosts`); the empty
+  place before a pick keeps its own. The tile under the pointer has a 2 DIP accent border.
+- **Wallpaper**: the previews already stood on the desktop's picture (§613), but one spanned over several displays was squeezed in whole. Now
+  each shows the part its own display shows (`LookPreview.DesktopIn`, `WallpaperSource.Of`).
+
+Tests: `SettingsPanelTests` (one size over all tabs and a search, the search level with the tabs, the keys' order, the spanned picture's part),
+`AddGhostStageTests`; the gallery drawn and looked at, on a real spanned wallpaper too.
+**Not tried**: the page in the running Karpo on the real taskbar.

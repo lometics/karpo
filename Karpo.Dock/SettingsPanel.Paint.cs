@@ -700,6 +700,7 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
     private void One(PanelLine line, RectF at)
     {
         var row = line.Row;
+        var (tile, whole) = (at, WholeOf(line));
         if (row.Kind == PanelRowKind.Preview)
         {
             Preview(line, at);
@@ -747,8 +748,13 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         // §685: a group's head in a card (an account's Calendars, Mail) its glyph too.
         // §807: or the logo of the service it is at.
         // §810: none in the gallery: its picture shows what it is.
+        // §812 (the person, 2026-12-31: "show borders around the current hover widget"): the one under the pointer, whose preview shows, edged in the accent.
         if (line is { Tile: true, Row.Picture.Piece: not null })
         {
+            if (whole is { IsNone: false } && marks.Hot == whole)
+            {
+                PopupPaint.Stroke(dc, PopupPaint.Rect(tile.X, tile.Y, tile.Width, tile.Height), P(PanelMetrics.Corner), P(2), Ink(theme.Accent));
+            }
         }
         else if (!line.Inner || line.Tile || row is { Kind: PanelRowKind.Note, Item.Icon: FlyoutTile or FlyoutIcon.Picture } || row.Kind == PanelRowKind.Heading)
         {

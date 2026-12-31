@@ -950,10 +950,13 @@ public sealed class SettingsPanelTests
         var layout = At(0);
         // §810: no display's width known, the bar's.
         Assert.Equal(layout.Size.X, layout.FlyoutSize.X);
-        Assert.Equal(new RectF(Px(16), Px(16), layout.Size.X - Px(32), Px(32)), layout.Filter);
-        // The tabs 8 under the search, over the page; Popular first, another chosen in its place.
+        // The tabs over the page, §812 the search at their row's end, level with them; Popular first, another chosen in its place.
         var tabs = layout.OnPanel(layout.Standing!.Rect);
-        Assert.Equal((Px(16), layout.Filter.Bottom + Px(8), layout.Viewport.Y), (tabs.X, tabs.Y, tabs.Bottom));
+        Assert.Equal((Px(16), Px(16), layout.Viewport.Y), (tabs.X, tabs.Y, tabs.Bottom));
+        Assert.Equal((layout.FlyoutSize.X - Px(16), Px(32), tabs.Right + Px(16)), (layout.Filter.Right, layout.Filter.Height, layout.Filter.X));
+        Assert.True(MathF.Abs(layout.Filter.Center.Y - tabs.Y - (Px(PanelMetrics.Tabs) / 2)) <= 1);
+        // §812: one height whatever the tab and the search.
+        Assert.Single(strip.Rows.Select(tab => At(0, tab: tab.Key).FlyoutSize).Append(At(0, AddWord).FlyoutSize).Distinct());
         Assert.Equal(strip.Rows[0].Rows.Select(row => row.Key), layout.Blocks.Skip(1).Select(block => block.Row.Key));
         Assert.Equal(strip.Rows[2].Rows.Select(row => row.Key), At(0, tab: strip.Rows[2].Key).Blocks.Skip(1).Select(block => block.Row.Key));
         // Scrolled, the tiles move, the search and the tabs do not — and are pressed where they stand.
@@ -974,18 +977,20 @@ public sealed class SettingsPanelTests
         // Add's entry marked open, §593 whatever opened the page.
         Assert.True(layout.Opened(new PanelHit(PanelHitKind.Add)));
         Assert.Equal(new PanelHit(PanelHitKind.Filter), layout.HitIn(layout.Filter.Center));
-        // The keys: the search, the chosen tab, each tile.
+        // The keys: the chosen tab, the search, each tile.
         var stops = layout.Stops().Where(stop => !PanelLayout.OnBar(stop.Kind)).ToList();
-        Assert.Equal([PanelHitKind.Filter, PanelHitKind.Tab], stops.Take(2).Select(stop => stop.Kind));
+        Assert.Equal([PanelHitKind.Tab, PanelHitKind.Filter], stops.Take(2).Select(stop => stop.Kind));
         Assert.Equal(strip.Rows[0].Rows.Select(row => row.Key), stops.Skip(2).Select(stop => stop.Key));
         // A widget's tile: the whole of it its click, its row's command.
         var clock = layout.Blocks.SelectMany(block => block.Lines).First(line => line.Row.Kind == PanelRowKind.Pick && !line.Row.Greyed);
         var (hit, rect) = Assert.Single(layout.Controls(clock));
         Assert.Equal((PanelHitKind.Act, clock.Row.Item.Id, clock.Rect), (hit.Kind, hit.Id, rect));
-        // Words typed: the widgets that match, flat, where each is under its name, pictured too; no tabs over them.
+        // Words typed: the widgets that match, flat, where each is under its name, pictured too; §812 the tabs still there, none chosen, the first
+        // still a stop.
         var typed = At(0, AddWord);
-        Assert.Null(typed.Standing);
-        var found = typed.Blocks.Select(block => block.Row).ToList();
+        Assert.Equal((tabs, -1), (typed.OnPanel(typed.Standing!.Rect), typed.Chosen(strip)));
+        Assert.Contains(new PanelHit(PanelHitKind.Tab, 0, 0, Key: strip.Rows[0].Key), typed.Stops());
+        var found = typed.Blocks.Skip(1).Select(block => block.Row).ToList();
         Assert.NotEmpty(found);
         Assert.All(found, row => Assert.Equal((PanelRowKind.Pick, true, true), (row.Kind, row.Detail is not null, row.Picture is not null)));
         // The best match first, its run over the other, each in the search's order.
@@ -1101,7 +1106,8 @@ public sealed class SettingsPanelTests
         Assert.Equal(1800, PanelLayout.GalleryWide(1575, 1900, 1.5f));
         Assert.Equal(1050, PanelLayout.GalleryWide(1050, 0, 1));
         Assert.Equal(825, PanelLayout.GalleryTall(1032, 950, 1));
-        Assert.Equal(640, PanelLayout.GalleryTall(752, 670, 1));
+        Assert.Equal(800, PanelLayout.GalleryTall(900, 820, 1));
+        Assert.Equal(670, PanelLayout.GalleryTall(752, 670, 1));
         Assert.Equal(500, PanelLayout.GalleryTall(600, 500, 1));
     }
 
@@ -1123,6 +1129,27 @@ public sealed class SettingsPanelTests
         Assert.Equal(162 * LookPreview.PieceMostShare, tall, 3);
         // A folder that has nothing to show: its face on the bar.
         Assert.Equal((0.75f, 54f), LookPreview.PieceAt(Of(folder, true), default, 162));
+    }
+
+    /// <summary>
+    /// §812: a picture's desktop: any fit filling the room, but one spanned over two displays each its own half — here a room as wide as
+    /// half its display, the picture twice the display's width —, never the middle of the whole.
+    /// </summary>
+    [Fact]
+    public void ASpannedDesktopShowsItsOwnDisplaysPart()
+    {
+        var room = new RectI(0, 0, 192, 108);
+        var filled = new WallpaperSource("a.png", 1, WallpaperFit.Fit, default);
+        Assert.Equal(new WallpaperKey(filled with { Fit = WallpaperFit.Fill }, room, room, room, 0), LookPreview.DesktopIn(filled, room));
+        var all = new RectI(-3840, 0, 3840, 2160);
+        WallpaperKey On(RectI display, RectI into) => LookPreview.DesktopIn(new WallpaperSource("a.png", 1, WallpaperFit.Span, default) { Of = new WallpaperSpan(display, all) }, into);
+        Assert.Equal((room, new RectI(-192, 0, 192, 108)), (On(new RectI(0, 0, 3840, 2160), room).Monitor, On(new RectI(0, 0, 3840, 2160), room).Desktop));
+        Assert.Equal((room, new RectI(0, 0, 384, 108)), (On(new RectI(-3840, 0, 0, 2160), room).Monitor, On(new RectI(-3840, 0, 0, 2160), room).Desktop));
+        // A taller room: its display fills it, its middle in sight.
+        var tall = On(new RectI(0, 0, 3840, 2160), new RectI(0, 0, 96, 108));
+        Assert.Equal((new RectI(-48, 0, 144, 108), new RectI(0, 0, 96, 108)), (tall.Monitor, tall.Bar));
+        // Displays not known: filled as any other.
+        Assert.Equal(WallpaperFit.Fill, LookPreview.DesktopIn(new WallpaperSource("a.png", 1, WallpaperFit.Span, default), room).Source.Fit);
     }
 
     /// <summary>§808: a part of the desktop's one picture is that picture's own pixels there, its edge pixels past its edges.</summary>

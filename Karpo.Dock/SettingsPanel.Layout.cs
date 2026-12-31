@@ -201,7 +201,10 @@ internal static class PanelMetrics
     /// <summary>§810: the add page no smaller than this where its display has the room, as Themia's gallery.</summary>
     public const float GalleryWideLeast = 1200;
 
-    public const float GalleryTallLeast = 640;
+    public const float GalleryTallLeast = 800;
+
+    /// <summary>§812 (the person, 2026-12-31: "place the search bar to the right of the tabs like themia has it"): the gallery's search at its widest; a third of its row where that is less.</summary>
+    public const float GallerySearch = 280;
 
     // --- A page under another's entry (§628) -------------------------------------------------------
 
@@ -427,8 +430,7 @@ internal sealed partial class PanelLayout
     /// The most the bar may be wide (X, px: its display's room, EditDeckPlan.Widest) and a flyout tall (Y, px: the room on its
     /// side, PopupPlace.Room); 0 for no most (<see cref="SizeOf"/>).
     /// </param>
-    /// <param name="most">§810: how much taller than <paramref name="room"/> has it the add page may stand (px) before it scrolls; 0 for no taller.</param>
-    public PanelLayout(IPanelText text, float scale, PanelInput input, Vector2 room = default, float most = 0)
+    public PanelLayout(IPanelText text, float scale, PanelInput input, Vector2 room = default)
     {
         this.text = text;
         Scale = scale;
@@ -447,7 +449,23 @@ internal sealed partial class PanelLayout
         var gutter = P(PanelMetrics.Gutter);
         // §575: the add list's own search over its rows, standing as they scroll under it.
         var top = 0f;
-        if (shown.Filter is not null)
+        // §808: the gallery's tabs, standing too: only the chosen one's widgets scroll. §812 the search at their row's end, and the
+        // tabs there while it finds something, none of them chosen then.
+        PanelRow? TabsOf(string typed) => shown.Filter is not null && shown.RowsFor(typed) is [{ Kind: PanelRowKind.Tabs } first, ..] ? first : null;
+        var strip = default(RectF);
+        var chosen = TabsOf(input.Filter);
+        var tabs = chosen ?? TabsOf("");
+        Finding = tabs is not null && chosen is null;
+        if (tabs is not null)
+        {
+            var w = wide - (2 * gutter);
+            var search = MathF.Min(P(PanelMetrics.GallerySearch), MathF.Floor(w / 3));
+            var beside = w - search - gutter;
+            strip = new RectF(gutter, gutter, beside, Tall(tabs, gutter, beside));
+            Filter = new RectF(wide - gutter - search, gutter + MathF.Floor((P(PanelMetrics.Tabs) - P(PanelMetrics.Control)) / 2), search, P(PanelMetrics.Control));
+            top = strip.Bottom;
+        }
+        else if (shown.Filter is not null)
         {
             Filter = new RectF(gutter, gutter, wide - (2 * gutter), P(PanelMetrics.Control));
             top = Filter.Bottom;
@@ -459,28 +477,29 @@ internal sealed partial class PanelLayout
             BackHead = new RectF(gutter, gutter, wide - (2 * gutter), P(PanelMetrics.BackHead));
             top = BackHead.Bottom;
         }
-        // §808: under the search, the gallery's tabs, standing too: only the chosen one's widgets scroll.
-        var tabs = shown.Filter is not null && shown.RowsFor(input.Filter) is [{ Kind: PanelRowKind.Tabs } first, ..] ? first : null;
-        var strip = default(RectF);
-        if (tabs is not null)
-        {
-            strip = new RectF(gutter, top + P(PanelMetrics.Gap), wide - (2 * gutter), Tall(tabs, gutter, wide - (2 * gutter)));
-            top = strip.Bottom;
-        }
         var from = top > 0 ? P(PanelMetrics.Gap) : gutter;
-        // §810: the gallery's tiles as large as leaves its tab whole in the room, nothing to scroll; the smallest where none does, the page taller then.
+        // §810: the gallery's tiles as large as leaves its tab whole in the room, nothing to scroll; the smallest where none does.
+        var opened = input.Open ?? new HashSet<string>();
         foreach (var least in open == PanelPage.Add ? PanelMetrics.PieceTileLeasts : [0])
         {
             pieceLeast = least;
             (Blocks, ContentHeight) = ([], 0);
             Spans.Clear();
-            LayPage(shown, input.Open ?? new HashSet<string>(), wide, from, tabs);
+            LayPage(shown, opened, wide, from, tabs);
             if (room.Y <= 0 || top + ContentHeight <= room.Y)
             {
                 break;
             }
         }
-        var tall = MathF.Max(top + P(PanelMetrics.OneLine), MathF.Min(top + ContentHeight, room.Y > 0 ? MathF.Max(room.Y, most) : float.MaxValue));
+        if (Finding)
+        {
+            foreach (var tab in tabs!.Rows.Prepend(tabs))
+            {
+                rows[tab.Key] = tab;
+            }
+        }
+        // §812 (the person, 2026-12-31: "the gallery should have the same height in every tab"): the gallery all its room, whatever the tab and the search.
+        var tall = tabs is not null && room.Y > 0 ? MathF.Max(top + P(PanelMetrics.OneLine), room.Y) : MathF.Max(top + P(PanelMetrics.OneLine), MathF.Min(top + ContentHeight, room.Y > 0 ? room.Y : float.MaxValue));
         Viewport = new RectF(0, top, wide, tall - top);
         FlyoutSize = new Vector2(wide, tall);
         MostScroll = MathF.Max(0, ContentHeight - Viewport.Height);
@@ -494,6 +513,9 @@ internal sealed partial class PanelLayout
         }
     }
 
+    /// <summary>§812: the gallery shows what its search finds: none of its tabs chosen.</summary>
+    private bool Finding { get; }
+
     /// <summary>§810: how narrow the gallery's tiles may stand (DIP), of <see cref="PanelMetrics.PieceTileLeasts"/>.</summary>
     private float pieceLeast;
 
@@ -505,7 +527,7 @@ internal sealed partial class PanelLayout
     public static float GalleryWide(float bar, float widest, float scale) =>
         widest <= 0 ? bar : MathF.Min(widest, MathF.Max(bar, MathF.Max(MathF.Floor(widest * PanelMetrics.GalleryShare), MathF.Round(PanelMetrics.GalleryWideLeast * scale))));
 
-    /// <summary>§810: how tall the add page may stand (px) in a work area <paramref name="work"/> px tall, <paramref name="room"/> of it on its side of the bar.</summary>
+    /// <summary>§810: how tall the add page stands (px) in a work area <paramref name="work"/> px tall, <paramref name="room"/> of it on its side of the bar.</summary>
     public static float GalleryTall(float work, float room, float scale) =>
         MathF.Min(room, MathF.Max(MathF.Floor(work * PanelMetrics.GalleryShare), MathF.Round(PanelMetrics.GalleryTallLeast * scale)));
 
@@ -1242,8 +1264,8 @@ internal sealed partial class PanelLayout
     /// <summary>§529: whether <paramref name="row"/> stands open in this layout (<see cref="Opens(PanelRow, IReadOnlySet{string})"/>).</summary>
     public bool StandsOpen(PanelRow row) => Opens(row, Input.Open ?? new HashSet<string>());
 
-    /// <summary>§592: which of tab strip <paramref name="strip"/>'s tabs is chosen in this layout (<see cref="PanelTabs.Chosen"/>).</summary>
-    public int Chosen(PanelRow strip) => PanelTabs.Chosen(strip, Input.Open ?? new HashSet<string>());
+    /// <summary>§592: which of tab strip <paramref name="strip"/>'s tabs is chosen in this layout (<see cref="PanelTabs.Chosen"/>); §812 -1 over what the gallery's search finds.</summary>
+    public int Chosen(PanelRow strip) => Finding && strip.Key == Standing?.Row.Key ? -1 : PanelTabs.Chosen(strip, Input.Open ?? new HashSet<string>());
 
     /// <summary>
     /// §592: where tab strip <paramref name="line"/>'s tabs stand (page px), each with whether its words are cut short: from the
@@ -1896,6 +1918,12 @@ internal sealed partial class PanelLayout
         {
             return stops;
         }
+        // §812: the gallery's tabs before its search, as they stand.
+        IEnumerable<PanelHit> Of(PanelLine line) => Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Math.Max(0, Chosen(line.Row)));
+        if (Standing is { } tabs)
+        {
+            stops.AddRange(Of(tabs));
+        }
         if (!Filter.IsEmpty)
         {
             stops.Add(new(PanelHitKind.Filter));
@@ -1909,11 +1937,11 @@ internal sealed partial class PanelLayout
         {
             stops.Add(new(PanelHitKind.TitleAct, item.Id, Key: item.Text));
         }
-        foreach (var line in Blocks.SelectMany(block => block.Lines))
+        foreach (var line in Blocks.SelectMany(block => block.Lines).Where(line => !ReferenceEquals(line, Standing)))
         {
             // §746: of a picker's body every cell, those scrolled out of its band too: the keys bring them into it.
             stops.AddRange(line.Row is { Kind: PanelRowKind.PickerBody, Foot: false, Drags: false } ? PickerStops(line)
-                : Controls(line).Select(each => each.Hit).Where(hit => hit.Kind != PanelHitKind.Tab || hit.Index == Chosen(line.Row)));
+                : Of(line));
         }
         return stops;
     }

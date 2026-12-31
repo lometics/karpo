@@ -180,7 +180,8 @@ public sealed unsafe partial class Dock
                     // §593: the add page's pick under the pointer, or the keys, stands where it would go as a ghost.
                     made.Deck.Proposing = pick => Report(() => GhostOf(id, pick));
                     // §613: the Appearance's preview over the wallpaper of the display its flyout stands on (§547's reading).
-                    made.Deck.Wallpaper = () => EditedDisplays.FirstOrDefault(each => string.Equals(each.Id, id, StringComparison.OrdinalIgnoreCase)) is { } on ? WallpaperOn(on.Bounds) : null;
+                    made.Deck.Wallpaper = () => EditedDisplays.FirstOrDefault(each => string.Equals(each.Id, id, StringComparison.OrdinalIgnoreCase)) is { } on && WallpaperOn(on.Bounds) is { } picture
+                        ? picture with { Of = picture.Fit == WallpaperFit.Span ? new WallpaperSpan(on.Bounds, DesktopRound) : null } : null;
                     chromes[display.Id] = made;
                 }
             }
@@ -2245,6 +2246,8 @@ public sealed unsafe class EditDeck : IDisposable
                 if (layout?.Standing is not null)
                 {
                     scroll = 0;
+                    // §812: from what the search found back to a tab, its words gone.
+                    filter.Show("");
                 }
                 Memory.Open([hit.Key]);
                 if (focus.Kind == PanelHitKind.Tab)
@@ -2698,8 +2701,8 @@ public sealed unsafe class EditDeck : IDisposable
     private static FlyoutPlacement PlacementOf(EditDeckRoom room, EditDeckSpot spot) =>
         new(spot.Anchor, new RECT { left = room.Display.Left, top = room.Display.Top, right = room.Display.Right, bottom = room.Display.Bottom }, spot.Edge, GapDip: EditDeckPlan.MarginDip, Align: FlyoutAlign.Center, Margin: 0);
 
-    /// <summary>§575: the layout of <paramref name="at"/>: the bar no wider than its display's room, the flyout no taller than <paramref name="tall"/> px, §810 the add page <paramref name="most"/> before it scrolls.</summary>
-    private PanelLayout LayOut(Placement at, float tall, bool bar = false, float most = 0)
+    /// <summary>§575: the layout of <paramref name="at"/>: the bar no wider than its display's room, the flyout no taller than <paramref name="tall"/> px.</summary>
+    private PanelLayout LayOut(Placement at, float tall, bool bar = false)
     {
         using (Wearing(at))
         {
@@ -2707,7 +2710,7 @@ public sealed unsafe class EditDeck : IDisposable
             {
                 var finds = lookups.Count == 0 ? null : lookups.ToDictionary(each => each.Key, each => new PanelFinds(each.Value.Rows, each.Value.Said), StringComparer.Ordinal);
                 var input = new PanelInput(at.State.Errors, at.Content, bar ? null : at.Open, Memory.Opened, scroll, at.State.CanAdd, Filter: filter.Text, Searches: searches, Finds: finds, Scrolls: pickerScrolls);
-                return new PanelLayout(new GfxPanelText(at.Gfx, at.Look), at.Scale, input, new Vector2(EditDeckPlan.Widest(at.Room, at.Scale), tall), most);
+                return new PanelLayout(new GfxPanelText(at.Gfx, at.Look), at.Scale, input, new Vector2(EditDeckPlan.Widest(at.Room, at.Scale), tall));
             }
             var laid = Laid();
             // §682: a lookup's search made as it first shows answers at once where its finder asks no service: laid out again
@@ -2771,9 +2774,8 @@ public sealed unsafe class EditDeck : IDisposable
         if (adds && clear is { } folder)
         {
             tall = AddTall(tall, control, folder, spot.Edge, Px(Beak.GapDip), Px(AddLeastDip));
-            side = MathF.Max(tall, AddTall(side, control, folder, spot.Edge, Px(Beak.GapDip), Px(AddLeastDip)));
         }
-        var next = none ? bar : LayOut(at, MathF.Max(1, tall), most: adds ? side : 0);
+        var next = none ? bar : LayOut(at, MathF.Max(1, tall));
         scroll = next.Scroll;
         // §541: the keys on a control gone with the content made again (a reset, gone once its value is reset): on its row's
         // first control.

@@ -189,8 +189,7 @@ public sealed class AddGhostStageTests(ITestOutputHelper output)
         Assert.Equal(nameof(PanelPage.Add), probe.PageShown());
         var before = probe.ConfigText();
         Assert.DoesNotContain(probe.Read("stage-edit.json"), spot => spot.Hit == "SeeThrough");
-        // From the search to the chosen tab (§808), then to its first tile.
-        probe.Key(probe.Deck(), VK.VK_DOWN);
+        // From the search to the first tile (§812: the tabs before the search).
         probe.Key(probe.Deck(), VK.VK_DOWN);
         probe.Pump(900);
         List<int> seen = [];

@@ -31,6 +31,9 @@ public enum WallpaperFit
     Span,
 }
 
+/// <summary>§812: a display and the rectangle round all of them (screen px): where a spanned picture's part on it is.</summary>
+public readonly record struct WallpaperSpan(RectI Monitor, RectI Desktop);
+
 /// <summary>
 /// §547: what a display's desktop shows: its picture's file (null or empty for none — a solid colour), when it was last
 /// written (so a file written again under the same name is another picture), how it is fitted, and the desktop's colour
@@ -38,6 +41,9 @@ public enum WallpaperFit
 /// </summary>
 public readonly record struct WallpaperSource(string? Path, long Written, WallpaperFit Fit, Argb Background)
 {
+    /// <summary>§812: of a picture spanned over all the displays, the one it is asked for of and the rectangle round them all (screen px); null for another fit, or none known.</summary>
+    public WallpaperSpan? Of { get; init; }
+
     /// <summary>Whether the desktop is its colour alone.</summary>
     public bool Solid => string.IsNullOrEmpty(Path);
 }
