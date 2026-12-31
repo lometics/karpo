@@ -999,7 +999,7 @@ public sealed class SettingsPanelTests
     /// <summary>
     /// §808, §810: the gallery's tiles stand in columns sharing the page's width, 4 apart, each under the column that ended highest,
     /// so none overlaps another and no hole stands between two of a column; each as tall as its picture and its name's line; as
-    /// large as leaves the tab whole on the page, a step larger not. At 100 and 150 %, wherever the display is narrower too.
+    /// large as leaves the tab whole on the page; §811 a tab's subjects side by side, each over its own. At 100 and 150 %, wherever the display is narrower too.
     /// </summary>
     [Theory]
     [InlineData(WidgetType.Bar)]
@@ -1009,6 +1009,7 @@ public sealed class SettingsPanelTests
         var page = AddPage(on: on);
         var content = new SettingsContent([.. Entries().Pages, page]);
         HashSet<int> across = [];
+        var sideways = false;
         foreach (var scale in new[] { 1f, 1.5f })
         {
             foreach (var (widest, high) in new[] { (0f, 0f), (1896, 825), (1300, 640), (900, 500), (600, 500) })
@@ -1032,26 +1033,44 @@ public sealed class SettingsPanelTests
                     _ = runs.RemoveAll(run => run.Count == 0);
                     var tiles = runs.SelectMany(run => run).ToList();
                     Assert.Equal(tab.Rows.Count(row => row.Kind == PanelRowKind.Pick), tiles.Count);
-                    // One width on the whole page: that of a step of the tiles' least, the largest the tab stands whole at.
+                    // One width on the whole page, no narrower than the smallest step but on a page of one column.
                     var each = Assert.Single(tiles.Select(tile => tile.Rect.Width).Distinct());
-                    var fits = (int)MathF.Floor((w + tight) / (each + tight));
-                    var steps = PanelMetrics.PieceTileLeasts.Select(least => Math.Max(1, (int)MathF.Floor((w + tight) / (layout.P(least) + tight)))).ToList();
-                    Assert.Contains(fits, steps);
-                    across.Add(fits);
-                    Assert.True(layout.MostScroll == 0 || fits == steps[^1], $"{tab.Text}: scrolls at {fits} across, {steps[^1]} would fit");
+                    Assert.True(each >= layout.P(PanelMetrics.PieceTileLeasts[^1]) || each >= w - 1, $"{tab.Text}: tiles {each} px wide");
+                    var least = PanelMetrics.PieceTileLeasts.Last();
+                    Assert.True(layout.MostScroll == 0 || each < layout.P(least) + ((layout.P(least) + tight) / (int)MathF.Floor((w + tight) / (layout.P(least) + tight))) + layout.P(24), $"{tab.Text}: scrolls with tiles {each} px wide");
+                    // §811: the subjects side by side, each under its heading, 24 apart; under each other where there is no column each.
+                    var heads = layout.Blocks.Where(block => block.Row.Kind == PanelRowKind.Heading).Select(block => block.Rect).ToList();
+                    var beside = heads.Count > 1 && heads.All(head => head.Y == heads[0].Y);
+                    sideways |= beside;
+                    Assert.True(beside || heads.Count < 2 || (heads.Count * (layout.P(least) + layout.P(24))) - layout.P(24) > w, $"{tab.Text}: {heads.Count} subjects under each other on {w} px");
                     float under = 0;
-                    foreach (var run in runs)
+                    var after = layout.P(16) - layout.P(24);
+                    for (var at = 0; at < runs.Count; at++)
                     {
+                        var run = runs[at];
                         var columns = run.GroupBy(tile => tile.Rect.X).OrderBy(column => column.Key).Select(column => column.ToList()).ToList();
-                        Assert.Equal(Math.Min(fits, run.Count), columns.Count);
+                        across.Add(columns.Count);
                         foreach (var column in columns)
                         {
                             Assert.Equal(run[0].Rect.Y, column[0].Rect.Y);
                             Assert.All(column.Zip(column.Skip(1)), pair => Assert.Equal(pair.First.Rect.Bottom + tight, pair.Second.Rect.Y));
                         }
                         Assert.All(columns.Zip(columns.Skip(1)), pair => Assert.Equal(pair.First[0].Rect.Right + tight, pair.Second[0].Rect.X));
-                        Assert.True(run[0].Rect.Y >= under, "over the run before it");
-                        under = run.Max(tile => tile.Rect.Bottom);
+                        if (heads.Count > 0)
+                        {
+                            Assert.Equal((heads[at].X, heads[at].Bottom + layout.P(8)), (columns[0][0].Rect.X, run[0].Rect.Y));
+                        }
+                        if (beside)
+                        {
+                            Assert.Equal(after + layout.P(24), columns[0][0].Rect.X);
+                            after = columns[^1][0].Rect.Right;
+                            Assert.True(after <= layout.P(16) + w, "past the page");
+                        }
+                        else
+                        {
+                            Assert.True(run[0].Rect.Y >= under, "over the run before it");
+                            under = run.Max(tile => tile.Rect.Bottom);
+                        }
                     }
                     foreach (var tile in tiles)
                     {
@@ -1065,6 +1084,7 @@ public sealed class SettingsPanelTests
                 }
             }
         }
+        Assert.True(sideways, "no subjects side by side");
         Assert.True(across.Count >= 3, $"only {string.Join(", ", across)} across");
     }
 

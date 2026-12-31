@@ -45738,3 +45738,18 @@ the preview goes over the mouse when in the gallery".
 Tests: `SettingsPanelTests.TheGallerysTilesStandInColumnsWithoutHoles`, `TheAddPageIsAGallerysSize`, `APictureShowsItsWidgetWhole`,
 `SeeThroughPlanTests.TheTileUnderThePointerStandsClearOfTheGhost`; pictures `SceneTreeTests.TheAddPagesGalleryPicturesEveryWidget`
 (says how much each tab scrolls: none at 1920 × 1080 DIP) and `TheAddPageShowsItsGhostThroughItselfThereAlone` (`-mouse`).
+
+## §811 The gallery's groups are columns (2026-12-31)
+
+"now it should be in column desing and now row design in the gallery" (read as: columns, not rows).
+
+- A tab's subjects stand side by side, 24 apart, each its heading over its own columns of tiles; until now they stood under each
+  other, each across the whole page (`PanelLayout.Columned`).
+- Every tile of a page is as wide. Each subject has one column, and the columns left go one at a time to the subject that ends
+  lowest, so they end about level. §810's steps of the tile width still make the tab fit without scrolling.
+- Where the page has no room for a column each, they stand under each other as before. A page with one subject or none, and what a
+  search finds, is laid as before too.
+
+Tests: `SettingsPanelTests` (the subjects side by side under their headings, no tile over another, one width; the page too narrow for
+it); every tab drawn on a 1920×1080 DIP stand-in display and looked at: none scrolls.
+**Not tried**: the page in the running Karpo on the real taskbar.

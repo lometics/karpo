@@ -781,6 +781,11 @@ internal sealed partial class PanelLayout
         List<PanelRow> shown = [.. page.RowsFor(Input.Filter).SelectMany(row => row.Kind == PanelRowKind.Tabs && row.Rows.Count > 0
             ? row.Rows[PanelTabs.Chosen(row, open)].Rows.Prepend(row)
             : [row])];
+        if (Columned(shown, standing, left, w, y) is { } ends)
+        {
+            ContentHeight = ends + P(PanelMetrics.Gutter);
+            return;
+        }
         for (var index = 0; index < shown.Count; index++)
         {
             var row = shown[index];
@@ -896,18 +901,80 @@ internal sealed partial class PanelLayout
     }
 
     /// <summary>
+    /// §811 (the person, 2026-12-31: "now it should be in column desing and now row design in the gallery"): a tab of the gallery's
+    /// subjects (<paramref name="shown"/>) side by side from (<paramref name="left"/>, <paramref name="y"/>) across
+    /// <paramref name="w"/> px, 24 apart, each its heading over its own columns of tiles: one each, then one more at a time for
+    /// the one that ends lowest, so they end about level. Every tile of the page as wide. Where its tiles end; null where it is no
+    /// such page, or too narrow for a column each: laid under each other then.
+    /// </summary>
+    private float? Columned(IReadOnlyList<PanelRow> shown, PanelRow? standing, float left, float w, float y)
+    {
+        List<(PanelRow Head, List<PanelRow> Run)> parts = [];
+        foreach (var row in shown.Where(row => row.Key != standing?.Key))
+        {
+            if (row.Kind == PanelRowKind.Heading)
+            {
+                parts.Add((row, []));
+            }
+            else if (parts.Count > 0 && row is { Kind: PanelRowKind.Pick, Picture.Piece: not null })
+            {
+                parts[^1].Run.Add(row);
+            }
+            else
+            {
+                return null;
+            }
+        }
+        var (tight, apart) = (P(PanelMetrics.Tight), P(PanelMetrics.Group));
+        // The columns the page has, a subject's gap 24 where a tile's is 4.
+        var most = (int)MathF.Floor((w - ((parts.Count - 1) * (apart - tight)) + tight) / (P(pieceLeast) + tight));
+        if (parts.Count < 2 || most < parts.Count || parts.Exists(part => part.Run.Count == 0))
+        {
+            return null;
+        }
+        most = Math.Min(most, parts.Sum(part => part.Run.Count));
+        var each = MathF.Floor((w - ((parts.Count - 1) * (apart - tight)) - ((most - 1) * tight)) / most);
+        float Wide(int columns) => (columns * each) + ((columns - 1) * tight);
+        var top = y + P(PanelMetrics.Heading) + P(PanelMetrics.Gap);
+        List<(PanelRow Row, RectF Rect)> Laid(int part, int columns) => Tiles(parts[part].Run, 0, Wide(columns), top, columns);
+        var counts = parts.ConvertAll(_ => 1);
+        var laid = Enumerable.Range(0, parts.Count).Select(part => Laid(part, 1)).ToList();
+        for (var spare = most - parts.Count; spare > 0; spare--)
+        {
+            var lowest = Enumerable.Range(0, parts.Count).Where(part => counts[part] < parts[part].Run.Count).MaxBy(part => laid[part].Max(tile => tile.Rect.Bottom));
+            laid[lowest] = Laid(lowest, ++counts[lowest]);
+        }
+        var x = left;
+        for (var part = 0; part < parts.Count; part++)
+        {
+            var head = parts[part].Head;
+            rows[head.Key] = head;
+            Blocks.Add(new PanelBlock(head, new RectF(x, y, Wide(counts[part]), P(PanelMetrics.Heading)), []));
+            foreach (var (row, at) in laid[part])
+            {
+                var rect = at with { X = at.X + x };
+                rows[row.Key] = row;
+                Spans[row.Key] = rect;
+                Blocks.Add(new PanelBlock(row, rect, [new PanelLine(row, rect, Inner: false, Tile: true)]));
+            }
+            x += Wide(counts[part]) + apart;
+        }
+        return laid.Max(tiles => tiles.Max(tile => tile.Rect.Bottom));
+    }
+
+    /// <summary>
     /// §578 (the person, 2026-11-09: "add widgets flyout is structured to sparsely … maybe also place items beside each
     /// other"): <paramref name="run"/>'s widgets as tiles from (<paramref name="x"/>, <paramref name="y"/>) across
-    /// <paramref name="w"/> px, sharing the width in columns (<see cref="Across"/>), 4 apart either way; 40 DIP tall, 52 where one
+    /// <paramref name="w"/> px, sharing the width in columns (<see cref="Across"/>, or <paramref name="across"/>), 4 apart either way; 40 DIP tall, 52 where one
     /// says more under its name (why it is greyed, where it is), §604 as much taller as it says there, wrapped at its room.
     /// §808 (the person, 2026-12-29: "build the karpo widget gallery similar to how themia's is built"): a tile picturing its
     /// widget as tall as its picture, each in the column that ends highest so far (the first of those alike), so no hole stands
     /// between two; tiles of words, and the layouts' (§628), all as tall as the tallest, which is rows. Page px.
     /// </summary>
-    public List<(PanelRow Row, RectF Rect)> Tiles(IReadOnlyList<PanelRow> run, float x, float w, float y)
+    public List<(PanelRow Row, RectF Rect)> Tiles(IReadOnlyList<PanelRow> run, float x, float w, float y, int across = 0)
     {
         var tight = P(PanelMetrics.Tight);
-        var columns = Across(run, w);
+        var columns = across > 0 ? across : Across(run, w);
         var each = MathF.Floor((w - ((columns - 1) * tight)) / columns);
         float Of(PanelRow row) =>
             (row.Picture is { } shows ? P(PanelMetrics.Gap) + PictureTall(shows, each - (2 * P(PanelMetrics.Gap))) : 0)
