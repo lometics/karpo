@@ -898,9 +898,13 @@ public sealed unsafe partial class Dock : IDisposable
                 // reserved beside it. Waited for only now, so the config, the window and the device
                 // are made meanwhile, and looked for often, so the bars follow it at once. A taskbar
                 // that comes later still is handled by TaskbarRestarted.
+                // §814: nor longer than Windows wants Karpo to stay.
                 for (var waited = 0; waited < StartupWaitMs && Taskbar.ExplorerTray() == HWND.NULL; waited += StartupLookMs)
                 {
-                    Thread.Sleep(StartupLookMs);
+                    if (ClosingWatch.Wait(TimeSpan.FromMilliseconds(StartupLookMs)))
+                    {
+                        break;
+                    }
                 }
             }
 
@@ -1372,8 +1376,9 @@ public sealed unsafe partial class Dock : IDisposable
                 case WM.WM_QUERYENDSESSION:
                     SessionEnding();
                     return (LRESULT)1;
-                case WM.WM_ENDSESSION:
-                    SessionEnded((nuint)wParam != 0, ForUpdate(lParam));
+                // §814: closed for an update, the session goes on: ClosingWatch.cs hears that one.
+                case WM.WM_ENDSESSION when !ClosingAsked.Is(msg, wParam, lParam):
+                    SessionEnded((nuint)wParam != 0);
                     break;
                 case Tray.WM_KARPO_TRAY:
                     TrayChanged();
@@ -5777,13 +5782,8 @@ public sealed unsafe partial class Dock : IDisposable
         taskbar = null;
     }
 
-    private void SessionEnded(bool ending, bool update)
+    private void SessionEnded(bool ending)
     {
-        if (ending && update)
-        {
-            LeaveForUpdate();
-            return;
-        }
         if (ending)
         {
             Troubles.Write(Closing.Line(QuitWay.SessionEnd));
@@ -7321,7 +7321,10 @@ public sealed unsafe partial class Dock : IDisposable
                         dock.SessionEnding();
                         return 1;
                     }
-                    dock.SessionEnded((nuint)wParam != 0, ForUpdate(lParam));
+                    if (!ClosingAsked.Is(msg, wParam, lParam))
+                    {
+                        dock.SessionEnded((nuint)wParam != 0);
+                    }
                     return 0;
                 }
                 // Inside a menu's or dialog's modal loop the dock is already

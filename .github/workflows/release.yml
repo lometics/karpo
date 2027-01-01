@@ -4,7 +4,8 @@
 #   git tag v1.0.1 && git push origin v1.0.1
 #
 #   package   builds Karpo.exe (native AOT) for the Store, runs its own smoke check, packs
-#             Karpo_1.0.1_x64.msix (scripts\package.ps1) and keeps it on the run as an artifact, for a
+#             Karpo_1.0.1_x64.msixupload (scripts\package.ps1: the package, and its symbols for
+#             Partner Center's Health page) and keeps it on the run as an artifact, for a
 #             week.
 #   store     hands that package to the Microsoft Store as an update of "Karpo" and submits it for
 #             certification. Only when the repository says so (the variable STORE_SUBMIT is "true") and
@@ -75,7 +76,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Karpo_${{ steps.version.outputs.version }}_x64
-          path: artifacts/package/Karpo_${{ steps.version.outputs.version }}_x64.msix
+          path: artifacts/package/Karpo_${{ steps.version.outputs.version }}_x64.msixupload
           if-no-files-found: error
           retention-days: 7 # long enough to hand it to the Store; not a place to get Karpo from
 
@@ -105,7 +106,7 @@ jobs:
           name: Karpo_${{ needs.package.outputs.version }}_x64
           path: package
 
-      # The Microsoft Store Developer CLI (msstore), put on the PATH. It takes a loose .msix as it is, given
+      # The Microsoft Store Developer CLI (msstore), put on the PATH. It takes a loose .msixupload as it is, given
       # the app's Store ID; it clones the last published submission, swaps the package, commits, and waits
       # for Partner Center to take the commit (not for certification). It refuses while a submission is
       # still in certification, and it deletes a draft left open in Partner Center.
@@ -122,10 +123,12 @@ jobs:
           msstore reconfigure --tenantId $env:TENANT --sellerId $env:SELLER --clientId $env:CLIENT --clientSecret $env:SECRET
           if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed ($LASTEXITCODE): are the four STORE_ secrets this repository's, and is the Entra application a Manager in Partner Center?" }
 
+      # --replacePackages: without it msstore replaces only a package of the same extension, and the .msix of an
+      # earlier release would stay beside this .msixupload.
       # Never --verbose here: it writes the upload's address, which is a key to it, into a public log.
       - name: Submit the package
         shell: pwsh
         run: |
-          $package = Join-Path $env:GITHUB_WORKSPACE "package\Karpo_${{ needs.package.outputs.version }}_x64.msix"
-          msstore publish $package --appId $env:STORE_PRODUCT
+          $package = Join-Path $env:GITHUB_WORKSPACE "package\Karpo_${{ needs.package.outputs.version }}_x64.msixupload"
+          msstore publish $package --appId $env:STORE_PRODUCT --replacePackages
           if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE): a submission still in certification refuses a new one; the package is on this run (Artifacts) for Partner Center > Karpo > Packages." }

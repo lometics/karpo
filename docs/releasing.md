@@ -13,10 +13,11 @@ git push origin v1.0.1
 The tag starts `.github\workflows\release.yml`, which
 
 1. builds `Karpo.exe` for the Microsoft Store (native AOT) and runs its smoke check,
-2. packs `Karpo_1.0.1_x64.msix` (`scripts\package.ps1`) and keeps it on the run (Actions › the run ›
+2. packs `Karpo_1.0.1_x64.msixupload` (`scripts\package.ps1`: the package, and the symbols with which
+   Partner Center's Health page can name a crash's or a hang's places) and keeps it on the run (Actions › the run ›
    Artifacts) for a week,
 3. hands the package to the Microsoft Store as an update and submits it for certification, where the
-   repository is set up for that (below). Otherwise download the `.msix` from the run
+   repository is set up for that (below). Otherwise download the `.msixupload` from the run
    (`gh run download <run> -n Karpo_1.0.1_x64`), upload it in Partner Center › Karpo › Packages, and
    submit.
 
@@ -53,7 +54,7 @@ live, they don't create one.
 
 Until then, and whenever `STORE_SUBMIT` is not `true`, a tag stops at the package kept on its run.
 
-What the `store` job does (`msstore publish <the .msix> --appId 9MXKV2VWR2CP`, the Microsoft Store
+What the `store` job does (`msstore publish <the .msixupload> --appId 9MXKV2VWR2CP --replacePackages`, the Microsoft Store
 Developer CLI): it copies the last published submission, replaces its package with the tag's, commits
 it for certification and ends when Partner Center has taken it. Certification goes on without it; its
 result comes by email and stands in Partner Center. Things to know:

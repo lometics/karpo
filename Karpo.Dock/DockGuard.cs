@@ -62,7 +62,13 @@ internal static unsafe class DockGuard
         {
             return;
         }
-        Thread.Sleep(decision.Wait);
+        // §814: it holds the package's files meanwhile, and no dock is there to be asked for them.
+        _ = ClosingWatch.Start();
+        if (ClosingWatch.Wait(decision.Wait))
+        {
+            Troubles.Write("guard: Windows closes Karpo for an update, so the dock is not started again"); // not-ui: karpo.log
+            return;
+        }
         // A wait of up to two minutes is long enough for things to change.
         if (NewerDock())
         {

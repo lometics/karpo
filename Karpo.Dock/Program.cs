@@ -161,6 +161,8 @@ public static unsafe class Program
             // The manifest already asks for this, and a second request fails
             // with access denied; the call stays for a build without it.
             SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            // §814: Windows may want Karpo gone, for an update, before there is a dock to hear it.
+            _ = ClosingWatch.Start();
             // A single-threaded apartment with OLE on top: the shell's icon and
             // launch code expects the first, drag and drop needs the second.
             ComUtil.Check(OleInitialize(null));
@@ -231,6 +233,7 @@ public static unsafe class Program
         // §556: a look's Font offers this PC's families, read from DirectWrite when first listed.
         InstalledFonts.Reader = SystemFonts.Read;
         using var dock = Dock.Open(options);
+        ClosingWatch.Question.AnswerWith(dock.LeaveForUpdate);
         MSG msg;
         while (true)
         {

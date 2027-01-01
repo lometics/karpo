@@ -13,9 +13,6 @@ namespace Karpo.Dock;
 
 public sealed partial class Dock
 {
-    /// <summary>WM_ENDSESSION's lParam: the app is closed so that its files can be replaced.</summary>
-    private const nint EndSessionCloseApp = 0x1;
-
     // RegisterApplicationRestart: not after a crash or a hang (the guard's) nor a restart of the PC (Start with Windows').
     private const uint OnlyAfterAnUpdate = 1 | 2 | 8;
 
@@ -23,8 +20,6 @@ public sealed partial class Dock
 
     /// <summary>The update that is downloaded and waits for its moment; the dock's thread.</summary>
     private IReadOnlyList<StorePackageUpdate>? updateWaiting;
-
-    internal static bool ForUpdate(LPARAM lParam) => ((nint)lParam & EndSessionCloseApp) != 0;
 
     private void StartUpdates()
     {
@@ -113,10 +108,10 @@ public sealed partial class Dock
     }
 
     /// <summary>
-    /// Windows closes Karpo for an update: out by the one way out (Closing.cs), posted, so a menu's modal loop is left first. The
-    /// guard reads a quit and ends too: the update waits for every process of the package.
+    /// Windows closes Karpo for an update (ClosingWatch.cs hears it, §814): out by the one way out (Closing.cs), posted, so a menu's
+    /// modal loop is left first. The guard reads a quit and ends too: the update waits for every process of the package.
     /// </summary>
-    private void LeaveForUpdate() => _ = PostMessageW(host, WM.WM_CLOSE, (uint)DockHost.QuitBy.Update, 0);
+    internal void LeaveForUpdate() => _ = PostMessageW(host, WM.WM_CLOSE, (uint)DockHost.QuitBy.Update, 0);
 
     [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern int RegisterApplicationRestart(string commandLine, uint flags);

@@ -8,6 +8,7 @@ The result is a folder that runs on any Windows 10 2004 or later x64 PC, with
 no .NET runtime installed:
 
     artifacts\publish\Karpo\Karpo.exe                      the bar (native AOT)
+    artifacts\publish\Karpo-symbols\Karpo.pdb              its symbols: a crash's places by name
 
 Nothing running is touched: a Karpo that is running keeps running from
 wherever it was started.
@@ -106,8 +107,14 @@ try {
     if (Test-Path $Output) { Remove-Item $Output -Recurse -Force }
     New-Item -ItemType Directory -Force $Output | Out-Null
     $dock = Join-Path $work 'publish\Karpo.Dock\release_win-x64'
-    # The bar's symbols (.pdb) stay behind: they are for debugging a crash dump, not for running.
+    # The bar's symbols (.pdb) stand beside the folder: they are for reading a crash, not for running. With them which
+    # Karpo.exe they are of, for scripts\package.ps1 (docs\widgets.md section 814).
     Get-ChildItem $dock -File | Where-Object Extension -ne '.pdb' | Copy-Item -Destination $Output
+    $symbols = "$($Output.TrimEnd('\'))-symbols"
+    if (Test-Path $symbols) { Remove-Item $symbols -Recurse -Force }
+    New-Item -ItemType Directory -Force $symbols | Out-Null
+    Copy-Item (Join-Path $dock 'Karpo.pdb') $symbols
+    (Get-FileHash (Join-Path $Output 'Karpo.exe') -Algorithm SHA256).Hash | Set-Content (Join-Path $symbols 'Karpo.exe.sha256') -Encoding Ascii
 
     # The native build checked offscreen: drawing, every flyout, the stores (see Karpo.Dock\Smoke.cs).
     Write-Host '== Karpo.exe --smoke' -ForegroundColor Cyan
@@ -124,6 +131,7 @@ try {
     Write-Host "Published to $Output" -ForegroundColor Green
     Write-Host ('  Karpo.exe                   {0:N1} MB' -f ((Get-Item (Join-Path $Output 'Karpo.exe')).Length / 1MB))
     Write-Host ('  everything                  {0}' -f (Size $Output))
+    Write-Host ('  symbols                     {0:N1} MB in {1}' -f ((Get-Item (Join-Path $symbols 'Karpo.pdb')).Length / 1MB), $symbols)
 }
 finally {
     $env:NoDefaultCurrentDirectoryInExePath = $searchHere

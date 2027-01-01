@@ -45787,3 +45787,27 @@ Tests: `SettingsPanelTests` (one size over all tabs and a search, the search lev
 Tests: `SquareLeastTests` (every part at five heights, three scales, across and down; the lone tray cell's place and clicks; the drop beside a lone
 chevron), `CellOffscreenTests`, `FaceWidthTests`, `FaceSlackTests`. `NewsPresetTests` and `GlyphCentreTests` still held the ends from before §506.
 **Not tried**: a real icon dragged onto a tray that is its chevron alone.
+
+## §814 Windows' word to go is heard from the first moment, and the Store gets Karpo's symbols (2027-01-01)
+
+The person, of crash details in the Microsoft Store, done for Themia first: "did you implement it for karpo and themia? if not
+properly do it for both".
+
+Windows asks an app it updates or removes to go once, of every top-level window there is at that moment; where none answers it waits,
+reports a hang (`MoAppHang`) and ends the process. Karpo answers since §803, but only once its dock was made. Measured with a packaged
+Karpo on a made-up display, its package removed at moments of its start: a start at sign-in that waits for Explorer's taskbar took 37 s
+and reported a hang, now 4 to 9 s and none; a slow start (a JIT build) 34 to 39 s and a hang, five times of five in its first half second,
+now none. The published build starts too fast to be caught outside that wait: it hung neither before nor after.
+
+- **One hidden window hears it** (`ClosingWatch`), made before anything else of a start. Asked before there is a dock, the answer is kept
+  and the dock quits as soon as it is made, by §803's way out. The host leaves that message to it; the end of the person's session is the
+  host's as before.
+- **A start at sign-in** that waits for Explorer's taskbar (up to 20 s) hears it in that wait, and ends the wait.
+- **The guard** between two restarts (up to 2 minutes) has such a window too, and starts nothing into the update.
+- **The Store's upload is a `.msixupload`**: the package, as it was, and the symbols of its `Karpo.exe` (`Karpo.pdb`), with which Partner
+  Center's Health page can name a crash's or a hang's places. People download the package alone. `scripts\publish.ps1` leaves the symbols
+  beside its folder, `scripts\package.ps1` refuses another build's. The release's `msstore publish` has `--replacePackages`: without it the
+  `.msix` of the release before would stay beside the new upload.
+
+Tests: `ClosingWatchTests`; the package removed at moments of the start and while the dock runs, as above.
+**Not tried**: a real update from the Store, a real sign-in, the guard asked in its wait (its wait alone is tested), and Partner Center taking the upload.

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Packs a published Karpo as the Microsoft Store's package: artifacts\package\Karpo_<version>_x64.msix.
+Packs a published Karpo as the Microsoft Store's upload: artifacts\package\Karpo_<version>_x64.msixupload.
 
 .DESCRIPTION
 What Partner Center's Packages page takes (store\README.md, "Before the first submission"):
@@ -9,6 +9,10 @@ What Partner Center's Packages page takes (store\README.md, "Before the first su
     AppxManifest.xml          package\AppxManifest.xml, with this version
     Images\*.png              package\Images, the logos of `node store/compose.mjs --package`
     resources.pri             made here: which logo file is which size, scale and form
+
+That is the package, Karpo_<version>_x64.msix, which people get. The upload is the package and the symbols of
+its Karpo.exe (an .appxsym), for the Store alone: with them Partner Center's Health page can name the places of
+a crash or a hang.
 
 The package is NOT signed: the Store signs what it publishes, and Partner Center takes an unsigned
 upload. An unsigned package cannot be installed by a double click; to try the packaged Karpo on this
@@ -23,7 +27,7 @@ The package's version, three numbers ("1.0.0"); the Store wants the fourth to be
 submission's higher than the last. Also the version Karpo.exe says it is (About Karpo).
 
 .PARAMETER Published
-A folder scripts\publish.ps1 already made (its Karpo.exe is packed as it is, whatever version it
+A folder scripts\publish.ps1 already made, its symbols beside it (its Karpo.exe is packed as it is, whatever version it
 says, and whomever it was built for: only one published with -Channel store is the Store's); by
 default Karpo is published first, with -Version and -Channel store.
 
@@ -52,6 +56,7 @@ if (-not $Output) { $Output = Join-Path $repo 'artifacts\package' }
 $Output = [IO.Path]::GetFullPath($Output)
 $layout = Join-Path $Output 'layout'
 $package = Join-Path $Output "Karpo_${Version}_x64.msix"
+$upload = Join-Path $Output "Karpo_${Version}_x64.msixupload"
 
 # makeappx and makepri come with the Windows SDK; the newest one installed is taken.
 $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
@@ -77,6 +82,13 @@ if (-not $Published) {
 }
 $Published = [IO.Path]::GetFullPath($Published)
 if (-not (Test-Path (Join-Path $Published 'Karpo.exe'))) { throw "No Karpo.exe in $Published." }
+# The symbols must be this very exe's: another build's would name the wrong places, or none (section 814).
+$symbols = "$($Published.TrimEnd('\'))-symbols"
+$pdb = Join-Path $symbols 'Karpo.pdb'
+if (-not (Test-Path $pdb)) { throw "No Karpo.pdb in $symbols. Publish again with scripts\publish.ps1, which leaves it there." }
+if ((Get-Content (Join-Path $symbols 'Karpo.exe.sha256') -Raw).Trim() -ne (Get-FileHash (Join-Path $Published 'Karpo.exe') -Algorithm SHA256).Hash) {
+    throw "The symbols in $symbols are another Karpo.exe's than the one in $Published. Publish again with scripts\publish.ps1."
+}
 
 # The exe must say it was built for the Store: one that doesn't is a developer build wherever it runs
 # without its package, which nothing limits (Karpo.Core\Licensing.cs, LicenseBasis.StoreMissing).
@@ -130,7 +142,21 @@ Run 'makepri new' $makepri @('new', '/pr', $layout, '/cf', $config, '/mn', (Join
 if (Test-Path $package) { Remove-Item $package -Force }
 Run 'makeappx pack' $makeappx @('pack', '/d', $layout, '/p', $package, '/o')
 
+# The upload: a zip of the package and of the .appxsym, itself a zip of the .pdb.
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$appxsym = Join-Path $Output "Karpo_${Version}_x64.appxsym"
+foreach ($made in @($appxsym, $upload)) { if (Test-Path $made) { Remove-Item $made -Force } }
+$zip = [IO.Compression.ZipFile]::Open($appxsym, 'Create')
+try { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $pdb, 'Karpo.pdb') } finally { $zip.Dispose() }
+$zip = [IO.Compression.ZipFile]::Open($upload, 'Create')
+try {
+    foreach ($part in @($package, $appxsym)) {
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $part, (Split-Path -Leaf $part), 'NoCompression')
+    }
+} finally { $zip.Dispose() }
+Remove-Item $appxsym -Force
+
 Write-Host ''
-Write-Host "Packed $package" -ForegroundColor Green
-Write-Host ('  {0:N1} MB, version {1}.0, unsigned (the Store signs it)' -f ((Get-Item $package).Length / 1MB), $Version)
+Write-Host "Packed $upload" -ForegroundColor Green
+Write-Host ('  {0:N1} MB: the package people get, {1:N1} MB, and its symbols; version {2}.0, unsigned (the Store signs it)' -f ((Get-Item $upload).Length / 1MB), ((Get-Item $package).Length / 1MB), $Version)
 Write-Host "  Upload it in Partner Center: Karpo > Packages."
