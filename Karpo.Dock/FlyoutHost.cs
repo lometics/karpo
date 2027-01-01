@@ -1813,7 +1813,7 @@ public sealed unsafe class FlyoutHost : IDisposable
     /// <summary>
     /// The room the window keeps around its panel for the shadow, in DIPs, on every side but the
     /// bar's. It is part of the box, and it takes the pointer like the rest of it (the window's region): nothing here
-    /// answers a hit test to let a press in the room through.
+    /// answers a hit test to let a press in the room through, but for a lifted popup's (§819, <see cref="TakesPointer"/>).
     /// </summary>
     internal const float RoomDip = 24;
 
@@ -2051,6 +2051,18 @@ public sealed unsafe class FlyoutHost : IDisposable
 
     /// <summary>§818: a lifted popup's shadow's strength: a straight edge shows half of it, 42 % in the dark and 18 % in the light as Themia's.</summary>
     internal static float LiftOpacity(bool dark) => dark ? 0.84f : 0.36f;
+
+    /// <summary>
+    /// §819: whether a lifted popup takes the pointer at <paramref name="screen"/>: on its panel and its beak, never on its shadow,
+    /// which lets a click, the wheel and hover through to what stands under it — edit mode's dim, a bar, a folder, the other of
+    /// the edit bar and its page —, each a window of this thread, as HTTRANSPARENT needs.
+    /// </summary>
+    private bool TakesPointer(POINT screen)
+    {
+        var (x, y) = (screen.x - Origin.x - panel.X, screen.y - Origin.y - panel.Y);
+        return new Area(0, 0, panel.W, panel.H).Contains(x, y)
+            || (beak is { } at && new Area(at.Tip - at.Tall, at.Side == Edge.Top ? -at.Tall : panel.H, 2 * at.Tall, at.Tall).Contains(x, y));
+    }
 
     /// <summary>How far down a panel's shadow falls, DIP.</summary>
     private const float ShadowDropDip = 8;
@@ -2873,6 +2885,11 @@ public sealed unsafe class FlyoutHost : IDisposable
         // What takes the pointer, and what DWM shows: where the window stood (Surfaces grows it at once and
         // shrinks it once the content is there).
         BoxOnScreen = new RECT { left = boxX, top = boxY, right = boxX + (int)boxW, bottom = boxY + (int)boxH };
+        if (Lifted)
+        {
+            // §819: its shadow none of it. Here, not as the window is made: the constructor makes it before Lifted is set.
+            TipView.PassThrough(Hwnd, TakesPointer);
+        }
         Surfaces.Region(Hwnd, new RECT { left = inX, top = inY, right = inX + (int)boxW, bottom = inY + (int)boxH });
         // Shown in its stratum (§359): as the frame ends, its window clear until the commit brings its
         // content, so it never comes up empty and comes with whatever else the frame changed; an arranged

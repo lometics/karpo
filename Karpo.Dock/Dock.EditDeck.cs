@@ -1081,7 +1081,7 @@ public static class EditDeckPlan
     /// that edge (<see cref="EditDeckRoom.TopDepth"/>, <see cref="EditDeckRoom.BottomDepth"/>), or §815 on the
     /// display's edge itself with nothing there, melted into it (<see cref="EditDeckRoom.Melts"/>; the person, 2027-01-01: "should get the melted topbar look"). Inside the display, <see cref="MarginDip"/> from its sides, so
     /// it never covers a bar, a place, or a widget in them; §343: off a bar along a side by its window's
-    /// room round the panel (<see cref="FlyoutHost.LiftRoomDip"/>, which takes the pointer too), pushed along
+    /// room round the panel (<see cref="FlyoutHost.LiftRoomDip"/>, its shadow's), pushed along
     /// from the middle where it would reach one. What it opens — the add list, the menus, the tooltips —
     /// hangs from that side too (<see cref="EditDeckSpot.Edge"/>), never running over the edit bar, a bar
     /// or off the display. §578: one width whatever is selected (PanelLayout), so nothing of it moves as the selection comes

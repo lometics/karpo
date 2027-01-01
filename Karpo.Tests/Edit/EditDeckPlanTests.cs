@@ -115,7 +115,7 @@ public sealed class EditDeckPlanTests
 
     /// <summary>
     /// §343: the edit bar, wider now, keeps clear of a bar along a side by its window's room round its
-    /// panel (FlyoutHost.LiftRoomDip, which takes the pointer): centred on the display where that leaves
+    /// panel (FlyoutHost.LiftRoomDip, its shadow's): centred on the display where that leaves
     /// the room, pushed along off the side bar where not; with nothing at the sides, centred as ever.
     /// </summary>
     [Theory]

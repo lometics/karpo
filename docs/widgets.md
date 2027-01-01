@@ -45878,3 +45878,17 @@ Tests: `NativeBoundaryTests.AMethodIsReadWhateverItAnswers`.
 
 Tests: `SettingsShadowPictures` measures the shadow on every free side, that no line is at the edge, and high contrast's outline, and draws
 all three over a desktop (`settings-shadow-<dark|light|contrast>.png`); `EditDeckPlanTests`.
+
+## §819 The settings' shadow takes no pointer (2027-01-02)
+
+The room round the edit bar and its pages was part of their windows, so a click, the wheel and hover in it went nowhere. §818 made it 40 DIP
+wide, from 24, and with it what was lost: presses on edit mode's dim, on a folder arranged under the edit bar, and, where the two lay over each
+other, on the edit bar or its page.
+
+- **The shadow lets the pointer through** (`FlyoutHost.TakesPointer`): the two windows take it on their panel and a page's beak alone. What
+  stands under them is Karpo's own and on the same thread, edit mode's dim at the least, which covers every other program's windows.
+- **A click on the shadow** is one on what shows through it: on the dim it closes the page open, as a click beside it does.
+- **Other popups** keep their 24 DIP as they were.
+
+Tests: `SettingsShadowInputTests` asks Windows what is under every point of both, either one on top, with the edit bar at the top, under a bar
+and at the bottom; and that the edit bar stands clear of bars at the sides of small displays.

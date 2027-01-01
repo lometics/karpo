@@ -183,13 +183,23 @@ internal sealed unsafe class TipView : IDisposable
     // §379: the window procedure each window passed through had before, which every other message still goes to.
     private static readonly ConcurrentDictionary<nint, nint> before = new();
 
-    /// <summary>§379: <paramref name="window"/> answers every hit test with HTTRANSPARENT from now on (<see cref="Transparent"/>); once.</summary>
-    internal static void PassThrough(HWND window)
+    // §819: where a window passed through only in part takes the pointer (screen px); none for one that takes it nowhere.
+    private static readonly ConcurrentDictionary<nint, Func<POINT, bool>> takes = new();
+
+    /// <summary>
+    /// §379: <paramref name="window"/> answers every hit test with HTTRANSPARENT from now on (<see cref="Transparent"/>); once.
+    /// §819: all but those where <paramref name="taking"/> says it takes the pointer (a screen point).
+    /// </summary>
+    internal static void PassThrough(HWND window, Func<POINT, bool>? taking = null)
     {
         var mine = (nint)(delegate* unmanaged<HWND, uint, WPARAM, LPARAM, LRESULT>)&Passing;
         if (window == HWND.NULL || GetWindowLongPtrW(window, GWLP.GWLP_WNDPROC) == mine)
         {
             return;
+        }
+        if (taking is not null)
+        {
+            takes[window] = taking;
         }
         before[window] = SetWindowLongPtrW(window, GWLP.GWLP_WNDPROC, mine);
     }
@@ -197,12 +207,17 @@ internal sealed unsafe class TipView : IDisposable
     [UnmanagedCallersOnly]
     private static LRESULT Passing(HWND hwnd, uint msg, WPARAM wParam, LPARAM lParam)
     {
-        if (msg == WM.WM_NCHITTEST)
-        {
-            return HTTRANSPARENT;
-        }
         try
         {
+            if (msg == WM.WM_NCHITTEST
+                && !(takes.TryGetValue(hwnd, out var taking) && taking(new POINT { x = (short)((nint)lParam & 0xFFFF), y = (short)(((nint)lParam >> 16) & 0xFFFF) })))
+            {
+                return HTTRANSPARENT;
+            }
+            if (msg == WM.WM_NCDESTROY)
+            {
+                _ = takes.TryRemove(hwnd, out _);
+            }
             var next = msg == WM.WM_NCDESTROY ? (before.TryRemove(hwnd, out var gone) ? gone : 0) : before.GetValueOrDefault(hwnd);
             return next != 0
                 ? CallWindowProcW((delegate* unmanaged<HWND, uint, WPARAM, LPARAM, LRESULT>)next, hwnd, msg, wParam, lParam)
