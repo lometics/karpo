@@ -307,7 +307,7 @@ public sealed class NativeBoundaryTests
         {
             return false;
         }
-        foreach (Match declared in Regex.Matches(code, $@"^\s*(?:(?:private|internal|public|protected|static|async|unsafe|override)\s+)+[^\n(=]*?\b{method}\([^)]*\)\s*(=>|\{{|\n\s*\{{)", RegexOptions.Multiline))
+        foreach (Match declared in Regex.Matches(code, $@"^\s*(?:(?:private|internal|public|protected|static|async|unsafe|override)\s+)+[^\n=]*?\b{method}\([^)]*\)\s*(=>|\{{|\n\s*\{{)", RegexOptions.Multiline))
         {
             var at = declared.Index + declared.Length;
             if (declared.Groups[1].Value == "=>")
@@ -336,6 +336,18 @@ public sealed class NativeBoundaryTests
             }
         }
         return false;
+    }
+
+    /// <summary>§817: a method that answers a tuple is found by its name as any other, and judged by its catch.</summary>
+    [Theory]
+    [InlineData("Task<int>")]
+    [InlineData("Task<(double Latitude, double Longitude)?>")]
+    public void AMethodIsReadWhateverItAnswers(string answers)
+    {
+        var caught = $"    private async {answers} Ask()\n    {{\n        try\n        {{\n            return await Far();\n        }}\n        catch (Exception error)\n        {{\n            return default;\n        }}\n    }}\n";
+        var thrown = $"    private async {answers} Ask()\n    {{\n        return await Far();\n    }}\n";
+        Assert.True(Guarded(caught, "Ask"));
+        Assert.False(Guarded(thrown, "Ask"));
     }
 
     /// <summary>

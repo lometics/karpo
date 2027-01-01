@@ -45855,3 +45855,13 @@ the settings as they are, they found two faults:
 Tests: `InlineUnfoldTests.TheChoicesOfAWayToAddOneAreClicked`; `PanelPopupPlaceTests`, `PanelPopupToggleTests`, `MenuToggleTests`, `SettingsWornTests`,
 `HolidaysPanelUiTests`, `ArrangedFolderStandsTests` and the sheet `FontWeightSheets`, on the real dock. §815's words left the same as English
 in German, Malay, Czech, Filipino, Indonesian and Swahili are listed in `UntranslatedTests`.
+
+## §817 The check for threads without a catch reads methods that answer a tuple; 1.1.1 (2027-01-01)
+
+"publish this version"
+
+CI had refused §815 and §816: `NativeBoundaryTests` said the location's asking (`DeviceLocator.Ask`) lets an exception out. It catches
+every one; the check did not find a method whose answer's type has a parenthesis in it. It does now, and still refuses one without a catch.
+Nothing of Karpo itself is changed.
+
+Tests: `NativeBoundaryTests.AMethodIsReadWhateverItAnswers`.
