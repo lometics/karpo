@@ -508,6 +508,9 @@ public sealed record FlyoutTheme
     public required float StrokeDip { get; init; }
     public required float ShadowOpacity { get; init; }
 
+    /// <summary>How far the shadow is blurred, DIP.</summary>
+    public float ShadowBlurDip { get; init; } = 16;
+
     /// <summary>
     /// The panel casts its shadow (<see cref="ShadowOpacity"/>). A taskbar flyout does only with
     /// transparency effects on (<see cref="Taskbar"/>); what lifts off it in edit mode still does.
@@ -2028,8 +2031,29 @@ public sealed unsafe class FlyoutHost : IDisposable
     /// <summary>menus: the popup is a context menu, whose rim in a dark theme is Explorer's (<see cref="MenuRimDark"/>) rather than a flyout's.</summary>
     internal bool MenuRim { get; set; }
 
-    /// <summary>§815: the popup's outline is the accent, whatever its look (the edit bar and its pages, as Themia's); high contrast keeps its own.</summary>
-    internal bool AccentRim { get; set; }
+    /// <summary>
+    /// §818: the popup has no outline, whatever its look, and stands on a shadow all round in its place, as Themia's settings do (the
+    /// edit bar and its pages); high contrast casts none and keeps its outline.
+    /// </summary>
+    internal bool Lifted { get; init; }
+
+    /// <summary>
+    /// §818: how far a lifted popup's shadow is blurred: measured, it then fades over 32 DIP as Themia's settings' does
+    /// (ShellMetrics.Shadow); the compositor's blur at the same 32 was gone at two thirds of it.
+    /// </summary>
+    internal const float LiftBlurDip = 42;
+
+    /// <summary>§818: the room a lifted popup's shadow needs: what it fades over and how far it falls.</summary>
+    internal const float LiftRoomDip = 32 + ShadowDropDip;
+
+    /// <summary>§818: how much later than its panel a lifted popup's shadow starts on the side it hangs from, whose room is short.</summary>
+    private const float LiftCutDip = 6;
+
+    /// <summary>§818: a lifted popup's shadow's strength: a straight edge shows half of it, 42 % in the dark and 18 % in the light as Themia's.</summary>
+    internal static float LiftOpacity(bool dark) => dark ? 0.84f : 0.36f;
+
+    /// <summary>How far down a panel's shadow falls, DIP.</summary>
+    private const float ShadowDropDip = 8;
 
     /// <summary>menus: the rim of Explorer's dark context menu, as measured at 100 % and 150 %.</summary>
     internal static readonly Color MenuRimDark = Color.FromArgb(255, 0x3B, 0x3B, 0x3B);
@@ -2536,10 +2560,10 @@ public sealed unsafe class FlyoutHost : IDisposable
         {
             Theme = Theme with { Stroke = MenuRimDark };
         }
-        if (AccentRim && !Theme.HighContrast)
+        if (Lifted && !Theme.HighContrast)
         {
             // The colour its content stands on too, where the content does not reach: the beak, and its sides turned out onto the edge.
-            Theme = Theme with { Stroke = Theme.Accent, Base = Theme.Ground, Tint = Theme.Ground };
+            Theme = Theme with { Stroke = default, Base = Theme.Ground, Tint = Theme.Ground, ShadowOpacity = LiftOpacity(Theme.Dark), ShadowBlurDip = LiftBlurDip };
         }
         animate = look.Animations;
         spot = where;
@@ -2641,10 +2665,10 @@ public sealed unsafe class FlyoutHost : IDisposable
         float width = MathF.Ceiling(size.X);
         float height = MathF.Ceiling(size.Y);
         // folders: more room where an arranged folder's "+" buttons stand outside its panel.
-        float room = Px(MathF.Max(RoomDip, OutsideDip));
+        float room = Px(MathF.Max(Lifted ? LiftRoomDip : RoomDip, OutsideDip));
         float away = Px(placement.GapDip);
-        float blur = Px(16);
-        float drop = Px(8);
+        float blur = Px(Theme.ShadowBlurDip);
+        float drop = Px(ShadowDropDip);
         int w = (int)width;
         int h = (int)height;
         int keep = (int)Px(placement.MarginDip);
@@ -3039,8 +3063,8 @@ public sealed unsafe class FlyoutHost : IDisposable
             cast.CornerRadius = new Vector2(radius - inside, radius - inside);
             cast.Offset = new Vector2(inside, inside);
             solid.Color = theme.Base;
-            shadow.BlurRadius = Px(16);
-            shadow.Offset = new Vector3(0, Px(8), 0);
+            shadow.BlurRadius = Px(theme.ShadowBlurDip);
+            shadow.Offset = new Vector3(0, Px(ShadowDropDip), 0);
             shadow.Opacity = theme.ShadowOpacity;
         }
         panel.Outline.CornerRadius = new Vector2(radius - inside, radius - inside);
@@ -3113,7 +3137,7 @@ public sealed unsafe class FlyoutHost : IDisposable
                 panel.RimGradient = Glaze.Over(c, panel.GlassMade, glass);
             }
         }
-        panel.RimLine.StrokeBrush = panel.RimGradient is { } rim && !AccentRim ? rim : panel.RimBrush;
+        panel.RimLine.StrokeBrush = panel.RimGradient is { } rim && !Lifted ? rim : panel.RimBrush;
     }
 
     /// <summary>
@@ -3249,7 +3273,8 @@ public sealed unsafe class FlyoutHost : IDisposable
             if (views.Caster is { } caster)
             {
                 // Cut on the bar's side by as much as its shadow would spill past the room there; the beak stands that much nearer.
-                var cut = edge is null ? 0 : MathF.Max(0, spill - (away - reach));
+                // §818: a lifted one's by so little that its sides stay dark to that end, what the window's region then ends too faint to see.
+                var cut = edge is null ? 0 : Lifted ? Px(LiftCutDip) : MathF.Max(0, spill - (away - reach));
                 var (castX, castY, castW, castH) = edge switch
                 {
                     Edge.Top => (bx, by + cut, bw, bh - cut),

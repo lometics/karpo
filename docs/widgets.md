@@ -45865,3 +45865,16 @@ every one; the check did not find a method whose answer's type has a parenthesis
 Nothing of Karpo itself is changed.
 
 Tests: `NativeBoundaryTests.AMethodIsReadWhateverItAnswers`.
+
+## §818 The settings stand on a shadow, not in an outline (2027-01-01)
+
+"remove the settings outline for karpo and the themia settings respectively. just add the shadow around the topbar and the setting pages"
+
+- **No outline**: the edit bar and its pages had the accent for one since §815 (`FlyoutHost.AccentRim`, gone). Their ground runs to their last px.
+- **A shadow all round in its place** (`FlyoutHost.Lifted`), the one Themia's settings have: 42 % dark in a dark theme and 18 % in a light one at the
+  panel's edge, 8 DIP down, gone over 32. A flyout's own is half as wide, and was cut short on the side it hangs from.
+- **Room for it**: the two windows keep 40 DIP round their panels, not 24, and the edit bar stands that far off a bar at a side.
+- **High contrast** casts no shadow and keeps its outline, 2 DIP in the text's colour.
+
+Tests: `SettingsShadowPictures` measures the shadow on every free side, that no line is at the edge, and high contrast's outline, and draws
+all three over a desktop (`settings-shadow-<dark|light|contrast>.png`); `EditDeckPlanTests`.

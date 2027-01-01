@@ -115,7 +115,7 @@ public sealed class EditDeckPlanTests
 
     /// <summary>
     /// §343: the edit bar, wider now, keeps clear of a bar along a side by its window's room round its
-    /// panel (FlyoutHost.RoomDip, which takes the pointer): centred on the display where that leaves
+    /// panel (FlyoutHost.LiftRoomDip, which takes the pointer): centred on the display where that leaves
     /// the room, pushed along off the side bar where not; with nothing at the sides, centred as ever.
     /// </summary>
     [Theory]
@@ -123,7 +123,7 @@ public sealed class EditDeckPlanTests
     [InlineData(1.5f)]
     public void ItKeepsClearOfTheBarsAtTheSides(float scale)
     {
-        var clear = (int)MathF.Round(FlyoutHost.RoomDip * scale, MidpointRounding.AwayFromZero);
+        var clear = (int)MathF.Round(FlyoutHost.LiftRoomDip * scale, MidpointRounding.AwayFromZero);
         var display = new RectI(0, 0, (int)(1280 * scale), (int)(720 * scale));
         var wide = (int)(1100 * scale);
         var side = (int)(120 * scale);

@@ -1081,7 +1081,7 @@ public static class EditDeckPlan
     /// that edge (<see cref="EditDeckRoom.TopDepth"/>, <see cref="EditDeckRoom.BottomDepth"/>), or §815 on the
     /// display's edge itself with nothing there, melted into it (<see cref="EditDeckRoom.Melts"/>; the person, 2027-01-01: "should get the melted topbar look"). Inside the display, <see cref="MarginDip"/> from its sides, so
     /// it never covers a bar, a place, or a widget in them; §343: off a bar along a side by its window's
-    /// room round the panel (<see cref="FlyoutHost.RoomDip"/>, which takes the pointer too), pushed along
+    /// room round the panel (<see cref="FlyoutHost.LiftRoomDip"/>, which takes the pointer too), pushed along
     /// from the middle where it would reach one. What it opens — the add list, the menus, the tooltips —
     /// hangs from that side too (<see cref="EditDeckSpot.Edge"/>), never running over the edit bar, a bar
     /// or off the display. §578: one width whatever is selected (PanelLayout), so nothing of it moves as the selection comes
@@ -1104,12 +1104,12 @@ public static class EditDeckPlan
     /// <summary>
     /// How far across <paramref name="room"/>'s display the edit bar may reach at <paramref name="scale"/>
     /// (screen px): <see cref="MarginDip"/> in from its sides, or off a bar along a side by its window's
-    /// room (<see cref="FlyoutHost.RoomDip"/>, §343).
+    /// room (<see cref="FlyoutHost.LiftRoomDip"/>, §343).
     /// </summary>
     private static (int Left, int Right) Across(EditDeckRoom room, float scale)
     {
         var gap = (int)MathF.Round(MarginDip * scale, MidpointRounding.AwayFromZero);
-        var clear = (int)MathF.Round(FlyoutHost.RoomDip * scale, MidpointRounding.AwayFromZero);
+        var clear = (int)MathF.Round(FlyoutHost.LiftRoomDip * scale, MidpointRounding.AwayFromZero);
         return (room.Display.Left + (room.LeftDepth > 0 ? room.LeftDepth + clear : gap), room.Display.Right - (room.RightDepth > 0 ? room.RightDepth + clear : gap));
     }
 
@@ -1265,11 +1265,11 @@ public sealed unsafe class EditDeck : IDisposable
     /// <param name="dock">Goes into the window's GWLP_USERDATA, so the dock's window procedure finds the dock.</param>
     public EditDeck(Gfx gfx, HINSTANCE instance, nint dock)
     {
-        // A flyout's own rim (§344); over the bars and an arranged folder (§359); §489: a large surface's rise and fade as
+        // §818: no outline, a shadow all round; over the bars and an arranged folder (§359); §489: a large surface's rise and fade as
         // it comes and goes (PopupEntrance.Bar).
-        host = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, Entrance = PopupEntrance.Bar, AccentRim = true };
+        host = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, Entrance = PopupEntrance.Bar, Lifted = true };
         // §575: a flyout as the edit bar stands, over the bars and an arranged folder, under the popups and the menus its controls open.
-        drop = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, AccentRim = true };
+        drop = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, Lifted = true };
         // §529: the header's icon buttons and a line cut short say themselves in a tooltip, kept (§359).
         tip = new TipView(gfx, instance, dock);
         // narrator, §520: a screen reader finds the bar's buttons, §575 and the flyout's page (DeckAccess).
@@ -1278,6 +1278,9 @@ public sealed unsafe class EditDeck : IDisposable
     }
 
     public HWND Hwnd => host.Hwnd;
+
+    /// <summary>Tests only: the bar's popup and its flyout's, for a picture of their shadows on a ground.</summary>
+    internal (FlyoutHost Bar, FlyoutHost Flyout) Hosts => (host, drop);
 
     /// <summary>§575: the flyout's window.</summary>
     internal HWND FlyoutHwnd => drop.Hwnd;

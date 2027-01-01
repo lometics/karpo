@@ -252,7 +252,7 @@ public sealed unsafe partial class SceneTreeTests
                 var gap = room.Melts ? 0 : margin;
                 Assert.Equal(0, EditDeckPlanTests.Off(room, at, gap));
                 // Centred, or pushed along off a bar at the side by its window's room (§343).
-                var clear = (int)MathF.Round(FlyoutHost.RoomDip * dpi / 96f, MidpointRounding.AwayFromZero);
+                var clear = (int)MathF.Round(FlyoutHost.LiftRoomDip * dpi / 96f, MidpointRounding.AwayFromZero);
                 Assert.True(
                     Math.Abs(at.Left - bounds.Left - ((bounds.Width - at.Width) / 2)) <= 1
                     || (room.LeftDepth > 0 && at.Left == bounds.Left + room.LeftDepth + clear)
