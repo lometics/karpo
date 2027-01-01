@@ -930,12 +930,15 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
         var all = layout.Controls(line);
         // §610, §613: a button standing beside the control (the palette's reset, a value's) drawn first, greyed by its own row;
         // the control's own cells are the rest.
-        var beside = row.Button;
-        if (beside is not null && all.FirstOrDefault(each => each.Hit.Key == beside.Key) is { Hit.IsNone: false } reset)
+        var besides = row.Buttons.ToList();
+        foreach (var beside in besides)
         {
-            Act(Moved(reset.Rect), reset.Hit, beside, beside.Greyed);
+            if (all.FirstOrDefault(each => each.Hit.Key == beside.Key) is { Hit.IsNone: false } reset)
+            {
+                Act(Moved(reset.Rect), reset.Hit, beside, beside.Greyed);
+            }
         }
-        var controls = all.Where(each => each.Hit.Kind is not (PanelHitKind.Each or PanelHitKind.Handle) && each.Hit.Key != beside?.Key).ToList();
+        var controls = all.Where(each => each.Hit.Kind is not (PanelHitKind.Each or PanelHitKind.Handle) && !besides.Exists(beside => beside.Key == each.Hit.Key)).ToList();
         var lead = all.Where(each => each.Hit.Kind is PanelHitKind.Each).Select(each => Moved(each.Rect).X).DefaultIfEmpty(float.MaxValue).Min();
         // Where the layout puts them, moved as the page is scrolled: the controls' end, the value's one box.
         var right = layout.ControlEnd(line) + dx;
@@ -1009,7 +1012,7 @@ internal sealed unsafe partial class PanelPainter(Gfx gfx, FlyoutTheme theme, Pa
                 {
                     // §529: before its mixed widgets' button where it has one, §613 before a button beside it, inside the value
                     // column all the same.
-                    var end = MathF.Min(MathF.Min(c.X, lead), beside is null ? float.MaxValue : Moved(all.First(each => each.Hit.Key == beside.Key).Rect).X) - label;
+                    var end = MathF.Min(MathF.Min(c.X, lead), besides.Count == 0 ? float.MaxValue : Moved(all.First(each => each.Hit.Key == besides[0].Key).Rect).X) - label;
                     TextBefore(said, end, mid, PanelMetrics.Caption, greyed ? theme.TextDisabled : theme.TextSecondary, end - box.X);
                 }
                 break;

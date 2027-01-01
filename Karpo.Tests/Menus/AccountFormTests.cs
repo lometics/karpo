@@ -156,7 +156,7 @@ public sealed class AccountFormTests
         // On the menu: the field's item carries it under its box; its placeholder is its name.
         var services = new KarpoServices(Accounts(forms), () => { });
         var accounts = TheDock.SettingsItems(new Config(), services, [], page: KarpoPage.Accounts);
-        var form = accounts.Single(item => item.Text == S.SettingsAccountsAddMail).Children!;
+        var form = accounts.Single(item => item.Text == S.SettingsAccountsImapHeader).Children!;
         var password = form.Single(item => item.Text == S.SettingsAccountsPasswordHeader);
         Assert.Equal((S.SettingsAccountsImapPasswordDescription, S.SettingsAccountsPasswordHeader),
             (password.Detail, Assert.IsType<FlyoutField>(password.Control).Placeholder));
@@ -286,7 +286,9 @@ public sealed class AccountFormTests
         };
         var page = OptionAccountRows.Page(Accounts(forms, did, Ann, lists));
         var row = page.Single(each => each.Kind == OptionRowKind.Things);
-        var parts = row.Owned!.Things[0].Rows;
+        // §815: after its own rows.
+        Assert.Equal([OptionAccountRows.Nickname + "a", OptionAccountRows.Synced + "a", OptionAccountRows.SyncNow + "a"], row.Owned!.Things[0].Rows.Take(3).Select(each => each.Key));
+        IReadOnlyList<OptionRow> parts = [.. row.Owned.Things[0].Rows.Skip(3)];
         Assert.Equal(
             [(OptionRowKind.Heading, "Calendars"), (OptionRowKind.Toggle, "Work"), (OptionRowKind.Toggle, "Home"), (OptionRowKind.Heading, "Mail"), (OptionRowKind.Action, "Couldn't sync: no"),
              (OptionRowKind.Toggle, "Inbox"), (OptionRowKind.Heading, "Tasks"), (OptionRowKind.Action, "Karpo needs your permission"), (OptionRowKind.Action, S.CoreAccountsReconnectTasks)],
@@ -380,7 +382,7 @@ public sealed class AccountFormTests
             var items = TheDock.SettingsItems(config, services, [], page: KarpoPage.Accounts);
             using var menu = Show(gfx, instance, items);
             // §411 (R1), §535: the form is a level of the Accounts page's, its fields on it.
-            var level = Open(menu, items, S.SettingsAccountsAddMail);
+            var level = Open(menu, items, S.SettingsAccountsImapHeader);
             var field = level.Single(item => item.Text == S.SettingsAccountsPasswordHeader && item.Control is FlyoutField);
             _ = menu.Click(field.Id);
             Assert.Equal(field.Id, menu.FieldKeys);
@@ -400,7 +402,7 @@ public sealed class AccountFormTests
             // Enter keeps the words for whoever showed the menu (the dock: the form), the form standing (§411).
             _ = menu.Message(WM.WM_KEYDOWN, VK.VK_RETURN, 0);
             Assert.Equal("hunter2", menu.TakeFieldCommit(field.Id)?.Text);
-            Assert.Equal(S.SettingsAccountsAddMail, menu.InlineTitle);
+            Assert.Equal(S.SettingsAccountsImapHeader, menu.InlineTitle);
         });
     }
 
@@ -450,7 +452,7 @@ public sealed class AccountFormTests
             items = TheDock.SettingsItems(config, services, [], page: KarpoPage.Accounts);
             using (var menu = Show(gfx, instance, items))
             {
-                var level = Open(menu, items, S.SettingsAccountsAddMail);
+                var level = Open(menu, items, S.SettingsAccountsImapHeader);
                 _ = menu.Click(level.Single(item => item.Text == S.SettingsAccountsPasswordHeader && item.Control is FlyoutField).Id);
                 foreach (var c in "correct horse")
                 {
@@ -462,7 +464,7 @@ public sealed class AccountFormTests
             items = TheDock.SettingsItems(config, services, [], page: KarpoPage.Accounts);
             using (var menu = Show(gfx, instance, items))
             {
-                _ = Open(menu, items, S.SettingsAccountsAddMail);
+                _ = Open(menu, items, S.SettingsAccountsImapHeader);
                 Save(menu, "settings-imap-form-dark-150.png");
             }
 
@@ -475,7 +477,7 @@ public sealed class AccountFormTests
             items = TheDock.SettingsItems(config, services, [], page: KarpoPage.Accounts);
             using (var menu = Show(gfx, instance, items))
             {
-                _ = Open(menu, items, S.SettingsAccountsAddMail);
+                _ = Open(menu, items, S.SettingsAccountsImapHeader);
                 Save(menu, "settings-imap-refused-dark-150.png");
             }
         });

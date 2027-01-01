@@ -381,7 +381,7 @@ public sealed unsafe partial class Dock
             picks => SettingsItems(config, SettingsServices(KarpoPage.Accounts), picks, page: KarpoPage.Accounts));
         var own = BarOf(id);
         var bar = own is not null ? SpotOf(own) : SpotOf(id, display.Name);
-        foreach (var (page, scope) in new[] { (PanelPage.Layouts, LooksScope.Layouts), (PanelPage.Taskbar, LooksScope.Taskbar), (PanelPage.Appearance, LooksScope.Appearance) })
+        foreach (var (page, scope) in new[] { (PanelPage.Display, LooksScope.Display), (PanelPage.Layouts, LooksScope.Layouts), (PanelPage.Taskbar, LooksScope.Taskbar), (PanelPage.Appearance, LooksScope.Appearance) })
         {
             // No layout on a display that shows None: its bar's page is not there; §521 the layouts are (§585 and the displays), §567 and the
             // Appearance, Karpo's as a whole. §553 Nor is the taskbar menu, Taskbar's section: no Karpo bar there, none to

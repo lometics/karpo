@@ -248,7 +248,9 @@ public sealed unsafe partial class SceneTreeTests
                 {
                     Assert.Equal(edge == Edge.Top ? Edge.Bottom : Edge.Top, room.Side);
                 }
-                Assert.Equal(0, EditDeckPlanTests.Off(room, at, margin));
+                // §815: against the display's edge where nothing stands along its side.
+                var gap = room.Melts ? 0 : margin;
+                Assert.Equal(0, EditDeckPlanTests.Off(room, at, gap));
                 // Centred, or pushed along off a bar at the side by its window's room (§343).
                 var clear = (int)MathF.Round(FlyoutHost.RoomDip * dpi / 96f, MidpointRounding.AwayFromZero);
                 Assert.True(
@@ -256,7 +258,7 @@ public sealed unsafe partial class SceneTreeTests
                     || (room.LeftDepth > 0 && at.Left == bounds.Left + room.LeftDepth + clear)
                     || (room.RightDepth > 0 && at.Right == bounds.Right - room.RightDepth - clear),
                     $"the edit bar {at} is neither centred nor off a side bar");
-                Assert.True(at.Left >= bounds.Left + margin && at.Right <= bounds.Right - margin && at.Top >= bounds.Top + margin && at.Bottom <= bounds.Bottom - margin, $"the edit bar {at} leaves the display");
+                Assert.True(at.Left >= bounds.Left + margin && at.Right <= bounds.Right - margin && at.Top >= bounds.Top + gap && at.Bottom <= bounds.Bottom - gap, $"the edit bar {at} leaves the display");
             }
             finally
             {
@@ -423,7 +425,7 @@ public sealed unsafe partial class SceneTreeTests
                 Assert.Equal(add.Spot.Panel, new RectI(top.left, top.top, top.right, top.bottom));
                 // §575: one row 48 DIP tall, as wide as its entries and buttons, no flyout open.
                 Assert.Equal((int)MathF.Round(48 * scale), top.bottom - top.top);
-                Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 5), PanelHitKind.Add, PanelHitKind.Done], add.Layout!.Header.Select(part => part.Kind));
+                Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 6), PanelHitKind.Add, PanelHitKind.Done], add.Layout!.Header.Select(part => part.Kind));
                 Assert.False(add.FlyoutOpen);
                 // §576: the add page hung from the first bar's first "+", that "+" pressed.
                 if (fromPlus is not null && made.FirstOrDefault(entry => entry.Layout.Adds().Count > 0) is { Layout: { } plusOn } bar)
@@ -556,7 +558,13 @@ public sealed unsafe partial class SceneTreeTests
             if (add is not null && deck is { } shownDeck)
             {
                 // edit: the folder's in front of the folder's window (Dock.ShowDecks), by its own panel.
-                parts.Add((add.Hwnd, folderButtons ? add.PanelOnScreen : shownDeck));
+                // §815: melted into the edge, its whole window, laid by its alpha: its sides turned out onto the edge and its shadow.
+                var melts = !folderButtons && add.Room is { Melts: true };
+                parts.Add((add.Hwnd, folderButtons ? add.PanelOnScreen : melts ? EditDeckClickTests.WindowOf(add.Hwnd) : shownDeck));
+                if (melts)
+                {
+                    flyoutsLaid.Add(add.Hwnd);
+                }
                 // §575: its flyout, a window of its own over it; §584 with its beak, laid over what is under it by its alpha (its
                 // rounded corners and the beak's sides on the dim, not on black).
                 if (add.FlyoutOpen)

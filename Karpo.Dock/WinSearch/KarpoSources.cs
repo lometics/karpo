@@ -288,12 +288,13 @@ internal sealed class WinSearchKarpoSource(Func<IReadOnlyList<KarpoFind>> read) 
     {
         List<KarpoFind> found = [];
         var settings = WinSearchWords.KarpoSettings;
-        foreach (var page in new[] { PanelPage.Karpo, PanelPage.Accounts, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance, PanelPage.Add, PanelPage.AddLayout })
+        foreach (var page in new[] { PanelPage.Karpo, PanelPage.Accounts, PanelPage.Display, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance, PanelPage.Add, PanelPage.AddLayout })
         {
             found.Add(new(PanelRows.SideOf(page), settings, PanelRows.GlyphOf(page), KarpoTargets.Settings(page), []));
         }
         var general = PanelRows.SideOf(PanelPage.Karpo);
-        var rows = KarpoMenu.Rows(config, new KarpoServices(null, static () => { }));
+        // §815: its tabs' rows, each of them under the page.
+        var rows = KarpoMenu.Rows(config, new KarpoServices(null, static () => { })).SelectMany(row => KarpoMenu.IsTab(row.Key) ? row.Level ?? [] : [row]).ToList();
         HashSet<string> named = new(StringComparer.CurrentCultureIgnoreCase);
         foreach (var row in rows.Where(row => row.Kind != OptionRowKind.Heading && row.Title.Length > 0))
         {

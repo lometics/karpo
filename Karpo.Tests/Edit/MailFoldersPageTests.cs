@@ -61,7 +61,7 @@ public sealed class MailFoldersPageTests
         var page = AccountsPage([]);
         var account = Account(page);
         var link = account.Rows.Single(row => row.Text == S.SettingsAccountsMailFolders);
-        Assert.Equal([S.SettingsAccountsGivesCalendars, "Work", "Home", S.SettingsAccountsGivesMail, S.SettingsAccountsMailFolders], account.Rows.Select(row => row.Text));
+        Assert.Equal([S.SettingsAccountsNickname, S.SettingsAccountsSyncLast, S.SettingsAccountsGivesCalendars, "Work", "Home", S.SettingsAccountsGivesMail, S.SettingsAccountsMailFolders], account.Rows.Select(row => row.Text));
         Assert.Equal((PanelRowKind.Link, OptionGlyphs.Folder, S.SettingsAccountsMailFoldersInboxAnd(1)), (link.Kind, link.Glyph, link.Value));
         Assert.Equal(OptionLinks.Opens(OptionLink.MailFolders), link.Item.Opens);
         Assert.Null(link.Second);

@@ -68,7 +68,10 @@ public sealed class LayoutMenuTests
             Assert.All(appearance.Skip(3).Take(LookParts.All.Length), tab => Assert.NotEmpty(tab.Children!));
 
             Assert.Equal(
-                ["h:" + S.SettingsSectionsDisplays, "One", "h:" + S.CoreBarMenuLayouts, .. config.Layouts.Select(layout => layout.Name), "", S.SettingsLayoutsAdd],
+                ["h:" + S.SettingsSectionsDisplays, "One"],
+                Texts(TheDock.LooksItems(config, Spot(), dark: true, [], scope: LooksScope.Display)));
+            Assert.Equal(
+                ["h:" + S.CoreBarMenuLayouts, .. config.Layouts.Select(layout => layout.Name), "", S.SettingsLayoutsAdd],
                 Texts(TheDock.LooksItems(config, Spot(), dark: true, [], scope: LooksScope.Layouts)));
             Assert.Equal([S.SettingsGeneralHoverFlyoutsHeader, "", S.SettingsAppearanceHeader], Texts(TheDock.LooksItems(config, Spot(), dark: true, [], scope: LooksScope.Folders)));
             // No forced foot.

@@ -70,8 +70,8 @@ public sealed partial class BarLooksTests
     /// </summary>
     private static bool Act(Config config, BarSpot bar, string key, int at = 0, int? by = null, bool act = false, LooksScope? scope = null)
     {
-        // §411: a display's row is the Layouts page's alone (§585), the rest the Taskbar page's.
-        var looks = scope ?? (OptionRows.Find(BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts), key) is not null ? LooksScope.Layouts : LooksScope.Taskbar);
+        // §411: a display's row is the Display page's alone (§815), a layout's the Layouts page's, the rest the Taskbar page's.
+        var looks = scope ?? new[] { LooksScope.Display, LooksScope.Layouts }.Where(each => OptionRows.Find(BarLooks.Rows(config, bar, dark: true, scope: each), key) is not null).DefaultIfEmpty(LooksScope.Taskbar).First();
         List<OptionPick> picks = [];
         _ = TheDock.LooksItems(config, bar, dark: true, picks, scope: looks);
         var pick = act ? picks.Single(each => each.Key == key && each.Kind == OptionPickKind.Act)
@@ -95,7 +95,7 @@ public sealed partial class BarLooksTests
     private static bool MakeDefault(Config config, BarSpot bar, TaskbarLayout layout) => Act(config, bar, DefaultOf(layout), act: true, scope: LooksScope.Layouts);
 
     /// <summary>§521: <paramref name="layout"/> shown on <paramref name="bar"/>'s display by its Layout (§585 in its expander).</summary>
-    private static bool ShowHere(Config config, BarSpot bar, TaskbarLayout layout) => Act(config, bar, BarLooks.KeyOf(BarLooks.ShownRow, bar.Display), at: config.Layouts.IndexOf(layout), scope: LooksScope.Layouts);
+    private static bool ShowHere(Config config, BarSpot bar, TaskbarLayout layout) => Act(config, bar, BarLooks.KeyOf(BarLooks.ShownRow, bar.Display), at: config.Layouts.IndexOf(layout), scope: LooksScope.Display);
 
     /// <summary>§579: the Layout of the display <paramref name="display"/>, keyed with it.</summary>
     private static string ShownOf(string display) => BarLooks.KeyOf(BarLooks.ShownRow, display);
@@ -110,11 +110,11 @@ public sealed partial class BarLooksTests
     private static IReadOnlyList<OptionThing> LayoutThings(Config config, BarSpot bar) => PageRow(config, bar, BarLooks.LayoutsRow).Owned!.Things;
 
     /// <summary>§585: the displays as things of the page, each an expander.</summary>
-    private static IReadOnlyList<OptionThing> DisplayThings(Config config, BarSpot bar) => PageRow(config, bar, BarLooks.DisplaysRow).Owned!.Things;
+    private static IReadOnlyList<OptionThing> DisplayThings(Config config, BarSpot bar) => BarLooks.DisplayRows(config, bar).Single(row => row.Key == BarLooks.DisplaysRow).Owned!.Things;
 
     /// <summary>The row <paramref name="key"/> of <paramref name="bar"/>'s menu as <paramref name="config"/> has it now, a level's among them.</summary>
     private static OptionRow Row(Config config, BarSpot bar, string key) =>
-        Assert.Single(OptionRows.Flat([.. BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts), .. BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Taskbar)]), row => row.Key == key);
+        Assert.Single(OptionRows.Flat([.. BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Display), .. BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts), .. BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Taskbar)]), row => row.Key == key);
 
     /// <summary>§333: what a typed size keeps (the stepper's row set to it, as typed entry sets it).</summary>
     private static bool Size(Config config, BarSpot bar, int size) => Row(config, bar, BarLooks.SizeRow).Set!(size);
@@ -140,7 +140,7 @@ public sealed partial class BarLooksTests
     /// <summary>
     /// §521 (the person, 2026-11-07: "layouts should get their own separate entry in the settings."): the Layouts page holds
     /// every layout in the person's order as the person's own things, each its own rows — its name, its icon —, §551 its
-    /// Duplicate, its Delete and its move, the one this display shows saying so under its name, "Add a layout" under them; which one this display shows is its
+    /// Duplicate, its Delete and its move, §815 the displays it is shown on under its name, "Add a layout" under them; which one this display shows is its
     /// display's expander's (§585) dropdown, the layouts and None (where Karpo may be hidden here). Each layout named, drawn, copied and deleted for itself,
     /// whichever is shown; added from a preset (§472) and shown here.
     /// </summary>
@@ -152,14 +152,15 @@ public sealed partial class BarLooksTests
         var work = config.Layouts[1];
         var gaming = config.Layouts[2];
 
-        // §585: under Displays the displays; under Layouts the layouts (§595: no Default layout row over them).
+        // §815: the layouts alone, the displays a page of their own (§595: no Default layout row over them).
         var rows = BarLooks.Rows(config, bar, dark: true, LooksScope.Layouts);
-        Assert.Equal([BarLooks.DisplaysHeading, BarLooks.DisplaysRow, BarLooks.LayoutsHeading, BarLooks.LayoutsRow], rows.Select(each => each.Key));
+        Assert.Equal([BarLooks.LayoutsHeading, BarLooks.LayoutsRow], rows.Select(each => each.Key));
         var row = rows[^1];
         Assert.Equal((BarLooks.LayoutsRow, OptionRowKind.Things, true), (row.Key, row.Kind, row.Inline));
         IReadOnlyList<OptionThing> Things() => LayoutThings(config, bar);
         Assert.Equal([home.Name, "Work", "Gaming"], Things().Select(thing => thing.Title));
-        Assert.Equal([S.SettingsSectionsThisDisplay, null, null], Things().Select(thing => thing.Summary));
+        string nowhere = S.SettingsLayoutsShownNowhere;
+        Assert.Equal([S.SettingsLayoutsShownOn("One, Two"), nowhere, nowhere], Things().Select(thing => thing.Summary));
         Assert.Equal([S.SettingsLayoutsDefaultBadge, null, null], Things().Select(thing => thing.Badge));
         Assert.Equal(OptionGlyphs.Pc, Things()[1].Glyph);
         Assert.Equal(
@@ -177,17 +178,17 @@ public sealed partial class BarLooksTests
         var shown = Row(config, bar, ShownOf(Display));
         Assert.Equal([home.Name, "Work", "Gaming", S.SettingsDisplaysNone], shown.Choices);
         Assert.Equal((0, OptionGlyphs.Hide), (shown.Chosen, shown.ChoiceGlyphs[^1]));
-        Assert.True(Act(config, bar, ShownOf(Display), at: 1, scope: LooksScope.Layouts));
+        Assert.True(Act(config, bar, ShownOf(Display), at: 1, scope: LooksScope.Display));
         Assert.Equal("Work", config.ActiveLayout(Display).Name);
-        Assert.False(Act(config, bar, ShownOf(Display), at: 1, scope: LooksScope.Layouts));
-        Assert.Equal([null, S.SettingsSectionsThisDisplay, null], Things().Select(thing => thing.Summary));
+        Assert.False(Act(config, bar, ShownOf(Display), at: 1, scope: LooksScope.Display));
+        Assert.Equal([S.SettingsLayoutsShownOn("Two"), S.SettingsLayoutsShownOn("One"), nowhere], Things().Select(thing => thing.Summary));
         Assert.Equal([S.SettingsLayoutsDefaultBadge, null, null], Things().Select(thing => thing.Badge));
         // None hides Karpo here while another display shows it: no layout says it is shown here.
-        Assert.True(Act(config, bar, ShownOf(Display), at: 3, scope: LooksScope.Layouts));
+        Assert.True(Act(config, bar, ShownOf(Display), at: 3, scope: LooksScope.Display));
         Assert.False(config.ScreenFor(Display).Enabled);
         Assert.Equal((3, OptionGlyphs.Hide), (Row(config, bar, ShownOf(Display)).Chosen, Row(config, bar, ShownOf(Display)).Glyph));
-        Assert.Equal([null, null, null], Things().Select(thing => thing.Summary));
-        Assert.True(Act(config, bar, ShownOf(Display), at: 0, scope: LooksScope.Layouts));
+        Assert.Equal([S.SettingsLayoutsShownOn("Two"), nowhere, nowhere], Things().Select(thing => thing.Summary));
+        Assert.True(Act(config, bar, ShownOf(Display), at: 0, scope: LooksScope.Display));
         Assert.True(config.ScreenFor(Display).Enabled);
         // The last display showing Karpo has no None.
         Assert.Equal(3, BarLooks.Shown(config, Spot()).Choices.Count);
@@ -252,15 +253,16 @@ public sealed partial class BarLooksTests
         var (config, bar) = Three();
         var home = config.Layouts[0];
         string[] KeysOf(LooksScope scope) => [.. OptionRows.Flat(BarLooks.Rows(config, bar, dark: true, scope: scope)).Where(row => row.Kind is not (OptionRowKind.Heading or OptionRowKind.Things)).Select(row => row.Key)];
+        var displays = KeysOf(LooksScope.Display);
         var layouts = KeysOf(LooksScope.Layouts);
         var taskbar = KeysOf(LooksScope.Taskbar);
         var look = KeysOf(LooksScope.Appearance);
 
         // Nothing twice.
-        string[][] all = [layouts, taskbar, look];
+        string[][] all = [displays, layouts, taskbar, look];
         Assert.Equal(all.Sum(keys => keys.Length), all.SelectMany(keys => keys).Distinct().Count());
-        // §585: every display connected in Windows' order, each its Layout and Position; then the layouts, §595 each its switch.
-        Assert.Equal([ShownOf(Display), PositionOf(Display), ShownOf(Other), PositionOf(Other), BarLooks.AddRow], layouts.Take(5));
+        // §585: every display connected in Windows' order, each its Layout and Position, a page of their own (§815); the layouts on theirs, §595 each its switch.
+        Assert.Equal([ShownOf(Display), PositionOf(Display), ShownOf(Other), PositionOf(Other)], displays);
         Assert.DoesNotContain(BarLooks.DefaultRow, layouts);
         Assert.All(config.Layouts, each => Assert.Contains(BarLooks.KeyOf(BarLooks.NameRow, each), layouts));
         Assert.All(config.Layouts, each => Assert.Contains(DefaultOf(each), layouts));
@@ -278,10 +280,12 @@ public sealed partial class BarLooksTests
         // Layout, a dropdown, and its Position; then Layouts, the layouts.
         List<OptionPick> picks = [];
         var items = TheDock.LooksItems(config, bar, dark: true, picks, scope: LooksScope.Layouts);
+        Assert.Equal(["h:" + S.CoreBarMenuLayouts, home.Name], items.Take(2).Select(item => item.Header ? "h:" + item.Text : item.Text));
+        items = TheDock.LooksItems(config, bar, dark: true, picks = [], scope: LooksScope.Display);
         Assert.Equal(
-            ["h:" + S.SettingsSectionsDisplays, "One", "Two", "h:" + S.CoreBarMenuLayouts, home.Name],
-            items.Take(5).Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
-        Assert.Equal([S.SettingsSectionsThisDisplay, null], items.Skip(1).Take(2).Select(item => item.Detail));
+            ["h:" + S.SettingsSectionsDisplays, "One", "Two"],
+            items.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
+        Assert.Equal([S.SettingsSectionsThisDisplay, null], items.Skip(1).Take(2).Select(item => item.Badge));
         var one = items[1].Children!;
         Assert.Equal([S.DockEditLayout, S.SettingsDisplaysEdgeHeader], one.Select(item => item.Text));
         Assert.True(one[0].PickOne);
@@ -291,7 +295,7 @@ public sealed partial class BarLooksTests
         Assert.All(items.Skip(1).Take(2), item => Assert.Null(item.Control));
         Assert.True(MakeDefault(config, bar, config.Layouts[2]));
         Assert.Equal("Gaming", config.DefaultLayout.Name);
-        Assert.True(Act(config, bar, PositionOf(Display), at: Array.IndexOf(BarLooks.Edges, Edge.Top), scope: LooksScope.Layouts));
+        Assert.True(Act(config, bar, PositionOf(Display), at: Array.IndexOf(BarLooks.Edges, Edge.Top), scope: LooksScope.Display));
         Assert.Equal(Edge.Top, config.EdgeOfScreen(Display));
 
         // The Taskbar page: the shown layout's bar, nothing of the displays' nor the layouts' (§553: the taskbar menu's own
@@ -339,10 +343,10 @@ public sealed partial class BarLooksTests
         Assert.False(MakeDefault(config, bar, work));
         Assert.False(BarLooks.WriteDefault(config, "gone"));
         Assert.Equal(work.Id, config.DefaultLayout.Id);
-        // The badge is the default's whatever this display shows; "This display" stays the shown one's.
+        // The badge is the default's whatever this display shows; where each is shown stays with it.
         Assert.True(ShowHere(config, bar, gaming));
         Assert.Equal([null, S.SettingsLayoutsDefaultBadge, null], Badges());
-        Assert.Equal([null, null, S.SettingsSectionsThisDisplay], LayoutThings(config, bar).Select(thing => thing.Summary));
+        Assert.Equal([S.SettingsLayoutsShownOn("Two"), S.SettingsLayoutsShownNowhere, S.SettingsLayoutsShownOn("One")], LayoutThings(config, bar).Select(thing => thing.Summary));
         // A display seen for the first time shows it, Karpo on.
         config.EditScreen(Nine, "Nine");
         Assert.Equal(("Work", true), (config.ActiveLayout(Nine).Name, config.ScreenFor(Nine).Enabled));
@@ -391,7 +395,7 @@ public sealed partial class BarLooksTests
             Assert.Equal(["Two", "Three", "One"], things.Select(thing => thing.Title));
             Assert.Equal(
                 windows.Distinct().Select(each => each.Item1 == id ? S.SettingsSectionsThisDisplay : null),
-                things.Select(thing => thing.Summary));
+                things.Select(thing => thing.Badge));
         }
         // Each an expander of its own Layout and Position, nothing to delete, rename or move.
         Assert.All(DisplayThings(config, bar), thing =>
@@ -413,17 +417,17 @@ public sealed partial class BarLooksTests
         Assert.Equal("Three", config.Screens.Single(screen => screen.Id == Third).Name);
 
         // The panel: each display an expander under Displays, keyed apart (two of one name too), its two rows in it; the mark
-        // under its name.
+        // its badge.
         var twins = bar with { Connected = [(Other, "Generic"), (Third, "Generic"), (Display, "One")] };
-        var page = PanelRows.Page(PanelPage.Layouts, "", "", TheDock.LooksItems(config, twins, dark: true, [], LooksScope.Layouts));
-        var displays = page.Rows.Where(each => each.Key.StartsWith("Layouts/" + S.SettingsSectionsDisplays + "/", StringComparison.Ordinal)).ToList();
+        var page = PanelRows.Page(PanelPage.Display, "", "", TheDock.LooksItems(config, twins, dark: true, [], LooksScope.Display));
+        var displays = page.Rows.Where(each => each.Key.StartsWith("Display/" + S.SettingsSectionsDisplays + "/", StringComparison.Ordinal)).ToList();
         Assert.Equal(
-            [("Layouts/" + S.SettingsSectionsDisplays + "/Generic", null), ("Layouts/" + S.SettingsSectionsDisplays + "/Generic #2", null), ("Layouts/" + S.SettingsSectionsDisplays + "/One", S.SettingsSectionsThisDisplay)],
-            displays.Select(each => (each.Key, each.Detail)));
+            [("Display/" + S.SettingsSectionsDisplays + "/Generic", null), ("Display/" + S.SettingsSectionsDisplays + "/Generic #2", null), ("Display/" + S.SettingsSectionsDisplays + "/One", S.SettingsSectionsThisDisplay)],
+            displays.Select(each => (each.Key, each.Badge)));
         Assert.All(displays, each => Assert.Equal((PanelRowKind.Expander, 2, false), (each.Kind, each.Rows.Count, each.Drags)));
         Assert.Equal([PanelRowKind.Picker, PanelRowKind.Picker], displays[2].Rows.Select(each => each.Kind));
         Assert.Equal(page.Rows.Count, page.Rows.Select(each => each.Key).Distinct().Count());
-        Assert.Equal([S.SettingsSectionsDisplays, S.CoreBarMenuLayouts], page.Rows.Where(each => each.Kind == PanelRowKind.Heading).Select(each => each.Text));
+        Assert.Equal([S.SettingsSectionsDisplays], page.Rows.Where(each => each.Kind == PanelRowKind.Heading).Select(each => each.Text));
     }
 
     /// <summary>
@@ -446,7 +450,7 @@ public sealed partial class BarLooksTests
         Assert.Contains("LooksScope = LooksScope.Folders, Folder = open", looks);
         Assert.DoesNotContain("DeckLooks", File.ReadAllText(Path.Combine(repo, "Karpo.Dock", "Dock.MenuPickers.cs")));
         Assert.Contains("OpenPanel(window.Id, PanelPage.Taskbar);", File.ReadAllText(Path.Combine(repo, "Karpo.Dock", "Dock.cs")));
-        Assert.Equal(["Layouts", "AddLayout", "Taskbar", "Appearance", "Folders"], Enum.GetNames<LooksScope>());
+        Assert.Equal(["Display", "Layouts", "AddLayout", "Taskbar", "Appearance", "Folders"], Enum.GetNames<LooksScope>());
     }
 
     /// <summary>
@@ -460,7 +464,7 @@ public sealed partial class BarLooksTests
         var (config, bar) = Three();
         var free = new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree);
         List<OptionPick> picks = [];
-        // §585: after the displays and the Layouts heading; §595 the layouts first, no Default layout over them.
+        // §585: after the Layouts heading; §595 the layouts first, no Default layout over them.
         var items = TheDock.LooksItems(config, bar, dark: true, picks, LooksScope.Layouts, free).SkipWhile(item => !(item.Header && item.Text == S.CoreBarMenuLayouts)).Skip(1).ToList();
         Assert.Equal([config.Layouts[0].Name, "Work", "Gaming", "", S.SettingsLayoutsAdd], items.Select(item => item.Separator ? "" : item.Text));
         Assert.All(items.Take(3), item =>
@@ -472,12 +476,12 @@ public sealed partial class BarLooksTests
             Assert.True(tools[0].Enabled);
             Assert.Equal((true, S.SettingsLayoutsDelete), (tools[^1].Enabled, tools[^1].Name));
         });
-        // The panel reads each as an expander of its rows, dragged into order, its Duplicate and Delete at its head's end, "This
-        // display" under the one shown, §595 the default's badge after its name; §636 in each its words before Set as default, a
+        // The panel reads each as an expander of its rows, dragged into order, its Duplicate and Delete at its head's end, where
+        // it is shown under its name (§815), §595 the default's badge after its name; §636 in each its words before Set as default, a
         // button in a card (not a foot), greyed on the default alone.
         var page = PanelRows.Page(PanelPage.Layouts, "", "", items);
         Assert.All(page.Rows.Take(3), row => Assert.Equal((PanelRowKind.Expander, 3, 2, true), (row.Kind, row.Rows.Count, row.Tools.Count, row.Drags)));
-        Assert.Equal([(S.SettingsSectionsThisDisplay, S.SettingsLayoutsDefaultBadge), (null, null), (null, null)], page.Rows.Take(3).Select(row => (row.Detail, row.Badge)));
+        Assert.Equal([(S.SettingsLayoutsShownOn("One, Two"), S.SettingsLayoutsDefaultBadge), (S.SettingsLayoutsShownNowhere, null), (S.SettingsLayoutsShownNowhere, null)], page.Rows.Take(3).Select(row => (row.Detail, row.Badge)));
         Assert.Equal(
             [(PanelRowKind.Action, S.SettingsLayoutsDefaultSet, S.SettingsLayoutsDefaultDescription, true, false), (PanelRowKind.Action, S.SettingsLayoutsDefaultSet, S.SettingsLayoutsDefaultDescription, false, false)],
             page.Rows.Take(2).Select(row => row.Rows[^1]).Select(set => (set.Kind, set.Text, set.Detail, set.Greyed, set.Foot)));

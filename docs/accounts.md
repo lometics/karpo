@@ -304,9 +304,9 @@ google directly and give the application consent to access their data."* (2026-1
 - **The secret** is not in the source (widgets.md §713): a build is given it, and one that was not offers no Google
   account, as below.
 
-While the id is empty, or the build has no secret, no Google account is offered: the Accounts page's "Add a Google account" is greyed with "This Karpo has no Google
-app registration to sign in with yet", as Microsoft's is without its registration, and a sign-in is refused before the
-browser opens. **The secret is no secret.** Google's token endpoint wants a Desktop client's secret beside its id, and
+While the id is empty, or the build has no secret, no Google account is offered: the Accounts page has no "Add a Google account" (the Store's
+packages are built so until Google has verified the sign-in; a development build with the secret shows it), and a sign-in is
+refused before the browser opens. **The secret is no secret.** Google's token endpoint wants a Desktop client's secret beside its id, and
 Google says itself that a desktop app is a public client that cannot keep one: it ships in every copy of Karpo, and the
 proof is PKCE, as with Microsoft. Not Google's library either: the same two form posts as Microsoft's (`OAuthClient`).
 

@@ -120,6 +120,18 @@ public static class AccountBook
         }
     });
 
+    /// <summary>§815: the account is called <paramref name="nickname"/>, or its own name again (null); nothing happens when it is gone.</summary>
+    public static void SetNickname(string id, string? nickname) => SetNickname(FilePath, id, nickname);
+
+    internal static void SetNickname(string path, string id, string? nickname) => Change(path, file =>
+    {
+        var at = file.Accounts.FindIndex(one => one.Id == id);
+        if (at >= 0)
+        {
+            file.Accounts[at] = file.Accounts[at] with { Nickname = nickname?.Trim() is { Length: > 0 } name ? name : null };
+        }
+    });
+
     /// <summary>
     /// The part <paramref name="key"/> (<see cref="SyncKeys"/>) of the account wears
     /// <paramref name="colour"/> (<c>#RRGGBB</c>), or its own again (null); nothing happens when the

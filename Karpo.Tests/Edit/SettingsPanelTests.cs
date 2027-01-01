@@ -85,6 +85,7 @@ public sealed class SettingsPanelTests
         [
             PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo), TheDock.SettingsItems(config, MenuCorpus.Services(), [])),
             PanelRows.Page(PanelPage.Accounts, S.SettingsNavAccounts, PanelRows.GlyphOf(PanelPage.Accounts), TheDock.SettingsItems(config, MenuCorpus.Services(), [], page: KarpoPage.Accounts)),
+            PanelRows.Page(PanelPage.Display, S.CoreBarMenuDisplay, PanelRows.GlyphOf(PanelPage.Display), TheDock.LooksItems(config, bar, dark, [], LooksScope.Display)),
             PanelRows.Page(PanelPage.Layouts, S.CoreBarMenuLayouts, PanelRows.GlyphOf(PanelPage.Layouts), TheDock.LooksItems(config, bar, dark, [], LooksScope.Layouts)),
             PanelRows.Page(PanelPage.Taskbar, S.DockEditTaskbar, PanelRows.GlyphOf(PanelPage.Taskbar), TheDock.LooksItems(config, bar, dark, [], LooksScope.Taskbar, services: MenuCorpus.Services())),
             PanelRows.Page(PanelPage.Appearance, S.SettingsAppearanceHeader, PanelRows.GlyphOf(PanelPage.Appearance), TheDock.LooksItems(config, bar, dark, [], LooksScope.Appearance)),
@@ -129,7 +130,7 @@ public sealed class SettingsPanelTests
     internal static IReadOnlySet<string> BarMenuOpen => new HashSet<string> { BarMenuKey };
 
     /// <summary>§575: the edit bar's entries alone, as the dock builds them on a display whose bar is not in use (Dock.PanelOf): Karpo to Appearance, no rows.</summary>
-    internal static SettingsContent Entries() => new([.. new[] { PanelPage.Karpo, PanelPage.Accounts, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance }
+    internal static SettingsContent Entries() => new([.. new[] { PanelPage.Karpo, PanelPage.Accounts, PanelPage.Display, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance }
         .Select(page => new PanelPageView(page, PanelRows.SideOf(page), PanelRows.GlyphOf(page), [], []))]);
 
     /// <summary>§529: <paramref name="folder"/>'s page as the dock builds it (Dock.PanelOf): its buttons, its face's side and its panel's, grouped, its header.</summary>
@@ -157,6 +158,7 @@ public sealed class SettingsPanelTests
         [
             TheDock.SettingsItems(config, MenuCorpus.Services(), []),
             TheDock.SettingsItems(config, MenuCorpus.Services(), [], page: KarpoPage.Accounts),
+            TheDock.LooksItems(config, bar, true, [], LooksScope.Display),
             TheDock.LooksItems(config, bar, true, [], LooksScope.Layouts),
             TheDock.LooksItems(config, bar, true, [], LooksScope.Taskbar, services: MenuCorpus.Services()),
             TheDock.LooksItems(config, bar, true, [], LooksScope.Appearance),
@@ -175,7 +177,7 @@ public sealed class SettingsPanelTests
             // §521: one of the person's things with rows of its own is an expander of them.
             static bool Thing(FlyoutItem item) => item.Control is FlyoutControl.Tools && item.Children is { Count: > 0 } && !item.PickOne;
             // §521: a text box types in place, its field its own: no row of it.
-            var popping = rows.SelectMany(row => row.Pair is { } pair ? [row, pair] : (IEnumerable<PanelRow>)[row])
+            var popping = rows.SelectMany(row => (IEnumerable<PanelRow>)[row, .. row.Pairs])
                 .Where(row => row.Pops || row.Kind is PanelRowKind.Text or PanelRowKind.Picker || (row.Kind == PanelRowKind.PickerBody && row.Item.Beside)).Select(row => row.Item.Id).ToHashSet();
             var expected = Shown(items, item => popping.Contains(item.Id)).ToList();
             // No heading with nothing under it.
@@ -189,7 +191,7 @@ public sealed class SettingsPanelTests
                 || (row.Kind == PanelRowKind.Text && (row.Key.EndsWith("/" + PanelPickers.SearchKey, StringComparison.Ordinal) || row.Key.EndsWith("/" + PanelPickers.HexKey, StringComparison.Ordinal)));
             Assert.Equal(expected.Where(item => !item.Header).Select(item => item.Id).Order(),
                 rows.Where(row => row.Kind is not (PanelRowKind.Heading or PanelRowKind.Preview or PanelRowKind.Group) && !InPicker(row))
-                    .SelectMany(row => (row.Kind == PanelRowKind.Tabs ? Enumerable.Empty<uint>() : [row.Item.Id]).Concat(row.Pair is { } pair ? [pair.Item.Id] : Enumerable.Empty<uint>())).Order());
+                    .SelectMany(row => (row.Kind == PanelRowKind.Tabs ? Enumerable.Empty<uint>() : [row.Item.Id]).Concat(row.Pairs.Select(pair => pair.Item.Id))).Order());
             Assert.Equal(rows.Count, rows.Select(row => row.Key).Distinct().Count());
             Assert.Equal(items.Where(item => item.Primary).Select(item => item.Id), page.Actions.Select(action => action.Id));
         }
@@ -251,8 +253,6 @@ public sealed class SettingsPanelTests
         var page = PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo), TheDock.SettingsItems(config, MenuCorpus.Services(), picks));
         Assert.DoesNotContain(PanelRows.All(page.Rows), row => row.Text == S.SettingsAboutQuitHeader);
         Assert.DoesNotContain(picks, pick => pick.Key == KarpoMenu.QuitRow);
-        var general = page.Rows.SkipWhile(row => !(row.Kind == PanelRowKind.Heading && row.Text == S.SettingsGeneralHeader)).Skip(1).TakeWhile(row => row.Kind != PanelRowKind.Heading).ToList();
-        Assert.NotEmpty(general);
     }
 
     // --- What it remembers --------------------------------------------------------------------------
@@ -336,15 +336,15 @@ public sealed class SettingsPanelTests
     {
         var content = Content(widget: true);
         var bar = new PanelLayout(new Words(), Scale, new PanelInput(2, content));
-        PanelHitKind[] kinds = [.. Enumerable.Repeat(PanelHitKind.Nav, 5), PanelHitKind.Nav, PanelHitKind.Nav, PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done];
+        PanelHitKind[] kinds = [.. Enumerable.Repeat(PanelHitKind.Nav, 6), PanelHitKind.Nav, PanelHitKind.Nav, PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done];
         Assert.Equal(kinds, bar.Header.Select(part => part.Kind));
-        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance, PanelPage.Folder, PanelPage.Widget],
+        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Display, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance, PanelPage.Folder, PanelPage.Widget],
             bar.Header.Where(part => part.Kind == PanelHitKind.Nav).Select(part => part.Page));
         Assert.Equal(content.Of(PanelPage.Widget)!.Title, bar.Header.Single(part => part.Page == PanelPage.Widget && part.Kind == PanelHitKind.Nav).Words);
         Assert.Equal(S.SettingsAppearanceHeader, bar.Header.Single(part => part.Page == PanelPage.Appearance).Words);
         Assert.Equal(Px(48), bar.Size.Y);
         Assert.All(bar.Header, part => Assert.Equal((Px(8), Px(32)), (part.Rect.Y, part.Rect.Height)));
-        var entries = bar.Header.Take(5).ToList();
+        var entries = bar.Header.Take(6).ToList();
         Assert.Equal(Px(8), entries[0].Rect.X);
         Assert.All(entries.Zip(entries.Skip(1)), pair => Assert.Equal(Px(4), pair.Second.Rect.X - pair.First.Rect.Right));
         Assert.All(entries, entry => Assert.Equal(bar.ButtonWide(entry.Words, chevron: false), entry.Rect.Width));
@@ -352,10 +352,10 @@ public sealed class SettingsPanelTests
         Assert.Equal(1, bar.Hair);
         Assert.Equal(new RectF(entries[^1].Rect.Right + Px(8), Px(14), 1, Px(20)), bar.Divider);
         Assert.Equal((Px(256) - 1, Px(32), Px(8)), (bar.Selection.Width, bar.Selection.Height, bar.Selection.Y));
-        Assert.Equal((Px(8), Px(16)), (bar.Selection.X - bar.Divider.Right, bar.Header[7].Rect.X - bar.Selection.Right));
+        Assert.Equal((Px(8), Px(16)), (bar.Selection.X - bar.Divider.Right, bar.Header[8].Rect.X - bar.Selection.Right));
         // §596: the folder's entry and the widget's two entries as the pages' are — each its words, as wide as they are, 4 apart
         // — from the room's start, the rest of it empty.
-        var (folder, widget) = (bar.Header[5], bar.Header[6]);
+        var (folder, widget) = (bar.Header[6], bar.Header[7]);
         Assert.Equal(new RectF(bar.Selection.X, Px(8), bar.ButtonWide(S.CoreWidgetFolderListTitle, chevron: false), Px(32)), folder.Rect);
         Assert.Equal(new RectF(folder.Rect.Right + Px(4), Px(8), bar.ButtonWide(widget.Words, chevron: false), Px(32)), widget.Rect);
         Assert.False(folder.Compact || widget.Compact);
@@ -364,7 +364,7 @@ public sealed class SettingsPanelTests
         var said = DeckUia.Things(bar, bar: true).Where(thing => thing.Hit.Page is PanelPage.Folder or PanelPage.Widget).ToList();
         Assert.Equal(new[] { (S.CoreWidgetFolderListTitle, UiaRole.Button, UiaPattern.Expand), (widget.Words, UiaRole.Button, UiaPattern.Expand) },
             said.Select(thing => (thing.Name, thing.Role, thing.Pattern)));
-        Assert.Equal((Px(40), true), (bar.Header[7].Rect.Width, bar.Header[7].Compact));
+        Assert.Equal((Px(40), true), (bar.Header[8].Rect.Width, bar.Header[8].Compact));
         Assert.Equal(bar.Size.X - Px(16), bar.Header[^1].Rect.Right);
         // None open: no flyout; no entry selected.
         Assert.False(bar.IsOpen);
@@ -556,9 +556,9 @@ public sealed class SettingsPanelTests
         Assert.Equal(MathF.Min(open.ContentHeight, size.Y), open.FlyoutSize.Y);
         Assert.Equal(new RectF(0, 0, Px(580), open.FlyoutSize.Y), open.Viewport);
         Assert.True(open.Title.IsEmpty && open.HeaderCard.IsEmpty);
-        var cards = open.Blocks.Where(block => block.Row.Kind != PanelRowKind.Heading).ToList();
+        var cards = open.Blocks.Where(block => block.Row.Kind is not (PanelRowKind.Heading or PanelRowKind.Tabs)).ToList();
         Assert.All(cards, card => Assert.Equal((Px(16), Px(580) - Px(16)), (open.OnPanel(card.Rect).X, open.OnPanel(card.Rect).Right)));
-        Assert.All(cards.SelectMany(card => card.Lines), line => Assert.Contains(line.Rect.Height, new[] { Px(48), Px(60) }));
+        Assert.All(cards.SelectMany(card => card.Lines), line => Assert.Contains(line.Rect.Height, new[] { Px(48), Px(60), Px(76) }));
         Assert.Contains(cards.Zip(cards.Skip(1)), pair => pair.Second.Rect.Y - pair.First.Rect.Bottom == Px(4));
         Assert.All(open.Stops().Where(stop => !PanelLayout.OnBar(stop.Kind)), stop => Assert.False(PanelLayout.OnBar(stop.Kind)));
         // A short room: as tall as it, its page scrolling.
@@ -758,20 +758,24 @@ public sealed class SettingsPanelTests
         var config = MenuCorpus.Fresh();
         var bar = new BarSpot(MenuCorpus.Display, "One") { Attached = [MenuCorpus.Display] };
         var content = Content();
-        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance], content.Shown);
-        Assert.Equal((S.CoreBarMenuLayouts, OptionGlyphs.Monitor), (PanelRows.SideOf(PanelPage.Layouts), PanelRows.GlyphOf(PanelPage.Layouts)));
+        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Display, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance], content.Shown);
+        // §815: two pages, as Themia's.
+        Assert.Equal((S.CoreBarMenuDisplay, OptionGlyphs.Monitor), (PanelRows.SideOf(PanelPage.Display), PanelRows.GlyphOf(PanelPage.Display)));
+        Assert.Equal((S.CoreBarMenuLayouts, TaskbarLayouts.LayoutGlyph), (PanelRows.SideOf(PanelPage.Layouts), PanelRows.GlyphOf(PanelPage.Layouts)));
+        var displays = content.Of(PanelPage.Display)!;
+        Assert.Equal([(PanelRowKind.Heading, S.SettingsSectionsDisplays), (PanelRowKind.Expander, "One")], displays.Rows.Select(row => (row.Kind, row.Text)));
         var layouts = PanelRows.Page(PanelPage.Layouts, S.CoreBarMenuLayouts, PanelRows.GlyphOf(PanelPage.Layouts), TheDock.LooksItems(config, bar, true, [], LooksScope.Layouts));
         Assert.Equal(
-            [S.SettingsSectionsDisplays, "One", S.CoreBarMenuLayouts, .. config.Layouts.Select(each => each.Name), S.SettingsLayoutsAdd],
+            [S.CoreBarMenuLayouts, .. config.Layouts.Select(each => each.Name), S.SettingsLayoutsAdd],
             layouts.Rows.Select(row => row.Text));
         Assert.Equal(
-            [PanelRowKind.Heading, PanelRowKind.Expander, PanelRowKind.Heading, .. config.Layouts.Select(_ => PanelRowKind.Expander), PanelRowKind.Link],
+            [PanelRowKind.Heading, .. config.Layouts.Select(_ => PanelRowKind.Expander), PanelRowKind.Link],
             layouts.Rows.Select(row => row.Kind));
-        // The display: an expander of its two, "This display" under its name; §529 Position's four a dropdown.
-        var one = layouts.Rows[1];
-        Assert.Equal(("Layouts/" + S.SettingsSectionsDisplays + "/One", (string?)S.SettingsSectionsThisDisplay, false, 0), (one.Key, one.Detail, one.Drags, one.Tools.Count));
+        // The display: an expander of its two, "This display" its badge; §529 Position's four a dropdown.
+        var one = displays.Rows[1];
+        Assert.Equal(("Display/" + S.SettingsSectionsDisplays + "/One", (string?)S.SettingsSectionsThisDisplay, false, 0), (one.Key, one.Badge, one.Drags, one.Tools.Count));
         Assert.Equal([(S.DockEditLayout, PanelRowKind.Picker), (S.SettingsDisplaysEdgeHeader, PanelRowKind.Picker)], one.Rows.Select(row => (row.Text, row.Kind)));
-        Assert.Equal([one.Key], PanelRows.PathTo(layouts.Rows, one.Rows[1].Key));
+        Assert.Equal([one.Key], PanelRows.PathTo(displays.Rows, one.Rows[1].Key));
         // §595: no Default layout row; §636 each layout's expander what the default is for before its button, Set as default.
         var work = layouts.Rows.Single(row => row.Text == "Work");
         Assert.Equal([S.SettingsLayoutsNameHeader, S.SettingsLayoutsIconHeader, S.SettingsLayoutsDefaultSet], work.Rows.Select(row => row.Text));
@@ -781,9 +785,9 @@ public sealed class SettingsPanelTests
         // §551: dragged into order by its handle (no ↑ ↓), its Duplicate and its Delete icon buttons at its end.
         Assert.True(work.Drags);
         Assert.Equal([S.SettingsLayoutsDuplicate, S.SettingsLayoutsDelete], work.Tools.Select(tool => tool.Name));
-        Assert.Equal((S.SettingsSectionsThisDisplay, (string?)null), (layouts.Rows[3].Detail, work.Detail));
-        Assert.Equal((S.SettingsLayoutsDefaultBadge, (string?)null), (layouts.Rows[3].Badge, work.Badge));
-        Assert.True(layouts.Rows[3].Rows[^1].Greyed);
+        Assert.Equal((S.SettingsLayoutsShownOn("One"), (string?)S.SettingsLayoutsShownNowhere), (layouts.Rows[1].Detail, work.Detail));
+        Assert.Equal((S.SettingsLayoutsDefaultBadge, (string?)null), (layouts.Rows[1].Badge, work.Badge));
+        Assert.True(layouts.Rows[1].Rows[^1].Greyed);
         // Every key once.
         Assert.Equal(PanelRows.All(layouts.Rows).Count(), PanelRows.All(layouts.Rows).Select(row => row.Key).Distinct().Count());
         // A layout's name field in its expander: a landing there opens it.
@@ -804,7 +808,7 @@ public sealed class SettingsPanelTests
         var size = PanelLayout.SizeOf(Scale, 1548);
         var layout = new PanelLayout(words, Scale, new PanelInput(1, Content(), PanelPage.Accounts, new HashSet<string> { "Accounts/" + S.SettingsAccountsYours + "/me@outlook.com" }), size);
         var stops = layout.Stops();
-        Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 5), PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done], stops.Take(8).Select(stop => stop.Kind));
+        Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 6), PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done], stops.Take(9).Select(stop => stop.Kind));
         foreach (var stop in stops)
         {
             var rect = layout.RectOf(stop);

@@ -216,8 +216,11 @@ public sealed unsafe class EditDeckClickTests
             Assert.True(deck.Typing);
             Type(deck, SettingsPanelTests.AddWord);
             Assert.Equal(SettingsPanelTests.AddWord, deck.Filtered);
-            Assert.All(deck.Layout!.Blocks, block => Assert.Equal(PanelRowKind.Pick, block.Row.Kind));
-            var clock = deck.Layout.Blocks.First(block => !block.Row.Greyed).Row;
+            // §812: under the tabs, which stay.
+            var found = deck.Layout!.Blocks.Where(block => block.Row.Kind != PanelRowKind.Tabs).ToList();
+            Assert.NotEmpty(found);
+            Assert.All(found, block => Assert.Equal(PanelRowKind.Pick, block.Row.Kind));
+            var clock = found.First(block => !block.Row.Greyed).Row;
             var picked = Click(deck, new PanelHit(PanelHitKind.Act, clock.Item.Id, Key: clock.Key));
             Assert.Equal((EditDeckAction.Act, PanelPage.Add, clock.Item.Id), (picked.Action, picked.Page, picked.Id));
             Assert.Equal(EditDeckAction.Close, Click(deck, PanelHitKind.Add).Action);
@@ -353,16 +356,16 @@ public sealed unsafe class EditDeckClickTests
             Key(deck, VK.VK_LEFT);
             Assert.Equal(Entry(PanelPage.Karpo), deck.Focused);
             var stops = deck.Layout!.Stops();
-            Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 7), PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done], stops.Select(stop => stop.Kind));
+            Assert.Equal([.. Enumerable.Repeat(PanelHitKind.Nav, 8), PanelHitKind.Errors, PanelHitKind.Add, PanelHitKind.Done], stops.Select(stop => stop.Kind));
             // §596: the folder's entry and the widget's two stops of the arrows after Appearance, as the pages' entries are.
-            for (var step = 0; step < 5; step++)
+            for (var step = 0; step < 6; step++)
             {
                 Key(deck, VK.VK_RIGHT);
             }
             Assert.Equal(Entry(PanelPage.Folder), deck.Focused);
             Key(deck, VK.VK_RIGHT);
             Assert.Equal(Entry(PanelPage.Widget), deck.Focused);
-            for (var step = 0; step < 6; step++)
+            for (var step = 0; step < 7; step++)
             {
                 Key(deck, VK.VK_LEFT);
             }
@@ -498,8 +501,8 @@ public sealed unsafe class EditDeckClickTests
             var bar = deck.AccessTree(bar: true);
             Assert.Equal(UiaRole.ToolBar, bar.Root.Role);
             var entries = bar.Root.Children.Where(node => node.Pattern == UiaPattern.Expand).ToList();
-            Assert.Equal([S.SettingsGeneralHeader, S.SettingsNavAccounts, S.CoreBarMenuLayouts, S.DockEditTaskbar, S.SettingsAppearanceHeader, S.DockEditAdd], entries.Select(node => node.Name));
-            Assert.Equal([true, false, false, false, false, false], entries.Select(node => node.On == true));
+            Assert.Equal([S.SettingsGeneralHeader, S.SettingsNavAccounts, S.CoreBarMenuDisplay, S.CoreBarMenuLayouts, S.DockEditTaskbar, S.SettingsAppearanceHeader, S.DockEditAdd], entries.Select(node => node.Name));
+            Assert.Equal([true, false, false, false, false, false, false], entries.Select(node => node.On == true));
             Assert.DoesNotContain(bar.Root.Children, node => node.Role == UiaRole.Edit);
             var tree = deck.AccessTree(bar: false);
             Assert.Equal((UiaRole.Pane, S.SettingsGeneralHeader), (tree.Root.Role, tree.Root.Name));
@@ -509,7 +512,7 @@ public sealed unsafe class EditDeckClickTests
             // A screen reader's Invoke on Taskbar's entry asks for its flyout; its Toggle on Start with Windows for its row.
             EditDeckEvent? asked = null;
             deck.Invoked = happened => asked = happened;
-            deck.Act(UiaAct.Invoke, entries[3].Id, bar: true);
+            deck.Act(UiaAct.Invoke, entries[4].Id, bar: true);
             Assert.Equal(new EditDeckEvent(EditDeckAction.Open, Page: PanelPage.Taskbar), asked);
             var toggle = deck.AccessTree(bar: false).All().First(node => node.Name == S.SettingsGeneralStartupHeader);
             deck.Act(UiaAct.Toggle, toggle.Id, bar: false);

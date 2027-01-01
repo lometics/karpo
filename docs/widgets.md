@@ -45811,3 +45811,29 @@ now none. The published build starts too fast to be caught outside that wait: it
 
 Tests: `ClosingWatchTests`; the package removed at moments of the start and while the dock runs, as above.
 **Not tried**: a real update from the Store, a real sign-in, the guard asked in its wait (its wait alone is tested), and Partner Center taking the upload.
+
+## §815 The settings as Themia's: tabs, Data, Display apart from Layouts, the accounts, the bar melted into the edge; the location asked for less (2027-01-01)
+
+"karpo should also get the same github setup with the issues and also the support email in the application iself. it should also have tabs
+for the general settings page and should get the melted topbar look. additionally the setting border / OUTLINE -also add the data import and
+export and reset -add the uninstall as well", "split layouts and display page into two pages", "design the accounts page like themia as well",
+"karpo asks my precise location every 5 seconds or so. maybe for testing but try to minimize that"
+
+- **General** has three tabs: General, Karpo Pro and About. Under **Data** stand the settings (their folder, Import, Export, Reset), the
+  layouts' Reset and Uninstall, each one row with its buttons. **About** has Support: the issues on GitHub and support@lometics.com.
+- **Display and Layouts** are two entries of the edit bar: which layout each display shows, and the layouts themselves with where each is shown.
+- **Accounts**: an account's row opens to its nickname (kept in accounts.json), when it was last synced, Sync now, and what is synced of it.
+- **The edit bar** stands on the screen's edge where no bar does and is one shape with it, its sides turned out onto it (`CutPath.Melted`,
+  `FlyoutPlacement.Melts`). It and its pages have the accent for an outline and one ground to the last corner (`FlyoutHost.AccentRim`).
+- **The location**: Windows asks the person whenever a program it has no answer for reads the position or the Wi-Fi connection, and a
+  package installed anew is a new program each time. One `DeviceLocator` now serves every weather widget: a position stays good for 30
+  minutes, and the person is asked once a run of Karpo at most. The bar's Wi-Fi strength is read from
+  the adapter's signal (`wlan_intf_opcode_rssi`), not the connection; only the networks page, which the person opens, may make Windows ask.
+- **GitHub**: the labels of Themia's repository with Karpo's own areas, discussions, and a pull request template.
+- **Google's sign-in** was hidden in the Store's packages already, and stays in a development build.
+
+Tests: `GeneralPageTests`, `KarpoMenu*Tests`, `AccountsPageTests`, `AccountSyncRowsTests`, `BarLooksTests`, `EditDeckClickTests`, `DeviceLocatorTests`; the
+pages drawn light and dark, with the bar at the top and at the bottom, and looked at.
+**Not tried**: the pages in the running Karpo on the real taskbar; the shadow round the bar (a picture of a window leaves a shadow out); the
+signal's reading on a PC where Windows was told No. The window tests `PanelPopupPlaceTests`, `PanelPopupToggleTests`, `MenuToggleTests`, `SettingsWornTests`
+and `HolidaysPanelUiTests`, and the picture sheet `FontWeightSheets`, expect dropdowns from before §676 and failed before this change as they do after it.

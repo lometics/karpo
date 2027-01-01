@@ -31,6 +31,7 @@ public sealed unsafe partial class SceneTreeTests
                 var karpo = PanelRows.Page(PanelPage.Karpo, "Karpo", "", TheDock.SettingsItems(config, services, []));
                 var accounts = PanelRows.Page(PanelPage.Accounts, S.SettingsNavAccounts, PanelRows.GlyphOf(PanelPage.Accounts), TheDock.SettingsItems(config, services, [], page: KarpoPage.Accounts));
                 var appearance = PanelRows.Page(PanelPage.Appearance, S.SettingsAppearanceHeader, PanelRows.GlyphOf(PanelPage.Appearance), TheDock.LooksItems(config, bar, dark, [], LooksScope.Appearance));
+                var displays = PanelRows.Page(PanelPage.Display, "Display", PanelRows.GlyphOf(PanelPage.Display), TheDock.LooksItems(config, bar, dark, [], LooksScope.Display));
                 var layouts = PanelRows.Page(PanelPage.Layouts, "Layouts", PanelRows.GlyphOf(PanelPage.Layouts), TheDock.LooksItems(config, bar, dark, [], LooksScope.Layouts));
 
                 IEnumerable<PanelRow> Every(PanelPageView page) => PanelRows.All(page.Rows).SelectMany(row => (IEnumerable<PanelRow>)[row, .. row.Pairs]);
@@ -92,8 +93,8 @@ public sealed unsafe partial class SceneTreeTests
                 Folded("colour", accounts, PanelPage.Accounts);
                 Folded("holidays-colour", karpo, PanelPage.Karpo);
                 Open("mailfolders", accounts, PanelPage.Accounts, Find(accounts, row => row.Kind == PanelRowKind.Link));
-                Open("position", layouts, PanelPage.Layouts, Find(layouts, row => row.Item.Setting == BarLooks.KeyOf(BarLooks.PositionRow, bar.Display)));
-                Open("layout", layouts, PanelPage.Layouts, Find(layouts, row => row.Item.Setting == BarLooks.KeyOf(BarLooks.ShownRow, bar.Display)));
+                Open("position", displays, PanelPage.Display, Find(displays, row => row.Item.Setting == BarLooks.KeyOf(BarLooks.PositionRow, bar.Display)));
+                Open("layout", displays, PanelPage.Display, Find(displays, row => row.Item.Setting == BarLooks.KeyOf(BarLooks.ShownRow, bar.Display)));
                 var icon = Find(layouts, row => row.Item.Setting?.StartsWith(BarLooks.IconRow, StringComparison.Ordinal) == true && row.Kind == PanelRowKind.Picker);
                 Open("icon", layouts, PanelPage.Layouts, icon);
             }

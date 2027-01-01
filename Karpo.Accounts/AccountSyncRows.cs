@@ -155,7 +155,8 @@ public static class AccountSyncRows
     public static OptionAccount Menu(Account account, SyncReportAccount? report, DateTime now, IReadOnlyDictionary<string, PartColour>? colours = null) =>
         new(account.Id, account.Address, AccountRows.Option(account.Kind))
         {
-            Holds = Holds(account, report),
+            Nickname = account.Nickname,
+            Ails = Parts(account, report).Any(part => part.Consent == true || part.Problem is { Length: > 0 }),
             Groups = [.. Groups(account, report, now, colours).Select(group => new OptionAccountGroup(group.Title, [.. group.Rows.Select(row => new OptionAccountPart(row.Key, row.Name, row.Glyph, row.On)
             {
                 Detail = row.Detail,
@@ -179,32 +180,24 @@ public static class AccountSyncRows
         };
 
     /// <summary>
-    /// §638 (the person, 2026-11-09: "the accounts when collapsed should show the amount of items totally synced"): everything
-    /// synced of <paramref name="account"/> as the dock last said (<paramref name="report"/>) — the events of its calendars, the
-    /// contacts of its books, the messages of its inbox, the open tasks of its lists, each part counted whose count its row
-    /// shows (synced, read, no problem of its own). §674 (the person, 2026-11-12: "your account overview should only show the
-    /// combined amount of items synced not individually how many"): one sum, "1,444 items synced"; null for none counted.
+    /// §815: when <paramref name="account"/> was last synced and how often it is, <paramref name="minutes"/> apart ("At 14:05 · Every
+    /// 15 minutes"): the newest of its kinds' reads; not synced yet where none was read.
     /// </summary>
-    public static string? Holds(Account account, SyncReportAccount? report)
+    public static string Last(Account account, SyncReportAccount? report, DateTime now, int minutes)
     {
-        int? total = null;
-        // A part's key (SyncKeys) from its item's id; null for an item that is no part of its own (the mail's but its inbox).
-        void Kind(AccountData kind, SyncPart? part, Func<string, string?> key)
-        {
-            var counted = account.Gives.HasFlag(kind) && part is not null
-                ? part.Items.Where(item => item is { Off: false, Count: not null } && item.Problem is not { Length: > 0 } && key(item.Id) is { } each && account.Syncs(each)).ToList()
-                : [];
-            if (counted.Count > 0)
-            {
-                total = (total ?? 0) + counted.Sum(item => item.Count!.Value);
-            }
-        }
-        Kind(AccountData.Calendars, report?.Calendars, SyncKeys.Calendar);
-        Kind(AccountData.Contacts, report?.Contacts, SyncKeys.Book);
-        Kind(AccountData.Mail, report?.Mail, id => id == SyncKeys.Inbox ? SyncKeys.Inbox : null);
-        Kind(AccountData.Tasks, report?.Tasks, SyncKeys.TaskList);
-        return total is { } all ? S.SettingsAccountsSyncItems(all) : null;
+        var last = Parts(account, report).Max(part => part.UpdatedUtc);
+        return S.SettingsAccountsSyncPair(first: last is { } at ? When(at, now) : S.SettingsAccountsSyncNotYet, second: OnlineUpdateRow.Say(minutes));
     }
+
+    /// <summary>§815: whether a Sync now asked for at <paramref name="askedUtc"/> is still on its way for <paramref name="account"/>: a kind of it neither read since nor in trouble; given up after a minute.</summary>
+    public static bool Syncing(Account account, SyncReportAccount? report, DateTime? askedUtc, DateTime nowUtc) =>
+        askedUtc is { } asked && nowUtc - asked < TimeSpan.FromMinutes(1)
+        && Parts(account, report).Any(part => part.Problem is not { Length: > 0 } && part.UpdatedUtc is { } at && at < asked);
+
+    /// <summary>The kinds <paramref name="account"/> gives, as <paramref name="report"/> last has them.</summary>
+    private static IEnumerable<SyncPart> Parts(Account account, SyncReportAccount? report) =>
+        new[] { AccountData.Calendars, AccountData.Contacts, AccountData.Mail, AccountData.Tasks }
+            .Where(kind => account.Gives.HasFlag(kind)).Select(kind => report?.Of(kind)).OfType<SyncPart>();
 
     /// <summary>
     /// §646: what the link to an account's Mail folders says of <paramref name="rows"/> (the inbox, every folder): "Inbox

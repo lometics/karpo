@@ -1442,13 +1442,18 @@ internal sealed partial class PanelLayout
             var w = BesideWide(line);
             found.Add((new PanelHit(PanelHitKind.Act, ends.Item.Id, Key: ends.Key), new RectF(r.Right - w, r.Y + MathF.Round((r.Height - tall) / 2), w, tall)));
         }
-        else if (row.Button is { } button)
+        else if (row.Button is not null)
         {
             // §670: an inline picker's before what its head says (its head the whole line: no control to stand before).
             var at = found.Where(each => each.Item1.Kind is not (PanelHitKind.Handle or PanelHitKind.Head)).Select(each => each.Item2.X)
                 .DefaultIfEmpty(row.Kind == PanelRowKind.Picker ? PickerValueLeft(line) - P(PanelMetrics.Label) + P(PanelMetrics.Gap) : right + P(PanelMetrics.Gap)).Min();
-            var w = BesideWide(line);
-            found.Insert(row.Drags ? 1 : 0, (new PanelHit(PanelHitKind.Act, button.Item.Id, Key: button.Key), new RectF(at - P(PanelMetrics.Gap) - w, box.Y, w, tall)));
+            // §815: several side by side, 8 apart, the last at the controls' end.
+            foreach (var button in row.Buttons.Reverse())
+            {
+                var w = BesideWide(line, button);
+                at -= P(PanelMetrics.Gap) + w;
+                found.Insert(row.Drags ? 1 : 0, (new PanelHit(PanelHitKind.Act, button.Item.Id, Key: button.Key), new RectF(at, box.Y, w, tall)));
+            }
         }
         // §529: a mixed row its widgets' own values' button, before its control (§548: 8 off it, as one button off the next).
         if (row.Pair is null && row.Theirs.Count > 0)
@@ -1662,14 +1667,21 @@ internal sealed partial class PanelLayout
     /// where the row's name still stands whole before it, a gutter off it, else — too narrow for both: a flyout narrowed by its
     /// display, a language's longer words — its icon alone too. Its whole name its tooltip. Never over the row's name.
     /// </summary>
-    public float BesideWide(PanelLine line)
+    public float BesideWide(PanelLine line) => BesideWide(line, line.Row.Button!);
+
+    /// <summary>
+    /// §815: how wide <paramref name="beside"/>, one of <paramref name="line"/>'s buttons, is: one of several as wide as its words
+    /// (no 120 DIP least: three of those left the row's own words no room), all of them their icons where not all fit.
+    /// </summary>
+    public float BesideWide(PanelLine line, PanelRow beside)
     {
-        var beside = line.Row.Button!;
         if (beside.Item.Subtle)
         {
             return P(PanelMetrics.Control);
         }
-        var words = ActionWide(beside);
+        var several = line.Row.Buttons.Skip(1).Any();
+        float Wide(PanelRow button) => button.Item.Subtle ? P(PanelMetrics.Control) : several ? (2 * P(PanelMetrics.Label)) + WordsWide(button.Text) : ActionWide(button);
+        var words = Wide(beside);
         // §673: a tab strip's its words where every tab still stands whole beside them.
         if (line.Row.Kind == PanelRowKind.Tabs)
         {
@@ -1679,7 +1691,7 @@ internal sealed partial class PanelLayout
         var named = NameX(line) + WordsWide(line.Row.Text) + P(PanelMetrics.Gutter);
         // §638: beside a note (Lometics' site), which holds no control, the room to the controls' end.
         var room = line.Row.Kind == PanelRowKind.Note ? ControlEnd(line) + P(PanelMetrics.Gap) : ValueBox(line).X;
-        return named + words + P(PanelMetrics.Gap) <= room ? words : P(PanelMetrics.Control);
+        return named + line.Row.Buttons.Sum(each => Wide(each) + P(PanelMetrics.Gap)) <= room ? words : P(PanelMetrics.Control);
     }
 
     // --- Hits ---------------------------------------------------------------------------------------
@@ -1796,8 +1808,8 @@ internal sealed partial class PanelLayout
         PanelHitKind.Tool when Row(hit.Key) is { } row && hit.Index >= 0 && hit.Index < row.Tools.Count => row.Tools[hit.Index].Name,
         // §610: a button beside a dropdown (its line's pair) its whole name ("Reset Graphite to default"): its words shorter, or its icon alone.
         // §638 one of words alone (Lometics' site) its words where it is its icon alone.
-        PanelHitKind.Act when LineOf(hit.Key) is { Row.Button: { } beside } line && beside.Key == hit.Key =>
-            beside.Detail ?? (BesideWide(line) <= P(PanelMetrics.Control) ? beside.Text : null),
+        PanelHitKind.Act when LineOf(hit.Key) is { } line && line.Row.Buttons.FirstOrDefault(each => each.Key == hit.Key) is { } beside =>
+            beside.Detail ?? (BesideWide(line, beside) <= P(PanelMetrics.Control) ? beside.Text : null),
         // §587: a dropdown's value cut short in its one box: whole.
         PanelHitKind.Pop when Row(hit.Key) is { Kind: PanelRowKind.Choice, Adds: false, Value: { } said } row && text.Width(said, P(PanelMetrics.Body)) > ValueRoom(row) => said,
         // §672: an inline picker's head what it is set to, cut short at a control's width, whole in its tooltip.

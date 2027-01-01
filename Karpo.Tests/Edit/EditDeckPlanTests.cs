@@ -147,7 +147,8 @@ public sealed class EditDeckPlanTests
 
     /// <summary>
     /// For every layout type on every edge, its bars shown all the time or on hover: the edit bar is
-    /// centred on the display, 8 DIPs off the deepest of what stands along the side it stands at,
+    /// centred on the display, 8 DIPs off the deepest of what stands along the side it stands at, §815 against the display's edge
+    /// where nothing stands there (melted into it),
     /// inside the display 8 DIPs from its sides, and over no bar and no place of any edge.
     /// </summary>
     [Theory]
@@ -160,16 +161,18 @@ public sealed class EditDeckPlanTests
 
         Assert.Equal((Wide, Tall), (at.Width, at.Height));
         Assert.Equal((Display.Width - Wide) / 2, at.Left - Display.Left);
-        Assert.Equal(0, Off(room, at, Margin));
+        var gap = room.Melts ? 0 : Margin;
+        Assert.Equal(room.Side == Edge.Bottom ? room.BottomDepth == 0 : room.TopDepth == 0, room.Melts);
+        Assert.Equal(0, Off(room, at, gap));
         Assert.All(bars, bar => Assert.False(Overlaps(at, bar.At), $"the edit bar {at} covers the {bar.Edge} window {bar.At}"));
-        Assert.True(at.Left >= Display.Left + Margin && at.Right <= Display.Right - Margin && at.Top >= Display.Top + Margin && at.Bottom <= Display.Bottom - Margin, $"the edit bar {at} leaves the display");
+        Assert.True(at.Left >= Display.Left + Margin && at.Right <= Display.Right - Margin && at.Top >= Display.Top + gap && at.Bottom <= Display.Bottom - gap, $"the edit bar {at} leaves the display");
     }
 
     /// <summary>
     /// The person, 2026-10-23: "when the taskbar is shown on the top the edit bar should be shown on the
     /// bottom" (§296). The edit bar stands across from the bars: at the bottom under a Taskbar or a Dock
-    /// along the top, shown all the time or on hover, 8 DIPs over the display's bottom; at the top over
-    /// one along the bottom and beside one along a side, 8 DIPs under the display's top.
+    /// along the top, shown all the time or on hover, §815 melted into the display's bottom; at the top over
+    /// one along the bottom and beside one along a side, melted into the display's top.
     /// </summary>
     [Theory]
     [InlineData(LayoutType.Taskbar, Edge.Top, false, Edge.Bottom, 0)]
@@ -190,12 +193,12 @@ public sealed class EditDeckPlanTests
         Assert.Equal(side, spot.Edge);
         if (side == Edge.Bottom)
         {
-            Assert.Equal(Display.Bottom - Margin, spot.Panel.Bottom);
+            Assert.Equal(Display.Bottom, spot.Panel.Bottom);
             Assert.Equal(Display.Bottom, spot.Anchor.y);
         }
         else
         {
-            Assert.Equal(Display.Top + under + Margin, spot.Panel.Top);
+            Assert.Equal(Display.Top + under, spot.Panel.Top);
             Assert.Equal(Display.Top + under, spot.Anchor.y);
         }
     }
@@ -216,9 +219,14 @@ public sealed class EditDeckPlanTests
             var room = Room(Display, Bars(type, edge, hover: false));
             var at = EditDeckPlan.Place(room, Wide, Tall, scale).Panel;
 
-            Assert.Equal(0, Off(room, at, gap));
+            // §815: nothing along its side, it stands against the display's edge at every scale.
+            Assert.Equal(0, Off(room, at, 0));
             Assert.Equal((Display.Width - Wide) / 2, at.Left - Display.Left);
-            Assert.True(at.Left >= Display.Left + gap && at.Right <= Display.Right - gap && at.Top >= Display.Top + gap && at.Bottom <= Display.Bottom - gap);
+            Assert.True(at.Left >= Display.Left + gap && at.Right <= Display.Right - gap);
+            // With a bar along both, off the one it stands by.
+            room = new EditDeckRoom(Display, Depth, Depth);
+            Assert.False(room.Melts);
+            Assert.Equal(0, Off(room, EditDeckPlan.Place(room, Wide, Tall, scale).Panel, gap));
         }
     }
 
@@ -238,7 +246,7 @@ public sealed class EditDeckPlanTests
     }
 
     /// <summary>
-    /// With nothing at the top it stands 8 DIPs below the display's top; an edit bar longer than the
+    /// With nothing at the top it stands against the display's top (§815); an edit bar longer than the
     /// display starts at its left rather than past it; and one pushed down by what stands above it
     /// stays inside the display, clamped above its bottom margin.
     /// </summary>
@@ -246,7 +254,7 @@ public sealed class EditDeckPlanTests
     public void WithNothingAtTheTopItStandsAtTheTopAndStaysInside()
     {
         var alone = EditDeckPlan.Place(new EditDeckRoom(Display, 0), Wide, Tall, Scale).Panel;
-        Assert.Equal((Display.Left + ((Display.Width - Wide) / 2), Display.Top + Margin), (alone.Left, alone.Top));
+        Assert.Equal((Display.Left + ((Display.Width - Wide) / 2), Display.Top), (alone.Left, alone.Top));
 
         var narrow = new RectI(0, 0, 900, 1620);
         var long_ = EditDeckPlan.Place(new EditDeckRoom(narrow, 0), Wide, Tall, Scale).Panel;

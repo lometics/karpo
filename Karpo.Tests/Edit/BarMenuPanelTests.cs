@@ -95,7 +95,7 @@ public sealed class BarMenuPanelTests
     public void TheTaskbarMenuIsAnExpanderOfBehavior()
     {
         var content = SettingsPanelTests.Content();
-        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance], content.Shown);
+        Assert.Equal([PanelPage.Karpo, PanelPage.Accounts, PanelPage.Display, PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance], content.Shown);
         Assert.DoesNotContain(content.Pages, page => page.Side == S.SettingsBarMenuHeader);
         var taskbar = content.Of(PanelPage.Taskbar)!;
         Assert.Equal([S.SettingsSectionsBar, S.DockTaskbarBehaviour], taskbar.Rows.Where(row => row.Kind == PanelRowKind.Heading).Select(row => row.Text));

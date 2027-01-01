@@ -114,18 +114,18 @@ public sealed unsafe partial class SceneTreeTests
         new("closed", null, Errors: 2, Light: true),
         // §592: the Appearance's one preview over its tabs, the first chosen.
         new("look", PanelPage.Appearance, Light: true) { Land = AppearancePreview },
-        new("karpo", PanelPage.Karpo, "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName, Light: true),
+        new("karpo", PanelPage.Karpo, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName, Light: true),
         new("accounts", PanelPage.Accounts, "Accounts/" + S.SettingsAccountsYours + "/me@outlook.com", Light: true),
         new("colours", PanelPage.Appearance, Light: true) { Land = "Appearance/" + PanelTabs.Mark + LookParts.Name(LookPart.Widgets) + "/" + S.SettingsAppearanceCustomBackgroundHeader },
         new("widget", PanelPage.Widget, Widget: true, Light: true),
         new("foot", PanelPage.Appearance, Top: true, Light: true) { Land = AppearancePreview },
         new("layouts", PanelPage.Layouts, "Layouts/" + S.CoreBarMenuLayouts + "/Work"),
         // §585: the Layouts page, this display's expander open (two displays: PagesSheets).
-        new("display", PanelPage.Layouts, "Layouts/" + S.SettingsSectionsDisplays + "/One"),
+        new("display", PanelPage.Display, "Display/" + S.SettingsSectionsDisplays + "/One"),
         new("text", PanelPage.Layouts, "Layouts/" + S.CoreBarMenuLayouts + "/Work", Box: S.SettingsLayoutsNameHeader, Into: "Work desk"),
         new("number", PanelPage.Taskbar, Box: S.SettingsLayoutsSizeHeader, Into: "56"),
         new("things", PanelPage.Widget, Widget: true, Kind: ListKind.Toggles),
-        new("backup", PanelPage.Karpo, "Karpo/" + S.SettingsSectionsKarpo + "/" + S.DockSettingsBackup),
+        new("backup", PanelPage.Karpo, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsData + "/" + S.DockEditSettings),
         // §528: several selected: two clocks, their page whole, a switch mixed; a clock and the weather, what they share.
         new("same", PanelPage.Widget, Several: true, Light: true),
         new("several", PanelPage.Widget, Several: true, Kind: ListKind.WeatherNow, Light: true),

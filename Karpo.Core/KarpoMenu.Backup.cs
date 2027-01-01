@@ -1,18 +1,18 @@
-// §339: "Back up and reset ›", a level: the settings app's settings file and Reset (its About page's two
-// expanders) in the edit bar's ⚙ (the settings-in-the-dock plan's B6 to B10), the same words and the same
-// ways (ConfigTransfer, TransferSummary, ConfigReset):
+// §815 (the person, 2027-01-01: "also add the data import and export and reset", "design the general settings page very similar
+// to how it is in themia"): the General tab's Data: the settings a row with its buttons at its end, as Themia's ([S-3575]
+// there); until then an expander of five rows, "Back up and reset" (§339). The same acts, the same ways (ConfigTransfer,
+// TransferSummary, ConfigReset):
 //
-//  - **Export settings** — Windows' Save dialog, then every setting in one file (ConfigTransfer.ExportTo).
-//  - **Import settings** — Windows' Open dialog, then Windows' task dialog saying what changes, what this
-//    PC lacks and which displays aren't here (TransferSummary.Describe); Import replaces config.json
-//    (ConfigTransfer.Import), the file there was kept beside it.
-//  - **Open file location** — File Explorer at config.json, selected beside the copies an import and a
-//    reset keep; its path under the row.
-//  - **Reset layouts**, **Reset all settings** — asked first in Windows' dialog with the page's words
-//    (what goes, what stays, where the file is kept), then ConfigReset.ResetFile.
+//  - **Settings**, what the file holds under it, and beside it: its file's place (an icon: File Explorer at config.json,
+//    selected beside the copies an import and a reset keep); **Import** — Windows' Open dialog, then Windows' task dialog
+//    saying what changes, what this PC lacks and which displays aren't here (TransferSummary.Describe); it replaces
+//    config.json (ConfigTransfer.Import), the file there was kept beside it —; **Export** — Windows' Save dialog, then every
+//    setting in one file (ConfigTransfer.ExportTo) —; **Reset**, all of it.
+//  - **Layouts**: Reset, the bars, folders and widgets alone. Each reset asked first in Windows' dialog with its words (what
+//    goes, what stays, where the file is kept), then ConfigReset.ResetFile.
 //
-// The dialogs are the dock's (KarpoBackup); afterwards ⚙ stands open on this level again, how each ended
-// under its row ("Saved as …").
+// The dialogs are the dock's (KarpoBackup); afterwards the page stands open on the row again, how the act ended under it
+// ("Saved as …").
 
 namespace Karpo.Core;
 
@@ -23,9 +23,6 @@ namespace Karpo.Core;
 /// </summary>
 public sealed record KarpoBackup(Action Export, Action Import, Action OpenFile, Action<ResetScope> Reset)
 {
-    /// <summary>The settings file's path, under Open file location.</summary>
-    public string FilePath { get; init; } = "";
-
     /// <summary>How each row's last act ended, by the row's key ("Saved as …"); a row with none says what it does.</summary>
     public IReadOnlyDictionary<string, string> Said { get; init; } = new Dictionary<string, string>();
 }
@@ -39,6 +36,12 @@ public sealed partial record KarpoServices
 
 public static partial class KarpoMenu
 {
+    /// <summary>§815: the settings' own row: what the file holds, its buttons beside it.</summary>
+    public const string SettingsFileRow = "SettingsFile";
+
+    /// <summary>§815: the layouts' row, Reset beside it.</summary>
+    public const string LayoutsFileRow = "LayoutsFile";
+
     /// <summary>Export settings' row.</summary>
     public const string ExportRow = "Export";
 
@@ -54,8 +57,7 @@ public static partial class KarpoMenu
     /// <summary>Reset all settings' row.</summary>
     public const string ResetAllRow = "ResetAll";
 
-    // Segoe Fluent Icons: UpdateRestore (the About page's Reset), Upload.
-    private const string GlyphRestore = "\uE777";
+    // Segoe Fluent Icons: Upload.
     private const string GlyphUpload = "\uE898";
 
     /// <summary>What Reset layouts asks first: the About page's title, what goes and what stays, and its button.</summary>
@@ -74,20 +76,30 @@ public static partial class KarpoMenu
         S.SettingsCommonCancel,
         0);
 
-    /// <summary>"Back up and reset ›": what <paramref name="services"/>' backup does (see the top of the file); none where it isn't given.</summary>
+    /// <summary>§815 Data's rows: what <paramref name="services"/>' backup does (see the top of the file); none where it isn't given.</summary>
     public static IReadOnlyList<OptionRow> Backup(Config config, KarpoServices services)
     {
         if (services.Backup is not { } backup)
         {
             return [];
         }
-        string Said(string key, string otherwise) => backup.Said.TryGetValue(key, out var said) ? said : otherwise;
-        OptionRow Act(string key, string title, string glyph, string why, Action act) => new(key, OptionRowKind.Action, title)
+        // How the last act on a row's things ended stands under it ("Saved as …"), else what the row holds.
+        string Said(string otherwise, params ReadOnlySpan<string> keys)
+        {
+            foreach (var key in keys)
+            {
+                if (backup.Said.TryGetValue(key, out var said))
+                {
+                    return said;
+                }
+            }
+            return otherwise;
+        }
+        OptionRow Act(string key, string title, string glyph, string whole, Action act) => new(key, OptionRowKind.Action, title)
         {
             Glyph = glyph,
-            Group = S.DockSettingsBackup,
-            GroupGlyph = GlyphRestore,
-            Why = Said(key, why),
+            Detail = whole,
+            Beside = true,
             Set = _ =>
             {
                 act();
@@ -96,11 +108,21 @@ public static partial class KarpoMenu
         };
         return
         [
-            Act(ExportRow, S.SettingsAboutExportHeader, GlyphUpload, S.SettingsAboutExportDescription, backup.Export),
-            Act(ImportRow, S.SettingsAboutImportHeader, OptionGlyphs.Download, S.SettingsAboutImportDescription, backup.Import),
-            Act(ConfigFileRow, S.DockWidgetMenuOpenFileLocation, OptionGlyphs.Open, backup.FilePath, backup.OpenFile),
-            Act(ResetLayoutsRow, S.SettingsAboutResetLayoutsHeader, TaskbarLayouts.LayoutGlyph, S.SettingsAboutResetLayoutsDescription, () => backup.Reset(ResetScope.Layouts)) with { Ask = ResetLayoutsQuestion },
-            Act(ResetAllRow, S.SettingsAboutResetAllHeader, OptionGlyphs.Reset, S.SettingsAboutResetAllDescription, () => backup.Reset(ResetScope.All)) with { Ask = ResetAllQuestion },
+            new OptionRow(SettingsFileRow, OptionRowKind.Note, S.DockEditSettings)
+            {
+                Glyph = OptionGlyphs.Settings,
+                Why = Said(S.SettingsAboutDataHolds, ImportRow, ExportRow, ResetAllRow),
+            },
+            Act(ConfigFileRow, S.DockWidgetMenuOpenFileLocation, OptionGlyphs.Open, S.DockWidgetMenuOpenFileLocation, backup.OpenFile) with { Subtle = true },
+            Act(ImportRow, S.SettingsAboutImportConfirm, OptionGlyphs.Download, S.SettingsAboutImportHeader, backup.Import),
+            Act(ExportRow, S.SettingsAboutExportButton, GlyphUpload, S.SettingsAboutExportHeader, backup.Export),
+            Act(ResetAllRow, S.SettingsAboutResetButton, OptionGlyphs.Reset, S.SettingsAboutResetAllHeader, () => backup.Reset(ResetScope.All)) with { Ask = ResetAllQuestion },
+            new OptionRow(LayoutsFileRow, OptionRowKind.Note, S.SettingsLayoutsHeader)
+            {
+                Glyph = TaskbarLayouts.LayoutGlyph,
+                Why = Said(S.SettingsAboutResetLayoutsDescription, ResetLayoutsRow),
+            },
+            Act(ResetLayoutsRow, S.SettingsAboutResetButton, OptionGlyphs.Reset, S.SettingsAboutResetLayoutsHeader, () => backup.Reset(ResetScope.Layouts)) with { Ask = ResetLayoutsQuestion },
         ];
     }
 }

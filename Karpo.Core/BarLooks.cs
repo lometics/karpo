@@ -227,18 +227,24 @@ public sealed record BarSpot(string Display, string Name)
     /// one alone.
     /// </summary>
     public IReadOnlyList<(string Id, string Name)> Connected { get; init; } = [];
+
+    /// <summary>§815: what the displays connected measure, by their id, in pixels ("2560 × 1440" under a display's name); none for one not known.</summary>
+    public IReadOnlyDictionary<string, (int Width, int Height)> Sizes { get; init; } = new Dictionary<string, (int, int)>();
 }
 
 /// <summary>
-/// §330, §517, §520: which of a bar's looks a page of the settings panel has: §585 Layouts (every display's layout and
-/// position, the layouts managed, §595 one of them the default), Taskbar (the shown layout's bar and its behaviour), §567 Appearance
+/// §330, §517, §520: which of a bar's looks a page of the settings panel has: §815 Display (every display's layout and
+/// position), Layouts (the layouts managed, §595 one of them the default), Taskbar (the shown layout's bar and its behaviour), §567 Appearance
 /// (Karpo's one look); or (§334) the right click on an arranged folder's room. (§411 to §519 the bar's own right click in
-/// edit mode had the taskbar's and the ways to the rest, LooksScope.All: it opens the panel's Taskbar page now. §521 to §584
-/// the displays were a page of their own, Display.)
+/// edit mode had the taskbar's and the ways to the rest, LooksScope.All: it opens the panel's Taskbar page now. §585 to §813
+/// the displays were on the Layouts page.)
 /// </summary>
 public enum LooksScope
 {
-    /// <summary>§521, §585: the Layouts page: every display as an expander, the layouts (§595 the default badged), "Add a layout".</summary>
+    /// <summary>§815: the Display page: every display an expander of the layout it shows and where its bar stands.</summary>
+    Display,
+
+    /// <summary>§521: the Layouts page: the layouts (§595 the default badged, §815 each saying where it is shown), "Add a layout".</summary>
     Layouts,
 
     /// <summary>§628: "Add a layout"'s page, opened from the Layouts page: a tile for each layout preset, Blank first, its bar pictured (<see cref="BarLooks.AddLayoutRows"/>).</summary>
@@ -381,6 +387,7 @@ public static class BarLooks
             new(AppearanceLinkRow + "-", OptionRowKind.Heading, ""),
             OptionLinks.Row(OptionLink.Appearance, OptionSlot.Unset),
         ],
+        LooksScope.Display => DisplayRows(config, bar),
         LooksScope.Layouts => LayoutsRows(config, bar, license),
         LooksScope.AddLayout => AddLayoutRows(config, bar, machine ?? LayoutMachine.Read(), license),
         LooksScope.Appearance => LookRows.Rows(config, config.ActiveLayout(bar.Display), dark),
@@ -549,17 +556,14 @@ public static class BarLooks
     /// person's order, the one this display shows saying so under its name, its own rows (<see cref="Thing"/>) — its name, its
     /// icon, a copy — opened under it, its Delete at its end (asked first, greyed on the last), dragged into order where a menu
     /// shows it; then "Add a layout", §628 a link to its own page of the layout presets (<see cref="AddLayoutRows"/>; §472 to
-    /// §627 a choice of them), greyed and said why past what <paramref name="license"/> holds. §585 (the person, 2026-11-09: "merge
-    /// display settings together with layout settings"): the Layouts page — under Displays every display
-    /// connected (<see cref="DisplaysOf"/>), each an expander (<see cref="DisplayThing"/>); under Layouts the layouts, §595 the
-    /// default badged, each with its switch (§579 to §594 a Default layout row first).
+    /// §627 a choice of them), greyed and said why past what <paramref name="license"/> holds. §595 the
+    /// default badged, §815 each saying under its name which displays show it.
     /// </summary>
     public static IReadOnlyList<OptionRow> LayoutsRows(Config config, BarSpot bar, LicenseStatus? license = null)
     {
         var layouts = config.Layouts;
         var refusal = license is { } status ? LicenseGate.Layouts(status, layouts.Count) : null;
-        var shown = config.ScreenFor(bar.Display).Enabled;
-        var active = config.ActiveLayout(bar.Display);
+        var displays = DisplaysOf(bar);
         // §628 (the person, 2026-11-09: "when adding a layout it should not open a dropdown but should open a new page"): a way
         // to add one that leads to a page of its own (AddLayoutRows), as a link leads to the page that owns a setting.
         var add = new OptionRow(AddRow, OptionRowKind.Link, S.SettingsLayoutsAdd)
@@ -573,21 +577,37 @@ public static class BarLooks
         var marked = config.DefaultLayout.Id;
         return
         [
-            new OptionRow(DisplaysHeading, OptionRowKind.Heading, S.SettingsSectionsDisplays),
-            new OptionRow(DisplaysRow, OptionRowKind.Things, S.SettingsSectionsDisplays)
-            {
-                Glyph = OptionGlyphs.Monitor,
-                Inline = true,
-                Owned = new OptionOwned(null, [.. DisplaysOf(bar).Select(display => DisplayThing(config, display, here: IsBar(display, bar)))]),
-            },
             new OptionRow(LayoutsHeading, OptionRowKind.Heading, S.CoreBarMenuLayouts),
             new OptionRow(LayoutsRow, OptionRowKind.Things, S.CoreBarMenuLayouts)
             {
                 Glyph = TaskbarLayouts.LayoutGlyph,
                 Inline = true,
-                Owned = new OptionOwned(add, [.. layouts.Select(layout => Thing(config, bar, layout, refusal, shown && layout.Id == active.Id, layout.Id == marked))]),
+                Owned = new OptionOwned(add, [.. layouts.Select(layout => Thing(config, bar, layout, refusal, ShownOn(config, displays, layout), layout.Id == marked))]),
             },
         ];
+    }
+
+    /// <summary>
+    /// §815 (the person, 2027-01-01: "split layouts and display page into two pages. design the same way as themia"; §585 to §813
+    /// they were one): the Display page — every display connected (<see cref="DisplaysOf"/>), each an expander
+    /// (<see cref="DisplayThing"/>).
+    /// </summary>
+    public static IReadOnlyList<OptionRow> DisplayRows(Config config, BarSpot bar) =>
+    [
+        new OptionRow(DisplaysHeading, OptionRowKind.Heading, S.SettingsSectionsDisplays),
+        new OptionRow(DisplaysRow, OptionRowKind.Things, S.SettingsSectionsDisplays)
+        {
+            Glyph = OptionGlyphs.Monitor,
+            Inline = true,
+            Owned = new OptionOwned(null, [.. DisplaysOf(bar).Select(display => DisplayThing(config, display, here: IsBar(display, bar)))]),
+        },
+    ];
+
+    /// <summary>§815: which of <paramref name="displays"/> show <paramref name="layout"/>, in words: "Shown on One, Two".</summary>
+    private static string ShownOn(Config config, IReadOnlyList<BarSpot> displays, TaskbarLayout layout)
+    {
+        var names = displays.Where(display => config.ScreenFor(display.Display).Enabled && config.ActiveLayout(display.Display).Id == layout.Id).Select(display => display.Name).ToList();
+        return names.Count > 0 ? S.SettingsLayoutsShownOn(string.Join(", ", names)) : S.SettingsLayoutsShownNowhere;
     }
 
     /// <summary>The start of a layout preset's tile's key on the Add a layout page: "LayoutPreset:planner" (<see cref="KeyOf(string, string)"/>).</summary>
@@ -618,14 +638,15 @@ public static class BarLooks
 
     /// <summary>
     /// §585 (the person, 2026-11-09: "the displays should get the expansion section for their settings too"): <paramref name="display"/>
-    /// as a thing of the Layouts page, an expander: its name, "This display" under it where it is the one the
-    /// flyout is shown on (<paramref name="here"/>, §579's mark of the layout it shows too); in it the layout it shows or None
+    /// as a thing of the Display page, an expander: its name, §815 what it measures under it, the badge "This display" where it is the
+    /// one the flyout is shown on (<paramref name="here"/>); in it the layout it shows or None
     /// (<see cref="Shown"/>) and where its bar stands (<see cref="Position"/>, whichever layout it shows). Not deleted, not
     /// moved: the displays are Windows'.
     /// </summary>
     private static OptionThing DisplayThing(Config config, BarSpot display, bool here) => new(display.Name, OptionGlyphs.Monitor)
     {
-        Summary = here ? S.SettingsSectionsThisDisplay : null,
+        Summary = display.Sizes.TryGetValue(display.Display, out var size) ? $"{size.Width} × {size.Height}" : null, // not-ui
+        Badge = here ? S.SettingsSectionsThisDisplay : null,
         Rows = [Shown(config, display), Position(config, display)],
     };
 
@@ -644,7 +665,7 @@ public static class BarLooks
         var connected = bar.Connected.DistinctBy(other => other.Id, StringComparer.OrdinalIgnoreCase).ToList();
         IEnumerable<BarSpot> all = connected.Select(other => string.Equals(other.Id, bar.Display, StringComparison.OrdinalIgnoreCase)
             ? bar
-            : new BarSpot(other.Id, other.Name) { Attached = bar.Attached, Connected = bar.Connected });
+            : new BarSpot(other.Id, other.Name) { Attached = bar.Attached, Connected = bar.Connected, Sizes = bar.Sizes });
         return connected.Exists(other => string.Equals(other.Id, bar.Display, StringComparison.OrdinalIgnoreCase)) ? [.. all] : [bar, .. all];
     }
 
@@ -683,19 +704,19 @@ public static class BarLooks
     };
 
     /// <summary>
-    /// §333, §521: <paramref name="layout"/> as a thing of the Layouts page: its name and icon, "This display" under its name
-    /// where it is <paramref name="here"/> (the one this display shows), §595 the badge "Default" after its name where it is the
+    /// §333, §521: <paramref name="layout"/> as a thing of the Layouts page: its name and icon, §815 under its name the
+    /// displays it is shown on (<paramref name="shownOn"/>), §595 the badge "Default" after its name where it is the
     /// default layout (<paramref name="byDefault"/>: new displays show it); its own rows — its name, its icon, §636 making it
     /// the default (<see cref="DefaultButton"/>) —; §551 its
     /// Duplicate, a copy of it shown here at once (refused as <paramref name="refusal"/> says, past the licence's layouts); its Delete (asked first, greyed
     /// on the last layout); its move among the layouts (Config.Layouts' order).
     /// </summary>
-    private static OptionThing Thing(Config config, BarSpot bar, TaskbarLayout layout, string? refusal, bool here, bool byDefault)
+    private static OptionThing Thing(Config config, BarSpot bar, TaskbarLayout layout, string? refusal, string shownOn, bool byDefault)
     {
         var last = config.Layouts.Count <= 1;
         return new OptionThing(layout.Name, GlyphOf(layout))
         {
-            Summary = here ? S.SettingsSectionsThisDisplay : null,
+            Summary = shownOn,
             Badge = byDefault ? S.SettingsLayoutsDefaultBadge : null,
             Rows =
             [

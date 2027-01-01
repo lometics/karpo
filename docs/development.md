@@ -33,8 +33,8 @@ This makes `artifacts\publish\Karpo`, a folder that runs on any x64 PC without
 
 Start `Karpo.exe`. Right-click the bar and choose **Taskbar settings**: the edit
 bar, across from the bar, holds every setting — **General** (start with Windows,
-language, formats, public holidays, online, Karpo Pro, back up and reset, about),
-**Accounts**, **Layouts**, **Taskbar** and **Appearance** — and **Add** for the
+language, formats, public holidays, online, its data, and the tabs Karpo Pro and About),
+**Accounts**, **Display**, **Layouts**, **Taskbar** and **Appearance** — and **Add** for the
 widgets. Starting `Karpo.exe` again while it runs opens the edit bar's General.
 
 ### Build (to work on it)
@@ -82,10 +82,10 @@ A `config.json` that doesn't read (a typo in a hand edit) is kept aside as
 `config.json.broken-<time>` and the last good one, `config.json.bak`, takes its
 place. One a newer Karpo wrote is read and never written.
 
-To start over, the edit bar's General has **Back up and reset**: *Reset
-layouts* makes the bars, folders and widgets (and which layout each display
-shows) what a new install has and keeps every other setting; *Reset all
-settings* makes all of `config.json` a new install's, but for "Start with
+To start over, the edit bar's General has **Data**: *Reset* beside
+*Layouts* makes the bars, folders and widgets (and which layout each display
+shows) what a new install has and keeps every other setting; *Reset* beside
+*Settings* makes all of `config.json` a new install's, but for "Start with
 Windows". Either keeps the file it replaces as
 `config.json.before-reset-<date>` next to it, and leaves the accounts, their
 sign-ins and the licence in `%LOCALAPPDATA%\Karpo` alone. From a script, the

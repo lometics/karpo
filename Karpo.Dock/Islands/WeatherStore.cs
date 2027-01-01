@@ -26,7 +26,6 @@
 using System.Globalization;
 using Karpo.Core;
 using Karpo.Dock.Weather;
-using Windows.Devices.Geolocation;
 
 namespace Karpo.Dock;
 
@@ -350,7 +349,7 @@ internal sealed class WeatherStore
         {
             return (request.Latitude!.Value, request.Longitude!.Value);
         }
-        if (await Locate(cancel).ConfigureAwait(false) is { } here)
+        if (await DeviceLocator.Shared.Where(cancel).ConfigureAwait(false) is { } here)
         {
             // §253: what it is called there, known or looked up now, before what was asked for is
             // fetched, so the answer comes with the name.
@@ -379,44 +378,11 @@ internal sealed class WeatherStore
             + $"&forecast_days={Days}&timezone=auto";
     }
 
-    private static Tuple<double, double>? deviceAt;
-
     /// <summary>
-    /// menus: where the device was when a forecast last asked Windows (<see cref="Locate"/>), for "Open
+    /// menus: where the device was when a forecast last asked Windows (<see cref="DeviceLocator"/>), for "Open
     /// forecast" and "Open on map" of a widget that follows the device (Dock.ForecastPage); null before.
     /// </summary>
-    internal static (double Latitude, double Longitude)? DeviceAt
-    {
-        get => Volatile.Read(ref deviceAt) is { } at ? (at.Item1, at.Item2) : null;
-        private set => Volatile.Write(ref deviceAt, value is (var latitude, var longitude) ? new Tuple<double, double>(latitude, longitude) : null);
-    }
-
-    /// <summary>
-    /// The device's position, as Windows gives it to desktop apps when
-    /// "Let desktop apps access your location" is on; null otherwise.
-    /// </summary>
-    private static async Task<(double Latitude, double Longitude)?> Locate(CancellationToken cancel)
-    {
-        try
-        {
-            var access = await Geolocator.RequestAccessAsync().AsTask(cancel).ConfigureAwait(false);
-            if (access != GeolocationAccessStatus.Allowed)
-            {
-                return null;
-            }
-            var locator = new Geolocator { DesiredAccuracy = PositionAccuracy.Default };
-            var position = await locator.GetGeopositionAsync(TimeSpan.FromMinutes(30), TimeSpan.FromSeconds(15))
-                .AsTask(cancel)
-                .ConfigureAwait(false);
-            var point = position.Coordinate.Point.Position;
-            DeviceAt = (point.Latitude, point.Longitude);
-            return (point.Latitude, point.Longitude);
-        }
-        catch (Exception error) when (error is not OperationCanceledException and not OutOfMemoryException)
-        {
-            return null;
-        }
-    }
+    internal static (double Latitude, double Longitude)? DeviceAt => DeviceLocator.Shared.Last;
 
     /// <summary>Whether <paramref name="problem"/> (<see cref="Explain"/>'s words) is that Windows gives no location.</summary>
     internal static bool IsLocationOff(string? problem) => problem == S.WidgetWeatherLocationOff;

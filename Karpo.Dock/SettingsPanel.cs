@@ -57,11 +57,10 @@ public enum PanelPage
     /// <summary>§535: the accounts (KarpoMenu.Accounts): each one, its parts, its switches and colours; the ways to add one.</summary>
     Accounts,
 
-    /// <summary>
-    /// §521, §585 (§624) Layouts (LooksScope.Layouts): every display, an expander of the layout it shows and where its bar
-    /// stands (§348), the flyout's own marked; the Default layout; the layouts, each one's own rows, "Add a layout". On every
-    /// display, None or not.
-    /// </summary>
+    /// <summary>§815 (LooksScope.Display): every display, an expander of the layout it shows and where its bar stands (§348), the flyout's own marked.</summary>
+    Display,
+
+    /// <summary>§521 (LooksScope.Layouts): the layouts, each one's own rows, "Add a layout". On every display, None or not.</summary>
     Layouts,
 
     /// <summary>The shown layout's bar (LooksScope.Taskbar); not on a display that shows None.</summary>
@@ -321,7 +320,10 @@ internal sealed record PanelRow(PanelRowKind Kind, FlyoutItem Item, string Key)
     }
 
     /// <summary>§610, §613: the button standing beside this row's controls (a reset), among its <see cref="Pairs"/>; null for none.</summary>
-    public PanelRow? Button => Pairs.FirstOrDefault(pair => pair.Kind == PanelRowKind.Action);
+    public PanelRow? Button => Buttons.FirstOrDefault();
+
+    /// <summary>§815: every button standing beside this row's controls, in order (the settings' Import, Export and Reset).</summary>
+    public IEnumerable<PanelRow> Buttons => Pairs.Where(pair => pair.Kind == PanelRowKind.Action);
 
     /// <summary>§610: the row a control keyed <paramref name="key"/> of this one's line is: one of its <see cref="Pairs"/> where keyed so, else itself.</summary>
     public PanelRow Own(string key) => Pairs.FirstOrDefault(pair => pair.Key == key) ?? this;
@@ -412,6 +414,7 @@ internal static class PanelRows
         // §614: Windows Settings' word for a page of everything app-wide, "General" (was "Karpo").
         PanelPage.Karpo => S.SettingsGeneralHeader,
         PanelPage.Accounts => S.SettingsNavAccounts,
+        PanelPage.Display => S.CoreBarMenuDisplay,
         PanelPage.Layouts => S.CoreBarMenuLayouts,
         PanelPage.Taskbar => S.DockEditTaskbar,
         PanelPage.Appearance => S.SettingsAppearanceHeader,
@@ -477,7 +480,8 @@ internal static class PanelRows
     {
         PanelPage.Karpo => OptionGlyphs.Settings,
         PanelPage.Accounts => OptionGlyphs.Accounts,
-        PanelPage.Layouts => OptionGlyphs.Monitor,
+        PanelPage.Display => OptionGlyphs.Monitor,
+        PanelPage.Layouts => TaskbarLayouts.LayoutGlyph,
         PanelPage.Taskbar => OptionGlyphs.Taskbar,
         PanelPage.Appearance => OptionGlyphs.Palette,
         PanelPage.Folder => OptionGlyphs.FolderOpen,
@@ -961,8 +965,8 @@ internal static class PanelTabs
     /// <summary>The last part of a strip's key ("Appearance/#tabs"), which no row's name is.</summary>
     public const string Key = "#tabs";
 
-    /// <summary>Whether <paramref name="item"/> is a level shown as a tab: an Appearance part's, its rows its children.</summary>
-    public static bool Is(FlyoutItem item) => LookRows.IsTab(item.Setting) && item.Children is { Count: > 0 };
+    /// <summary>Whether <paramref name="item"/> is a level shown as a tab: an Appearance part's, §815 the General page's, its rows its children.</summary>
+    public static bool Is(FlyoutItem item) => (LookRows.IsTab(item.Setting) || KarpoMenu.IsTab(item.Setting)) && item.Children is { Count: > 0 };
 
     /// <summary>Whether <paramref name="key"/> is a tab's: its last part marked.</summary>
     public static bool IsTab(string key) => key.LastIndexOf('/') is var at and >= 0 && at + 1 < key.Length && key[at + 1] == Mark[0];

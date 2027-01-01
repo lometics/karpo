@@ -272,44 +272,40 @@ public sealed class AccountSyncRowsTests
     }
 
     /// <summary>
-    /// §638 (the person, 2026-11-09: "the accounts when collapsed should show the amount of items totally synced"): everything
-    /// synced of an account as one line, kind by kind in the card's order, each the sum of the parts its rows count — a part
-    /// turned off, not read yet or failing on its own left out —, the counts grouped as the formats group them, the plural each
-    /// count's; a kind not given or not counted yet left out; nothing counted, none. A sync that finishes says it again.
+    /// §815: when an account was last synced is its newest kind's read, with how often it is; a Sync now is on its way until every
+    /// kind was read since or is in trouble, a minute at most; an account with a kind in trouble, or never allowed, ails.
     /// </summary>
     [Fact]
-    public void WhatIsSyncedOfAnAccountIsOneSum()
+    public void AnAccountSaysWhenItWasLastSyncedAndWhetherItIsSyncing()
     {
-        var report = Report();
-        report.Tasks = new SyncPart
-        {
-            UpdatedUtc = Updated,
-            Items =
-            [
-                new SyncItem { Id = "t", Name = "Tasks", Count = 1 },
-                new SyncItem { Id = "g", Name = "Groceries", Count = 7 },
-                new SyncItem { Id = "x", Name = "Broken", Count = 40, Problem = "Not all there." },
-            ],
-        };
-        var account = Microsoft.Synced(SyncKeys.Calendar("birthdays"), false);
-        // Home's 1 and Work's 56 (Birthdays off), the book's 312, the inbox's 1,234 (its unread no more of it), 1 + 7 open tasks:
-        // §674 one sum, no kind by kind.
-        Assert.Equal(RegionFormats.Count(1611) + " items synced", AccountSyncRows.Holds(account, report));
-        Assert.Equal(AccountSyncRows.Holds(account, report), AccountSyncRows.Menu(account, report, Now).Holds);
-        // One: its singular.
-        report.Calendars!.Items = [];
-        report.Contacts = new SyncPart();
-        report.Tasks.Items = [new SyncItem { Id = "t", Name = "Tasks", Count = 1 }];
-        Assert.Equal("1 item synced", AccountSyncRows.Holds(account.Synced(SyncKeys.Inbox, false), report));
-        // The inbox turned off, the books not read yet: neither counted.
-        report.Calendars!.Items = [new SyncItem { Id = "home", Name = "Home", Count = 1 }];
-        report.Tasks.Items = [new SyncItem { Id = "t", Name = "Tasks", Count = 1 }, new SyncItem { Id = "g", Name = "Groceries", Count = 7 }];
-        Assert.Equal("9 items synced", AccountSyncRows.Holds(account.Synced(SyncKeys.Inbox, false), report));
-        // A mail account gives its inbox alone; nothing counted, nothing said.
+        var at = new DateTime(2026, 10, 10, 12, 0, 0, DateTimeKind.Utc);
+        var now = at.ToLocalTime();
         var imap = new Account { Id = "a", Kind = AccountKind.Imap, Address = "b@example.com" };
-        Assert.Equal(RegionFormats.Count(1234) + " items synced", AccountSyncRows.Holds(imap, report));
-        Assert.Null(AccountSyncRows.Holds(imap, null));
-        Assert.Null(AccountSyncRows.Menu(imap, null, Now).Holds);
+        SyncReportAccount Mail(DateTime? read, string? problem = null, bool? consent = null) => new() { Mail = new SyncPart { UpdatedUtc = read, Problem = problem, Consent = consent } };
+
+        Assert.Equal(S.SettingsAccountsSyncNotYet + " · " + S.SettingsOnlineUpdateEveryMinutes(15), AccountSyncRows.Last(imap, null, now, 15));
+        Assert.Equal(S.SettingsAccountsSyncAtToday(RegionFormats.ShortTime(now)) + " · " + S.SettingsOnlineUpdateEveryHours(2), AccountSyncRows.Last(imap, Mail(at), now, 120));
+        // A kind the account does not give says nothing of it.
+        Assert.StartsWith(S.SettingsAccountsSyncNotYet, AccountSyncRows.Last(imap, new SyncReportAccount { Contacts = new SyncPart { UpdatedUtc = at } }, now, 15), StringComparison.Ordinal);
+
+        var asked = at.AddMinutes(5);
+        Assert.False(AccountSyncRows.Syncing(imap, Mail(at), null, asked));
+        Assert.True(AccountSyncRows.Syncing(imap, Mail(at), asked, asked.AddSeconds(2)));
+        Assert.False(AccountSyncRows.Syncing(imap, Mail(asked.AddSeconds(1)), asked, asked.AddSeconds(2)));
+        Assert.False(AccountSyncRows.Syncing(imap, Mail(at, "No network."), asked, asked.AddSeconds(2)));
+        Assert.False(AccountSyncRows.Syncing(imap, Mail(at), asked, asked.AddMinutes(2)));
+
+        Assert.Equal([false, true, true], new[] { Mail(at), Mail(at, "No network."), Mail(at, consent: true) }.Select(report => AccountSyncRows.Menu(imap, report, now).Ails));
+    }
+
+    /// <summary>§815: what the person calls an account names it, before the name it gave; none again, its own; two called the same, by their addresses.</summary>
+    [Fact]
+    public void ANicknameNamesTheAccount()
+    {
+        var mine = new Account { Id = "a", Kind = AccountKind.Imap, Address = "a@example.com", Name = "Ada" };
+        var work = new Account { Id = "b", Kind = AccountKind.Imap, Address = "b@example.com", Name = "Ada" };
+        Assert.Equal(["Home", "Ada"], AccountNames.Of([mine with { Nickname = "Home" }, work]).Values);
+        Assert.Equal(["a@example.com", "b@example.com"], AccountNames.Of([mine, work with { Nickname = " " }]).Values);
     }
 
     /// <summary>

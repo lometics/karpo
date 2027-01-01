@@ -77,8 +77,17 @@ public sealed record OptionAccount(string Id, string Address, OptionAccountKind 
     /// <summary>§338: what is synced of it, kind by kind, in the page's order; empty for nothing listed.</summary>
     public IReadOnlyList<OptionAccountGroup> Groups { get; init; } = [];
 
-    /// <summary>§638: everything synced of it, kind by kind, as one line ("1,234 events · 210 contacts"); null where nothing is counted yet.</summary>
-    public string? Holds { get; init; }
+    /// <summary>§815: what the person calls it, its name everywhere where they gave one; null for none.</summary>
+    public string? Nickname { get; init; }
+
+    /// <summary>§815: when it was last synced and how often it is ("At 14:05 · Every 15 minutes"), or that it has not been yet.</summary>
+    public string? Synced { get; init; }
+
+    /// <summary>§815: a Sync now of it is on its way.</summary>
+    public bool Syncing { get; init; }
+
+    /// <summary>§815: something of it could not be synced, or was never allowed: "Sign in again" stands at its head.</summary>
+    public bool Ails { get; init; }
 }
 
 /// <summary>§338: one kind of an account's parts (its calendars, its mail), under its heading <paramref name="Title"/>.</summary>
@@ -135,6 +144,12 @@ public sealed record OptionAccounts(IReadOnlyList<OptionAccount> All, Action<Opt
     /// <summary>§338: an account's part synced or not: its id, the part's key, on.</summary>
     public Action<string, string, bool> Sync { get; init; } = (_, _, _) => { };
 
+    /// <summary>§815: an account called what the person types, its id first; nothing typed, its own name again.</summary>
+    public Action<string, string?> Rename { get; init; } = (_, _) => { };
+
+    /// <summary>§815: the accounts read again now.</summary>
+    public Action SyncNow { get; init; } = () => { };
+
     /// <summary>§338: an account's part's colour: its id, the part's key, <c>#RRGGBB</c> or null for Automatic.</summary>
     public Action<string, string, string?> Recolour { get; init; } = (_, _, _) => { };
 }
@@ -153,6 +168,18 @@ public static class OptionAccountRows
 
     /// <summary>An account removed, then its id.</summary>
     public const string Remove = "AccountsRemove.";
+
+    /// <summary>§815: what the person calls an account, then its id.</summary>
+    public const string Nickname = "AccountsNickname.";
+
+    /// <summary>§815: when an account was last synced, then its id.</summary>
+    public const string Synced = "AccountsSynced.";
+
+    /// <summary>§815: "Sync now" beside it, then its id.</summary>
+    public const string SyncNow = "AccountsSyncNow.";
+
+    /// <summary>§815: a kind signed in to in the browser in "Add an account", its row, then its kind; its button <see cref="Add"/>'s.</summary>
+    public const string Kind = "AccountsKind.";
 
     /// <summary>§338: a kind signed in to in the browser in "Add an account", then its kind.</summary>
     public const string Add = "AccountsAdd.";
@@ -254,15 +281,6 @@ public static class OptionAccountRows
         _ => S.SettingsAccountsDavHeader,
     };
 
-    /// <summary>§411 (R8): the way to add a kind: "Add a Microsoft account", "Add a Google account", "Add a mail account", "Add a CalDAV account".</summary>
-    public static string AddName(OptionAccountKind kind) => kind switch
-    {
-        OptionAccountKind.Microsoft => S.SettingsAccountsAddMicrosoft,
-        OptionAccountKind.Google => S.SettingsAccountsAddGoogle,
-        OptionAccountKind.Mail => S.SettingsAccountsAddMail,
-        _ => S.SettingsAccountsAddDav,
-    };
-
     /// <summary>A kind's icon, where no logo is drawn (§807: ServiceLogo's; a server's account has none).</summary>
     public static string GlyphOf(OptionAccountKind kind) => kind switch
     {
@@ -294,13 +312,12 @@ public static class OptionAccountRows
         var things = mine.Select(account => new OptionThing(account.Shown, GlyphOf(account.Kind))
         {
             Picture = ServiceLogo.Of(account.Kind),
-            // §445: by its name, its address under it; by its address, its kind.
-            Summary = account.Shown == account.Address ? KindName(account.Kind) : account.Address,
-            // §638 (the person, 2026-11-09: "the accounts when collapsed should show the amount of items totally synced"):
-            // at its head's end while it is shut.
-            Holds = account.Holds,
-            Rows = Parts(account, accounts),
-            Acts = InBrowser(account.Kind)
+            // §445: by its name, its address under it; by its address, its kind. §815 (the person, 2027-01-01: "design the
+            // accounts page like themia as well"): the address and the kind; no count of what is synced of it (§638 to §813).
+            Summary = account.Shown == account.Address ? KindName(account.Kind) : S.SettingsAccountsSyncPair(first: account.Address, second: KindName(account.Kind)),
+            Rows = [.. Own(account, accounts), .. Parts(account, accounts)],
+            // §815: only where it needs that.
+            Acts = InBrowser(account.Kind) && account.Ails
                 ?
                 [
                     new OptionRow(Again + account.Id, OptionRowKind.Action, S.DockMenuAccountsSignInAgain)
@@ -332,7 +349,7 @@ public static class OptionAccountRows
                     Owned = new OptionOwned(null, things),
                 },
             new OptionRow(AddHeading, OptionRowKind.Heading, S.SettingsAccountsAddHeader) { Slot = slot },
-            .. Enum.GetValues<OptionAccountKind>().Where(kind => Offered(kind, accounts)).Select(kind => KindRow(kind, accounts)),
+            .. Enum.GetValues<OptionAccountKind>().Where(kind => Offered(kind, accounts)).SelectMany(kind => KindRow(kind, accounts)),
         ];
     }
 
@@ -363,10 +380,11 @@ public static class OptionAccountRows
     /// <summary>
     /// §338: a kind in "Add an account": a Microsoft or §687 Google account signed in to in the browser (greyed where
     /// this Karpo has no client there), a mail server's and a CalDAV server's form (<see cref="FormRows"/>), its line under it.
+    /// §815: by its name, the heading over it saying what it is for; one signed in to in the browser a row with Add beside it.
     /// </summary>
-    private static OptionRow KindRow(OptionAccountKind kind, OptionAccounts accounts) =>
+    private static IReadOnlyList<OptionRow> KindRow(OptionAccountKind kind, OptionAccounts accounts) =>
         accounts.Forms.Of(kind) is { } form
-            ? new OptionRow(Form + kind, OptionRowKind.Level, AddName(kind))
+            ? [new OptionRow(Form + kind, OptionRowKind.Level, KindName(kind))
             {
                 Glyph = GlyphOf(kind),
                 Marks = ServiceLogo.Marks(kind),
@@ -374,17 +392,25 @@ public static class OptionAccountRows
                 Detail = KindDescription(kind),
                 Level = FormRows(form, accounts.Forms),
                 Form = true,
-            }
-            : new OptionRow(Add + kind, OptionRowKind.Action, AddName(kind))
-            {
-                Glyph = GlyphOf(kind),
-                Picture = ServiceLogo.Of(kind),
-                Slot = OptionSlot.Subject,
-                Detail = KindDescription(kind),
-                Enabled = accounts.CanSignIn(kind),
-                Why = accounts.CanSignIn(kind) ? null : S.SettingsAccountsNoRegistration(Provider(kind)),
-                Set = _ => Done(() => accounts.SignIn(kind)),
-            };
+            }]
+            :
+            [
+                new OptionRow(Kind + kind, OptionRowKind.Note, KindName(kind))
+                {
+                    Glyph = GlyphOf(kind),
+                    Picture = ServiceLogo.Of(kind),
+                    Slot = OptionSlot.Subject,
+                    Why = accounts.CanSignIn(kind) ? KindDescription(kind) : S.SettingsAccountsNoRegistration(Provider(kind)),
+                },
+                new OptionRow(Add + kind, OptionRowKind.Action, S.SettingsCommonAdd)
+                {
+                    Glyph = OptionGlyphs.New,
+                    Slot = OptionSlot.Subject,
+                    Beside = true,
+                    Enabled = accounts.CanSignIn(kind),
+                    Set = _ => Done(() => accounts.SignIn(kind)),
+                },
+            ];
 
     /// <summary>
     /// §338: <paramref name="form"/>'s rows (AccountForm.cs): the address, the password masked, "Set the
@@ -460,6 +486,45 @@ public static class OptionAccountRows
         rows.Add(Act("Add", S.SettingsCommonAdd, OptionGlyphs.New, add: true));
         return rows;
     }
+
+    /// <summary>
+    /// §815, as Themia's account card: the account's own rows before what is synced of it — what the person calls it, its own
+    /// name in the empty field, and when it was last synced and how often it is, "Sync now" beside it.
+    /// </summary>
+    private static IReadOnlyList<OptionRow> Own(OptionAccount account, OptionAccounts accounts)
+    {
+        const OptionSlot slot = OptionSlot.Subject;
+        return
+        [
+            new OptionRow(Nickname + account.Id, OptionRowKind.Text, S.SettingsAccountsNickname)
+            {
+                Glyph = OptionGlyphs.Name,
+                Slot = slot,
+                Field = OptionField.Text,
+                Text = account.Nickname ?? "",
+                Placeholder = account.Nickname is null ? account.Shown : account.Address,
+                Longest = NicknameLongest,
+                SetText = typed => Done(() => accounts.Rename(account.Id, typed.Trim() is { Length: > 0 } name ? name : null)),
+            },
+            new OptionRow(Synced + account.Id, OptionRowKind.Note, S.SettingsAccountsSyncLast)
+            {
+                Glyph = OptionGlyphs.Automatic,
+                Slot = slot,
+                Why = account.Syncing ? S.DockMenuShowFromSyncing : account.Synced ?? S.SettingsAccountsSyncNotYet,
+            },
+            new OptionRow(SyncNow + account.Id, OptionRowKind.Action, S.SettingsAccountsSyncNow)
+            {
+                Glyph = OptionGlyphs.Automatic,
+                Slot = slot,
+                Beside = true,
+                Enabled = !account.Syncing,
+                Set = _ => Done(accounts.SyncNow),
+            },
+        ];
+    }
+
+    /// <summary>§815: as long as a nickname may be.</summary>
+    public const int NicknameLongest = 60;
 
     /// <summary>
     /// §338: what is synced of <paramref name="account"/>, its submenu: per kind its heading, what is said

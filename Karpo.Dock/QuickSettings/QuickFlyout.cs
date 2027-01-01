@@ -67,6 +67,9 @@ internal sealed class QuickSources
     public required Func<IBatterySource> Battery { get; init; }
     public required Func<IDesktopNames> Desktops { get; init; }
 
+    /// <summary>The Wi-Fi for its switch's line, which asks nothing of the person (§815); null for the page's own.</summary>
+    public Func<IWifiSource>? WifiLine { get; init; }
+
     /// <summary>What this PC offers, for the power commands' line: read as its folder opens, as the quick links do.</summary>
     public Func<QuickLinkMachine> Machine { get; init; } = QuickLinkMachine.Read;
 
@@ -108,6 +111,7 @@ internal sealed class QuickSources
         // Off the dock's thread: the WLAN service and the Network List Manager answer only when
         // they are done, a second and more while a network is joined (OffThread.cs).
         Wifi = static () => new OffThreadWifi(new WindowsWifi()),
+        WifiLine = static () => new OffThreadWifi(new WindowsWifi(line: true)),
         Wired = static () => new OffThreadWired(new WindowsWired()),
         Bluetooth = static () => new WindowsBluetooth(),
         Battery = static () => new WindowsBattery(),

@@ -106,11 +106,12 @@ public sealed unsafe partial class Dock
 
     /// <summary>
     /// §644: a widget's page standing open built again from what the account layer last said: its Show from's parts as now
-    /// synced (a folder picked there says "Syncing…" until a read has it, then no more).
+    /// synced (a folder picked there says "Syncing…" until a read has it, then no more); §815 the Accounts page too, which says
+    /// when each account was last synced.
     /// </summary>
     private void HearAccountParts()
     {
-        if (disposed || editor is null || panelOn is null || panelMemory.Page != PanelPage.Widget)
+        if (disposed || editor is null || panelOn is null || panelMemory.Page is not (PanelPage.Widget or PanelPage.Accounts))
         {
             return;
         }

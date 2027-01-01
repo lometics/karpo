@@ -154,7 +154,7 @@ public sealed class OwnedLevelsTests
     {
         var (accounts, _) = Accounts(new OptionAccount("m1", "me@outlook.com", OptionAccountKind.Microsoft) { Name = "Ann Smith" }, Three[1]);
         var page = OptionMenu.Rows(OptionAccountRows.Page(accounts), []);
-        Assert.Equal([("Ann Smith", "me@outlook.com"), ("me@example.com", S.SettingsAccountsImapHeader)], page.Skip(1).Take(2).Select(item => (item.Text, item.Detail)));
+        Assert.Equal([("Ann Smith", "me@outlook.com · " + S.SettingsAccountsMicrosoftHeader), ("me@example.com", S.SettingsAccountsImapHeader)], page.Skip(1).Take(2).Select(item => (item.Text, item.Detail)));
     }
 
     /// <summary>
@@ -174,9 +174,9 @@ public sealed class OwnedLevelsTests
         // §535: the page's own rows, a heading "#".
         static IEnumerable<string> Page(OptionAccounts accounts) => OptionMenu.Rows(OptionAccountRows.Page(accounts), []).Select(item => item.Header ? "#" + item.Text : item.Separator ? "—" : item.Text);
         var (accounts, _) = Accounts(Three[..2]);
-        Assert.Equal(["#" + S.SettingsAccountsYours, "me@outlook.com", "me@example.com", "#" + S.SettingsAccountsAddHeader, S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle, S.SettingsAccountsAddMail, S.SettingsAccountsAddDav], Page(accounts));
+        Assert.Equal(["#" + S.SettingsAccountsYours, "me@outlook.com", "me@example.com", "#" + S.SettingsAccountsAddHeader, S.SettingsAccountsMicrosoftHeader, S.SettingsCommonAdd, S.SettingsAccountsGoogleHeader, S.SettingsCommonAdd, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], Page(accounts));
         (accounts, _) = Accounts();
-        Assert.Equal(["#" + S.SettingsAccountsYours, S.SettingsAccountsEmpty, "#" + S.SettingsAccountsAddHeader, S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle, S.SettingsAccountsAddMail, S.SettingsAccountsAddDav], Page(accounts));
+        Assert.Equal(["#" + S.SettingsAccountsYours, S.SettingsAccountsEmpty, "#" + S.SettingsAccountsAddHeader, S.SettingsAccountsMicrosoftHeader, S.SettingsCommonAdd, S.SettingsAccountsGoogleHeader, S.SettingsCommonAdd, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], Page(accounts));
 
         var config = new Config { Holidays = new HolidayOptions { Calendars = [new() { Country = "GB" }] } };
         Assert.Equal([HolidayPlaces.Name("GB"), "—", S.CoreHolidaysAdd], Words(Only(OptionHolidays.Rows(config), S.CoreHolidaysName)));
@@ -204,7 +204,7 @@ public sealed class OwnedLevelsTests
 
     private static readonly OptionAccount[] Three =
     [
-        new("m1", "me@outlook.com", OptionAccountKind.Microsoft),
+        new("m1", "me@outlook.com", OptionAccountKind.Microsoft) { Ails = true },
         new("i1", "me@example.com", OptionAccountKind.Mail),
         new("d1", "me@fastmail.com", OptionAccountKind.Dav),
     ];
@@ -237,16 +237,15 @@ public sealed class OwnedLevelsTests
         List<OptionPick> picks = [];
         var level = OptionMenu.Rows(rows, picks);
         // §411 (R9): every account, then right under them a way to add each kind.
-        Assert.Equal([S.SettingsAccountsYours, "me@outlook.com", "me@example.com", "me@fastmail.com", S.SettingsAccountsAddHeader, S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle, S.SettingsAccountsAddMail, S.SettingsAccountsAddDav], level.Select(item => item.Text));
+        Assert.Equal([S.SettingsAccountsYours, "me@outlook.com", "me@example.com", "me@fastmail.com", S.SettingsAccountsAddHeader, S.SettingsAccountsMicrosoftHeader, S.SettingsCommonAdd, S.SettingsAccountsGoogleHeader, S.SettingsCommonAdd, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], level.Select(item => item.Text));
         Assert.True(level[0].Header && level[4].Header);
         level = [.. level.Where(item => !item.Header)];
-        level.Insert(3, new FlyoutItem(0, "", Separator: true));
         Assert.Equal([S.SettingsAccountsMicrosoftHeader, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], level.Take(3).Select(item => item.Detail));
         Assert.All(level.Take(3), item => Assert.Null(item.Checked));
         Assert.Equal([S.DockMenuAccountsSignInAgain, S.SettingsCommonRemove], Tools(level[0]).Select(tool => tool.Name));
         Assert.Equal([S.SettingsCommonRemove], Tools(level[1]).Select(tool => tool.Name));
         // §338: a mail server is added in its form, its fields on it (§411, R1).
-        var form = level[6].Children!;
+        var form = level[7].Children!;
         Assert.Equal(
             [S.SettingsAccountsEmailHeader, S.SettingsAccountsPasswordHeader, S.SettingsAccountsOwnServer, "", S.DockAccountsTest, S.SettingsCommonAdd],
             form.Select(item => item.Text));
@@ -268,7 +267,7 @@ public sealed class OwnedLevelsTests
         var (none, _) = Accounts();
         var empty = OptionMenu.Rows(OptionAccountRows.Page(none), []);
         Assert.True(empty.Single(item => item.Text == S.SettingsAccountsEmpty).Note);
-        Assert.Equal([S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle, S.SettingsAccountsAddMail, S.SettingsAccountsAddDav], empty.SkipWhile(item => item.Text != S.SettingsAccountsAddHeader).Skip(1).Select(item => item.Text));
+        Assert.Equal([S.SettingsAccountsMicrosoftHeader, S.SettingsCommonAdd, S.SettingsAccountsGoogleHeader, S.SettingsCommonAdd, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], empty.SkipWhile(item => item.Text != S.SettingsAccountsAddHeader).Skip(1).Select(item => item.Text));
     }
 
     // --- Pictures -----------------------------------------------------------------------------------

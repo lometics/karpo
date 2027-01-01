@@ -58,7 +58,9 @@ public sealed class ConfigCoverageTests
             .. KarpoMenu.Rows(config, Services()),
             // §553: the Taskbar page's, the taskbar menu ("barMenu") its Behavior's expander (§585).
             .. Karpo.Dock.Dock.LooksOf(config, new BarSpot(Display, "One"), dark: true, LooksScope.Taskbar, services: Services()),
-            // §585: the displays' rows and the layouts (§595 each its Default layout switch) the Layouts page's.
+            // §815: the displays' rows the Display page's.
+            .. BarLooks.Rows(config, new BarSpot(Display, "One"), dark: true, scope: LooksScope.Display),
+            // §585: the layouts (§595 each its Default layout switch) the Layouts page's.
             .. BarLooks.Rows(config, new BarSpot(Display, "One"), dark: true, scope: LooksScope.Layouts),
             // §567: Karpo's one look, the Appearance page's.
             .. BarLooks.Rows(config, new BarSpot(Display, "One"), dark: true, scope: LooksScope.Appearance),
@@ -400,7 +402,7 @@ public sealed class ConfigCoverageTests
                 (config, _) => BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Appearance)]),
             // §585: the Layouts page, the one level Display ▾ was: which layout a display shows, the layouts made,
             // copied, named, drawn and deleted — what that does to the displays —, what new displays show.
-            ("display", [(config, _) => BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts)]),
+            ("display", [(config, _) => BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Display), (config, _) => BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts)]),
             ("layout", [.. new[] { LooksScope.Taskbar, LooksScope.Folders }.Select(scope => (Func<Config, List<string>, IEnumerable<OptionRow>>)((config, _) => BarLooks.Rows(config, bar, dark: true, scope: scope)))]),
             ("widget", [.. widgets]),
         ];

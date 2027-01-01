@@ -69,8 +69,10 @@ public sealed class MenuRulesPictures
             Shot("taskbar", TheDock.LooksItems(config, bar, dark: true, [], scope: LooksScope.Taskbar), BarLooks.Kind(config, bar, LooksScope.Taskbar));
             Shot("folder-room", TheDock.LooksItems(config, bar, dark: true, [], scope: LooksScope.Folders), BarLooks.Kind(config, bar, LooksScope.Folders));
             config.Holidays = new HolidayOptions { Calendars = [new HolidayCountry { Country = "CH", Region = "CH-AR", Colour = "#498205" }, new HolidayCountry { Country = "CH", Region = "CH-AI" }] };
-            Shot("holidays", TheDock.SettingsItems(config, MenuCorpus.Services(), []), S.DockEditSettings, item => item.Text == S.CoreHolidaysName);
-            ShotTool("holidays-colour", TheDock.SettingsItems(config, MenuCorpus.Services(), []), S.DockEditSettings, item => item.Text == HolidayPlaces.Name("CH") && item.Children?.Any(region => region.Children?.Any(choice => choice.Checked == true && choice.Text == HolidayPlaces.RegionName("CH-AI")) == true) == true, item => item.Text == S.CoreHolidaysName);
+            // §815: in the General page's first tab.
+            List<FlyoutItem> General() => [.. TheDock.SettingsItems(config, MenuCorpus.Services(), []).SelectMany(item => item.Setting is { } tab && KarpoMenu.IsTab(tab) ? item.Children! : (IEnumerable<FlyoutItem>)[item])];
+            Shot("holidays", General(), S.DockEditSettings, item => item.Text == S.CoreHolidaysName);
+            ShotTool("holidays-colour", General(), S.DockEditSettings, item => item.Text == HolidayPlaces.Name("CH") && item.Children?.Any(region => region.Children?.Any(choice => choice.Checked == true && choice.Text == HolidayPlaces.RegionName("CH-AI")) == true) == true, item => item.Text == S.CoreHolidaysName);
 
             var calendar = ListKind.Calendar.New();
             Shot("folder-line", MenuCorpus.Arranged(calendar, place), IslandEdits.Kind(calendar));

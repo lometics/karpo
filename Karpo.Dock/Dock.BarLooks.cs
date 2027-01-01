@@ -31,6 +31,7 @@ public sealed unsafe partial class Dock
     {
         Attached = [.. windows.Select(each => each.Id).Distinct(StringComparer.OrdinalIgnoreCase)],
         Connected = [.. EditedDisplays.Select(display => (display.Id, display.Name))],
+        Sizes = EditedDisplays.ToDictionary(display => display.Id, display => (display.Bounds.Width, display.Bounds.Height), StringComparer.OrdinalIgnoreCase),
     };
 
     /// <summary>

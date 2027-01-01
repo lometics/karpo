@@ -55,8 +55,8 @@ public sealed class KarpoMenuProTests
         Assert.Equal(
             [KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.ProCountsRow, KarpoMenu.GetProRow, KarpoMenu.ProAccountRow, KarpoMenu.RestoreRow],
             rows.Select(row => row.Key));
-        // §517 (R4): the licence at its row's end.
-        Assert.All(rows, row => Assert.Equal((S.SettingsLicenseProTitle, (string?)S.SettingsLicenseFreeTitle), (row.Group, row.GroupSummary)));
+        // §815: a tab's own rows, no level.
+        Assert.All(rows, row => Assert.Null(row.Group));
         Assert.Equal((OptionRowKind.Note, S.SettingsLicenseFreeTitle), (rows[0].Kind, rows[0].Title));
         Assert.Equal(LicenseView.Detail(Free, _ => ""), rows[0].Why);
         // §804: the layouts, then each one's widgets; said in words too.
@@ -93,7 +93,7 @@ public sealed class KarpoMenuProTests
         Assert.DoesNotContain(KarpoMenu.Pro(config, With(Licence(Free, sale: false))), row => row.Key == KarpoMenu.ProAccountRow);
 
         Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], KarpoMenu.Pro(config, With(Licence(Pro))).Select(row => row.Key));
-        Assert.Equal(LicenseView.Title(Pro), KarpoMenu.Pro(config, With(Licence(Pro)))[0].GroupSummary);
+        Assert.Equal(LicenseView.Title(Pro), KarpoMenu.Pro(config, With(Licence(Pro)))[0].Title);
         var developer = Assert.Single(KarpoMenu.Pro(config, With(Licence(LicenseStatus.Developer, store: false, sale: false))));
         Assert.Equal((S.SettingsLicenseDeveloperTitle, S.SettingsLicenseDeveloperDetail), (developer.Title, developer.Why));
         Assert.Empty(KarpoMenu.Pro(config, With()));
@@ -136,7 +136,7 @@ public sealed class KarpoMenuProTests
         Assert.DoesNotContain(buying, row => row.Key == KarpoMenu.ProTroubleRow);
     }
 
-    /// <summary>§801: once Pro turned on its state's row says thank you and what was got, its end still "Karpo Pro"; a copy that is not Pro never does.</summary>
+    /// <summary>§801: once Pro turned on its state's row says thank you and what was got; a copy that is not Pro never does.</summary>
     [Fact]
     public void ProJustTurnedOnSaysThankYou()
     {
@@ -145,14 +145,14 @@ public sealed class KarpoMenuProTests
 
         var rows = KarpoMenu.Pro(config, With(Licence(Pro)));
         Assert.Equal([KarpoMenu.ProStatusRow, KarpoMenu.ProUsageRow, KarpoMenu.RestoreRow], rows.Select(row => row.Key));
-        Assert.Equal((S.SettingsLicensePurchased, S.SettingsLicensePitch, S.SettingsLicenseProTitle), (rows[0].Title, rows[0].Why, rows[0].GroupSummary));
+        Assert.Equal((S.SettingsLicensePurchased, S.SettingsLicensePitch), (rows[0].Title, rows[0].Why));
         Assert.Equal(S.SettingsLicenseFreeTitle, KarpoMenu.Pro(config, With(Licence(Free)))[0].Title);
         // §806: owned before, on another PC say: said so.
         Assert.Equal(S.SettingsLicenseAlreadyOwned, KarpoMenu.Pro(config, With(Licence(Pro) with { Purchased = new PurchaseResult(PurchaseOutcome.AlreadyOwned) }))[0].Title);
     }
 
     /// <summary>
-    /// Back up and reset: export, import, the file's place in File Explorer (its path under it), the two resets — each asked
+    /// §815 Data: the settings, beside them the file's place in File Explorer, import, export and their reset; the layouts and theirs — each reset asked
     /// first in Windows' dialog with the About page's title, what goes and what stays, and its button; the
     /// rest ask nothing. Each acts through the backup given, a reset with its scope, and changes no config;
     /// how each ended stands under it.
@@ -163,28 +163,31 @@ public sealed class KarpoMenuProTests
         List<string> done = [];
         var backup = new KarpoBackup(() => done.Add("export"), () => done.Add("import"), () => done.Add("file"), scope => done.Add($"reset {scope}"))
         {
-            FilePath = @"C:\Users\me\AppData\Roaming\Karpo\config.json",
             Said = new Dictionary<string, string> { [KarpoMenu.ExportRow] = S.SettingsAboutExportSavedAs(@"D:\karpo.json") },
         };
         var rows = KarpoMenu.Backup(new Config(), With(backup: backup));
 
-        Assert.Equal([KarpoMenu.ExportRow, KarpoMenu.ImportRow, KarpoMenu.ConfigFileRow, KarpoMenu.ResetLayoutsRow, KarpoMenu.ResetAllRow], rows.Select(row => row.Key));
-        Assert.All(rows, row => Assert.Equal((OptionRowKind.Action, S.DockSettingsBackup), (row.Kind, row.Group)));
         Assert.Equal(
-            [S.SettingsAboutExportHeader, S.SettingsAboutImportHeader, S.DockWidgetMenuOpenFileLocation, S.SettingsAboutResetLayoutsHeader, S.SettingsAboutResetAllHeader],
-            rows.Select(row => row.Title));
+            [KarpoMenu.SettingsFileRow, KarpoMenu.ConfigFileRow, KarpoMenu.ImportRow, KarpoMenu.ExportRow, KarpoMenu.ResetAllRow, KarpoMenu.LayoutsFileRow, KarpoMenu.ResetLayoutsRow],
+            rows.Select(row => row.Key));
+        // How the last act ended under its row, else what the row holds.
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutExportSavedAs(@"D:\karpo.json")), (rows[0].Kind, rows[0].Why));
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutResetLayoutsDescription), (rows[5].Kind, rows[5].Why));
+        Assert.Equal(S.SettingsAboutDataHolds, KarpoMenu.Backup(new Config(), With(backup: backup with { Said = new Dictionary<string, string>() }))[0].Why);
+        rows = [.. rows.Where(row => row.Kind == OptionRowKind.Action)];
+        Assert.All(rows, row => Assert.True(row.Beside));
         Assert.Equal(
-            [S.SettingsAboutExportSavedAs(@"D:\karpo.json"), S.SettingsAboutImportDescription, backup.FilePath, S.SettingsAboutResetLayoutsDescription, S.SettingsAboutResetAllDescription],
-            rows.Select(row => row.Why));
+            [S.DockWidgetMenuOpenFileLocation, S.SettingsAboutImportHeader, S.SettingsAboutExportHeader, S.SettingsAboutResetAllHeader, S.SettingsAboutResetLayoutsHeader],
+            rows.Select(row => row.Detail));
         Assert.Equal([null, null, null], rows.Take(3).Select(row => row.Ask));
         Assert.Equal(
             new DeleteQuestion(S.SettingsAboutResetLayoutsTitle, S.SettingsAboutResetLayoutsMessage + "\n\n" + S.SettingsAboutResetKept, S.SettingsAboutResetLayoutsConfirm, S.SettingsCommonCancel, 0),
-            rows[3].Ask);
-        Assert.Equal((S.SettingsAboutResetAllTitle, S.SettingsAboutResetAllConfirm), (rows[4].Ask!.Title, rows[4].Ask!.Delete));
-        Assert.Contains(S.SettingsAboutImportStartupStays(S.SettingsGeneralStartupHeader), rows[4].Ask!.Content, StringComparison.Ordinal);
+            rows[4].Ask);
+        Assert.Equal((S.SettingsAboutResetAllTitle, S.SettingsAboutResetAllConfirm), (rows[3].Ask!.Title, rows[3].Ask!.Delete));
+        Assert.Contains(S.SettingsAboutImportStartupStays(S.SettingsGeneralStartupHeader), rows[3].Ask!.Content, StringComparison.Ordinal);
 
         Assert.All(rows, row => Assert.False(Act(row)));
-        Assert.Equal(["export", "import", "file", "reset Layouts", "reset All"], done);
+        Assert.Equal(["file", "import", "export", "reset All", "reset Layouts"], done);
         Assert.Empty(KarpoMenu.Backup(new Config(), With()));
     }
 
@@ -199,7 +202,7 @@ public sealed class KarpoMenuProTests
         List<string> opened = [];
         var rows = KarpoMenu.About(new Config(), With(about: new KarpoAbout("1.4.2", ".NET 10.0.1"), open: opened.Add));
 
-        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.NewRow, KarpoMenu.NewSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.Select(row => row.Key));
+        Assert.Equal([KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.NewRow, KarpoMenu.NewSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow, KarpoMenu.SupportRow, KarpoMenu.SupportIssuesRow, KarpoMenu.SupportMailRow], rows.Select(row => row.Key));
         // §579: a section's rows, no level.
         Assert.All(rows, row => Assert.Null(row.Group));
         var karpo = rows[0];
@@ -220,13 +223,17 @@ public sealed class KarpoMenuProTests
         Assert.Equal((OptionRowKind.Note, S.SettingsAboutRate), (rows[5].Kind, rows[5].Title));
         Assert.Equal((OptionRowKind.Action, KarpoMenu.RateStoreName, true), (rows[6].Kind, rows[6].Title, rows[6].Beside));
 
-        Assert.All([rows[2], rows[4], rows[6]], row => Assert.False(Act(row)));
-        Assert.Equal([KarpoMenu.MakerSite, "https://karpo.app/changelog/", "ms-windows-store://review/?ProductId=9MXKV2VWR2CP"], opened);
+        // §815: Support a note, Karpo's issues and the mail address its buttons.
+        Assert.Equal((OptionRowKind.Note, S.SettingsAboutSupport), (rows[7].Kind, rows[7].Title));
+        Assert.Equal([("GitHub", true), ("support@lometics.com", true)], rows.Skip(8).Select(row => (row.Title, row.Beside)));
+
+        Assert.All([rows[2], rows[4], rows[6], rows[8], rows[9]], row => Assert.False(Act(row)));
+        Assert.Equal([KarpoMenu.MakerSite, "https://karpo.app/changelog/", "ms-windows-store://review/?ProductId=9MXKV2VWR2CP", "https://github.com/lometics/karpo/issues", "mailto:support@lometics.com"], opened);
         Assert.Empty(KarpoMenu.About(new Config(), With()));
     }
 
     /// <summary>
-    /// §809: Uninstall Karpo the last of About Karpo, only where Karpo can take itself off: a note, its button beside it
+    /// §809: Uninstall Karpo the last of General's Data (§815), only where Karpo can take itself off: a note, its button beside it
     /// asking in Windows' dialog first, saying that the widgets, settings and accounts go too.
     /// </summary>
     [Fact]
@@ -234,7 +241,7 @@ public sealed class KarpoMenuProTests
     {
         var gone = 0;
         var services = With(about: new KarpoAbout("1.4.2", ".NET 10.0.1")) with { Uninstall = () => gone++ };
-        var rows = KarpoMenu.About(new Config(), services);
+        var rows = KarpoMenu.Rows(new Config(), services)[0].Level!;
 
         Assert.Equal([KarpoMenu.UninstallRow, KarpoMenu.UninstallActRow], rows.TakeLast(2).Select(row => row.Key));
         Assert.Equal((OptionRowKind.Note, S.SettingsAboutUninstallHeader), (rows[^2].Kind, rows[^2].Title));
@@ -249,7 +256,7 @@ public sealed class KarpoMenuProTests
     }
 
     /// <summary>
-    /// The three in ⚙'s third band, in their order, each a level; in the dock their notes are words (never
+    /// Karpo Pro and About, a tab each, and the backup under General's Data; in the dock their notes are words (never
     /// greyed, no command of their own to pick), Karpo's logo the dock's picture of it, an act that asks (a
     /// reset) closes the menu and the others leave it standing (Stays).
     /// </summary>
@@ -260,19 +267,10 @@ public sealed class KarpoMenuProTests
             new KarpoLicence(Free, true, true, () => { }, () => { }),
             new KarpoBackup(() => { }, () => { }, () => { }, _ => { }),
             new KarpoAbout("1.4.2", ".NET 10.0.1"));
-        Assert.Equal(
-            [S.SettingsLicenseProTitle, S.DockSettingsBackup],
-            KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.KarpoHeading).Skip(1).TakeWhile(row => row.Kind != OptionRowKind.Heading).Select(row => row.Group).Distinct());
-        // §579: About Karpo a section of its own after it, its rows cards.
-        Assert.Equal(
-            [KarpoMenu.AboutRow, KarpoMenu.MakerRow, KarpoMenu.MakerSiteRow, KarpoMenu.NewRow, KarpoMenu.NewSiteRow, KarpoMenu.RateRow, KarpoMenu.RateStoreRow],
-            KarpoMenu.Rows(TwoLayouts(), services).SkipWhile(row => row.Key != KarpoMenu.AboutHeading).Skip(1).Select(row => row.Key));
-
         List<OptionPick> picks = [];
         var items = TheDock.SettingsItems(TwoLayouts(), services, picks);
         FlyoutItem Level(string name) => items.Single(item => item.Text == name);
         var pro = Level(S.SettingsLicenseProTitle);
-        Assert.Equal(S.SettingsLicenseFreeTitle, pro.Value?.Text);
         var status = pro.Children![0];
         Assert.True(status is { Note: true, Enabled: true });
         Assert.Equal(LicenseView.Detail(Free, _ => ""), status.Detail);
@@ -280,12 +278,12 @@ public sealed class KarpoMenuProTests
         Assert.Equal(OptionPickKind.None, OptionMenu.PickOf(picks, status.Id)?.Kind);
         Assert.True(pro.Children.Single(item => item.Text == S.CoreLicenseGetPro).Stays);
 
-        var backup = Level(S.DockSettingsBackup).Children!;
+        var backup = Level(S.SettingsGeneralHeader).Children!.SkipWhile(item => item.Text != S.SettingsSectionsData).Where(item => item.Beside).ToList();
         Assert.Equal([true, true, true, false, false], backup.Select(item => item.Stays));
         Assert.All(backup, item => Assert.Equal(OptionPickKind.Act, OptionMenu.PickOf(picks, item.Id)?.Kind));
 
-        var about = items.SkipWhile(item => !(item.Header && item.Text == S.DockSettingsAbout)).Skip(1).ToList();
-        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName], about.Select(item => item.Text));
+        var about = Level(S.SettingsAboutTab).Children!;
+        Assert.Equal(["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName, S.SettingsAboutSupport, KarpoMenu.SupportIssuesName, KarpoMenu.SupportMail], about.Select(item => item.Text));
         Assert.True(about[1].Note);
         Assert.True(about[2].Beside);
         Assert.IsType<FlyoutIcon.Picture>(about[0].Icon);

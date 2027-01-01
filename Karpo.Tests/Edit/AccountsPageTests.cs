@@ -55,6 +55,10 @@ public sealed class AccountsPageTests
         foreach (var row in PanelRows.All(page.Rows))
         {
             Item(row.Item);
+            foreach (var button in row.Buttons)
+            {
+                Item(button.Item);
+            }
             // §551: a row put in order sends its move as it is dragged (OptionMenu.Moved: Dock.PanelMoved).
             if (row.Drags && OptionMenu.Moved(OptionMenu.PickOf(picks, row.Item.Id), 0) is { } move)
             {
@@ -88,52 +92,54 @@ public sealed class AccountsPageTests
         var page = Page([]);
         Assert.Equal(
             [
-                (PanelRowKind.Heading, S.SettingsAccountsYours), (PanelRowKind.Expander, "me@outlook.com"), (PanelRowKind.Item, "me@example.com"),
-                (PanelRowKind.Heading, S.SettingsAccountsAddHeader), (PanelRowKind.Action, S.SettingsAccountsAddMicrosoft), (PanelRowKind.Action, S.SettingsAccountsAddGoogle),
-                (PanelRowKind.Expander, S.SettingsAccountsAddMail), (PanelRowKind.Expander, S.SettingsAccountsAddDav),
+                (PanelRowKind.Heading, S.SettingsAccountsYours), (PanelRowKind.Expander, "me@outlook.com"), (PanelRowKind.Expander, "me@example.com"),
+                (PanelRowKind.Heading, S.SettingsAccountsAddHeader), (PanelRowKind.Note, S.SettingsAccountsMicrosoftHeader), (PanelRowKind.Note, S.SettingsAccountsGoogleHeader),
+                (PanelRowKind.Expander, S.SettingsAccountsImapHeader), (PanelRowKind.Expander, S.SettingsAccountsDavHeader),
             ],
             page.Rows.Select(row => (row.Kind, row.Text)));
         var ms = page.Rows[1];
+        // §815: Sign in again only where the account needs that, as it does here.
         Assert.Equal([S.DockMenuAccountsSignInAgain, S.SettingsCommonRemove], ms.Tools.Select(tool => tool.Name));
         // §646: its mail one link, Mail folders, its inbox and folders on that page.
-        Assert.Equal([S.SettingsAccountsGivesCalendars, "Work", "Home", S.SettingsAccountsGivesMail, S.SettingsAccountsMailFolders], ms.Rows.Select(row => row.Text));
+        // §815: its own rows first.
+        Assert.Equal([S.SettingsAccountsNickname, S.SettingsAccountsSyncLast, S.SettingsAccountsGivesCalendars, "Work", "Home", S.SettingsAccountsGivesMail, S.SettingsAccountsMailFolders], ms.Rows.Select(row => row.Text));
         Assert.Equal([S.SettingsCommonRemove], page.Rows[2].Tools.Select(tool => tool.Name));
         Assert.Contains(page.Rows[6].Rows, row => row.Kind == PanelRowKind.Text && row.Text == S.SettingsAccountsPasswordHeader);
     }
 
     /// <summary>
-    /// §638 (the person, 2026-11-09: "the accounts when collapsed should show the amount of items totally synced"): an
-    /// account's head, shut, says everything synced of it at its end before its buttons, 12 off them, in Caption — its name
-    /// and its address never under it —; open, nothing (its rows say it); a screen reader hears it as the head's value. One
-    /// with nothing counted (the mail account, a row of its buttons) says nothing.
+    /// §815 (the person, 2027-01-01: "design the accounts page like themia as well"): shut, an account says its name, its address and
+    /// its kind, and no count (§638 to §813 how much is synced of it); open, when it was last synced with Sync now beside it, which
+    /// says it is on its way meanwhile.
     /// </summary>
     [Fact]
-    public void AnAccountShutSaysEverythingSyncedOfItAtItsHeadsEnd()
+    public void AnAccountSaysWhenItWasLastSyncedAndSyncsNow()
     {
-        var content = SettingsPanelTests.Content();
-        PanelLayout Laid(bool open) => new(new SettingsPanelTests.Words(), Scale,
-            new PanelInput(0, content, PanelPage.Accounts, open ? new HashSet<string> { PanelPage.Accounts + "/" + S.SettingsAccountsYours + "/me@outlook.com" } : new HashSet<string>()),
-            PanelLayout.SizeOf(Scale, 4000));
-        var shut = Laid(open: false);
-        var head = shut.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == "me@outlook.com");
-        Assert.Equal((PanelRowKind.Expander, MenuCorpus.MsHolds), (head.Row.Kind, head.Row.Value));
-        Assert.Equal("56 events · " + RegionFormats.Count(1234) + " messages", MenuCorpus.MsHolds);
-        Assert.False(shut.StandsOpen(head.Row));
-        var tools = shut.Controls(head).Where(each => each.Hit.Kind == PanelHitKind.Tool).Min(each => each.Rect.X);
-        var said = MathF.Ceiling(new SettingsPanelTests.Words().Width(MenuCorpus.MsHolds, Px(PanelMetrics.Caption)));
-        Assert.Equal(tools - Px(PanelMetrics.Label) - said, shut.ControlLeft(head), 3);
-        Assert.True(shut.NameX(head) + shut.NameRoom(head) + Px(PanelMetrics.Gutter) <= tools - Px(PanelMetrics.Label) - said + 0.5f);
-        var heard = DeckUia.Tree(shut, new TerraFX.Interop.Windows.RECT { right = 900, bottom = 900 }, PanelHit.None, bar: false);
-        Assert.Contains(Flat(heard.Root), node => node.Name == "me@outlook.com" && node.Status == MenuCorpus.MsHolds);
-        var mail = shut.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == "me@example.com");
-        Assert.Null(mail.Row.Value);
+        var synced = 0;
+        List<string> called = [];
+        OptionAccounts Accounts(bool syncing, bool ails = false) => MenuCorpus.Services().Accounts! with
+        {
+            All = [new OptionAccount("m", "me@outlook.com", OptionAccountKind.Microsoft) { Name = "Ada", Nickname = "Ada", Synced = "Synced at 14:05 · Every 15 minutes", Syncing = syncing, Ails = ails }],
+            SyncNow = () => synced++,
+            Rename = (id, name) => called.Add(id + ":" + name),
+        };
+        var thing = OptionAccountRows.Page(Accounts(false))[1].Owned!.Things.Single();
+        Assert.Equal(("Ada", "me@outlook.com · " + S.SettingsAccountsMicrosoftHeader), (thing.Title, thing.Summary));
+        Assert.Empty(thing.Acts);
+        Assert.Equal([OptionAccountRows.Again + "m"], OptionAccountRows.Page(Accounts(false, ails: true))[1].Owned!.Things.Single().Acts.Select(act => act.Key));
 
-        var open = Laid(open: true);
-        var opened = open.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == "me@outlook.com");
-        Assert.True(open.StandsOpen(opened.Row));
-        Assert.Equal(open.Controls(opened).Where(each => each.Hit.Kind == PanelHitKind.Tool).Min(each => each.Rect.X), open.ControlLeft(opened), 3);
+        var (name, last, now) = (thing.Rows[0], thing.Rows[1], thing.Rows[2]);
+        Assert.Equal(("Ada", "me@outlook.com"), (name.Text, name.Placeholder));
+        Assert.False(name.SetText!("  Work "));
+        Assert.False(name.SetText!(" "));
+        Assert.Equal(["m:Work", "m:"], called);
+        Assert.Equal((S.SettingsAccountsSyncLast, "Synced at 14:05 · Every 15 minutes"), (last.Title, last.Why));
+        Assert.Equal((true, true), (now.Beside, now.Enabled));
+        Assert.False(now.Set!(0));
+        Assert.Equal(1, synced);
 
-        static IEnumerable<UiaNode> Flat(UiaNode node) => [node, .. node.Children.SelectMany(Flat)];
+        thing = OptionAccountRows.Page(Accounts(true))[1].Owned!.Things.Single();
+        Assert.Equal((S.DockMenuShowFromSyncing, false), (thing.Rows[1].Why, thing.Rows[2].Enabled));
     }
 
     /// <summary>
@@ -148,10 +154,10 @@ public sealed class AccountsPageTests
         PanelRow Row(string text) => page.Rows.Single(row => row.Text == text);
         var (microsoft, google) = (MenuPictures.Of("microsoft.png"), MenuPictures.Of("google.png"));
         Assert.Equal([microsoft, google], new[] { "me@outlook.com", "Ann Smith" }.Select(name => Row(name).Item.Icon));
-        Assert.Equal([microsoft, google], new[] { S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle }.Select(name => Row(name).Item.Icon));
+        Assert.Equal([microsoft, google], new[] { S.SettingsAccountsMicrosoftHeader, S.SettingsAccountsGoogleHeader }.Select(name => Row(name).Item.Icon));
         Assert.Equal(OptionGlyphs.Mail, Assert.IsType<FlyoutIcon.Glyph>(Row("me@example.com").Item.Icon).Code);
 
-        foreach (var (name, kind) in new[] { (S.SettingsAccountsAddMail, OptionAccountKind.Mail), (S.SettingsAccountsAddDav, OptionAccountKind.Dav) })
+        foreach (var (name, kind) in new[] { (S.SettingsAccountsImapHeader, OptionAccountKind.Mail), (S.SettingsAccountsDavHeader, OptionAccountKind.Dav) })
         {
             var row = Row(name);
             Assert.Equal(ServiceLogo.Marks(kind).Select(mark => mark.Name), row.Item.Marks.Select(mark => mark.Name));
@@ -190,7 +196,7 @@ public sealed class AccountsPageTests
             OptionAccountRows.Colour + "ms|calendar:work", OptionAccountRows.Colour + "ms|calendar:home",
             // §646: the mail's parts are its Mail folders page's (MailFoldersPageTests), its link here.
             OptionAccountRows.Folders + "ms",
-            OptionAccountRows.AddMicrosoft, OptionAccountRows.AddGoogle,
+            OptionAccountRows.AddMicrosoft, OptionAccountRows.AddGoogle, OptionAccountRows.Nickname + "ms", OptionAccountRows.SyncNow + "ms",
             OptionAccountRows.Form + "Mail.Address", OptionAccountRows.Form + "Mail.Password", OptionAccountRows.Form + "Mail.Own", OptionAccountRows.Form + "Mail.Test", OptionAccountRows.Form + "Mail.Add",
             OptionAccountRows.Form + "Dav.Address", OptionAccountRows.Form + "Dav.Password", OptionAccountRows.Form + "Dav.Own", OptionAccountRows.Form + "Dav.Test", OptionAccountRows.Form + "Dav.Add",
         ];

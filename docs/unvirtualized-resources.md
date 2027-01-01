@@ -151,5 +151,5 @@ Settings.
 Karpo's own "Uninstall Karpo" (its settings, About Karpo) deletes its two folders after asking. Uninstalled from Windows,
 the folders stay, as Microsoft documents for unvirtualized locations: they hold the user's layouts,
 and a reinstall picks them up. They contain no executable code. The user can delete them at any time (`%APPDATA%\Karpo`
-and `%LOCALAPPDATA%\Karpo`); Karpo's settings have "Back up and reset" for the same purpose while it is installed.
+and `%LOCALAPPDATA%\Karpo`); Karpo's General page has Export, Import and Reset for the same purpose while it is installed.
 Everything else Karpo writes is inside the package and is removed with it.

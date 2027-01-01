@@ -188,9 +188,9 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
             probe.Picture("popup-under", probe.Pop("Karpo/"));
             probe.Escape();
             // §532: Public holidays under the Taskbar menu's section, the page wheeled down to it.
-            probe.WheelTo(PanelHitKind.Head, "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName);
-            probe.Click(probe.Spot(PanelHitKind.Head, "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName).Center);
-            probe.Picture("popup-long", probe.Pop("Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName + "/"), typed: "sw");
+            probe.WheelTo(PanelHitKind.Head, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName);
+            probe.Click(probe.Spot(PanelHitKind.Head, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName).Center);
+            probe.Picture("popup-long", probe.Pop("Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName + "/"), typed: "sw");
             probe.Escape();
             probe.Nav(PanelPage.Appearance);
             // §592: the Taskbar widgets tab, its dropdowns under the preview.
@@ -371,7 +371,7 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         /// </summary>
         public void FormatsScrolled()
         {
-            var formats = "Karpo/" + S.SettingsGeneralHeader + "/" + S.SettingsLocalizationFormatsSection;
+            var formats = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsLocalizationFormatsSection;
             Click(Spot(PanelHitKind.Head, formats).Center);
             Pump(400);
             Wheel(-1);

@@ -135,7 +135,7 @@ public sealed class EditEntriesTests
         var services = new KarpoServices(new OptionAccounts([], _ => { }, _ => { }, _ => { }, forms), () => { });
         (OptionLink Link, string[] There)[] links =
         [
-            (OptionLink.Accounts, [S.SettingsAccountsAddMail]),
+            (OptionLink.Accounts, [S.SettingsAccountsImapHeader]),
             (OptionLink.Holidays, [S.CoreHolidaysAdd]),
             // §628: Add a layout's page, a tile for each preset.
             (OptionLink.AddLayout, [.. LayoutPresets.All.Select(preset => preset.Title)]),
@@ -178,7 +178,8 @@ public sealed class EditEntriesTests
             var pick = picks.Find(each => each.Kind == OptionPickKind.None && each.Key == level);
             Assert.True(pick is not null, $"{entry}: no row keyed {level}");
             var row = Deep(items).SingleOrDefault(item => item.Id == pick.Id);
-            Assert.True(row is { Children.Count: > 0 }, $"{entry}: {level} is no row of the menu with a level of its own");
+            // §815: Karpo Pro's first row, its tab's; the holidays a level of their own.
+            Assert.True(row is { Children.Count: > 0 } || entry == EditEntry.GetPro && row is { Note: true }, $"{entry}: {level} is no row of the menu with a level of its own");
         }
         var first = TheDock.LooksItems(config, new BarSpot(Display, "One"), dark: true, [], ScopeOf(EditEntries.Landing(EditEntry.TaskbarSettings).Page))[0];
         Assert.Equal((true, S.SettingsSectionsBar), (first.Header, first.Text));

@@ -87,9 +87,6 @@ internal static class MenuCorpus
         return new BarSpot(Display, "One") { Attached = [Display, Second], Connected = [(Second, "Two"), (Display, "One")] };
     }
 
-    /// <summary>§638: what the Microsoft account's parts hold, said at its head's end while it is shut.</summary>
-    public static string MsHolds => S.SettingsAccountsSyncPair(first: S.SettingsAccountsSyncEvents(56), second: S.SettingsAccountsSyncMessages(1234));
-
     /// <summary>
     /// §535: what is synced of the Microsoft account: two calendars (one off, one coloured by the person), §646 its mail on its
     /// Mail folders page: its inbox, its archive (on) and its receipts (off).
@@ -121,7 +118,7 @@ internal static class MenuCorpus
     {
         var forms = new AccountForms((_, _) => Task.FromResult(new AccountTry("")), work => work(), () => { });
         var accounts = new OptionAccounts(
-            [new OptionAccount("ms", "me@outlook.com", OptionAccountKind.Microsoft) { Groups = Parts, Holds = MsHolds }, new OptionAccount("imap", "me@example.com", OptionAccountKind.Mail)],
+            [new OptionAccount("ms", "me@outlook.com", OptionAccountKind.Microsoft) { Groups = Parts, Ails = true, Synced = S.SettingsAccountsSyncAtToday("14:05") + " · " + S.SettingsOnlineUpdateEveryMinutes(15) }, new OptionAccount("imap", "me@example.com", OptionAccountKind.Mail) { Synced = S.SettingsAccountsSyncNotYet }],
             _ => { },
             _ => { },
             _ => { },
@@ -129,7 +126,7 @@ internal static class MenuCorpus
         return new KarpoServices(accounts, () => { })
         {
             Licence = new KarpoLicence(new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), true, true, () => { }, () => { }) { Price = "CHF 9.00" },
-            Backup = new KarpoBackup(() => { }, () => { }, () => { }, _ => { }) { FilePath = @"C:\Users\Ada\AppData\Roaming\Karpo\config.json" },
+            Backup = new KarpoBackup(() => { }, () => { }, () => { }, _ => { }),
             About = new KarpoAbout("1.4.2", ".NET 10.0.1"),
             Uninstall = () => { },
         };
@@ -182,6 +179,7 @@ internal static class MenuCorpus
         {
             var name = scope switch
             {
+                LooksScope.Display => "Display page",
                 LooksScope.Layouts => "Layouts page",
                 LooksScope.AddLayout => "Add a layout page",
                 LooksScope.Taskbar => "Taskbar page",

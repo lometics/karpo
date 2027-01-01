@@ -244,9 +244,8 @@ public sealed unsafe partial class SceneTreeTests
                     Assert.True(IsWindowVisible(add.Hwnd), $"{when}: the edit bar of {bounds} is not in sight");
                     Assert.True(Z.Above(add.Hwnd, shade.Hwnd), $"{when}: the edit bar of {bounds} stands behind its dim");
                     var panel = Assert.IsType<RECT>(add.Panel);
-                    // At the top, centred, its margin kept under what stands there (nothing here).
-                    var margin = (int)MathF.Round(EditDeckPlan.MarginDip * scale);
-                    Assert.Equal(bounds.Top + margin, panel.top);
+                    // §815: against the display's top, nothing standing there, and centred.
+                    Assert.Equal(bounds.Top, panel.top);
                     Assert.InRange(panel.left - bounds.Left, (bounds.Width - (panel.right - panel.left)) / 2 - 1, (bounds.Width - (panel.right - panel.left)) / 2 + 1);
                     // §575: its things in one row, 48 DIP tall: no entries shown with no pages, Add, Done.
                     var row = add.Layout!;

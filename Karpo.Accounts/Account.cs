@@ -75,6 +75,9 @@ public sealed record Account
     /// <summary>The person's name as the account gave it, where it gave one.</summary>
     public string? Name { get; init; }
 
+    /// <summary>§815: what the person calls it on the Accounts page, which names it everywhere; null, or left out of the file, for none.</summary>
+    public string? Nickname { get; init; }
+
     /// <summary>The user name the server signs in with, where it is not the address (IMAP, DAV).</summary>
     public string? User { get; init; }
 

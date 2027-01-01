@@ -28,7 +28,6 @@ public sealed unsafe partial class Dock
         () => Later(() => Launch.Select(Config.FilePath)),
         scope => BackupLater(owner => SettingsBackup.Reset(config, scope, BackupDialogs, owner)))
     {
-        FilePath = Config.FilePath,
         Said = new Dictionary<string, string>(backupSaid),
     };
 
@@ -50,6 +49,8 @@ public sealed unsafe partial class Dock
             CloseFlyout();
             if (act(SettingsOwner) is { } outcome)
             {
+                // The last act's alone: a row says one.
+                backupSaid.Clear();
                 backupSaid[outcome.Key] = outcome.Said;
                 if (outcome.Written is { } written)
                 {
@@ -60,8 +61,8 @@ public sealed unsafe partial class Dock
             {
                 return;
             }
-            // §520: the panel shows what was said, at Back up and reset's row (KarpoMenu.Backup's first row's key).
-            OpenPanel(display, PanelPage.Karpo, KarpoMenu.ExportRow);
+            // §520: the panel shows what was said, at the settings' row.
+            OpenPanel(display, PanelPage.Karpo, KarpoMenu.SettingsFileRow);
         });
     }
 

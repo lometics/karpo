@@ -95,8 +95,8 @@ public sealed unsafe partial class SceneTreeTests
                     (LooksScope.Taskbar, PanelPage.Taskbar, BarLooks.HoverRow, "hover"),
                     // §682: the Appearance's Animations, four to a line.
                     (LooksScope.Appearance, PanelPage.Appearance, KarpoMenu.AnimationsRow, "animations"),
-                    (LooksScope.Layouts, PanelPage.Layouts, BarLooks.KeyOf(BarLooks.PositionRow, bar.Display), "position"),
-                    (LooksScope.Layouts, PanelPage.Layouts, BarLooks.KeyOf(BarLooks.ShownRow, bar.Display), "layout"),
+                    (LooksScope.Display, PanelPage.Display, BarLooks.KeyOf(BarLooks.PositionRow, bar.Display), "position"),
+                    (LooksScope.Display, PanelPage.Display, BarLooks.KeyOf(BarLooks.ShownRow, bar.Display), "layout"),
                 })
                 {
                     var barRows = BarLooks.Rows(config, bar, dark, scope);

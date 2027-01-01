@@ -17,7 +17,7 @@ namespace Karpo.Tests.Present;
 
 public sealed class HolidaysPanelUiTests(ITestOutputHelper output)
 {
-    private static readonly string Holidays = "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
+    private static readonly string Holidays = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
 
     /// <summary>The calendars the dock's config file holds now, a country and a region each.</summary>
     private static List<(string, string)> Calendars(Probe probe) =>

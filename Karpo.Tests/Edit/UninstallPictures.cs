@@ -25,7 +25,7 @@ public sealed unsafe partial class SceneTreeTests
                 deck.Memory = new PanelMemory();
                 deck.Memory.Show(PanelPage.Karpo);
                 deck.Show(gfx, look, dpi / 96f, deck.Room!, deck.State ?? PictureState(), new SettingsContent([view]), PanelPage.Karpo);
-                var row = "Karpo/" + S.DockSettingsAbout + "/" + S.SettingsAboutUninstallHeader;
+                var row = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsData + "/" + S.SettingsAboutUninstallHeader;
                 deck.Land(PanelPage.Karpo, row, light: false);
                 Assert.Equal(PanelHitKind.Act, Assert.Single(deck.Layout!.Controls(deck.Layout.LineOf(row)!)).Hit.Kind);
             });

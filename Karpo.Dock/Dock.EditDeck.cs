@@ -1052,6 +1052,12 @@ public sealed record EditDeckRoom(RectI Display, int TopDepth, int BottomDepth =
     /// </summary>
     public Edge Side => TopDepth > 0 && BottomDepth <= 0 ? Edge.Bottom : Edge.Top;
 
+    /// <summary>§815: whether nothing stands along that side: the edit bar stands on the display's edge itself, melted into it.</summary>
+    public bool Melts => Math.Max(0, Side == Edge.Bottom ? BottomDepth : TopDepth) == 0;
+
+    /// <summary>§815: between the edit bar and what it stands by, in DIPs: none where it is melted into the display's edge.</summary>
+    public float GapDip => Melts ? 0 : EditDeckPlan.MarginDip;
+
     /// <summary>Where its flyouts may stand: the work area, or the display where none was given.</summary>
     public RectI Inside => Work ?? Display;
 }
@@ -1072,8 +1078,8 @@ public static class EditDeckPlan
     /// of <paramref name="room"/> at <paramref name="scale"/>: centred, at the side across from the bars
     /// (<see cref="EditDeckRoom.Side"/>; the person, 2026-10-09: centred whatever the layout; 2026-10-23:
     /// at the bottom under a bar at the top), <see cref="MarginDip"/> off the deepest of what stands along
-    /// that edge (<see cref="EditDeckRoom.TopDepth"/>, <see cref="EditDeckRoom.BottomDepth"/>), or off the
-    /// display's edge with nothing there. Inside the display, <see cref="MarginDip"/> from its sides, so
+    /// that edge (<see cref="EditDeckRoom.TopDepth"/>, <see cref="EditDeckRoom.BottomDepth"/>), or §815 on the
+    /// display's edge itself with nothing there, melted into it (<see cref="EditDeckRoom.Melts"/>; the person, 2027-01-01: "should get the melted topbar look"). Inside the display, <see cref="MarginDip"/> from its sides, so
     /// it never covers a bar, a place, or a widget in them; §343: off a bar along a side by its window's
     /// room round the panel (<see cref="FlyoutHost.RoomDip"/>, which takes the pointer too), pushed along
     /// from the middle where it would reach one. What it opens — the add list, the menus, the tooltips —
@@ -1084,7 +1090,7 @@ public static class EditDeckPlan
     public static EditDeckSpot Place(EditDeckRoom room, int width, int height, float scale)
     {
         var display = room.Display;
-        var gap = (int)MathF.Round(MarginDip * scale, MidpointRounding.AwayFromZero);
+        var gap = (int)MathF.Round(room.GapDip * scale, MidpointRounding.AwayFromZero);
         var side = room.Side;
         // The inner side of what stands along that edge: the display's own edge with nothing there.
         var inner = side == Edge.Bottom ? display.Bottom - Math.Max(0, room.BottomDepth) : display.Top + Math.Max(0, room.TopDepth);
@@ -1261,9 +1267,9 @@ public sealed unsafe class EditDeck : IDisposable
     {
         // A flyout's own rim (§344); over the bars and an arranged folder (§359); §489: a large surface's rise and fade as
         // it comes and goes (PopupEntrance.Bar).
-        host = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, Entrance = PopupEntrance.Bar };
+        host = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, Entrance = PopupEntrance.Bar, AccentRim = true };
         // §575: a flyout as the edit bar stands, over the bars and an arranged folder, under the popups and the menus its controls open.
-        drop = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar };
+        drop = new FlyoutHost(gfx, instance, dock, FlyoutMode.Tool) { Stratum = Stratum.EditBar, AccentRim = true };
         // §529: the header's icon buttons and a line cut short say themselves in a tooltip, kept (§359).
         tip = new TipView(gfx, instance, dock);
         // narrator, §520: a screen reader finds the bar's buttons, §575 and the flyout's page (DeckAccess).
@@ -2699,7 +2705,7 @@ public sealed unsafe class EditDeck : IDisposable
     /// no shadow room on the anchor's side), so nothing of it is over what stands along that edge.
     /// </summary>
     private static FlyoutPlacement PlacementOf(EditDeckRoom room, EditDeckSpot spot) =>
-        new(spot.Anchor, new RECT { left = room.Display.Left, top = room.Display.Top, right = room.Display.Right, bottom = room.Display.Bottom }, spot.Edge, GapDip: EditDeckPlan.MarginDip, Align: FlyoutAlign.Center, Margin: 0);
+        new(spot.Anchor, new RECT { left = room.Display.Left, top = room.Display.Top, right = room.Display.Right, bottom = room.Display.Bottom }, spot.Edge, GapDip: room.GapDip, Align: FlyoutAlign.Center, Margin: 0, Melts: room.Melts);
 
     /// <summary>§575: the layout of <paramref name="at"/>: the bar no wider than its display's room, the flyout no taller than <paramref name="tall"/> px.</summary>
     private PanelLayout LayOut(Placement at, float tall, bool bar = false)

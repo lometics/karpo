@@ -200,6 +200,7 @@ public static class Beak
 /// §578: the popup centred on <paramref name="Control"/> rather than flush with it (an edit bar entry's flyout, the add page of
 /// a "+"); §584 its <see cref="Karpo.Dock.Beak"/> pointing at it.
 /// </param>
+/// <param name="Melts">§815: the popup stands on the screen's edge itself, at its top or its bottom, and is one shape with it (CutPath.Melted): the edit bar where no bar stands along its side.</param>
 public readonly record struct FlyoutPlacement(
     POINT Anchor,
     RECT Work,
@@ -210,7 +211,8 @@ public readonly record struct FlyoutPlacement(
     bool Over = false,
     RECT? Control = null,
     RECT? Within = null,
-    bool Beak = false)
+    bool Beak = false,
+    bool Melts = false)
 {
     /// <summary>
     /// Kept from the work area's ends along the edge, at either end and wherever a panel is pushed
@@ -1156,6 +1158,12 @@ public sealed unsafe class FlyoutHost : IDisposable
     /// <summary>Tests only: §584 the beak placed — its side, its tip along it from the panel's left and how far out it stands (px).</summary>
     internal (Edge Side, float Tip, float Tall)? BeakPlaced => beak;
 
+    /// <summary>§815: the screen's edge the panel is melted into (<see cref="FlyoutPlacement.Melts"/>); null for none.</summary>
+    private Edge? melted;
+
+    /// <summary>§815: <see cref="melted"/>, for the tests.</summary>
+    internal Edge? MeltedInto => melted;
+
     /// <summary>One panel's chrome — its shadow's caster (none without a shadow), its plate in the material and its rim — and what to close with them.</summary>
     private sealed class PanelChrome
     {
@@ -1199,6 +1207,9 @@ public sealed unsafe class FlyoutHost : IDisposable
         public CompositionPathGeometry? BeakCast;
         public (float W, float H, Edge Side, float Tip, float Tall, float Inset, float Stroke, float Radius)? BeakMadeFor;
         public readonly List<IDisposable> BeakMade = [];
+
+        // §815: in those same shapes, the outline melted into the screen's edge (Melted).
+        public (float W, float H, Edge Side, float Inset, float Stroke, float Radius)? MeltMadeFor;
 
         public void Close()
         {
@@ -2017,6 +2028,9 @@ public sealed unsafe class FlyoutHost : IDisposable
     /// <summary>menus: the popup is a context menu, whose rim in a dark theme is Explorer's (<see cref="MenuRimDark"/>) rather than a flyout's.</summary>
     internal bool MenuRim { get; set; }
 
+    /// <summary>§815: the popup's outline is the accent, whatever its look (the edit bar and its pages, as Themia's); high contrast keeps its own.</summary>
+    internal bool AccentRim { get; set; }
+
     /// <summary>menus: the rim of Explorer's dark context menu, as measured at 100 % and 150 %.</summary>
     internal static readonly Color MenuRimDark = Color.FromArgb(255, 0x3B, 0x3B, 0x3B);
 
@@ -2522,6 +2536,11 @@ public sealed unsafe class FlyoutHost : IDisposable
         {
             Theme = Theme with { Stroke = MenuRimDark };
         }
+        if (AccentRim && !Theme.HighContrast)
+        {
+            // The colour its content stands on too, where the content does not reach: the beak, and its sides turned out onto the edge.
+            Theme = Theme with { Stroke = Theme.Accent, Base = Theme.Ground, Tint = Theme.Ground };
+        }
         animate = look.Animations;
         spot = where;
         var c = gfx.Compositor;
@@ -2632,6 +2651,7 @@ public sealed unsafe class FlyoutHost : IDisposable
         int x;
         int top;
         beak = null;
+        melted = placement is { Melts: true, Edge: Edge.Top or Edge.Bottom } && !pieced ? placement.Edge : null;
         float roomLeft, roomTop, roomRight, roomBottom;
         Vector3 from;
         float lift = Px(12);
@@ -3093,7 +3113,7 @@ public sealed unsafe class FlyoutHost : IDisposable
                 panel.RimGradient = Glaze.Over(c, panel.GlassMade, glass);
             }
         }
-        panel.RimLine.StrokeBrush = panel.RimGradient is { } rim ? rim : panel.RimBrush;
+        panel.RimLine.StrokeBrush = panel.RimGradient is { } rim && !AccentRim ? rim : panel.RimBrush;
     }
 
     /// <summary>
@@ -3221,7 +3241,11 @@ public sealed unsafe class FlyoutHost : IDisposable
             // §584: the one panel's beak, in the gap on the side it hangs from: its plate, rim and caster reach over it too.
             var pointed = !pieced && beak is { } at && Beaked(c, views, w, h, at) ? at : ((Edge Side, float Tip, float Tall)?)null;
             var reach = pointed?.Tall ?? 0;
-            var (bx, by, bw, bh) = pointed?.Side == Edge.Top ? (x, y - reach, w, h + reach) : (x, y, w, h + reach);
+            // §815: melted into the screen's edge, wider there by how far its sides turn out onto it.
+            var melts = pointed is null && melted is { } into && Melted(c, views, w, h, into);
+            var flare = melts ? Px(Theme.CornerDip) : 0;
+            var shaped = pointed is not null || melts;
+            var (bx, by, bw, bh) = pointed?.Side == Edge.Top ? (x, y - reach, w, h + reach) : (x - flare, y, w + (2 * flare), h + reach);
             if (views.Caster is { } caster)
             {
                 // Cut on the bar's side by as much as its shadow would spill past the room there; the beak stands that much nearer.
@@ -3246,8 +3270,8 @@ public sealed unsafe class FlyoutHost : IDisposable
                 if (views.CastSprite is { } sprite)
                 {
                     // With the beak, the whole outline from where it starts, cut where the caster is.
-                    sprite.Geometry = pointed is null ? castGeometry : views.BeakCast;
-                    sprite.Offset = pointed is null ? Vector2.Zero : new Vector2(bx - castX, by - castY);
+                    sprite.Geometry = shaped ? views.BeakCast : castGeometry;
+                    sprite.Offset = shaped ? new Vector2(bx - castX, by - castY) : Vector2.Zero;
                 }
             }
             var (plate, outline, rimOf, rimShape) = (views.Plate, views.Outline, views.Rim, views.RimShape);
@@ -3257,8 +3281,8 @@ public sealed unsafe class FlyoutHost : IDisposable
             PieceTo(plate, new Vector3(bx, by, 0));
             PieceTo(rimOf, "Size", rimOf.Size, new Vector2(bw, bh), size => rimOf.Size = size);
             PieceTo(rimOf, new Vector3(bx, by, 0));
-            plate.Clip = pointed is null ? views.RoundClip : views.BeakClip;
-            views.RimLine.Geometry = pointed is null ? rimShape : views.BeakRim;
+            plate.Clip = shaped ? views.BeakClip : views.RoundClip;
+            views.RimLine.Geometry = shaped ? views.BeakRim : rimShape;
             // Never less than nothing: an arranged folder whose lists are all empty has no height (§297),
             // and a size below zero throws, leaving what stands outside it unplaced.
             var rimSize = Vector2.Max(new Vector2(w - stroke, h - stroke), Vector2.Zero);
@@ -3269,7 +3293,10 @@ public sealed unsafe class FlyoutHost : IDisposable
                 glazed.Offset = new Vector3(x, y, 0);
                 glazed.Size = new Vector2(w, h);
                 var inside = RimInset;
-                glaze.Place(plateInside, MathF.Max(0, Px(Theme.CornerDip) - inside), new Vector2(inside, inside));
+                var round = MathF.Max(0, Px(Theme.CornerDip) - inside);
+                // §815: melted, its corners along the edge past the edge, where nothing shows them.
+                var past = melts ? round + inside : 0;
+                glaze.Place(plateInside + new Vector2(0, past), round, new Vector2(inside, inside - (melted == Edge.Top ? past : 0)));
             }
             if (views.RimGradient is { } rimGradient)
             {
@@ -3297,6 +3324,42 @@ public sealed unsafe class FlyoutHost : IDisposable
         {
             return false;
         }
+        Shapes(c, views);
+        // Never a Path of null (§476: dcomp.dll crashed on one): each made path set, the last kept where none was made.
+        views.BeakPlate!.Path = plate;
+        views.BeakRim!.Path = rim;
+        views.BeakCast!.Path = plate;
+        views.BeakMadeFor = key;
+        views.MeltMadeFor = null;
+        return true;
+    }
+
+    /// <summary>§815: as <see cref="Beaked"/>, the outline melted into the screen's edge at <paramref name="side"/> (CutPath.Melted), its rim along its free sides alone.</summary>
+    private bool Melted(Compositor c, PanelChrome views, float w, float h, Edge side)
+    {
+        var (inset, stroke, radius) = (RimInset, Rim, Px(Theme.CornerDip));
+        var key = (w, h, side, inset, stroke, radius);
+        if (views.MeltMadeFor == key)
+        {
+            return true;
+        }
+        if (CutPath.Melted(w, h, radius, inset, side, closed: true) is not { } plate
+            || CutPath.Melted(w, h, radius, stroke / 2, side, closed: false) is not { } rim)
+        {
+            return false;
+        }
+        Shapes(c, views);
+        views.BeakPlate!.Path = plate;
+        views.BeakRim!.Path = rim;
+        views.BeakCast!.Path = plate;
+        views.MeltMadeFor = key;
+        views.BeakMadeFor = null;
+        return true;
+    }
+
+    /// <summary>§584, §815: the geometries a panel's own outline is drawn by, made the first time one is placed.</summary>
+    private static void Shapes(Compositor c, PanelChrome views)
+    {
         T Own<T>(T value)
             where T : IDisposable
         {
@@ -3307,12 +3370,6 @@ public sealed unsafe class FlyoutHost : IDisposable
         views.BeakClip ??= Own(c.CreateGeometricClip(views.BeakPlate));
         views.BeakRim ??= Own(c.CreatePathGeometry());
         views.BeakCast ??= Own(c.CreatePathGeometry());
-        // Never a Path of null (§476: dcomp.dll crashed on one): each made path set, the last kept where none was made.
-        views.BeakPlate.Path = plate;
-        views.BeakRim.Path = rim;
-        views.BeakCast.Path = plate;
-        views.BeakMadeFor = key;
-        return true;
     }
 
     /// <summary>

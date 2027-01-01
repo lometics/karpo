@@ -356,7 +356,8 @@ public sealed class PanelControlsTests
                         // §610: a button beside a dropdown (the palette's reset) its whole name its tooltip: "Reset Karpo to default".
                         var own = line.Row.Own(hit.Key);
                         // §673: the palette's reset at the tabs' end its words where every tab stands whole beside them, else its icon.
-                        Assert.True(rect.Width > Px(32) || (line.Row.Kind == PanelRowKind.Tabs && rect.Width == layout.BesideWide(line)), own.Text);
+                        // §815: the settings' place in File Explorer an icon beside their other buttons.
+                        Assert.True(rect.Width > Px(32) || own.Item.Subtle || (line.Row.Kind == PanelRowKind.Tabs && rect.Width == layout.BesideWide(line)), own.Text);
                         Assert.Equal(ReferenceEquals(own, line.Row) ? null : own.Detail, layout.TipOf(hit));
                         met.Add(own.Text);
                     }

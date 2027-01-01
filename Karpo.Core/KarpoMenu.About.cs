@@ -73,6 +73,21 @@ public static partial class KarpoMenu
     /// <summary>§802: Karpo's rating dialog in the Microsoft Store app.</summary>
     public const string RateAddress = "ms-windows-store://review/?ProductId=9MXKV2VWR2CP";
 
+    /// <summary>§815: Support's row.</summary>
+    public const string SupportRow = "AboutSupport";
+
+    /// <summary>§815: the support mail's button, beside its row.</summary>
+    public const string SupportMailRow = "AboutSupportMail";
+
+    /// <summary>§815: the issues' button, beside its row.</summary>
+    public const string SupportIssuesRow = "AboutSupportIssues";
+
+    /// <summary>§815: what the issues' button says: the name, the same in every language.</summary>
+    public const string SupportIssuesName = "GitHub"; // not-ui: the name
+
+    /// <summary>§815: Karpo's issues, reported and asked for in the open.</summary>
+    public const string IssuesSite = "https://github.com/lometics/karpo/issues"; // not-ui
+
     /// <summary>§809: Uninstall Karpo's row.</summary>
     public const string UninstallRow = "AboutUninstall";
 
@@ -112,9 +127,6 @@ public static partial class KarpoMenu
     // AppIconDefault: an app of Windows'.
     private const string GlyphApp = "\uECAA";
     private const string GlyphOpen = "\uE8A7";
-
-    /// <summary>§579: About Karpo's heading's key: a section of the page of its own (KarpoMenu.Rows).</summary>
-    public const string AboutHeading = "Heading.About";
 
     /// <summary>
     /// §800: the product's name as the Store, Windows' own lists and About say it: "Karpo" and the major version it is sold
@@ -178,11 +190,33 @@ public static partial class KarpoMenu
                     return false;
                 },
             },
-            .. Uninstall(services),
+            // §815 (the person, 2027-01-01: "karpo should also get the same github setup with the issues and also the support
+            // email in the application itself"): where to ask and where to report, a button each.
+            new OptionRow(SupportRow, OptionRowKind.Note, S.SettingsAboutSupport) { Glyph = OptionGlyphs.Mail },
+            new OptionRow(SupportIssuesRow, OptionRowKind.Action, SupportIssuesName)
+            {
+                Glyph = OptionGlyphs.Link,
+                Beside = true,
+                Set = _ =>
+                {
+                    services.Open(IssuesSite);
+                    return false;
+                },
+            },
+            new OptionRow(SupportMailRow, OptionRowKind.Action, SupportMail)
+            {
+                Glyph = OptionGlyphs.Mail,
+                Beside = true,
+                Set = _ =>
+                {
+                    services.Open(SupportAddress);
+                    return false;
+                },
+            },
         ];
     }
 
-    /// <summary>§809: Uninstall Karpo, a note, and the button that asks and does it; nothing where Karpo can't take itself off.</summary>
+    /// <summary>§809: Uninstall Karpo, General's Data's last (§815), a note, and the button that asks and does it; nothing where Karpo can't take itself off.</summary>
     private static IReadOnlyList<OptionRow> Uninstall(KarpoServices services) => services.Uninstall is not { } uninstall
         ? []
         :

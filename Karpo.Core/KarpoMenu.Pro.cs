@@ -82,7 +82,10 @@ public static partial class KarpoMenu
     public const string StoreAddress = "ms-windows-store://home"; // not-ui
 
     /// <summary>§806: a mail to the support (CONTRIBUTING.md's address).</summary>
-    public const string SupportAddress = "mailto:support@lometics.com"; // not-ui
+    public const string SupportAddress = "mailto:" + SupportMail; // not-ui
+
+    /// <summary>§815: the support's address itself, as About says it.</summary>
+    public const string SupportMail = "support@lometics.com"; // not-ui
 
     // Segoe Fluent Icons: the shop bag (the License page's and the add list's "Get Karpo Pro"), InfoSolid (Info, E946,
     // is drawn as Explorer's Properties in a menu, ExplorerIcons), Completed, Refresh.
@@ -103,8 +106,6 @@ public static partial class KarpoMenu
         }
         var status = licence.Status;
         var thanks = licence.Thanked && status.Tier == LicenseTier.Pro;
-        // §517: the licence at its row's end ("Free version").
-        OptionRow In(OptionRow row) => row with { Group = S.SettingsLicenseProTitle, GroupGlyph = GlyphShop, GroupSummary = LicenseView.Title(status) };
         List<OptionRow> rows =
         [
             // §801: as Pro turns on, the thank-you in its place, and what was got with it.
@@ -178,7 +179,7 @@ public static partial class KarpoMenu
                 rows.AddRange(Trouble(none, services));
             }
         }
-        return [.. rows.Select(In)];
+        return rows;
     }
 
     /// <summary>§806: <paramref name="trouble"/>, a note that says it whole, and what helps, a button each.</summary>

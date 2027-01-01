@@ -493,12 +493,6 @@ public sealed record OptionThing(string Title, string Glyph)
     /// <summary>What tells it apart, on a second line under its name: a calendar's region, an account's kind; null for none.</summary>
     public string? Summary { get; init; }
 
-    /// <summary>
-    /// §638: what it holds, said at its row's end — on the settings panel at its expander's head while it is shut (an account's
-    /// items synced, "1,234 events · 210 contacts"); null for nothing said.
-    /// </summary>
-    public string? Holds { get; init; }
-
     /// <summary>§595: a word in a badge after its name, what sets it apart among its own (the default layout's "Default"); null for none.</summary>
     public string? Badge { get; init; }
 

@@ -32,7 +32,7 @@ public sealed unsafe partial class SceneTreeTests
             foreach (var dark in new[] { true, false })
             {
                 var look = AddListPictures.LookFor(dark) with { Animations = false };
-                foreach (var scene in new[] { "about", "displays", "display-open", "layout-open", "taskbar-menu" })
+                foreach (var scene in new[] { "general", "about", "accounts", "account-open", "displays", "display-open", "layouts", "layout-open", "taskbar-menu" })
                 {
                     var file = $"pages-{scene}-{(dark ? "dark" : "light")}.png";
                     EditedDisplay(gfx, instance, dpi, new Config(), look, PictureLayout(LayoutType.Taskbar, Edge.Bottom), file, dips: new Vector2(1920f, 1080f), panel: deck =>
@@ -42,13 +42,17 @@ public sealed unsafe partial class SceneTreeTests
                         // Work the default layout, apart from the one this display shows: each marked, §595 Work by its badge.
                         Assert.True(BarLooks.WriteDefault(config, config.Layouts.Single(each => each.Name == "Work").Id));
                         var layouts = PanelRows.Page(PanelPage.Layouts, PanelRows.SideOf(PanelPage.Layouts), PanelRows.GlyphOf(PanelPage.Layouts), TheDock.LooksItems(config, bar, dark, [], LooksScope.Layouts));
+                        var displays = PanelRows.Page(PanelPage.Display, PanelRows.SideOf(PanelPage.Display), PanelRows.GlyphOf(PanelPage.Display), TheDock.LooksItems(config, bar, dark, [], LooksScope.Display));
                         var menu = "Taskbar/" + S.DockTaskbarBehaviour + "/" + S.SettingsBarMenuHeader;
                         var (page, view, open, land) = scene switch
                         {
+                            "general" => (PanelPage.Karpo, PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo), TheDock.SettingsItems(config, MenuCorpus.Services(), [])), "", "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsData + "/" + S.DockEditSettings),
+                            "accounts" or "account-open" => (PanelPage.Accounts, PanelRows.Page(PanelPage.Accounts, PanelRows.SideOf(PanelPage.Accounts), PanelRows.GlyphOf(PanelPage.Accounts), TheDock.SettingsItems(config, MenuCorpus.Services(), [], page: KarpoPage.Accounts)), scene == "accounts" ? "" : "Accounts/" + S.SettingsAccountsYours + "/me@outlook.com", ""),
                             "about" => (PanelPage.Karpo, PanelRows.Page(PanelPage.Karpo, PanelRows.SideOf(PanelPage.Karpo), PanelRows.GlyphOf(PanelPage.Karpo), TheDock.SettingsItems(config, MenuCorpus.Services(), [])),
-                                "", "Karpo/" + S.DockSettingsAbout + "/Lometics GmbH"),
-                            "displays" => (PanelPage.Layouts, layouts, "", ""),
-                            "display-open" => (PanelPage.Layouts, layouts, "Layouts/" + S.SettingsSectionsDisplays + "/Two", ""),
+                                "", "Karpo/@" + S.SettingsAboutTab + "/Lometics GmbH"),
+                            "displays" => (PanelPage.Display, displays, "", ""),
+                            "layouts" => (PanelPage.Layouts, layouts, "", ""),
+                            "display-open" => (PanelPage.Display, displays, "Display/" + S.SettingsSectionsDisplays + "/Two", ""),
                             "layout-open" => (PanelPage.Layouts, layouts, "Layouts/" + S.CoreBarMenuLayouts + "/Work", "Layouts/" + S.CoreBarMenuLayouts + "/Work/" + S.SettingsLayoutsDefaultSet),
                             _ => (PanelPage.Taskbar, PanelRows.Page(PanelPage.Taskbar, PanelRows.SideOf(PanelPage.Taskbar), PanelRows.GlyphOf(PanelPage.Taskbar), TheDock.LooksItems(config, bar, dark, [], LooksScope.Taskbar, services: MenuCorpus.Services())),
                                 menu, menu),

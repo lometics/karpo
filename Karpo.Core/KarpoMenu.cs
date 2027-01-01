@@ -4,9 +4,9 @@
 // the folder's buttons alike.
 //
 // One builder per section, each in a file of its own (KarpoMenu.<Section>.cs), so each later phase
-// fills its own file and no other. §517 (the person, 2026-11-05: "1. sections"): one page under three headings in a fixed
-// order, every row icon · name · what it is set to · chevron (a level says what it holds at its end where it holds
-// anything set):
+// fills its own file and no other. §815 (the person, 2027-01-01: "it should also have tabs for the general settings page",
+// "design the general settings page very similar to how it is in themia"): three tabs, every row icon · name · what it is set
+// to · chevron (a level says what it holds at its end where it holds anything set):
 //
 //   General    Start with Windows        KarpoMenu.Startup.cs    a switch, Windows' side its Why (§337)
 //              Animations, speed         KarpoMenu.General.cs    §489: a switch, a choice of three
@@ -15,10 +15,10 @@
 //   Services   Public holidays ›         KarpoMenu.Holidays.cs   §324's level; its first calendar at its end
 //              Online ›                  KarpoMenu.Online.cs     the update interval (at its end), the search engine and
 //                                                                its address (§337), the links' sites (§322)
-//   Karpo      Karpo Pro ›               KarpoMenu.Pro.cs        the licence (at its end), its use, Get Pro, ask again (§339)
-//              Back up and reset ›       KarpoMenu.Backup.cs     export, import, the file, the resets (§339)
-//   About      Karpo, Lometics GmbH      KarpoMenu.About.cs      §579 a section of its own: the logo, version, maker
-//   Karpo                                                        (§339 to §578 a level of the Karpo section, "About Karpo ›")
+//   Data       Settings, Layouts         KarpoMenu.Backup.cs     a row of buttons each: import, export, reset (§815)
+//              Uninstall Karpo           KarpoMenu.About.cs      §809, the Store's copy alone
+//   Karpo Pro, a tab                     KarpoMenu.Pro.cs        the licence, its use, Get Pro, ask again (§339)
+//   About, a tab                         KarpoMenu.About.cs      the logo, version, maker, notes, rating, support
 //
 // §535 (the person, 2026-11-07: "accounts should get their complete own section."): the accounts are not on this page; they
 // are a page of their own, KarpoPage.Accounts (KarpoMenu.Accounts.cs), the settings panel's Accounts. Neither is §532's
@@ -63,13 +63,17 @@ public static partial class KarpoMenu
         page == KarpoPage.Accounts ? Accounts(config, services) : Rows(config, services);
 
     // §517: the headings' keys.
-    public const string GeneralHeading = "Heading.General";
     public const string ServicesHeading = "Heading.Services";
-    public const string KarpoHeading = "Heading.Karpo";
+    public const string DataHeading = "Heading.Data";
+
+    // §815: the tabs' keys.
+    public const string GeneralTab = "Tab.General";
+    public const string ProTab = "Tab.Pro";
+    public const string AboutTab = "Tab.About";
 
     /// <summary>
-    /// §517: the menu's rows, every section's in the menu's order under its heading (a heading with no rows under it left
-    /// out); §703 no Quit Karpo. A pick finds its row here again (OptionRows.Find).
+    /// §815: the page's three tabs, each a level of its rows (a tab or a heading with no rows left out); §703 no Quit Karpo.
+    /// A pick finds its row here again (OptionRows.Find).
     /// </summary>
     public static IReadOnlyList<OptionRow> Rows(Config config, KarpoServices services)
     {
@@ -77,11 +81,21 @@ public static partial class KarpoMenu
             sections.SelectMany(rows => rows).ToList() is { Count: > 0 } rows ? [new OptionRow(key, OptionRowKind.Heading, title), .. rows] : [];
         return
         [
-            .. Section(GeneralHeading, S.SettingsGeneralHeader, General(config, services), Language(config, services), Formats(config, services)),
-            .. Section(ServicesHeading, S.SettingsSectionsServices, Holidays(config, services), Online(config, services)),
-            .. Section(KarpoHeading, S.SettingsSectionsKarpo, Pro(config, services), Backup(config, services)),
-            // §579: About Karpo a section of its own, its rows cards wearing their logos.
-            .. Section(AboutHeading, S.DockSettingsAbout, About(config, services)),
+            .. Tab(GeneralTab, S.SettingsGeneralHeader,
+            [
+                .. General(config, services), .. Language(config, services), .. Formats(config, services),
+                .. Section(ServicesHeading, S.SettingsSectionsServices, Holidays(config, services), Online(config, services)),
+                .. Section(DataHeading, S.SettingsSectionsData, Backup(config, services), Uninstall(services)),
+            ]),
+            .. Tab(ProTab, S.SettingsLicenseProTitle, Pro(config, services)),
+            .. Tab(AboutTab, S.SettingsAboutTab, About(config, services)),
         ];
     }
+
+    /// <summary>§815: a tab of the page, a level of <paramref name="rows"/>; none where it has none.</summary>
+    private static IReadOnlyList<OptionRow> Tab(string key, string title, IReadOnlyList<OptionRow> rows) =>
+        rows.Count > 0 ? [new OptionRow(key, OptionRowKind.Level, title) { Level = rows }] : [];
+
+    /// <summary>§815: whether <paramref name="key"/> is a tab of the page, which the settings panel shows as one (as LookRows.IsTab's).</summary>
+    public static bool IsTab(string? key) => key is GeneralTab or ProTab or AboutTab;
 }

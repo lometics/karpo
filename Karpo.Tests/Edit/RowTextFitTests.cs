@@ -130,7 +130,7 @@ public sealed class RowTextFitTests
         float P(float dip) => MathF.Round(dip * scale, MidpointRounding.AwayFromZero);
         var words = new SettingsPanelTests.Words();
         var content = SettingsPanelTests.Content();
-        var layout = new PanelLayout(words, scale, new PanelInput(0, content, PanelPage.Karpo, Opened(content.Of(PanelPage.Karpo)!, 0)), PanelLayout.SizeOf(scale, 4000));
+        var layout = new PanelLayout(words, scale, new PanelInput(0, content, PanelPage.Karpo, new HashSet<string> { "Karpo/@" + S.SettingsLicenseProTitle }), PanelLayout.SizeOf(scale, 4000));
         var line = layout.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == S.SettingsLicenseCountsHeader);
         var said = line.Row.Second!;
         Assert.Equal(4, said.Split('\n').Length);

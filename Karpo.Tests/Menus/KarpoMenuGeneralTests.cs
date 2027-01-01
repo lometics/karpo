@@ -334,7 +334,7 @@ public sealed class KarpoMenuGeneralTests
     }
 
     /// <summary>
-    /// ⚙ in the dock: its General section first (§517: on the page, §485 to §513 a level) — Start with Windows, its Why under
+    /// ⚙ in the dock: its General tab first (§815) — Start with Windows, its Why under
     /// it, the animations, Language, Formats (§703 no Quit Karpo) —; the sites' logos (§597) are carried in the exe and decode; another language picked
     /// opens ⚙ again in it.
     /// </summary>
@@ -343,14 +343,13 @@ public sealed class KarpoMenuGeneralTests
     {
         var startup = new FakeStartup(Registered with { Approval = StartupApproval.Disabled });
         List<OptionPick> picks = [];
-        var items = TheDock.SettingsItems(new Config(), Services(startup), picks);
+        var items = TheDock.SettingsItems(new Config(), Services(startup), picks)[0].Children!;
         Assert.Equal(
-            [S.SettingsGeneralHeader, S.SettingsGeneralStartupHeader, S.SettingsLanguageSection, S.SettingsLocalizationFormatsSection],
+            [S.SettingsGeneralStartupHeader, S.SettingsLanguageSection, S.SettingsLocalizationFormatsSection],
             items.TakeWhile(item => !(item.Header && item.Text == S.SettingsSectionsServices)).Select(item => item.Text));
-        Assert.True(items[0].Header);
-        Assert.Equal(S.SettingsGeneralStartupTurnedOff, items[1].Detail);
+        Assert.Equal(S.SettingsGeneralStartupTurnedOff, items[0].Detail);
         // §517: Formats says at its end whether they follow Windows.
-        Assert.Equal(S.SettingsValueDefault(S.SettingsValueWindows), items[3].Value?.Text);
+        Assert.Equal(S.SettingsValueDefault(S.SettingsValueWindows), items[2].Value?.Text);
         var online = items.Single(item => item.Text == S.SettingsOnlineSection);
         var engines = online.Children!.Single(item => item.Text == S.SettingsSearchEngineHeader).Children!;
         Assert.All(engines.SkipLast(1), engine => Assert.IsType<FlyoutIcon.Picture>(engine.Icon));

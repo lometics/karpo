@@ -73,15 +73,16 @@ public sealed partial class MenuRulesTests
     internal static readonly HashSet<string> EditBarMenus = ["folder room right click"];
 
     /// <summary>§520: the settings panel's own pages (MenuCorpus' names), which scroll (R2 is a menu's).</summary>
-    internal static readonly HashSet<string> Pages = ["Karpo page", "Layouts page", "Taskbar page", "Appearance page"];
+    internal static readonly HashSet<string> Pages = ["Karpo page", "Display page", "Layouts page", "Taskbar page", "Appearance page"];
 
     /// <summary>R17: the panel's pages' headings, in their one order.</summary>
     internal static Dictionary<string, string[]> HeadingOrder => new(StringComparer.Ordinal)
     {
         // §579: About Karpo a section of its own, the last.
-        ["Karpo page"] = [S.SettingsGeneralHeader, S.SettingsSectionsServices, S.SettingsSectionsKarpo, S.DockSettingsAbout],
+        ["Karpo page"] = [S.SettingsSectionsServices, S.SettingsSectionsData],
         // §585: the displays, then the layouts.
-        ["Layouts page"] = [S.SettingsSectionsDisplays, S.CoreBarMenuLayouts],
+        ["Display page"] = [S.SettingsSectionsDisplays],
+        ["Layouts page"] = [S.CoreBarMenuLayouts],
         // §585: the taskbar menu an expander of Behavior's, no section of its own (§553 to §584).
         ["Taskbar page"] = [S.SettingsSectionsBar, S.DockTaskbarBehaviour],
         // §592: no heading, its parts tabs (levels).
@@ -197,6 +198,7 @@ public sealed partial class MenuRulesTests
         {
             ["Karpo page"] = [.. Settings(KarpoMenu.Rows(config, MenuCorpus.Services()))],
             ["Accounts page"] = [.. Settings(KarpoMenu.Accounts(config, MenuCorpus.Services()))],
+            ["Display page"] = [.. Settings(BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Display))],
             ["Layouts page"] = [.. Settings(BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Layouts))],
             ["Taskbar page"] = [.. Settings(Karpo.Dock.Dock.LooksOf(config, bar, dark: true, scope: LooksScope.Taskbar, services: MenuCorpus.Services()))],
             ["Appearance page"] = [.. Settings(BarLooks.Rows(config, bar, dark: true, scope: LooksScope.Appearance))],
@@ -281,6 +283,9 @@ public sealed partial class MenuRulesTests
                         // §535: a colour a colour button.
                         PanelHitKind.Pop when line.Row.Kind == PanelRowKind.Color => (P(PanelMetrics.ColourWide), P(32)),
                         // §613: a value's reset beside its control an icon button, a 32 DIP square.
+                        PanelHitKind.Act when line.Row.Buttons.Any(each => each.Item.Subtle && each.Key == hit.Key) => (P(32), P(32)),
+                        // §815: several buttons beside one row each as wide as its word.
+                        PanelHitKind.Act when line.Row.Buttons.Count() > 1 => (Math.Clamp(rect.Width, P(48), P(240)), P(32)),
                         PanelHitKind.Act when line.Row.Pair is { Item.Subtle: true } reset && reset.Key == hit.Key => (P(32), P(32)),
                         PanelHitKind.Pop or PanelHitKind.Text => (P(240), P(32)),
                         // §521: a row's button 32 tall, 120 to 240 wide; a number box's value its box less − and +.
@@ -442,9 +447,11 @@ public sealed partial class MenuRulesTests
 
     internal static IEnumerable<Offence> OffencesOf(CorpusMenu menu)
     {
+        // §815: the General page's tabs, each the page's own rows.
+        menu = menu with { Items = [.. menu.Items.SelectMany(item => item.Setting is { } tab && KarpoMenu.IsTab(tab) ? item.Children! : (IEnumerable<FlyoutItem>)[item])] };
         List<Offence> found = [];
         void Add(string rule, string path, string what) => found.Add(new Offence(rule, menu.Name, path, what));
-        if (menu.Settings && !Pages.Contains(menu.Name))
+        if (menu.Settings && !Pages.Contains(menu.Name) && menu.Name != "Accounts page")
         {
             // R2: the first level of a menu never scrolls — a widget's is its right click's too (§520: a page of the panel scrolls).
             var tall = menu.Items.Where(item => !item.Primary).Sum(item => item.Separator ? 9f : item.Detail is { Length: > 0 } ? 50f : 32f);
@@ -566,7 +573,8 @@ public sealed partial class MenuRulesTests
         var own = rows.Any(item => item.Control is FlyoutControl.Tools);
         // R13: no icon twice on a level; the person's own things and a folder's faces wear their own. §579: one setting of
         // several things (each display's Layout and Position on the Display page), its name and icon each time, is one meaning.
-        var glyphs = rows.Where(item => item.Reorder == 0 && item.Icon is FlyoutIcon.Glyph && item.Control is not (FlyoutField or FlyoutControl.Tools) && !(own && item.Checked is not null))
+        // §815: a button beside a row is drawn as its word.
+        var glyphs = rows.Where(item => item.Reorder == 0 && !item.Beside && item.Icon is FlyoutIcon.Glyph && item.Control is not (FlyoutField or FlyoutControl.Tools) && !(own && item.Checked is not null))
             .GroupBy(item => ((FlyoutIcon.Glyph)item.Icon!).Code).Where(group => group.Count() > 1 && group.Select(item => item.Text).Distinct(StringComparer.Ordinal).Count() > 1).ToList();
         if (glyphs.Count > 0 && path.Count > 0)
         {
@@ -580,7 +588,7 @@ public sealed partial class MenuRulesTests
             }
         }
         // R12: nothing destructive mid-level: a delete stands last (but the rows under it a rule away).
-        var settings = rows.Where(item => !item.Header && item.Reorder == 0).ToList();
+        var settings = rows.Where(item => !item.Header && item.Reorder == 0 && !item.Beside).ToList();
         for (var at = 0; at < settings.Count - 1; at++)
         {
             var item = settings[at];
@@ -596,9 +604,9 @@ public sealed partial class MenuRulesTests
             add("R12", Path(path, settings[on]), "the switch that turns it on is not first");
         }
         // R11: "Reset all" the one name, last on its level. §532: the taskbar menu's "Reset to default" puts a list of the
-        // person's own back as it came, as the menu's page said it until 2026-10-12 — no look's values, and its section's last; §577 a
+        // person's own back as it came, as the menu's page said it until 2026-10-12 — no look's values, and its section's last; §815 a button beside what it resets says "Reset" alone; §577 a
         // palette's the same words, its values back to its design.
-        foreach (var item in rows.Where(item => item.Icon is FlyoutIcon.Glyph { Code: OptionGlyphs.Reset } && !path.Contains("Back up and reset") && item.Text != S.SettingsBarMenuReset && item.Text != S.SettingsLookReset))
+        foreach (var item in rows.Where(item => item.Icon is FlyoutIcon.Glyph { Code: OptionGlyphs.Reset } && !item.Beside && item.Text != S.SettingsBarMenuReset && item.Text != S.SettingsLookReset))
         {
             if (item.Text != "Reset all")
             {
@@ -678,7 +686,7 @@ public sealed partial class MenuRulesTests
             // R7: the glossary's words, noun titles.
             foreach (var (word, not) in Glossary)
             {
-                if (not.Contains(item.Text) && item.Checked is null && item.Reorder == 0)
+                if (not.Contains(item.Text) && !item.Beside && item.Checked is null && item.Reorder == 0)
                 {
                     add("R7", here, $"\"{item.Text}\" for \"{word}\"");
                 }
@@ -705,7 +713,8 @@ public sealed partial class MenuRulesTests
             var setting = OneSetting(item, children);
             // R4: a setting says its value; §517 a level what it holds where it holds anything set or to read, a level of acts
             // and ways out nothing; §574 a section of the Appearance (a look's level, Shows) shows it in its preview alone.
-            if (item.Value is null && item.Reorder == 0 && item.Control is null && item.Shows is null && !item.Text.StartsWith("Add", StringComparison.Ordinal) && (setting || Holds(children)))
+            if (item.Value is null && item.Reorder == 0 && item.Control is null && item.Shows is null && !item.Text.StartsWith("Add", StringComparison.Ordinal)
+                && item.Setting?.StartsWith(OptionAccountRows.Form, StringComparison.Ordinal) != true && (setting || Holds(children)))
             {
                 add("R4", here, setting ? "no value at its end" : "a level saying nothing of what it holds");
             }

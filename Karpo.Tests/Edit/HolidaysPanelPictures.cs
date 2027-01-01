@@ -17,7 +17,7 @@ public sealed unsafe partial class SceneTreeTests
     [UiFact]
     public void HolidaysPanelSheets()
     {
-        var holidays = "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
+        var holidays = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
         var swiss = holidays + "/" + HolidayPlaces.Name("CH");
         var region = swiss + "/" + S.SettingsHolidaysRegionHeader;
         static void Two(Config config) => config.Holidays = new HolidayOptions

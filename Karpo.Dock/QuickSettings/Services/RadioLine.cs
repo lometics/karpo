@@ -55,7 +55,7 @@ internal sealed class RadioLine(RadioLineKind kind) : IDisposable
         var token = Interlocked.Increment(ref started);
         if (kind == RadioLineKind.Wifi)
         {
-            wifi = from.Wifi();
+            wifi = (from.WifiLine ?? from.Wifi)();
             wifi.Start(made);
             return;
         }

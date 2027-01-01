@@ -18,7 +18,7 @@ public sealed class AboutPanelTests
     public void LometicsIsItsNameOverItsLineItsSiteAButtonBesideIt()
     {
         var layout = new PanelLayout(new SettingsPanelTests.Words(), Scale,
-            new PanelInput(0, SettingsPanelTests.Content(), PanelPage.Karpo, new HashSet<string>()), PanelLayout.SizeOf(Scale, 20000));
+            new PanelInput(0, SettingsPanelTests.Content(), PanelPage.Karpo, new HashSet<string> { "Karpo/@" + S.SettingsAboutTab }), PanelLayout.SizeOf(Scale, 20000));
         var lines = layout.Blocks.SelectMany(block => block.Lines).ToList();
         var karpo = lines.Single(line => line.Row.Text == "Karpo 1");
         var line = lines.Single(each => each.Row.Text == "Lometics GmbH");

@@ -21,6 +21,9 @@ public sealed unsafe partial class Dock
     /// <summary>§338: the mail server's and the CalDAV server's forms, kept while the menus come and go; made at the first menu that lists the accounts.</summary>
     private AccountForms? accountForms;
 
+    /// <summary>§815: when a Sync now was last asked for, which the accounts' rows say is on its way until their reads are in; null for none.</summary>
+    private DateTime? accountsAsked;
+
     /// <summary>The accounts as accounts.json has them now, what is synced of each as the dock last said, and what a menu does to them.</summary>
     private OptionAccounts MenuAccounts()
     {
@@ -30,7 +33,12 @@ public sealed unsafe partial class Dock
         var now = Clock.Real();
         var names = AccountNames.Of(accounts);
         return new OptionAccounts(
-            [.. accounts.Select(account => AccountSyncRows.Menu(account, report.For(account.Id), now, colours) with { Name = names[account.Id] })],
+            [.. accounts.Select(account => AccountSyncRows.Menu(account, report.For(account.Id), now, colours) with
+            {
+                Name = names[account.Id],
+                Synced = AccountSyncRows.Last(account, report.For(account.Id), now, config.OnlineUpdateMinutes),
+                Syncing = AccountSyncRows.Syncing(account, report.For(account.Id), accountsAsked, DateTime.UtcNow),
+            })],
             kind => MenuSignIn.Start(cancel => AccountSignIn.AddAsync(AccountRows.Kind(kind), cancel)),
             id => MenuSignIn.Start(AccountBook.Find(id) is { InBrowser: true } account ? cancel => AccountSignIn.SignInAgainAsync(account, cancel) : null),
             id =>
@@ -45,7 +53,19 @@ public sealed unsafe partial class Dock
             CanSignIn = kind => AccountSignIn.CanSignIn(AccountRows.Kind(kind)),
             Sync = AccountBook.SetSynced,
             Recolour = AccountBook.SetColour,
+            Rename = AccountBook.SetNickname,
+            SyncNow = SyncAccounts,
         };
+    }
+
+    /// <summary>§815: every account read again now, as each widget's own Refresh does; the page says so until the reads are in (HearAccountParts).</summary>
+    private void SyncAccounts()
+    {
+        accountsAsked = DateTime.UtcNow;
+        CalendarStore.Shared.Refresh();
+        ContactStore.Shared.Reread();
+        MailStore.Shared.Refresh(force: true);
+        TaskStore.Shared.Refresh(force: true);
     }
 }
 

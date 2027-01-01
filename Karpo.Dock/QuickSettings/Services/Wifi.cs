@@ -135,7 +135,11 @@ internal static class WifiNews
     public const int Radio = 4;
 }
 
-internal sealed unsafe class WindowsWifi : IWifiSource
+/// <summary>
+/// The PC's Wi-Fi. <paramref name="line"/>: a switch on the bar or in a folder, which needs no networks: it never makes Windows ask
+/// the person about their precise location, as reading the networks does (§815, DeviceLocator.cs); their page, which the person opens, does.
+/// </summary>
+internal sealed unsafe class WindowsWifi(bool line = false) : IWifiSource
 {
     private const uint NotificationSourceAcm = 0x08;
     private const uint NotificationSourceMsm = 0x10;
@@ -198,10 +202,17 @@ internal sealed unsafe class WindowsWifi : IWifiSource
         number = (nint)Interlocked.Increment(ref nextNumber);
         Targets[number] = this;
         uint previous = 0;
-        _ = Wlan.WlanRegisterNotification(client, NotificationSourceAcm | NotificationSourceMsm, BOOL.FALSE, &Notified, (void*)number, null, &previous);
+        // Where this PC is, to Windows: the networks' list, a scan and the connection's own news.
+        var unasked = Unasked;
+        _ = Wlan.WlanRegisterNotification(client, unasked ? NotificationSourceAcm : NotificationSourceAcm | NotificationSourceMsm, BOOL.FALSE, &Notified, (void*)number, null, &previous);
         FindAdapter();
-        Scan();
+        if (!unasked)
+        {
+            Scan();
+        }
     }
+
+    private bool Unasked => line && LocationConsent.WouldAsk;
 
     public WifiState Read()
     {
@@ -231,6 +242,10 @@ internal sealed unsafe class WindowsWifi : IWifiSource
         if (on == false)
         {
             return new WifiState(false, canSwitch, WifiAccess.Allowed, [], false, now, problem);
+        }
+        if (Unasked)
+        {
+            return new WifiState(on, canSwitch, WifiAccess.Allowed, [], false, now, problem);
         }
         var adapterId = adapter;
         void* list = null;

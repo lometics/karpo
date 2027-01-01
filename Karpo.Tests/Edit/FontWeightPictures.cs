@@ -81,7 +81,7 @@ public sealed unsafe partial class SceneTreeTests
                         deck.Memory = new PanelMemory();
                         deck.Memory.Show(PanelPage.Karpo);
                         deck.Show(gfx, look, scale, deck.Room!, deck.State ?? PictureState(), new SettingsContent([view]), PanelPage.Karpo);
-                        var lometics = "Karpo/" + S.DockSettingsAbout + "/Lometics GmbH";
+                        var lometics = "Karpo/@" + S.SettingsAboutTab + "/Lometics GmbH";
                         deck.Land(PanelPage.Karpo, lometics, light: false);
                         Assert.Equal(PanelHitKind.Act, Assert.Single(deck.Layout!.Controls(deck.Layout.LineOf(lometics)!)).Hit.Kind);
                     });
@@ -95,7 +95,7 @@ public sealed unsafe partial class SceneTreeTests
                         deck.Show(gfx, look, scale, deck.Room!, deck.State ?? PictureState(), new SettingsContent([view]), PanelPage.Accounts);
                         deck.Land(PanelPage.Accounts, null, light: false);
                         var head = deck.Layout!.Blocks.SelectMany(block => block.Lines).Single(line => line.Row.Text == "me@outlook.com");
-                        Assert.Equal(MenuCorpus.MsHolds, head.Row.Value);
+                        Assert.Null(head.Row.Value);
                         Assert.False(deck.Layout.StandsOpen(head.Row));
                     });
                 }

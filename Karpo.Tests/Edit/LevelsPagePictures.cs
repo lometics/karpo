@@ -65,7 +65,7 @@ public sealed unsafe partial class SceneTreeTests
             PanelGroups.Page(PanelPage.Widget, IslandEdits.Kind(item), item.Info?.Glyph ?? "", MenuCorpus.Arranged(item, place),
                 header: PanelRows.HeaderOf([(item.Info?.Glyph ?? "", IslandEdits.Kind(item))], PanelRows.PlaceOf(LayoutType.Taskbar, inFolder)));
         List<PanelPageView> pages = [.. SettingsPanelTests.Content(dark: dark, edit: scene == "holidays" ? Holidays : null).Pages];
-        var services = "Karpo/" + S.SettingsSectionsServices + "/";
+        var services = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/";
         switch (scene)
         {
             case "karpo":

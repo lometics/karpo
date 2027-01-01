@@ -28,7 +28,7 @@ public sealed class HolidaysPanelTests
 {
     private const float Scale = 1.5f;
 
-    private static readonly string Holidays = "Karpo/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
+    private static readonly string Holidays = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
 
     /// <summary>A config of <paramref name="calendars"/> (a country and a region each) and a folder with a calendar line in it.</summary>
     private static Config ConfigOf(params (string Country, string Region)[] calendars)

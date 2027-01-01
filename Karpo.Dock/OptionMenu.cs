@@ -603,9 +603,7 @@ internal static class OptionMenu
                 Control: tools.Count > 0 ? new FlyoutControl.Tools(tools) : null,
                 Stays: choice || thing.Pick is not null,
                 Enabled: thing.Pick is not { Enabled: false },
-                Reorder: owned.Ordered && thing.Move is null ? -reorder : reorder,
-                // §638: what it holds at its end (an account's items synced).
-                Value: thing.Holds is { Length: > 0 } holds ? new FlyoutValue(holds) : null)
+                Reorder: owned.Ordered && thing.Move is null ? -reorder : reorder)
             {
                 Badge = thing.Badge,
             });

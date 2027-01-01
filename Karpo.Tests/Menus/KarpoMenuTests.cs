@@ -42,20 +42,20 @@ public sealed class KarpoMenuTests
     };
 
     /// <summary>
-    /// §517 (the person, 2026-11-05: "1. sections"): one page under three headings in a fixed order — General (Start with
-    /// Windows, the animations, Language, Formats), Services (Public holidays, Online), Karpo (Karpo Pro, Back up and
-    /// reset, About Karpo); §703 (the owner: "dont show quit karpo") no Quit Karpo on it. §535: the
+    /// §517 (the person, 2026-11-05: "1. sections"): one page in a fixed order, §815 three tabs — General (Start with
+    /// Windows, Language, Formats; Services: Public holidays, Online; Data: the settings, the layouts, Uninstall), Karpo Pro,
+    /// About —; §703 (the owner: "dont show quit karpo") no Quit Karpo on it. §535: the
     /// accounts listed or not, no Accounts row (a page of their own); without the licence, the backup and Karpo's own given,
-    /// no Karpo section at all.
+    /// its General tab alone.
     /// </summary>
     [Fact]
     public void OnlyTheSectionsWithRowsAreThereUnderTheirHeadings()
     {
         var config = new Config();
-        string[] KeysOf(KarpoServices services) => [.. KarpoMenu.Rows(config, services).Select(row => row.Key)];
+        string[] KeysOf(KarpoServices services) => [.. Assert.Single(KarpoMenu.Rows(config, services)).Level!.Select(row => row.Key)];
         string[] general =
         [
-            KarpoMenu.GeneralHeading, KarpoMenu.StartupRow, KarpoMenu.LanguageRow,
+            KarpoMenu.StartupRow, KarpoMenu.LanguageRow,
             KarpoMenu.ShortDateRow, KarpoMenu.LongDateRow, KarpoMenu.TimeRow, KarpoMenu.FirstDayRow, KarpoMenu.TemperatureRow, KarpoMenu.SizesRow, KarpoMenu.RegionRow, KarpoMenu.FollowWindowsRow + "-", KarpoMenu.FollowWindowsRow,
         ];
         string[] online = [KarpoMenu.UpdateRow, KarpoMenu.EngineRow, KarpoMenu.MapRow, KarpoMenu.WeatherRow, KarpoMenu.MarketsRow];
@@ -69,37 +69,34 @@ public sealed class KarpoMenuTests
 
         var all = ThirdBand(Services(Accounts));
         var rows = KarpoMenu.Rows(config, all);
-        Assert.Equal(
-            [KarpoMenu.GeneralHeading, KarpoMenu.ServicesHeading, KarpoMenu.KarpoHeading, KarpoMenu.AboutHeading],
-            rows.Where(row => row.Kind == OptionRowKind.Heading && row.Group is null).Select(row => row.Key));
+        Assert.Equal([KarpoMenu.GeneralTab, KarpoMenu.ProTab, KarpoMenu.AboutTab], rows.Select(row => row.Key));
+        Assert.All(rows, row => Assert.True(row.Kind == OptionRowKind.Level && KarpoMenu.IsTab(row.Key)));
+        Assert.Equal([KarpoMenu.ServicesHeading, KarpoMenu.DataHeading], rows[0].Level!.Where(row => row.Kind == OptionRowKind.Heading && row.Group is null).Select(row => row.Key));
         // §543, §553: the taskbar's menu is not here; it is the Taskbar page's last section.
-        Assert.DoesNotContain(rows, row => row.Key.StartsWith(KarpoMenu.BarMenuRow, StringComparison.Ordinal));
-        Assert.Equal([S.SettingsGeneralHeader, S.SettingsSectionsServices, S.SettingsSectionsKarpo, S.DockSettingsAbout], rows.Where(row => row.Kind == OptionRowKind.Heading && row.Group is null).Select(row => row.Title));
-        var karpo = rows.SkipWhile(row => row.Key != KarpoMenu.KarpoHeading).Skip(1).TakeWhile(row => row.Kind != OptionRowKind.Heading).ToList();
-        Assert.Equal([S.SettingsLicenseProTitle, S.DockSettingsBackup], karpo.Select(row => row.Group).Distinct());
+        Assert.DoesNotContain(OptionRows.Flat(rows), row => row.Key.StartsWith(KarpoMenu.BarMenuRow, StringComparison.Ordinal));
+        Assert.Equal([S.SettingsGeneralHeader, S.SettingsLicenseProTitle, S.SettingsAboutTab], rows.Select(row => row.Title));
         // §703: Quit Karpo on no row of the page.
         Assert.DoesNotContain(OptionRows.Flat(rows), row => row.Key == KarpoMenu.QuitRow || row.Title == S.SettingsAboutQuitHeader);
-        // §579: About Karpo the last section, §802 Rate Karpo its last row, the Store beside it.
-        Assert.Equal([KarpoMenu.RateRow, KarpoMenu.RateStoreRow], rows.TakeLast(2).Select(row => row.Key));
+        // §815: where to ask and to report About's last row.
+        Assert.Equal([KarpoMenu.SupportRow, KarpoMenu.SupportIssuesRow, KarpoMenu.SupportMailRow], rows[2].Level!.TakeLast(3).Select(row => row.Key));
     }
 
     /// <summary>
     /// §517: every row opening a level on ⚙'s page says what it holds at its end where it holds anything set: Formats whether
-    /// they follow Windows, Online how often it updates, the holidays their first, Karpo Pro the licence,
-    /// §579 Karpo's row (About Karpo a section) the version under its name; Back up and reset, its acts alone, nothing.
+    /// they follow Windows, Online how often it updates, the holidays their first;
+    /// §579 Karpo's row the version under its name.
     /// </summary>
     [Fact]
     public void ItsLevelsSayWhatTheyHold()
     {
-        var items = TheDock.SettingsItems(new Config { Holidays = new HolidayOptions() }, ThirdBand(Services(Accounts)), []);
+        var tabs = TheDock.SettingsItems(new Config { Holidays = new HolidayOptions() }, ThirdBand(Services(Accounts)), []);
+        var items = tabs[0].Children!;
         string? Said(string title) => items.Single(item => item.Text == title).Value?.Text;
         Assert.Equal(S.SettingsValueDefault(S.SettingsValueWindows), Said(S.SettingsLocalizationFormatsSection));
         Assert.Equal(S.WidgetCommonMinutes(15), Said(S.SettingsOnlineSection));
         Assert.NotNull(Said(S.CoreHolidaysName));
         // §579: the version Karpo's own row's, About Karpo no level any more.
-        Assert.Contains("1.4.2", items.Single(item => item.Note && item.Text == "Karpo 1").Detail, StringComparison.Ordinal);
-        Assert.NotNull(Said(S.SettingsLicenseProTitle));
-        Assert.Null(Said(S.DockSettingsBackup));
+        Assert.Contains("1.4.2", tabs[2].Children!.Single(item => item.Note && item.Text == "Karpo 1").Detail, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -143,7 +140,7 @@ public sealed class KarpoMenuTests
     {
         var page = KarpoMenu.Accounts(new Config(), Services(Accounts));
         Assert.Equal(
-            [OptionAccountRows.YoursHeading, OptionAccountRows.Accounts, OptionAccountRows.AddHeading, OptionAccountRows.AddMicrosoft, OptionAccountRows.AddGoogle, OptionAccountRows.Form + "Mail", OptionAccountRows.Form + "Dav"],
+            [OptionAccountRows.YoursHeading, OptionAccountRows.Accounts, OptionAccountRows.AddHeading, OptionAccountRows.Kind + "Microsoft", OptionAccountRows.AddMicrosoft, OptionAccountRows.Kind + "Google", OptionAccountRows.AddGoogle, OptionAccountRows.Form + "Mail", OptionAccountRows.Form + "Dav"],
             page.Select(row => row.Key));
         Assert.Equal(KarpoMenu.Accounts(new Config(), Services(Accounts)).Select(row => row.Key), KarpoMenu.Of(KarpoPage.Accounts, new Config(), Services(Accounts)).Select(row => row.Key));
         Assert.DoesNotContain(KarpoMenu.Rows(new Config(), Services(Accounts)), row => row.Key.StartsWith(OptionAccountRows.Accounts, StringComparison.Ordinal));
@@ -152,11 +149,11 @@ public sealed class KarpoMenuTests
         var owned = row.Owned!;
         // §411: a way to add each kind, right under the accounts, under its own heading.
         Assert.Null(owned.Add);
-        Assert.Equal([S.SettingsAccountsYours, S.SettingsAccountsAddHeader, S.SettingsAccountsAddMicrosoft, S.SettingsAccountsAddGoogle, S.SettingsAccountsAddMail, S.SettingsAccountsAddDav], page.Where(each => each.Kind != OptionRowKind.Things).Select(each => each.Title));
+        Assert.Equal([S.SettingsAccountsYours, S.SettingsAccountsAddHeader, S.SettingsAccountsMicrosoftHeader, S.SettingsCommonAdd, S.SettingsAccountsGoogleHeader, S.SettingsCommonAdd, S.SettingsAccountsImapHeader, S.SettingsAccountsDavHeader], page.Where(each => each.Kind != OptionRowKind.Things).Select(each => each.Title));
         Assert.Equal(["me@outlook.com", "me@example.com", "dav.example.com"], owned.Things.Select(thing => thing.Title));
         // Not listed: no page at all.
         Assert.Empty(KarpoMenu.Accounts(new Config(), Services()));
-        Assert.Equal([true, false, false], owned.Things.Select(thing => thing.Acts.Count > 0));
+        Assert.All(owned.Things, thing => Assert.Empty(thing.Acts));
         Assert.All(owned.Things, thing => Assert.NotNull(thing.Delete!.Ask));
     }
 
@@ -170,13 +167,14 @@ public sealed class KarpoMenuTests
     {
         var without = KarpoMenu.Accounts(new Config(), Services(Accounts with { CanSignIn = kind => kind != OptionAccountKind.Google }));
         Assert.Equal(
-            [OptionAccountRows.YoursHeading, OptionAccountRows.Accounts, OptionAccountRows.AddHeading, OptionAccountRows.AddMicrosoft, OptionAccountRows.Form + "Mail", OptionAccountRows.Form + "Dav"],
+            [OptionAccountRows.YoursHeading, OptionAccountRows.Accounts, OptionAccountRows.AddHeading, OptionAccountRows.Kind + "Microsoft", OptionAccountRows.AddMicrosoft, OptionAccountRows.Form + "Mail", OptionAccountRows.Form + "Dav"],
             without.Select(row => row.Key));
         var neither = KarpoMenu.Accounts(new Config(), Services(Accounts with { CanSignIn = _ => false }));
         Assert.DoesNotContain(neither, row => row.Key == OptionAccountRows.AddGoogle);
         var microsoft = Assert.Single(neither, row => row.Key == OptionAccountRows.AddMicrosoft);
         Assert.False(microsoft.Enabled);
-        Assert.NotNull(microsoft.Why);
+        // §815: why, on the row it stands beside.
+        Assert.NotNull(Assert.Single(neither, row => row.Key == OptionAccountRows.Kind + "Microsoft").Why);
     }
 
     /// <summary>Public holidays: the calendars' level every calendar widget has (OptionHolidays.Rows), written to the same config.</summary>
@@ -286,16 +284,20 @@ public sealed class KarpoMenuTests
     {
         List<OptionPick> picks = [];
         var items = TheDock.SettingsItems(new Config(), ThirdBand(Services(Accounts)), picks);
+        Assert.Equal([S.SettingsGeneralHeader, S.SettingsLicenseProTitle, S.SettingsAboutTab], items.Select(item => item.Text));
+        var general = items[0].Children!;
+        static IEnumerable<string> Words(IEnumerable<FlyoutItem> rows) => rows.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text);
         Assert.Equal(
             [
-                "h:" + S.SettingsGeneralHeader, S.SettingsGeneralStartupHeader, S.SettingsLanguageSection, S.SettingsLocalizationFormatsSection,
+                S.SettingsGeneralStartupHeader, S.SettingsLanguageSection, S.SettingsLocalizationFormatsSection,
                 "h:" + S.SettingsSectionsServices, S.CoreHolidaysName, S.SettingsOnlineSection,
-                "h:" + S.SettingsSectionsKarpo, S.SettingsLicenseProTitle, S.DockSettingsBackup,
-                // §579: About Karpo a section of its own.
-                "h:" + S.DockSettingsAbout, "Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName,
+                "h:" + S.SettingsSectionsData, S.DockEditSettings, S.DockWidgetMenuOpenFileLocation, S.SettingsAboutImportConfirm, S.SettingsAboutExportButton, S.SettingsAboutResetButton, S.SettingsLayoutsHeader, S.SettingsAboutResetButton,
             ],
-            items.Select(item => item.Separator ? "" : item.Header ? "h:" + item.Text : item.Text));
-        Assert.Equal(KarpoMenu.UpdateRow, OptionMenu.PickOf(picks, items[6].Id)?.Key);
+            Words(general));
+        Assert.Equal(
+            ["Karpo 1", "Lometics GmbH", KarpoMenu.MakerSiteName, S.SettingsAboutWhatsNew, KarpoMenu.NewSiteName, S.SettingsAboutRate, KarpoMenu.RateStoreName, S.SettingsAboutSupport, KarpoMenu.SupportIssuesName, KarpoMenu.SupportMail],
+            Words(items[2].Children!));
+        Assert.Equal(KarpoMenu.UpdateRow, OptionMenu.PickOf(picks, general[5].Id)?.Key);
         // §545: nothing stands still at the menu's foot (§409 to §544 Quit Karpo did).
         Assert.Equal(items.Count, Flyout.FootFrom(items));
     }

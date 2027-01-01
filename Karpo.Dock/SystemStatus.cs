@@ -640,9 +640,30 @@ public sealed unsafe class SystemStatus : IDisposable
             return;
         }
         wlan = client;
-        uint previous = 0;
-        WlanRegisterNotification(wlan, WLAN_NOTIFICATION_SOURCE_MSM, BOOL.FALSE, &WlanNotified, null, null, &previous);
+        HearWlan();
     }
+
+    /// <summary>
+    /// The Wi-Fi's own news, its signal's changes among them. Windows counts them as where this PC is, so where it would ask the
+    /// person first they wait for an answer given elsewhere (§815, DeviceLocator.cs); the bars are read with the network's news till then.
+    /// </summary>
+    private void HearWlan()
+    {
+        if (wlanHeard || wlan == HANDLE.NULL || LocationConsent.WouldAsk)
+        {
+            return;
+        }
+        uint previous = 0;
+        wlanHeard = true;
+        _ = WlanRegisterNotification(wlan, WLAN_NOTIFICATION_SOURCE_MSM, BOOL.FALSE, &WlanNotified, null, null, &previous);
+    }
+
+    private bool wlanHeard;
+
+    /// <summary>
+    /// The Wi-Fi signal's quality, by its strength (wlan_intf_opcode_rssi): not by the connection, whose network's address Windows
+    /// gives with it and so asks the person about their precise location (§815). Null where there is none.
+    /// </summary>
 
     internal uint? SignalOf(Guid adapter)
     {
@@ -650,23 +671,26 @@ public sealed unsafe class SystemStatus : IDisposable
         {
             return null;
         }
+        HearWlan();
         uint size = 0;
         void* data = null;
         int valueType = 0;
-        if (WlanQueryInterface(wlan, &adapter, WlanCurrentConnection, null, &size, &data, &valueType) != NO_ERROR || data == null)
+        if (WlanQueryInterface(wlan, &adapter, WlanRssi, null, &size, &data, &valueType) != NO_ERROR || data == null)
         {
             return null;
         }
         try
         {
-            var current = (WlanConnection*)data;
-            return size >= sizeof(WlanConnection) && current->State == WlanConnected ? current->SignalQuality : null;
+            return size >= sizeof(int) ? QualityOf(*(int*)data) : null;
         }
         finally
         {
             WlanFreeMemory(data);
         }
     }
+
+    /// <summary>A signal's quality (0 to 100) by its strength in dBm, as WLAN_ASSOCIATION_ATTRIBUTES has it: linear from -100 to -50.</summary>
+    internal static uint QualityOf(int dbm) => (uint)Math.Clamp(2 * (dbm + 100), 0, 100);
 
     /// <summary>
     /// Wi-Fi bars for a WLAN signal quality (0 to 100, linear in dBm from -100
@@ -1362,8 +1386,7 @@ public sealed unsafe class SystemStatus : IDisposable
     private const uint MsmSignalQualityChange = 8;
     private const uint MsmDisconnected = 10;
     private const uint MsmAdapterRemoval = 13;
-    private const int WlanCurrentConnection = 7;
-    private const int WlanConnected = 1;
+    private const int WlanRssi = 0x10000102;
     private const uint IF_TYPE_ETHERNET_CSMACD = 6;
     private const uint IF_TYPE_IEEE80211 = 71;
     private const uint IF_TYPE_WWANPP = 243;
@@ -1443,24 +1466,6 @@ public sealed unsafe class SystemStatus : IDisposable
         public uint DataSize;
         public void* Data;
 #pragma warning restore CS0649
-    }
-
-    /// <summary>
-    /// wlanapi.h's WLAN_CONNECTION_ATTRIBUTES, 604 bytes: the interface state
-    /// first, and wlanAssociationAttributes.wlanSignalQuality after the 256-char
-    /// profile name, the SSID, the BSS type, the BSSID and the PHY fields.
-    /// </summary>
-    [StructLayout(LayoutKind.Explicit, Size = 604)]
-    internal struct WlanConnection
-    {
-        [FieldOffset(0)]
-        public int State;
-
-        [FieldOffset(8)]
-        public fixed char ProfileName[256];
-
-        [FieldOffset(576)]
-        public uint SignalQuality;
     }
 
     /// <summary>

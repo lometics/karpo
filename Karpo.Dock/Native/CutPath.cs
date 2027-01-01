@@ -150,6 +150,65 @@ internal static unsafe class CutPath
         }
     }
 
+    /// <summary>
+    /// §815: the outline of a popup melted into the screen's edge on <paramref name="side"/> (the top or the bottom), as Themia's
+    /// edit bar: no corner and no line along the edge, and where the <paramref name="width"/> × <paramref name="height"/> panel
+    /// leaves it its sides turn outward onto it, <paramref name="radius"/> round, so the two are one shape; its other corners round as
+    /// any popup's. <paramref name="inset"/> px in from its free sides. In px from the top left of the panel widened by
+    /// <paramref name="radius"/> at either side; <paramref name="closed"/> the shape to fill, else the line along its free sides
+    /// alone. Null where Direct2D could not make it, and the caller keeps the rounded rectangle.
+    /// </summary>
+    public static CompositionPath? Melted(float width, float height, float radius, float inset, Edge side, bool closed)
+    {
+        var factory = Factory();
+        if (factory == null)
+        {
+            return null;
+        }
+        using ComPtr<ID2D1PathGeometry> path = default;
+        using ComPtr<ID2D1GeometrySink> sink = default;
+        try
+        {
+            if (factory->CreatePathGeometry(path.GetAddressOf()).FAILED || path.Get()->Open(sink.GetAddressOf()).FAILED)
+            {
+                return null;
+            }
+            var outline = sink.Get();
+            var foot = side == Edge.Bottom;
+            // From the edge inwards: y at the edge 0, upside down along the bottom.
+            D2D_POINT_2F At(float x, float y) => new(x, foot ? height - y : y);
+            void Turn(float x, float y, float round, bool clockwise)
+            {
+                D2D1_ARC_SEGMENT arc = new()
+                {
+                    point = At(x, y),
+                    size = new D2D_SIZE_F { width = round, height = round },
+                    rotationAngle = 0,
+                    sweepDirection = clockwise != foot ? D2D1_SWEEP_DIRECTION.D2D1_SWEEP_DIRECTION_CLOCKWISE : D2D1_SWEEP_DIRECTION.D2D1_SWEEP_DIRECTION_COUNTER_CLOCKWISE,
+                    arcSize = D2D1_ARC_SIZE.D2D1_ARC_SIZE_SMALL,
+                };
+                outline->AddArc(&arc);
+            }
+            var (left, right, far) = (radius + inset, radius + width - inset, height - inset);
+            var (outward, round) = (radius + inset, MathF.Max(0, radius - inset));
+            sink.Get()->BeginFigure(At(left - outward, 0), closed ? D2D1_FIGURE_BEGIN.D2D1_FIGURE_BEGIN_FILLED : D2D1_FIGURE_BEGIN.D2D1_FIGURE_BEGIN_HOLLOW);
+            Turn(left, outward, outward, clockwise: true);
+            sink.Get()->AddLine(At(left, far - round));
+            Turn(left + round, far, round, clockwise: false);
+            sink.Get()->AddLine(At(right - round, far));
+            Turn(right, far - round, round, clockwise: false);
+            sink.Get()->AddLine(At(right, outward));
+            Turn(right + outward, 0, outward, clockwise: true);
+            sink.Get()->EndFigure(closed ? D2D1_FIGURE_END.D2D1_FIGURE_END_CLOSED : D2D1_FIGURE_END.D2D1_FIGURE_END_OPEN);
+            return sink.Get()->Close().FAILED ? null : new CompositionPath(Source.Wrap((ID2D1Geometry*)path.Get()));
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            Console.Error.WriteLine($"Karpo: a melted popup's outline not made: {error.Message}");
+            return null;
+        }
+    }
+
     /// <summary>§804: an open line's geometry (<see cref="Open"/>), for Direct2D to stroke or the compositor to.</summary>
     internal sealed class Way(ComPtr<ID2D1PathGeometry> path) : IDisposable
     {
