@@ -1,16 +1,13 @@
-// §525: the settings panel's popups toggle as WinUI's ComboBox does, and as the edit bar's menu buttons did (§343). The
-// person, 2026-11-07: "the toggleing with dropdowns should properly work as well."
+// §670, §682: the settings panel's dropdowns, each opening in its own card, toggle as WinUI's expanders do. The person,
+// 2026-11-07: "the toggleing with dropdowns should properly work as well."
 //
-//  - A click on the control whose popup is open closes it and does nothing else: never closed and opened again.
-//  - A click on another popup's control closes the first and opens its own, in the one click.
-//  - A click elsewhere on the panel closes it and does what it does: a toggle toggles, a side item shows its page,
-//    Settings ⌃ folds the panel.
-//  - F4, Alt+Down, Alt+Up, Space and Enter on the control open it; F4, Alt+Up, Alt+Down and Escape in it close it, the
-//    keys back on the control.
+//  - A click on the open one shuts it and does nothing else: never shut and opened again.
+//  - A click on another opens that one, in the one click, the first standing as it stood.
+//  - A click elsewhere on the panel does what it does: a toggle toggles, an entry shows its page, Add its own.
+//  - F4, Alt+Down, Alt+Up, Space and Enter on it open and shut it (§689).
 //
 // Asked of the real dock, Karpo.exe --stage on a desktop of its own, driven as the mouse drives it on the person's
-// screen (PanelPopupPlaceTests.Probe.Press): the hook hears the press, the open panel takes the activation from the
-// menu that had it, then the press and its release come.
+// screen (PanelPopupPlaceTests.Probe.Press): the hook hears the press, then the press and its release come.
 
 using Karpo.Core;
 using Karpo.Dock;
@@ -23,86 +20,65 @@ namespace Karpo.Tests.Present;
 
 public sealed class PanelPopupToggleTests(ITestOutputHelper output)
 {
-    /// <summary>A dropdown clicked open, clicked again: it closes, and stays closed — never shown again after.</summary>
+    /// <summary>A dropdown clicked open, clicked again: it shuts, and stays shut — never open again after.</summary>
     [UiFact]
     public void ADropdownClickedAgainClosesIt() => Drive(output, Edge.Bottom, null, probe =>
     {
         probe.Open();
-        var language = probe.Pop("Karpo/");
-        Toggles(probe, "language", language);
+        probe.Unfold(PanelHitKind.Head, Language);
+        Shuts(probe, "language", () => probe.Press(probe.Seek(PanelHitKind.Head, Language).Center));
         // And once more: a toggle twice is the same as once.
-        Toggles(probe, "language-again", language);
-        probe.Finish();
+        probe.Unfold(PanelHitKind.Head, Language);
+        Shuts(probe, "language-again", () => probe.Press(probe.Seek(PanelHitKind.Head, Language).Center));
     });
 
-    /// <summary>One dropdown open, another clicked: the other's opens under its own box in the one click, the first's gone.</summary>
+    /// <summary>§670: one dropdown open, another clicked: it opens in its own card in the one click, the first standing open as it stood, no popup.</summary>
     [UiFact]
     public void AnotherDropdownClickedOpensItsOwnInOneClick() => Drive(output, Edge.Bottom, null, probe =>
     {
         probe.Open();
-        // The first page with two dropdowns in sight as it opens.
-        var pops = probe.InSight(PanelHitKind.Pop);
-        foreach (var page in new[] { PanelPage.Layouts, PanelPage.Taskbar, PanelPage.Appearance })
+        probe.Nav(PanelPage.Appearance);
+        var mode = "Appearance/" + S.SettingsAppearanceMode;
+        probe.Unfold(PanelHitKind.Head, mode);
+        probe.Unfold(PanelHitKind.Head, Palette);
+        if (probe.Picker(mode).Count == 0)
         {
-            if (pops.Count >= 2)
-            {
-                break;
-            }
-            probe.Nav(page);
-            pops = probe.InSight(PanelHitKind.Pop);
+            probe.Wrong("Palette opened shut Mode");
         }
-        Assert.True(pops.Count >= 2, $"no page with two dropdowns in sight: {string.Join("; ", pops)}");
-        // One open, and another whose box its popup leaves in sight (a long list under its box covers the next ones):
-        // the lowest first, its list over it or under it, then the others top down.
-        Spot? first = null, second = null;
-        foreach (var candidate in Enumerable.Reverse(pops))
+        if (probe.Menus().Count > 0)
         {
-            Assert.True(Opens(probe, candidate), $"{candidate} opened nothing");
-            var shown = probe.Menu()!.Rect;
-            second = pops.FirstOrDefault(spot => spot != candidate && (spot.Rect.bottom <= shown.top || spot.Rect.top >= shown.bottom));
-            if (second is not null)
-            {
-                first = candidate;
-                break;
-            }
-            probe.Escape();
+            probe.Wrong("a popup opened with them");
         }
-        Assert.True(first is not null && second is not null, $"every dropdown's popup covers the others: {string.Join("; ", pops)}");
-        var states = probe.Watch(() => probe.Press(second!.Center));
-        var menus = probe.Menus();
-        var menu = probe.Menu();
-        if (menus.Count != 1 || menu is null)
-        {
-            probe.Wrong($"from {first} to {second}: {menus.Count} menus in sight at the end ({states})");
-        }
-        else if (Math.Abs(menu.Rect.left - second!.Rect.left) > 1 || Math.Min(Math.Abs(menu.Rect.top - second.Rect.bottom), Math.Abs(second.Rect.top - menu.Rect.bottom)) > 8)
-        {
-            probe.Wrong($"from {first} to {second}: the menu at the end {menu} is not the second's, under its box");
-        }
-        probe.Escape();
-        probe.Finish();
     });
 
     /// <summary>
-    /// A dropdown open, a click elsewhere on the panel: the toggle beside it toggles (the config changes), a side item shows
-    /// its page, Settings ⌃ folds the panel — and the popup is gone each time.
+    /// A dropdown open, a click elsewhere on the panel: the toggle under it toggles (the config changes) in the one click, the
+    /// dropdown standing; an entry shows its page, and the page left finds its dropdown open again; its own entry closes the flyout.
     /// </summary>
     [UiFact]
-    public void AClickElsewhereClosesItAndDoesWhatItDoes() => Drive(output, Edge.Bottom, null, probe =>
+    public void AClickElsewhereDoesWhatItDoes() => Drive(output, Edge.Bottom, null, probe =>
     {
         probe.Open();
 
-        // A toggle: it toggles, the popup closed. §549: the Taskbar page's, a dropdown of its open (the Karpo page's one
-        // toggle, Start with Windows, would write Windows' Run key).
+        // A toggle: it toggles. §549: the Taskbar page's (the Karpo page's one toggle, Start with Windows, would write
+        // Windows' Run key), a dropdown of its open.
         probe.Nav(PanelPage.Taskbar);
-        // The toggle a dropdown under it: its list opens down, away from the toggle.
-        var toggle = probe.InSight(PanelHitKind.Toggle, "Taskbar/").FirstOrDefault();
+        var toggle = probe.InSight(PanelHitKind.Toggle, "Taskbar/").FirstOrDefault()?.Key[(PanelHitKind.Toggle.ToString().Length + 1)..];
         Assert.True(toggle is not null, "no toggle of the Taskbar page's is in sight");
-        var dropdown = probe.InSight(PanelHitKind.Pop, "Taskbar/").FirstOrDefault(spot => spot.Rect.top > toggle!.Rect.bottom);
-        Assert.True(dropdown is not null, "no dropdown of the Taskbar page's under its toggle is in sight");
-        Assert.True(Opens(probe, dropdown!), "the Taskbar page's dropdown opened nothing");
+        string? dropdown = null;
+        foreach (var head in probe.InSight(PanelHitKind.Head, "Taskbar/").Select(spot => spot.Key[(PanelHitKind.Head.ToString().Length + 1)..]))
+        {
+            probe.Click(probe.Seek(PanelHitKind.Head, head).Center);
+            if (probe.Picker(head).Count > 0)
+            {
+                dropdown = head;
+                break;
+            }
+            probe.Click(probe.Seek(PanelHitKind.Head, head).Center);
+        }
+        Assert.True(dropdown is not null, "no dropdown of the Taskbar page's opened");
         var before = probe.ConfigText();
-        Closes(probe, "toggle", () => probe.Press(toggle!.Center));
+        probe.Press(probe.Seek(PanelHitKind.Toggle, toggle!).Center);
         var until = Environment.TickCount64 + 5000;
         while (probe.ConfigText() == before && Environment.TickCount64 < until)
         {
@@ -110,137 +86,94 @@ public sealed class PanelPopupToggleTests(ITestOutputHelper output)
         }
         if (probe.ConfigText() == before)
         {
-            probe.Wrong($"toggle: {toggle!.Key} clicked with a dropdown's popup open did not toggle");
+            probe.Wrong($"toggle: {toggle} clicked with a dropdown open did not toggle");
         }
-        probe.Nav(PanelPage.Karpo);
-        var language = probe.Pop("Karpo/");
+        if (probe.Picker(dropdown!).Count == 0)
+        {
+            probe.Wrong($"toggle: {toggle} clicked shut {dropdown}");
+        }
 
-        // A side item: its page, the popup closed.
-        Assert.True(Opens(probe, language), "Language opened nothing");
-        Closes(probe, "side-item", () => probe.Press(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Appearance)).Center));
+        // An entry: its page, in the one click; back, Language stands open.
+        probe.Nav(PanelPage.Karpo);
+        probe.Unfold(PanelHitKind.Head, Language);
+        probe.Click(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Appearance)).Center);
         if (probe.PageShown() != nameof(PanelPage.Appearance))
         {
-            probe.Wrong($"side-item: the panel shows {probe.PageShown()}, not Appearance");
+            probe.Wrong($"entry: the panel shows {probe.PageShown()}, not Appearance");
         }
         probe.Click(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Karpo)).Center);
+        if (probe.Picker(Language).Count == 0)
+        {
+            probe.Wrong("entry: back on its page Language stands shut");
+        }
 
-        // §575: its entry again: the flyout closes, the popup with it.
-        Assert.True(Opens(probe, language), "Language opened nothing");
-        Closes(probe, "entry", () => probe.Press(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Karpo)).Center));
+        // §575: its entry again: the flyout closes.
+        probe.Press(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Karpo)).Center);
         probe.Pump(800);
         if (probe.PageShown() is { } still)
         {
             probe.Wrong($"entry: the flyout still stands open on {still}");
         }
-        probe.Finish();
     });
 
-    /// <summary>§575: the edit bar's Add: its list's flyout, clicked again closed; from a dropdown to it in one click, the dropdown closing.</summary>
+    /// <summary>§575: the edit bar's Add: its page, clicked again closed; from a dropdown open to it in one click.</summary>
     [UiFact]
     public void TheHeadersAddTogglesItsListToo() => Drive(output, Edge.Bottom, null, probe =>
     {
         probe.Open();
         var add = probe.Spot(PanelHitKind.Add);
-        // §575: Add's list a flyout of the edit bar's, in the Karpo flyout's place; Add again closes it.
-        probe.Press(add.Center);
-        probe.Pump(800);
-        if (probe.PageShown() != nameof(PanelPage.Add))
+        void Pressed(string name, string? shows)
         {
-            probe.Wrong($"add: Add opened {probe.PageShown() ?? "nothing"}");
+            probe.Press(add.Center);
+            probe.Pump(800);
+            if (probe.PageShown() != shows)
+            {
+                probe.Wrong($"{name}: Add shows {probe.PageShown() ?? "nothing"}, not {shows ?? "nothing"}");
+            }
         }
-        probe.Press(add.Center);
-        probe.Pump(800);
-        if (probe.PageShown() is { } still)
-        {
-            probe.Wrong($"add: Add pressed again left {still} open");
-        }
+        // §575: a flyout of the edit bar's, in the Karpo flyout's place; Add again closes it.
+        Pressed("add", nameof(PanelPage.Add));
+        Pressed("add-again", null);
         probe.Nav(PanelPage.Karpo);
         probe.Pump(800);
-        var language = probe.Pop("Karpo/");
-        Assert.True(Opens(probe, language), "Language opened nothing");
-        probe.Press(add.Center);
-        probe.Pump(800);
-        // The add list alone at the end, not Language's popup under its box.
-        if (probe.Menus().Count != 0 || probe.PageShown() != nameof(PanelPage.Add))
-        {
-            probe.Wrong($"from Language to Add: not the add list alone at the end ({probe.Menus().Count} menus, {probe.PageShown()})");
-        }
-        probe.Close();
-        probe.Finish();
+        probe.Unfold(PanelHitKind.Head, Language);
+        Pressed("from-language", nameof(PanelPage.Add));
+        Pressed("from-language-again", null);
     });
 
-    /// <summary>
-    /// The keys, as a ComboBox's: a dropdown clicked has them once its popup closes (Escape); F4, Alt+Down, Space and Enter
-    /// on it open its popup; F4, Alt+Up and Escape in the popup close it again.
-    /// </summary>
+    /// <summary>§689: the keys, as a ComboBox's: a dropdown clicked has them; F4, Alt+Down, Alt+Up, Space and Enter each shut it open and open it shut.</summary>
     [UiFact]
     public void ItsKeysOpenAndCloseIt() => Drive(output, Edge.Bottom, null, probe =>
     {
         probe.Open();
-        var language = probe.Pop("Karpo/");
-        Assert.True(Opens(probe, language), "Language opened nothing");
-        void Step(string name, HWND on, int key, bool alt, bool open)
+        probe.Unfold(PanelHitKind.Head, Language);
+        var open = true;
+        foreach (var (name, key, alt) in new[] { ("f4", VK.VK_F4, false), ("f4-again", VK.VK_F4, false), ("alt-up", VK.VK_UP, true), ("alt-down", VK.VK_DOWN, true), ("space", VK.VK_SPACE, false), ("enter", VK.VK_RETURN, false) })
         {
-            probe.Key(on, key, alt);
-            if (!probe.WaitMenu(open))
+            open = !open;
+            probe.Key(probe.Deck(), key, alt);
+            if (!probe.WaitPicker(Language, open))
             {
-                probe.Wrong($"{name}: the popup is {(open ? "not open" : "open still")}");
+                probe.Wrong($"{name}: Language is {(open ? "not open" : "open still")}");
+                break;
             }
         }
-        HWND Menu() => probe.Menus() is [var one, ..] ? one : HWND.NULL;
-        Step("escape", Menu(), VK.VK_ESCAPE, alt: false, open: false);
-        Step("f4-opens", probe.Deck(), VK.VK_F4, alt: false, open: true);
-        Step("f4-closes", Menu(), VK.VK_F4, alt: false, open: false);
-        Step("alt-down-opens", probe.Deck(), VK.VK_DOWN, alt: true, open: true);
-        Step("alt-up-closes", Menu(), VK.VK_UP, alt: true, open: false);
-        Step("space-opens", probe.Deck(), VK.VK_SPACE, alt: false, open: true);
-        Step("alt-down-closes", Menu(), VK.VK_DOWN, alt: true, open: false);
-        Step("enter-opens", probe.Deck(), VK.VK_RETURN, alt: false, open: true);
-        Step("escape-again", Menu(), VK.VK_ESCAPE, alt: false, open: false);
-        probe.Finish();
     });
 
-    /// <summary><paramref name="control"/> clicked: a menu in sight.</summary>
-    private static bool Opens(Probe probe, Spot control)
+    /// <summary><paramref name="act"/> with Language open, watched: it shuts and never opens again (o open, c shut).</summary>
+    private static void Shuts(Probe probe, string name, Action act)
     {
-        probe.Press(control.Center);
-        if (probe.WaitMenu(open: true))
-        {
-            return true;
-        }
-        // A dock still settling may let a click go (InputReachesTheBarsTests): asked once more.
-        probe.Press(control.Center);
-        return probe.WaitMenu(open: true);
-    }
-
-    /// <summary><paramref name="control"/> clicked open, then clicked again, watched: it closes and stays closed.</summary>
-    private static void Toggles(Probe probe, string name, Spot control)
-    {
-        if (!Opens(probe, control))
-        {
-            probe.Wrong($"{name}: {control} opened nothing");
-            return;
-        }
-        Closes(probe, name, () => probe.Press(control.Center));
-    }
-
-    /// <summary><paramref name="act"/> with a menu open, watched: the menu closes and never shows again (o open, c closed).</summary>
-    private static void Closes(Probe probe, string name, Action act)
-    {
-        var states = probe.Watch(act);
+        var states = probe.Watch(act, () => probe.Picker(Language).Count > 0);
         var closedAt = states.IndexOf('c');
         if (closedAt < 0)
         {
-            probe.Wrong($"{name}: clicked, the popup is open still — closed and opened again in the one click: {states}");
+            probe.Wrong($"{name}: clicked, it is open still: {states}");
         }
         else if (states.IndexOf('o', closedAt) >= 0)
         {
-            probe.Wrong($"{name}: clicked, the popup closed and opened again: {states}");
-        }
-        probe.Pump(300);
-        if (probe.Menu() is { } left)
-        {
-            probe.Wrong($"{name}: the dock has a menu open still: {left}");
+            probe.Wrong($"{name}: clicked, it shut and opened again: {states}");
         }
     }
+
+    private const string Palette = "Appearance/Palette";
 }

@@ -150,18 +150,17 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
     public void TheEditBarStandsAtItsOwnSpot() => Drive(probe => probe.RunStill());
 
     /// <summary>
-    /// §537, the person (2026-11-07): "when opening edit mode the settings should be open as a default". On two screens, the
-    /// bar's own menu's "Edit" on the screen that is not the main one: edit mode with its settings panel open, on that
-    /// screen, on the Karpo page the first time; Settings folds it and edit mode stays; Escape leaves. "Edit" again: the panel
-    /// open again, on the page shown last (Appearance); Escape folds it, edit mode staying, and the next Escape leaves.
+    /// §581: on two screens, the bar's own menu's "Taskbar settings" on the screen that is not the main one: edit mode with the
+    /// Taskbar page's flyout open, on that screen; Escape closes the flyout, edit mode staying; the next Escape leaves. And
+    /// again, another page having been shown last.
     /// </summary>
     [UiFact]
-    public void EditFromTheBarsMenuOpensTheSettingsPanel() => Drive(probe => probe.RunFromTheBarsMenu(), displays: TwoScreens);
+    public void TaskbarSettingsInTheBarsMenuOpensItsPage() => Drive(probe => probe.RunFromTheBarsMenu(), displays: TwoScreens);
 
     /// <summary>
     /// §394, the person: "show the errors that happen in the main edit topbar and make them clickable so that they
     /// can be shown". A line of a folder that cannot read its feed (an address nobody answers at): its error on the
-    /// edit bar — the indicator before "Add", its list under it with the line's row —, and its row picked opens the
+    /// edit bar — the indicator before "Add", §689 its page with the line's row —, and its row picked opens the
     /// line's folder arranged, the line selected and its settings beside it, as a click on it opens them (§407).
     /// </summary>
     [UiFact]
@@ -175,8 +174,8 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
 
     /// <summary>
     /// §523, the person (2026-11-07): "the custom color should be integrated into the normal color picker". On the settings
-    /// panel's Appearance page (§567), Taskbar widgets › Background's button (§613 of the mode shown) opens its picker under it — its spectrum, its hue, its
-    /// opacity and its hex box in the popup itself —; a drag in the spectrum lands a colour in the file as it is let go, and a
+    /// panel's Appearance page (§567), Taskbar widgets › Background (§613 of the mode shown) opens its picker (§670) — its spectrum, its hue, its
+    /// opacity and its hex box in its card —; a drag in the spectrum lands a colour in the file as it is let go, and a
     /// colour typed in the hex box and Enter is the file's value, as typed, alpha and all. A config copy of the stage's own.
     /// </summary>
     [UiFact]
@@ -228,8 +227,8 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
     /// <summary>
     /// §573, the person (2026-11-08): "height of the weather widget cannot be changed. it does not update when i click it." A
     /// feed line of the first folder (no address, so nothing is fetched; the current weather has no Height since §590),
-    /// selected in the folder open arranged: on its page of the settings panel its Height's Fixed pressed is fixed in the
-    /// file, a row more on its Rows' stepper a cell more there too, Fill pressed fill — the panel's one handler
+    /// selected in the folder open arranged: on its page of the settings panel its Height's Fixed picked is fixed in the
+    /// file, a row more on its Rows' stepper a cell more there too, Fill picked fill — the panel's one handler
     /// (Dock.Chosen) acts a line's height rows as its menu's does.
     /// </summary>
     [UiFact]
@@ -413,28 +412,25 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
             Check("a line dragged", folder: true);
             EscapeMenus();
 
-            // §520: a setting picked in a page's dropdown, its list over the folder: on the Appearance page a palette (its list's
+            // §520: a setting picked in a page's dropdown, §670 its list in its card: on the Appearance page a palette (its list's
             // second choice — §567 the Appearance written, every bar drawn again), then on the Taskbar page the type (its
             // second, a Dock: the bars made again); §575 its flyout closed by its entry.
             var looksBefore = Appearance()?.ToJsonString();
             var typeBefore = (string?)Layout()["type"];
             CloseFlyout();
             Click(DeckKey("Nav:" + nameof(PanelPage.Appearance)).Center);
-            Click(DeckKey("Pop:" + nameof(PanelPage.Appearance) + "/" + S.SettingsLookPalette).Center);
-            Assert.True(Waited(() => Plan().Any(entry => entry.Stratum == Stratum.Menu)), "the palette's list did not open");
-            Keys(VK.VK_HOME, VK.VK_DOWN, VK.VK_RETURN);
+            PickInCard(nameof(PanelPage.Appearance) + "/" + S.SettingsLookPalette, 1);
             Check("a palette picked on the Appearance page", folder: null);
             Assert.True(Waited(() => Appearance()?.ToJsonString() != looksBefore), "the palette picked on the Appearance page changed nothing in the file");
-            Assert.True(Waited(() => Plan().All(entry => entry.Stratum != Stratum.Menu)), "the palette's list stayed open after its pick");
-            Check("the palette's list closed", folder: null);
+            Assert.True(Plan().All(entry => entry.Stratum != Stratum.Menu), "the palette's list is a popup");
             if (OpenFolderKey() is null)
             {
                 Click(FolderOnBar(Folders[1]).Center);
             }
             CloseFlyout();
             Click(DeckKey("Nav:Taskbar").Center);
-            // The type a segmented control (Taskbar, Dock): its second segment.
-            Click(DeckKey("Segment:Taskbar/" + S.SettingsSectionsBar + "/" + S.SettingsLayoutsTypeHeader + "#1").Center);
+            // §672: the type a dropdown in its card (Taskbar, Dock): its second.
+            PickInCard("Taskbar/" + S.SettingsSectionsBar + "/" + S.SettingsLayoutsTypeHeader, 1);
             Assert.True(Waited(() => (string?)Layout()["type"] != typeBefore), "the type picked on the Taskbar page changed nothing in the file");
             Check("the type picked: the bars made again", folder: null);
             CloseFlyout();
@@ -610,13 +606,13 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
             Click(feed!.Center);
             Assert.True(Waited(() => Page() == "Widget"), $"the feed line selected did not open its entry's flyout: {Page()}");
             JsonNode? Height() => LineOf(HeightLine)?["height"];
-            var segment = "Segment:Widget/" + S.DockEditHeightTitle + "#";
-            Click(WheelToDeck(segment + "1").Center);
+            // §672: its modes in its card: Automatic, Fixed, Fill.
+            PickInCard("Widget/" + S.DockEditHeightTitle, 1);
             Assert.True(Waited(() => (bool?)Height()?["fixed"] == true), $"Fixed pressed in the panel is not in the file: {Height()?.ToJsonString()}");
             var cells = (int)Height()!["cells"]!;
             Click(WheelToDeck("More:Widget/" + S.DockEditHeightRows).Center);
             Assert.True(Waited(() => (int?)Height()?["cells"] == cells + 1), $"a row more in the panel is not in the file: {Height()?.ToJsonString()}");
-            Click(WheelToDeck(segment + "2").Center);
+            PickInCard("Widget/" + S.DockEditHeightTitle, 2);
             Assert.True(Waited(() => (bool?)Height()?["fill"] == true), $"Fill pressed in the panel is not in the file: {Height()?.ToJsonString()}");
             said.AppendLine("the feed line's height set in the panel: " + Height()?.ToJsonString());
             Assert.True(dock.Running, "the dock ended");
@@ -693,53 +689,45 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
             // §592: the Taskbar widgets tab chosen, its Background under the preview and the tabs: wheeled into sight.
             Click(DeckKey("Tab:Appearance/" + PanelTabs.Mark + LookParts.Name(LookPart.Widgets) + "#1").Center);
             Pump(400);
-            var background = "Pop:Appearance/" + PanelTabs.Mark + LookParts.Name(LookPart.Widgets) + "/" + S.SettingsAppearanceCustomBackgroundHeader;
+            var background = "Appearance/" + PanelTabs.Mark + LookParts.Name(LookPart.Widgets) + "/" + S.SettingsAppearanceCustomBackgroundHeader;
+            string Part(MixPart part) => $"Mix:{background}/{PanelPickers.BodyKey}#{(int)part}";
+            var hex = $"Text:{background}/{PanelPickers.HexKey}";
+            bool Open() => Read("stage-edit.json").Any(spot => spot.Hit == "Deck" && spot.Key == Part(MixPart.Spectrum));
 
-            var button = WheelToDeck(background);
-            Click(button.Center);
-            Assert.True(Waited(() => Mix().Count == 4), $"the colour's picker did not open: {Mix().Count} of its parts mapped");
-            // §559: its picker hangs from its button, under it or over it, never over the button itself (PopupPlace).
-            var picker = Read("stage-edit.json").First(spot => spot.Hit == "Menu").Rect;
-            Assert.True(picker.top >= button.Rect.bottom || picker.bottom <= button.Rect.top, $"the picker {Text(picker)} covers its button {Text(button.Rect)}");
-            // In sight in its popup: scrolled to by the wheel where the popup is shorter than its rows.
-            var menu = Plan().First(entry => entry.Stratum == Stratum.Menu).Window;
-            RECT shown;
-            _ = GetWindowRect(menu, &shown);
-            for (var turn = 0; turn < 12 && Mix().Single(spot => spot.Key == "Hex").Rect.bottom > Read("stage-edit.json").First(spot => spot.Hit == "Menu").Rect.bottom; turn++)
-            {
-                var middle = Read("stage-edit.json").First(spot => spot.Hit == "Menu").Center;
-                _ = PostMessageW(menu, WM.WM_MOUSEWHEEL, (WPARAM)(nuint)unchecked((uint)(-120 << 16)), (LPARAM)(nint)((middle.y << 16) | (middle.x & 0xFFFF)));
-                Pump(300);
-            }
-            var spectrum = Mix().Single(spot => spot.Key == nameof(MixPart.Spectrum)).Rect;
-            said.AppendLine($"the picker's spectrum at {Text(spectrum)}, its popup's window at {Text(shown)}");
+            // §670: its picker in its card: the spectrum, the hue, the opacity, the hex box; no popup.
+            Click(WheelToDeck("Head:" + background).Center);
+            Assert.True(Waited(Open), "the colour's picker did not open");
+            Assert.True(Plan().All(entry => entry.Stratum != Stratum.Menu), "the colour's picker is a popup");
+            _ = DeckKey(Part(MixPart.Hue));
+            _ = DeckKey(Part(MixPart.Opacity));
+            _ = DeckKey(hex);
 
             // A drag in the spectrum: the colour where it was let go, in the file.
+            var spectrum = WheelToDeck(Part(MixPart.Spectrum)).Rect;
+            said.AppendLine($"the picker's spectrum at {Text(spectrum)}");
             var before = Appearance()?.ToJsonString();
             var (w, h) = (spectrum.right - spectrum.left, spectrum.bottom - spectrum.top);
             Drag(new POINT { x = spectrum.left + (w / 4), y = spectrum.top + (h / 4) }, new POINT { x = spectrum.left + (3 * w / 4), y = spectrum.top + (h / 3) });
             Assert.True(Waited(() => Appearance()?.ToJsonString() != before), "a drag in the spectrum changed nothing in the file");
-            Assert.True(Plan().Any(entry => entry.Stratum == Stratum.Menu), "the picker closed as its colour was let go");
+            Assert.True(Open(), "the picker closed as its colour was let go");
             said.AppendLine($"after the drag: {Appearance()?.ToJsonString()}");
 
-            // A colour typed in the hex box over its words, and Enter: the file's, as typed.
-            Click(Mix().Single(spot => spot.Key == "Hex").Center);
-            Keys(VK.VK_END, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK, VK.VK_BACK);
-            foreach (var c in "#12345680")
+            // A colour typed in the hex box over its words (all chosen as it takes the keys), and Enter: the file's, as typed.
+            var box = WheelToDeck(hex);
+            Click(box.Center);
+            var panel = Under(box.Center);
+            foreach (var typed in "#12345680")
             {
-                _ = PostMessageW(menu, WM.WM_CHAR, c, 0);
+                _ = PostMessageW(panel, WM.WM_CHAR, typed, 0);
             }
             Pump(300);
-            Keys(VK.VK_RETURN);
+            _ = PostMessageW(panel, WM.WM_KEYDOWN, VK.VK_RETURN, 0);
             Assert.True(Waited(() => Appearance()?.ToJsonString().Contains("\"#80123456\"", StringComparison.Ordinal) == true), $"the colour typed is not the file's: {Appearance()?.ToJsonString()}");
-            Assert.True(Plan().Any(entry => entry.Stratum == Stratum.Menu), "the picker closed as a colour was typed");
+            Assert.True(Open(), "the picker closed as a colour was typed");
 
-            // §613: the picker the one popup wider than a value's box, 400 DIP; Escape closes it.
-            var dpi = Read("stage-edit.json").First(spot => spot.Hit == "Work").Index;
-            var hung = Read("stage-edit.json").First(spot => spot.Hit == "Menu").Rect;
-            Assert.True(Math.Abs(hung.right - hung.left - (int)MathF.Round(PanelMetrics.PickerWide * dpi / 96f, MidpointRounding.AwayFromZero)) <= 1, $"the picker {Text(hung)} is not {PanelMetrics.PickerWide} DIP wide at {dpi} dpi");
-            Keys(VK.VK_ESCAPE);
-            Assert.True(Waited(() => Mix().Count == 0), "the picker did not close");
+            // Its head again: shut.
+            Click(WheelToDeck("Head:" + background).Center);
+            Assert.True(Waited(() => !Open()), "the picker did not close");
             Assert.True(dock.Running, "the dock ended");
         }
 
@@ -804,9 +792,6 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
             Holds(null, start, "reset");
             Assert.True(dock.Running, "the dock ended");
         }
-
-        /// <summary>§523: the parts of the colour's picker in the menu open, each by its part ("Spectrum", "Hue", "Opacity", "Hex").</summary>
-        private List<Spot> Mix() => [.. Read("stage-edit.json").Where(spot => spot.Hit == "Mix")];
 
         /// <summary>
         /// What must hold after <paramref name="when"/>: a menu open, of the widget keyed <paramref name="key"/>,
@@ -1106,15 +1091,14 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
         }
 
         /// <summary>
-        /// §575: "Edit" from the bar's own menu on the first screen (not the main one), twice: edit mode with no flyout open each
-        /// time (§537 to §574 its settings panel open); an entry of that screen's bar opens its flyout there; Escape closes it,
-        /// edit mode staying; the next leaves.
+        /// §581: "Taskbar settings" from the bar's own menu on the first screen (not the main one), twice: edit mode with the Taskbar
+        /// page open there each time, the second after the Appearance was shown; Escape closes it, edit mode staying; the next leaves.
         /// </summary>
         public void RunFromTheBarsMenu()
         {
             Read("stage-map.json", wait: true);
             Pump(1500);
-            foreach (var (time, page) in new[] { (1, "Karpo"), (2, "Appearance") })
+            foreach (var time in new[] { 1, 2 })
             {
                 var when = time == 1 ? "edit mode from the bar's menu" : "edit mode from the bar's menu again";
                 var bar = Read("stage-map.json", wait: true).Where(spot => Inside(Screens[0], spot.Center)).ToList();
@@ -1126,17 +1110,16 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
                     RightClick(room);
                 }
                 Assert.True(Waited(() => Plan().Any(entry => entry.Stratum == Stratum.Menu)), $"{when}: the bar's right click opened no menu");
-                // "Edit", the bar's menu's first row.
-                Keys(VK.VK_HOME, VK.VK_RETURN);
+                // "Taskbar settings", the bar's menu's last row.
+                Keys(VK.VK_END, VK.VK_RETURN);
                 Assert.True(Shows(Stratum.EditBar) && Shows(Stratum.Dim), $"{when}: no edit mode");
-                Assert.True(Waited(() => Read("stage-edit.json").Any(spot => spot.Hit == "Deck" && spot.Key == "Nav:" + page && Inside(Screens[0], spot.Center))), $"{when}: the first screen's edit bar shows no {page} entry");
-                Assert.True(Page() is null, $"{when}: a flyout opened with edit mode: {Page()}");
-                Click(DeckKeyOn(0, "Nav:" + page).Center);
-                Assert.True(Waited(() => Page() == page), $"{when}: the {page} entry opened no flyout: {Page() ?? "none"}");
+                Assert.True(Waited(() => Page() == "Taskbar"), $"{when}: the flyout shows {Page() ?? "nothing"}, not the Taskbar page");
                 var open = Read("stage-edit.json").First(spot => spot.Hit == "Page");
-                Assert.True(Inside(Screens[0], open.Center), $"{when}: the flyout opened at {Text(open.Rect)}, not on the screen whose entry was clicked");
+                Assert.True(Inside(Screens[0], open.Center), $"{when}: the flyout opened at {Text(open.Rect)}, not on the screen whose menu it was");
                 Assert.True(Read("stage-edit.json").Count(spot => spot.Hit == "Page") == 1, $"{when}: more than one flyout open");
                 said.AppendLine($"{when}: the flyout open on {Page()} at {Text(open.Rect)}");
+                Click(DeckKeyOn(0, "Nav:Appearance").Center);
+                Assert.True(Waited(() => Page() == "Appearance"), $"{when}: the Appearance entry opened no flyout: {Page() ?? "none"}");
                 // Escape closes the flyout first, edit mode staying; the next leaves.
                 EscapeOn(0);
                 Assert.True(Waited(() => Page() is null), "Escape left the flyout open");
@@ -1168,20 +1151,20 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
             Escape();
             Assert.Null(OpenFolderId(null));
 
-            // The indicator, its list under it.
-            var errors = Deck(PanelHitKind.Errors);
-            Click(errors.Center);
-            var list = Menu();
-            Assert.True(list is not null, "the errors' indicator opened no list");
-            Assert.True(list!.Rect.top >= errors.Rect.bottom - 2 && list.Rect.top <= errors.Rect.bottom + 40, $"the errors' list stands at {Text(list.Rect)}, not from the indicator at {Text(errors.Rect)}");
-            // The pictures (KARPO_PNG_DIR, film-editbar-errors.png): the edit bar with its error, its list open.
+            // §689: the indicator, its page under the edit bar, the line's row on it.
+            Click(Deck(PanelHitKind.Errors).Center);
+            Assert.True(Waited(() => Page() == nameof(PanelPage.Errors)), $"the errors' indicator opened {Page() ?? "nothing"}");
+            Spot? row = null;
+            Assert.True(Waited(() => (row = Read("stage-edit.json").FirstOrDefault(spot => spot.Hit == "Deck" && spot.Key.StartsWith("Link:" + nameof(PanelPage.Errors) + "/", StringComparison.Ordinal))) is not null), "the errors' page has no row to open");
+            var page = Read("stage-edit.json").First(spot => spot.Hit == "Page").Rect;
+            // The pictures (KARPO_PNG_DIR, film-editbar-errors.png): the edit bar with its error, its page open.
             var deck = DeckArea();
-            var film = new FrameFilm.Film("editbar-errors", new RECT { left = deck.left - 40, top = deck.top - 40, right = deck.right + 40, bottom = Math.Max(deck.bottom, list.Rect.bottom) + 40 });
-            film.Before = FrameFilm.Snap(film.Area, Screen(), 0, "the list open");
+            var film = new FrameFilm.Film("editbar-errors", new RECT { left = Math.Min(deck.left, page.left) - 40, top = deck.top - 40, right = Math.Max(deck.right, page.right) + 40, bottom = Math.Max(deck.bottom, page.bottom) + 40 });
+            film.Before = FrameFilm.Snap(film.Area, Screen(), 0, "the page open");
             film.End = film.Before;
             film.Save();
-            // Its row picked: the line's folder open, the line selected, §520 the settings panel open on its page.
-            Keys(VK.VK_HOME, VK.VK_RETURN);
+            // Its row: the line's folder open, the line selected, §520 the settings panel open on its page.
+            Click(row!.Center);
             Pump(1000);
             Assert.Equal(Folders[0], OpenFolderId(Folders[0]));
             Assert.True(Waited(() => Page() == "Widget"), $"the error's row did not open the line's page: {Page()}");
@@ -1528,13 +1511,13 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
         }
 
         /// <summary>
-        /// §549: the flyout's thing whose stage key is <paramref name="key"/>, the page wheeled down a notch at a time till it
+        /// §549: the flyout's thing whose stage key is <paramref name="key"/>, the page wheeled down a notch at a time (then from its top) till it
         /// stands in the flyout, a card's height off either end, as PanelPopupPlaceTests.WheelTo.
         /// </summary>
         private Spot WheelToDeck(string key)
         {
             _ = DeckKey(key);
-            for (var notch = 0; notch < 20; notch++)
+            for (var notch = 0; notch < 40; notch++)
             {
                 var spots = Read("stage-edit.json");
                 var page = spots.First(spot => spot.Hit == "Page").Rect;
@@ -1545,10 +1528,21 @@ public sealed unsafe class ArrangedFolderStandsTests(ITestOutputHelper output)
                 }
                 var at = new POINT { x = (page.left + page.right) / 2, y = (page.top + page.bottom) / 2 };
                 var flyout = Under(at);
-                _ = PostMessageW(flyout, WM.WM_MOUSEWHEEL, (WPARAM)(nuint)unchecked((uint)(-120 << 16)), (LPARAM)(nint)((at.y << 16) | (at.x & 0xFFFF)));
+                _ = PostMessageW(flyout, WM.WM_MOUSEWHEEL, (WPARAM)(nuint)unchecked((uint)((notch == 20 ? 120 * 40 : -120) << 16)), (LPARAM)(nint)((at.y << 16) | (at.x & 0xFFFF)));
                 Pump(800);
             }
             throw new Xunit.Sdk.XunitException($"the settings panel never brought {key} into sight");
+        }
+
+        /// <summary>§670: choice <paramref name="at"/> of the dropdown of row <paramref name="key"/> picked in its card, opened first where it is shut.</summary>
+        private void PickInCard(string key, int at)
+        {
+            var choice = $"Act:{key}/{PanelPickers.BodyKey}#{at}";
+            if (!Read("stage-edit.json").Any(spot => spot.Hit == "Deck" && spot.Key == choice))
+            {
+                Click(WheelToDeck("Head:" + key).Center);
+            }
+            Click(WheelToDeck(choice).Center);
         }
 
         /// <summary>The edit bar's button <paramref name="part"/>.</summary>

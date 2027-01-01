@@ -3,9 +3,8 @@
 // collapsed should show the amount of items totally synced."): the three as Karpo draws them, dark and light, on a display
 // 1920 × 1080 DIP at 150 % in edit mode, this PC's font families (SystemFonts). To KARPO_PNG_DIR:
 //
-//   fontweight-row-<dark|light>.png       Appearance › Taskbar widgets, its Font in Georgia Bold: the reset, the family's
-//                                         dropdown, the weight's beside it, the weight's list open under its box
-//   fontweight-family-<dark|light>.png    the same, the family's list open: its filter, each family in its face
+//   fontweight-font-<dark|light>.png      Appearance › Taskbar widgets, its Font in Georgia Bold, §670 open in its card: the
+//                                         search, each family in its face, the weights under them
 //   fontweight-about-<dark|light>.png     the Karpo page's About Karpo: Lometics GmbH over its line, its site's button
 //   fontweight-accounts-<dark|light>.png  the Accounts page, every account shut: the Microsoft one's items synced at its end
 //
@@ -39,40 +38,28 @@ public sealed unsafe partial class SceneTreeTests
                     var mode = dark ? "dark" : "light";
                     var bar = new BarSpot(MenuCorpus.Display, "One") { Attached = [MenuCorpus.Display] };
 
-                    // The Font in Georgia Bold: its reset, its family, its weight; each list open in turn.
-                    foreach (var (scene, pair) in new[] { ("row", true), ("family", false) })
+                    // The Font in Georgia Bold, its card open: its reset and its head, its search, the families, the weights.
+                    var config = MenuCorpus.Fresh();
+                    Assert.True(Looks.WriteFont(Looks.Section(config, LookPart.Widgets), GeorgiaBold));
+                    var page = PanelRows.Page(PanelPage.Appearance, S.SettingsAppearanceHeader, PanelRows.GlyphOf(PanelPage.Appearance), TheDock.LooksItems(config, bar, dark, [], LooksScope.Appearance));
+                    var tab = page.Rows.Single(row => row.Kind == PanelRowKind.Tabs).Rows[1].Key;
+                    var font = PanelRows.All(page.Rows).First(row => row.Text == S.SettingsAppearanceStylesFont && row.Key.StartsWith(tab + "/", StringComparison.Ordinal));
+                    EditedDisplay(gfx, instance, dpi, new Config(), look, PictureLayout(LayoutType.Taskbar, Edge.Bottom), $"fontweight-font-{mode}.png", dips: new Vector2(1920f, 1080f), panel: deck =>
                     {
-                        var config = MenuCorpus.Fresh();
-                        Assert.True(Looks.WriteFont(Looks.Section(config, LookPart.Widgets), GeorgiaBold));
-                        var page = PanelRows.Page(PanelPage.Appearance, S.SettingsAppearanceHeader, PanelRows.GlyphOf(PanelPage.Appearance), TheDock.LooksItems(config, bar, dark, [], LooksScope.Appearance));
-                        var tab = page.Rows.Single(row => row.Kind == PanelRowKind.Tabs).Rows[1].Key;
-                        var font = PanelRows.All(page.Rows).First(row => row.Text == S.SettingsAppearanceStylesFont && row.Key.StartsWith(tab + "/", StringComparison.Ordinal));
-                        EditedDisplay(gfx, instance, dpi, new Config(), look, PictureLayout(LayoutType.Taskbar, Edge.Bottom), $"fontweight-{scene}-{mode}.png", dips: new Vector2(1920f, 1080f),
-                            panel: deck =>
-                            {
-                                deck.Memory = new PanelMemory();
-                                deck.Memory.Show(PanelPage.Appearance);
-                                deck.Memory.Open([tab]);
-                                deck.Show(gfx, look, scale, deck.Room!, deck.State ?? PictureState(), new SettingsContent([page]));
-                                deck.Land(PanelPage.Appearance, font.Key, light: false);
-                                var line = deck.Layout!.LineOf(font.Key)!;
-                                Assert.Equal([PanelHitKind.Act, PanelHitKind.Pop, PanelHitKind.Pop], deck.Layout.Controls(line).Select(each => each.Hit.Kind));
-                            },
-                            panelPopup: deck =>
-                            {
-                                var line = deck.Layout!.LineOf(font.Key)!;
-                                var (hit, _) = deck.Layout.Controls(line).Where(each => each.Hit.Kind == PanelHitKind.Pop).ElementAt(pair ? 1 : 0);
-                                var row = line.Row.Own(hit.Key);
-                                var box = deck.OnScreen(hit);
-                                var menu = new Flyout(gfx, instance, 0) { Configures = true, FitsContent = true };
-                                var screen = new RECT { left = 0, top = 0, right = (int)(1920 * scale), bottom = (int)(1080 * scale) };
-                                menu.Show(gfx, look, scale, row.Item.Children!, FlyoutLayout.List, new POINT { x = box.left, y = box.bottom }, screen, Edge.Top, control: box, within: deck.Within(box));
-                                Assert.True(menu.IsOpen);
-                                // Georgia's weights, Bold ticked; or every family, Georgia ticked.
-                                Assert.Equal(pair ? S.SettingsAppearanceStylesWeightBold : "Georgia", row.Item.Children!.Single(item => item.Checked == true).Text);
-                                return menu;
-                            });
-                    }
+                        deck.Memory = new PanelMemory();
+                        deck.Memory.Show(PanelPage.Appearance);
+                        deck.Memory.Open([tab]);
+                        deck.Show(gfx, look, scale, deck.Room!, deck.State ?? PictureState(), new SettingsContent([page]), PanelPage.Appearance);
+                        deck.Land(PanelPage.Appearance, font.Key, light: false);
+                        // Its head pressed: open, scrolled to the family in force.
+                        _ = deck.Activate(deck.Layout!.Controls(deck.Layout.LineOf(font.Key)!).Single(each => each.Hit.Kind == PanelHitKind.Head).Hit);
+                        var layout = deck.Layout!;
+                        Assert.Equal([PanelHitKind.Act, PanelHitKind.Head], layout.Controls(layout.LineOf(font.Key)!).Select(each => each.Hit.Kind));
+                        Assert.Equal([PanelRowKind.Text, PanelRowKind.PickerBody, PanelRowKind.PickerBody], font.Rows.Select(row => row.Kind));
+                        // Georgia ticked among the families, Bold among its weights.
+                        Assert.Equal(["Georgia", S.SettingsAppearanceStylesWeightBold],
+                            font.Rows.Skip(1).Select(body => layout.PickerCells(layout.LineOf(body.Key)!).Single(cell => cell.Item.Checked == true).Item.Text));
+                    });
 
                     // About Karpo, landed on Lometics.
                     EditedDisplay(gfx, instance, dpi, new Config(), look, PictureLayout(LayoutType.Taskbar, Edge.Bottom), $"fontweight-about-{mode}.png", dips: new Vector2(1920f, 1080f), panel: deck =>

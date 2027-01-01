@@ -42,6 +42,8 @@ public sealed partial class UntranslatedTests
     {
         ["de"] =
         [
+            // §815: as German's Windows and its apps write it.
+            "settings.about.support",
             // §804: what the add list calls them too.
             "settings.license.usage.widgets",
             // §687: Gmail's own labels as this language's Gmail writes them.
@@ -364,6 +366,8 @@ public sealed partial class UntranslatedTests
         ],
         ["id"] =
         [
+            // §815: the data heading, this language's own word.
+            "settings.sections.data",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §642: Windows search's groups, as this language's Windows writes them.
@@ -425,8 +429,12 @@ public sealed partial class UntranslatedTests
         ["te"] = [],
         ["ta"] = [],
         ["fa"] = [],
+        // §815: the data heading, this language's own word.
+        ["sw"] = ["settings.sections.data"],
         ["ms"] =
         [
+            // §815: the data heading, this language's own word.
+            "settings.sections.data",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §642: Windows search's groups, as this language's Windows writes them.
@@ -518,6 +526,8 @@ public sealed partial class UntranslatedTests
         ],
         ["cs"] =
         [
+            // §815: the data heading, this language's own word.
+            "settings.sections.data",
             // §687: Gmail's own labels as this language's Gmail writes them.
             "core.accounts.gmail.spam",
             // §641: Start's words as this language's Windows writes them too.
@@ -543,6 +553,8 @@ public sealed partial class UntranslatedTests
         ],
         ["fil"] =
         [
+            // §815: the data heading, this language's own word.
+            "settings.sections.data",
             // §687: Gmail's own labels as this language's Gmail writes them, and a Google account as it writes a Microsoft one.
             "core.accounts.gmail.spam", "settings.accounts.google.header",
             // §652: Windows search's groups of Karpo's own, the words this language's Windows and Karpo write too.

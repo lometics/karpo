@@ -202,16 +202,27 @@ internal static class Stage
             return;
         }
         Written[name] = text;
-        try
+        // §816: read at that moment by the script, the file cannot be replaced: again in a moment. Left at that, the script
+        // read on what stood before, where nothing changed after, and pressed where a thing had been.
+        for (var tries = 1; ; tries++)
         {
-            var path = Path.Combine(Config.Folder, name);
-            File.WriteAllText(path + ".tmp", text);
-            File.Move(path + ".tmp", path, overwrite: true);
-        }
-        catch (IOException)
-        {
-            // Read at that moment by the script: the next change writes it again.
-            Written.Remove(name);
+            try
+            {
+                var path = Path.Combine(Config.Folder, name);
+                File.WriteAllText(path + ".tmp", text);
+                File.Move(path + ".tmp", path, overwrite: true);
+                return;
+            }
+            catch (Exception held) when (held is IOException or UnauthorizedAccessException)
+            {
+                if (tries == 40)
+                {
+                    // The next change writes it again.
+                    Written.Remove(name);
+                    return;
+                }
+                Thread.Sleep(5);
+            }
         }
     }
 

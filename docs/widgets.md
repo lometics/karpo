@@ -45837,3 +45837,21 @@ pages drawn light and dark, with the bar at the top and at the bottom, and looke
 **Not tried**: the pages in the running Karpo on the real taskbar; the shadow round the bar (a picture of a window leaves a shadow out); the
 signal's reading on a PC where Windows was told No. The window tests `PanelPopupPlaceTests`, `PanelPopupToggleTests`, `MenuToggleTests`, `SettingsWornTests`
 and `HolidaysPanelUiTests`, and the picture sheet `FontWeightSheets`, expect dropdowns from before §676 and failed before this change as they do after it.
+
+## §816 What a way to add one lists can be clicked; the errors' indicator closes its page; the window tests as the settings are now (2027-01-01)
+
+"fix the failing tests"
+
+Window tests from before §670 to §689 still waited for the settings' dropdowns as popups and had failed since. Written for
+the settings as they are, they found two faults:
+
+- **Add a country and Add an entry** (the taskbar's menu) unfolded their lists, and no choice of them could be clicked: the list's row, of
+  the same item as the button, was taken for a button too (`PanelRow.Adds`). A choice clicked is added again.
+- **The errors' indicator** opened its page again on every press. Pressed with its page open it closes it, as every entry does.
+
+- **The stage's maps** (`Stage.Write`): a map read by a test at the moment it is replaced is written again a moment later, no longer
+  only at the next change. An access denied there went as far as the dock's catch-all.
+
+Tests: `InlineUnfoldTests.TheChoicesOfAWayToAddOneAreClicked`; `PanelPopupPlaceTests`, `PanelPopupToggleTests`, `MenuToggleTests`, `SettingsWornTests`,
+`HolidaysPanelUiTests`, `ArrangedFolderStandsTests` and the sheet `FontWeightSheets`, on the real dock. §815's words left the same as English
+in German, Malay, Czech, Filipino, Indonesian and Swahili are listed in `UntranslatedTests`.

@@ -37,7 +37,7 @@ public sealed unsafe class MenuToggleTests(ITestOutputHelper output)
     public void EveryOpenerOnTheBarTogglesItsPopup() => Drive(probe => probe.AtRest());
 
     /// <summary>
-    /// In edit mode: a dropdown of the settings panel (§520), "Add" (the person's case), the bar's "+", "Add" into an open
+    /// In edit mode: "Add" (the person's case; the panel's dropdowns: PanelPopupToggleTests), the bar's "+", "Add" into an open
     /// folder, a line's right click, the errors' indicator — each clicked again closes its popup and it stays closed;
     /// another opener clicked while one stands opens its own in one step.
     /// </summary>
@@ -218,14 +218,7 @@ public sealed unsafe class MenuToggleTests(ITestOutputHelper output)
             Assert.True(Host() is { } host && PostMessageW(host, SecondStart.Message, 0, 0), "no dock host");
             Pump(1500);
 
-            // The panel's dropdowns, each toggled by its box; from one to the other while one stands; Add, from a dropdown.
-            var language = Deck(PanelHitKind.Pop, "Karpo/");
-            Toggle("edit-panel-dropdown", language.Center, null);
-            // §575: Add's list a flyout of the edit bar's: from a dropdown open, the dropdown closing; and alone.
-            Press(language.Center, right: false);
-            Pump(800);
-            AddToggles("edit-panel-dropdown-to-add", from: true);
-            Close();
+            // §575: Add's page a flyout of the edit bar's.
             AddToggles("edit-deck-add");
             // §527: a folder's face, the panel open: the folder opens arranged and its face closes it, as at rest; from one
             // folder's face to the other's in the one click.
@@ -270,11 +263,11 @@ public sealed unsafe class MenuToggleTests(ITestOutputHelper output)
             {
                 Pump(250);
             }
-            Toggle("edit-deck-errors", Deck(PanelHitKind.Errors).Center, null);
+            // §689: a page of the flyout, closed by it again; from it to Add's in one click.
+            PageToggles("edit-deck-errors", Deck(PanelHitKind.Errors).Center, PanelPage.Errors);
             Press(Deck(PanelHitKind.Errors).Center, right: false);
             Pump(800);
-            AddToggles("edit-deck-errors-to-add", from: true);
-            Close();
+            AddToggles("edit-deck-errors-to-add");
             Finish();
         }
 
@@ -424,50 +417,54 @@ public sealed unsafe class MenuToggleTests(ITestOutputHelper output)
             Pump(400);
         }
 
-        /// <summary>
-        /// §575: "+ Add" pressed: its list's flyout opens, every menu open closing (<paramref name="from"/>: the menu open
-        /// before, a dropdown's, the errors' list); pressed again: it closes.
-        /// </summary>
-        private void AddToggles(string name, bool from = false, POINT? at = null)
-        {
-            string? Shows() => Read("stage-edit.json").FirstOrDefault(spot => spot.Hit == "Page")?.Key;
-            // The edit bar's Add, §576 or a "+" of a bar or a folder's column.
-            var opener = at ?? Deck(PanelHitKind.Add).Center;
-            Press(opener, right: false);
-            var until = Environment.TickCount64 + 3000;
-            while (Shows() != nameof(PanelPage.Add) && Environment.TickCount64 < until)
+        /// <summary>§575: "+ Add" pressed, §576 or a "+" of a bar or a folder's column (<paramref name="at"/>): its page opens, no menu with it; pressed again: it closes.</summary>
+        private void AddToggles(string name, POINT? at = null) =>
+            PageToggles(name, at ?? Deck(PanelHitKind.Add).Center, PanelPage.Add, () =>
             {
-                Pump(100);
-            }
-            Pump(300);
-            said.AppendLine($"{name}: {Shows() ?? "nothing"} open, {Plan().Count(entry => entry.Stratum == Stratum.Menu && IsWindowVisible(entry.Window))} menus");
-            if (Shows() != nameof(PanelPage.Add))
-            {
-                wrong.Add($"{name}: Add opened {Shows() ?? "nothing"}");
-            }
-            if (from && Plan().Any(entry => entry.Stratum == Stratum.Menu && IsWindowVisible(entry.Window)))
-            {
-                wrong.Add($"{name}: the menu open before stayed with the add list");
-            }
-            // §593: the add page at the edit bar's top whatever opened it, as wide as the bar, flush with its sides; never on a "+".
-            var spots = Read("stage-edit.json");
-            if (spots.FirstOrDefault(spot => spot.Hit == "Page") is { Rect: var page })
-            {
-                if (spots.FirstOrDefault(spot => spot.Hit == "EditBar" && spot.Rect.left < page.right && page.left < spot.Rect.right) is not { Rect: var bar }
-                    || Math.Abs(page.left - bar.left) > 1 || Math.Abs(page.right - bar.right) > 1)
+                // §593: the add page at the edit bar's top whatever opened it, §810 about the bar's middle and no narrower; never on a "+".
+                var spots = Read("stage-edit.json");
+                if (spots.FirstOrDefault(spot => spot.Hit == "Page") is not { Rect: var page })
                 {
-                    wrong.Add($"{name}: the add page at {page.left},{page.top}..{page.right},{page.bottom} is not as wide as its edit bar");
+                    return;
+                }
+                if (spots.FirstOrDefault(spot => spot.Hit == "EditBar" && spot.Rect.left < page.right && page.left < spot.Rect.right) is not { Rect: var bar }
+                    || page.left > bar.left + 1 || page.right < bar.right - 1 || Math.Abs(page.left + page.right - bar.left - bar.right) > 2)
+                {
+                    wrong.Add($"{name}: the add page at {page.left},{page.top}..{page.right},{page.bottom} is not about its edit bar, no narrower");
                 }
                 if (at is { } plus && plus.x >= page.left && plus.x < page.right && plus.y >= page.top && plus.y < page.bottom)
                 {
                     wrong.Add($"{name}: the add page at {page.left},{page.top}..{page.right},{page.bottom} stands on the \"+\" at {plus.x},{plus.y}");
                 }
+            });
+
+        /// <summary><paramref name="opener"/> pressed: the flyout shows <paramref name="page"/>, no menu with it, <paramref name="open"/> looked at; pressed again: it closes.</summary>
+        private void PageToggles(string name, POINT opener, PanelPage page, Action? open = null)
+        {
+            string? Shows() => Read("stage-edit.json").FirstOrDefault(spot => spot.Hit == "Page")?.Key;
+            Press(opener, right: false);
+            var until = Environment.TickCount64 + 3000;
+            while (Shows() != page.ToString() && Environment.TickCount64 < until)
+            {
+                Pump(100);
             }
+            Pump(300);
+            var menus = Plan().Count(entry => entry.Stratum == Stratum.Menu && IsWindowVisible(entry.Window));
+            said.AppendLine($"{name}: {Shows() ?? "nothing"} open, {menus} menus");
+            if (Shows() != page.ToString())
+            {
+                wrong.Add($"{name}: {page} opened {Shows() ?? "nothing"}");
+            }
+            if (menus > 0)
+            {
+                wrong.Add($"{name}: a menu stands with {page}");
+            }
+            open?.Invoke();
             Press(opener, right: false);
             Pump(800);
             if (Shows() is { } still)
             {
-                wrong.Add($"{name}: Add pressed again left {still} open");
+                wrong.Add($"{name}: {page} pressed again left {still} open");
             }
         }
 

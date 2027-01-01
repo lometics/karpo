@@ -220,8 +220,9 @@ internal sealed record PanelRow(PanelRowKind Kind, FlyoutItem Item, string Key)
     /// <summary>§521: the field's control (<see cref="Field"/>).</summary>
     public FlyoutField? Typed => Field?.Control as FlyoutField;
 
-    /// <summary>§521: a way to add one (FlyoutItem.Adds: Add a layout, Add a country): a button whose list is its popup, no value of its own.</summary>
-    public bool Adds => Item.Adds;
+    /// <summary>§521: a way to add one (FlyoutItem.Adds: Add a layout, Add a country): a button whose list unfolds under it, no value of its own.
+    /// §816 never the list itself, the same item's: taken for a button too, none of its choices could be clicked.</summary>
+    public bool Adds => Item.Adds && Kind != PanelRowKind.PickerBody;
 
     /// <summary>
     /// §578: a row that only acts — a button (a way to add one among them) with nothing to say before it: Add an entry, Reset to

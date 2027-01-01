@@ -2219,8 +2219,9 @@ public sealed unsafe class EditDeck : IDisposable
         }
         switch (hit.Kind)
         {
-            // §575: an entry opens its flyout, or closes it again; Add its list, where it has somewhere to add to.
-            case PanelHitKind.Nav or PanelHitKind.Add when layout?.Opened(hit) == true:
+            // §575: an entry opens its flyout, or closes it again; Add its list, where it has somewhere to add to. §816 the errors'
+            // indicator too, which opened its page again on every press.
+            case PanelHitKind.Nav or PanelHitKind.Add or PanelHitKind.Errors when layout?.Opened(hit) == true:
                 return new EditDeckEvent(EditDeckAction.Close);
             case PanelHitKind.Nav:
                 return new EditDeckEvent(EditDeckAction.Open, Page: hit.Page);

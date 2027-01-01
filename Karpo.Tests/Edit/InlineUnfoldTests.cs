@@ -53,6 +53,20 @@ public sealed class InlineUnfoldTests
         Assert.Equal(line.Rect, endLine.Rect);
     }
 
+    /// <summary>§816: a way to add one (Add a country, Add an entry) unfolded: its line its button, its list its choices, each to be clicked — never a second button.</summary>
+    [Fact]
+    public void TheChoicesOfAWayToAddOneAreClicked()
+    {
+        var choices = Enumerable.Range(0, 3).Select(at => new FlyoutItem(200 + (uint)at, "Choice " + at, Checked: false)).ToList();
+        var page = PanelRows.Page(PanelPage.Taskbar, "", "", [new FlyoutItem(198, "Held", Children: [new FlyoutItem(199, "Add one", Children: choices, PickOne: true, Adds: true)])]);
+        var row = page.Rows[0].Rows.Single();
+        var laid = Laid(page, [page.Rows[0].Key, row.Key]);
+        Assert.Equal([PanelHitKind.Pop], laid.Controls(laid.LineOf(row.Key)!).Select(each => each.Hit.Kind));
+        var body = laid.LineOf(row.Rows.Single(each => each.Kind == PanelRowKind.PickerBody).Key)!;
+        Assert.False(body.Row.Foot);
+        Assert.Equal(choices.Select(choice => (PanelHitKind.Act, choice.Id)), laid.Controls(body).Select(each => (each.Hit.Kind, each.Hit.Id)));
+    }
+
     /// <summary>A row's colour button (an account's calendar's) its picker: folded, nothing under the line; unfolded, its body there, swatches and mixer.</summary>
     [Fact]
     public void AButtonsColourUnfoldsUnderItsLine()

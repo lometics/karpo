@@ -1,13 +1,11 @@
-// §521: a popup of the settings panel — a dropdown's list, a colour's swatches, a field's box — opens as WinUI's ComboBox
-// opens its list: directly under its control, flush with its left edge, at least as wide, flipped over it where there
-// is no room under it; in the screen px of the control's own display. The person, 2026-11-07: "the dropdowns also appear
-// at the wrong location."
+// §670, §682: a dropdown of the settings panel — a choice's list, a colour's picker, a search over its finds — opens in its own
+// card: its picker under its line, inside the page, the page scrolled till it is in sight; no popup of its own (§521 to
+// §675 one under its box). And the add page under the edit bar (§531, §593, §810).
 //
 // Asked of the real dock, Karpo.exe --stage on a desktop of its own (InputReachesTheBarsTests.StageDock), driven as the
-// mouse drives it (MenuToggleTests): the panel open by a second start, a dropdown pressed, and the popup's panel on the
-// screen (stage-edit.json's "Menu") set against its control's (its "Deck" Pop spot). On a page as it opens, scrolled, in
-// an expander's inset rows, low on the display (flipped over it), with the panel opening up from an edit bar at the
-// display's foot, and on a second display at another scale.
+// mouse drives it (MenuToggleTests): the panel open by a second start, a dropdown pressed, and its picker's cells on the
+// screen (stage-edit.json's "Deck" Act spots keyed "…/#picker") set against its line's and the page's. On a page as it opens,
+// scrolled, with the panel opening up from an edit bar at the display's foot, and on a second display at another scale.
 
 using System.Runtime.InteropServices;
 using System.Text;
@@ -24,92 +22,84 @@ namespace Karpo.Tests.Present;
 
 public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
 {
+    private static readonly string General = "Karpo/@" + S.SettingsGeneralHeader + "/";
+
+    /// <summary>The Karpo page's Language: its search over the languages.</summary>
+    internal static readonly string Language = General + S.SettingsLanguageSection;
+
+    private static readonly string WidgetsTab = "Appearance/" + PanelTabs.Mark + S.SettingsAppearanceStylesWidgets + "/";
+
+    private static readonly string Font = WidgetsTab + S.SettingsAppearanceStylesFont;
+
+    private static readonly string Background = WidgetsTab + S.SettingsAppearanceCustomBackgroundHeader;
+
     /// <summary>
-    /// The edit bar at the display's top (the bar at its bottom), the panel opening down: Language's list under its box; the
-    /// page scrolled, a dropdown's under its box where it stands now; Look's Taskbar widgets open, its Font's under its box
-    /// inset in the card; a dropdown low on the display, over it.
+    /// The edit bar at the display's top (the bar at its bottom), the panel opening down: Language's search and finds under its
+    /// line; Appearance's Palette, and under its Taskbar widgets tab the Font, the page scrolled to it.
     /// </summary>
     [UiFact]
-    public void ADropdownOpensUnderItsControl() => Drive(Edge.Bottom, null, probe =>
+    public void ADropdownOpensInItsCard() => Drive(Edge.Bottom, null, probe =>
     {
         probe.Open();
-        probe.Check("karpo-language", probe.Pop("Karpo/"), over: false);
-        // Scrolled: the dropdown nearest the panel's middle where the page stands now (the formats' open, see FormatsScrolled).
-        probe.FormatsScrolled();
-        probe.Check("karpo-scrolled", probe.PopInSight(middle: true));
-        // A card's inset rows: Appearance › Taskbar widgets › Font.
+        probe.Check("language", PanelHitKind.Head, Language);
         probe.Nav(PanelPage.Appearance);
-        // §592: the Taskbar widgets tab chosen, its Font under the preview and the tabs: brought into sight.
+        probe.Check("palette", PanelHitKind.Head, "Appearance/Palette");
         probe.Tab(LookPart.Widgets);
-        var font = "Appearance/" + PanelTabs.Mark + S.SettingsAppearanceStylesWidgets + "/";
-        probe.WheelTo(PanelHitKind.Pop, font);
-        probe.Check("look-inset-font", probe.InSight(PanelHitKind.Pop, font)[0]);
-        // §556: closed, so the lowest dropdown in sight — the Font again, with no Weight under it — opens afresh.
-        probe.Escape();
-        // The lowest dropdown in sight: under it still, where the room under it holds its list.
-        probe.Check("look-low", probe.PopInSight(middle: false));
+        probe.Check("font", PanelHitKind.Head, Font);
     });
 
-    /// <summary>The bar along the display's top: the edit bar at its foot, the panel opening up from it; its dropdowns' lists still hang under their boxes where there is room.</summary>
+    /// <summary>The bar along the display's top: the edit bar at its foot, the panel opening up from it; its dropdowns open in their cards the same.</summary>
     [UiFact]
-    public void ADropdownOpensUnderItsControlWithThePanelOpeningUp() => Drive(Edge.Top, null, probe =>
+    public void ADropdownOpensInItsCardWithThePanelOpeningUp() => Drive(Edge.Top, null, probe =>
     {
         probe.Open();
         Assert.True(probe.PanelOpensUp(), "the panel does not open up from an edit bar at the display's foot");
-        probe.Check("up-language", probe.Pop("Karpo/"));
-        probe.FormatsScrolled();
-        probe.Check("up-scrolled", probe.PopInSight(middle: true));
-        // Low on the display, by the edit bar at its foot: no room under it, its list over it. §592 the Taskbar widgets tab,
-        // its Font under the preview (the Bar tab's one dropdown, Pattern, under the fold).
+        probe.Check("up-language", PanelHitKind.Head, Language);
         probe.Nav(PanelPage.Appearance);
         probe.Tab(LookPart.Widgets);
-        probe.Check("up-low", probe.PopInSight(middle: false), over: true);
+        probe.Check("up-font", PanelHitKind.Head, Font);
     });
 
-    /// <summary>Two displays, 150 % and 100 %: the second display's panel, its dropdown under its box in that display's px.</summary>
+    /// <summary>Two displays, 150 % and 100 %: the second display's panel, its dropdown in its card in that display's px.</summary>
     [UiFact]
-    public void ADropdownOpensUnderItsControlOnASecondDisplayAtAnotherScale() =>
+    public void ADropdownOpensInItsCardOnASecondDisplayAtAnotherScale() =>
         Drive(Edge.Bottom, "-2560,0,2560,1440,144;0,0,1920,1080,96", probe =>
         {
             // Edit mode, then the second display's Karpo entry: its flyout opens there.
             probe.Open();
             probe.Click(probe.Spot(PanelHitKind.Nav, nameof(PanelPage.Karpo), onRight: true).Center);
             probe.Pump(1200);
-            probe.Check("second-language", probe.Pop("Karpo/", onRight: true));
-        });
+            Assert.True(probe.Read("stage-edit.json").First(spot => spot.Hit == "Page").Rect.left >= 0, "the Karpo page is not on the second display");
+            probe.Check("second-language", PanelHitKind.Head, Language);
+            });
 
-    /// <summary>
-    /// §559 (found 2026-11-07: a colour's picker opened low on the display stood over its own button): a §535 colour button's
-    /// picker — its swatches and §523's mixer, taller than a list — hangs from its button as every popup of the panel does
-    /// (PopupPlace): directly under it or directly over it, never over the button, on the work area; the page wheeled down a
-    /// notch at a time, the highest and the lowest colour button in sight at each, the bar at the display's foot (the panel
-    /// opening down) or its top (the panel opening up from an edit bar at its foot).
-    /// </summary>
+    /// <summary>§670: a colour's picker — its swatches, §523's mixer, its hex box — in its card under its line, the bar at the display's foot or its top.</summary>
     [UiTheory]
     [InlineData(Edge.Bottom)]
     [InlineData(Edge.Top)]
-    public void AColoursPickerHangsFromItsButton(Edge barEdge) => Drive(barEdge, null, probe =>
+    public void AColoursPickerOpensInItsCard(Edge barEdge) => Drive(barEdge, null, probe =>
     {
         probe.Open();
         probe.Nav(PanelPage.Appearance);
-        probe.Colours($"colour-{barEdge}");
+        probe.Tab(LookPart.Widgets);
+        probe.Check($"colour-{barEdge}", PanelHitKind.Head, Background);
     });
 
-    /// <summary>§559: on the second display at 150 %, its own panel: a colour's picker under or over its button in that display's px.</summary>
+    /// <summary>§670: on the second display at 150 %, its own panel: a colour's picker in its card in that display's px.</summary>
     [UiFact]
-    public void AColoursPickerHangsFromItsButtonOnASecondDisplayAtAnotherScale() =>
+    public void AColoursPickerOpensInItsCardOnASecondDisplayAtAnotherScale() =>
         Drive(Edge.Bottom, "-2560,0,2560,1440,144;0,0,1920,1080,96", probe =>
         {
             probe.Open();
             probe.Nav(PanelPage.Appearance);
-            probe.Colours("colour-second");
-        });
+            probe.Tab(LookPart.Widgets);
+            probe.Check("colour-second", PanelHitKind.Head, Background);
+            });
 
     /// <summary>
     /// §531 (the person, 2026-11-07: "the add widget button still opens the dropdown at the wrong place"), §575: the edit
     /// bar's "+ Add" opens its list, a flyout of the settings' look, §584 12 DIP off the edit bar (over it from an edit bar at
-    /// the display's foot), §593 hung from the whole bar, as wide (the person, 2026-11-09: "i want the add menu to be shown on
-    /// the top in the same width as the edit bar all the time"), all on the work area — another flyout open or none (it takes
+    /// the display's foot), §593 hung from the whole bar, §810 a gallery's width about its middle, no narrower than it, all on the work area — another flyout open or none (it takes
     /// that one's place), the bar along the display's foot or top.
     /// </summary>
     [UiTheory]
@@ -127,7 +117,7 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         probe.CheckAdd($"add-{barEdge}-{(open ? "open" : "closed")}", probe.Spot(PanelHitKind.Add), over: barEdge == Edge.Top);
     });
 
-    /// <summary>§531: on a second display at 100 % the add list under its own edit bar, as wide, in that display's px, another flyout open there or none.</summary>
+    /// <summary>§531: on a second display at 100 % the add list under its own edit bar, about its middle, in that display's px, another flyout open there or none.</summary>
     [UiFact]
     public void TheAddListOpensUnderTheAddButtonOnASecondDisplayAtAnotherScale() =>
         Drive(Edge.Bottom, "-2560,0,2560,1440,144;0,0,1920,1080,96", probe =>
@@ -141,68 +131,63 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         });
 
     /// <summary>
-    /// §599 (the person, 2026-11-09: "the dropdowns from these menus should also have a fixed width like all the others"): a
-    /// row that only acts at its line's end — the taskbar menu's Add an entry (Taskbar › Behavior's expander opened) —: its list
-    /// under its button, flush with its right, a value's box's one width. (§628: Add a layout opens a page, no list:
-    /// AddLayoutStageTests.)
+    /// §682: a row that only acts at its line's end — the taskbar menu's Add an entry (Taskbar › Behavior's expander opened) —
+    /// unfolds what it adds under its line, as a dropdown; §816 one of them clicked is added. (§628: Add a layout opens a page,
+    /// no list: AddLayoutStageTests.)
     /// </summary>
     [UiFact]
-    public void AFootButtonsListIsOneWidthUnderItsButton() => Drive(Edge.Bottom, null, probe =>
+    public void AFootButtonsListOpensUnderItsLineAndAdds() => Drive(Edge.Bottom, null, probe =>
     {
-        // The page wheeled down till that part of the row of those words is in sight.
-        Spot Named(PanelHitKind part, string words)
-        {
-            for (var notch = 0; notch < 20; notch++)
-            {
-                // Wholly on the page, however near its end (a short page's last row stands in its last 80 px).
-                var spots = probe.Read("stage-edit.json");
-                var page = spots.First(spot => spot.Hit == "Page").Rect;
-                if (spots.FirstOrDefault(spot => spot.Hit == "Deck" && spot.Key.StartsWith(part + ":", StringComparison.Ordinal) && spot.Key.EndsWith("/" + words, StringComparison.Ordinal)
-                    && spot.Rect.top >= page.top && spot.Rect.bottom <= page.bottom) is { } found)
-                {
-                    return found;
-                }
-                probe.Wheel(-1);
-            }
-            throw new InvalidOperationException($"no {part} of {words} came into sight");
-        }
         probe.Open();
         probe.Nav(PanelPage.Taskbar);
-        probe.Click(Named(PanelHitKind.Head, S.SettingsBarMenuHeader).Center);
-        probe.Pump(800);
-        probe.Check("foot-entry", Named(PanelHitKind.Pop, S.SettingsBarMenuAdd), right: true);
+        var menu = "Taskbar/" + S.DockTaskbarBehaviour + "/" + S.SettingsBarMenuHeader;
+        probe.Click(probe.Seek(PanelHitKind.Head, menu).Center);
+        var add = menu + "/" + S.SettingsBarMenuAdd;
+        probe.Check("foot-entry", PanelHitKind.Pop, add);
+        probe.Unfold(PanelHitKind.Pop, add);
+        // The first it has to add: Show desktop.
+        int Added() => System.Text.RegularExpressions.Regex.Count(probe.ConfigText(), $"\"{nameof(BarMenuAction.ShowDesktop)}\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var before = Added();
+        probe.Click(probe.Seek(PanelHitKind.Act, $"{add}/{PanelPickers.BodyKey}#0").Center);
+        var until = Environment.TickCount64 + 5000;
+        while (Added() == before && Environment.TickCount64 < until)
+        {
+            probe.Pump(100);
+        }
+        Assert.Equal(before + 1, Added());
     });
 
     /// <summary>
-    /// §521's pictures (KARPO_PNG_DIR, 150 %, dark, the stage's windows laid one over the other on a backdrop of a colour
-    /// nothing draws): a dropdown open under its box (popup-under), one on a scrolled page (popup-scrolled), a long list's,
-    /// its search over its finds (popup-long: Public holidays › Add a country); and the panel opening up from an edit bar at
-    /// the display's foot, a dropdown open (popup-up).
+    /// The pictures (KARPO_PNG_DIR, 150 %, dark, the stage's windows laid one over the other on a backdrop of a colour nothing
+    /// draws): a dropdown open in its card (picker-language), a search's finds under a line of another card (picker-country:
+    /// Public holidays › Add a country, "sw" typed), one on a scrolled page (picker-font); and the panel opening up from an
+    /// edit bar at the display's foot, a dropdown open (picker-up).
     /// </summary>
     [UiFact]
-    public void PanelPopupPictures()
+    public void PanelPickerPictures()
     {
         Drive(Edge.Bottom, null, probe =>
         {
             probe.Open();
-            probe.Picture("popup-under", probe.Pop("Karpo/"));
-            probe.Escape();
-            // §532: Public holidays under the Taskbar menu's section, the page wheeled down to it.
-            probe.WheelTo(PanelHitKind.Head, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName);
-            probe.Click(probe.Spot(PanelHitKind.Head, "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName).Center);
-            probe.Picture("popup-long", probe.Pop("Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsSectionsServices + "/" + S.CoreHolidaysName + "/"), typed: "sw");
-            probe.Escape();
+            probe.Unfold(PanelHitKind.Head, Language);
+            probe.PictureOfPage("picker-language");
+            probe.Click(probe.Seek(PanelHitKind.Head, Language).Center);
+            var holidays = General + S.SettingsSectionsServices + "/" + S.CoreHolidaysName;
+            probe.Click(probe.Seek(PanelHitKind.Head, holidays).Center);
+            probe.Unfold(PanelHitKind.Pop, holidays + "/" + S.CoreHolidaysAdd);
+            probe.Find(holidays + "/" + S.CoreHolidaysAdd, "sw");
+            probe.PictureOfPage("picker-country");
             probe.Nav(PanelPage.Appearance);
-            // §592: the Taskbar widgets tab, its dropdowns under the preview.
             probe.Tab(LookPart.Widgets);
-            probe.Wheel(-4);
-            probe.Picture("popup-scrolled", probe.PopInSight(middle: true));
-        });
+            probe.Unfold(PanelHitKind.Head, Font);
+            probe.PictureOfPage("picker-font");
+            });
         Drive(Edge.Top, null, probe =>
         {
             probe.Open();
-            probe.Picture("popup-up", probe.Pop("Karpo/"));
-        });
+            probe.Unfold(PanelHitKind.Head, Language);
+            probe.PictureOfPage("picker-up");
+            });
     }
 
     /// <summary>§531's pictures, §575: the add list's flyout open under the edit bar's "+ Add" (add-open); over it from an edit bar at the display's foot (add-up).</summary>
@@ -361,62 +346,74 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
             return page.Rect.bottom <= entry.top;
         }
 
-        /// <summary>The first dropdown whose row's key starts with <paramref name="key"/> (on the right display, where asked).</summary>
-        public Spot Pop(string key, bool onRight = false) => Spot(PanelHitKind.Pop, key, onRight);
-
         /// <summary>
-        /// The Karpo page's formats opened (General's "Date and time formats", its rows dropdowns) and the page wheeled down a
-        /// notch. Closed, the page's only dropdowns are Language and Animations at its top, and since §579 put About Karpo in a
-        /// section of its own the page is tall enough to scroll them out of sight, with none to come in.
+        /// The thing of <paramref name="part"/> of the row keyed <paramref name="key"/> itself on the open page, the page wheeled
+        /// till it is in sight: down from where it stands, then from its top.
         /// </summary>
-        public void FormatsScrolled()
+        public Spot Seek(PanelHitKind part, string key)
         {
-            var formats = "Karpo/@" + S.SettingsGeneralHeader + "/" + S.SettingsLocalizationFormatsSection;
-            Click(Spot(PanelHitKind.Head, formats).Center);
-            Pump(400);
-            Wheel(-1);
-        }
-
-        /// <summary>The dropdown in sight on the open page nearest its middle, or the lowest one in sight.</summary>
-        public Spot PopInSight(bool middle)
-        {
-            var spots = Read("stage-edit.json");
-            var page = spots.First(spot => spot.Hit == "Page").Rect;
-            // §575: the page's viewport: its flyout, a card's height off either end.
-            var (top, bottom) = (page.top + 80, page.bottom - 80);
-            var pops = spots.Where(spot => spot.Hit == "Deck" && spot.Index == (int)PanelHitKind.Pop).ToList();
-            // A dropdown's box, the one control width (§521); not a colour's button (§535), narrower, its picker no list.
-            var wide = pops.Count == 0 ? 0 : pops.Max(spot => spot.Rect.right - spot.Rect.left);
-            var shown = pops.Where(spot => spot.Rect.right - spot.Rect.left == wide && spot.Rect.top >= top && spot.Rect.bottom <= bottom).ToList();
-            Assert.True(shown.Count > 0, $"no dropdown in sight between {top} and {bottom}: {string.Join("; ", pops)}");
-            var mid = (top + bottom) / 2;
-            return middle ? shown.MinBy(spot => Math.Abs(spot.Center.y - mid))! : shown.MaxBy(spot => spot.Rect.bottom)!;
-        }
-
-        /// <summary>
-        /// §559: the page wheeled down a notch at a time, and at each the highest and the lowest colour button in sight (§535,
-        /// §548: 72 DIP wide) pressed, its picker <see cref="Check"/>ed: under or over its button, never over it.
-        /// </summary>
-        public void Colours(string name)
-        {
-            var checkedOnes = 0;
-            for (var notch = 0; notch < 16; notch++)
+            var named = $"{part}:{key}";
+            for (var pass = 0; pass < 2; pass++)
             {
-                var spots = Read("stage-edit.json");
-                var page = spots.First(spot => spot.Hit == "Page").Rect;
-                // §575: the display of the flyout open (its "Flyout" keyed by its display).
-                var display = spots.First(spot => spot.Hit == "Work" && spots.Any(flyout => flyout.Hit == "Flyout" && flyout.Key.Equals(spot.Key, StringComparison.OrdinalIgnoreCase)));
-                // §613: a colour one colour button, its picker its own width.
-                var wide = (int)MathF.Round(PanelMetrics.ColourWide * display.Index / 96f, MidpointRounding.AwayFromZero);
-                var colours = InSight(PanelHitKind.Pop).Where(spot => Math.Abs(spot.Rect.right - spot.Rect.left - wide) <= 1).ToList();
-                foreach (var colour in colours.Count > 1 ? [colours[0], colours[^1]] : colours)
+                RECT? last = null;
+                for (var notch = 0; notch < 40; notch++)
                 {
-                    Check($"{name}-{notch}-{colour.Key}", colour, wide: PanelMetrics.PickerWide);
-                    checkedOnes++;
+                    var spots = Read("stage-edit.json");
+                    var page = spots.First(spot => spot.Hit == "Page").Rect;
+                    var found = spots.FirstOrDefault(spot => spot.Hit == "Deck" && spot.Key == named && Inside(spot.Rect, page));
+                    if (found is not null && found.Rect.top >= page.top + 80 && found.Rect.bottom <= page.bottom - 80)
+                    {
+                        return found;
+                    }
+                    // Wheeled to the page's end: it stands as near it as it can (a short page's last row in its last 80 px).
+                    if (found is not null && last is { } was && was.top == found.Rect.top)
+                    {
+                        return found;
+                    }
+                    last = found?.Rect;
+                    Wheel(-1);
                 }
-                Wheel(-2);
+                Wheel(40);
             }
-            Assert.True(checkedOnes > 0, $"{name}: no colour button came into sight");
+            Assert.Fail($"no {part} {key} came into sight");
+            return null!;
+        }
+
+        /// <summary>§670, §682: the cells and the search of the picker of row <paramref name="key"/> where it stands open, top first; none shut.</summary>
+        public List<Spot> Picker(string key) => [.. Read("stage-edit.json").Where(spot => spot.Hit == "Deck"
+            && (spot.Key.StartsWith($"{PanelHitKind.Act}:{key}/{PanelPickers.BodyKey}", StringComparison.Ordinal) || spot.Key == $"{PanelHitKind.Text}:{key}/{PanelPickers.SearchKey}"))
+            .OrderBy(spot => spot.Rect.top).ThenBy(spot => spot.Rect.left)];
+
+        /// <summary>Until the picker of row <paramref name="key"/> stands open (<paramref name="open"/>) or shut, five seconds at most, and the page's glide to it (§671); whether it came to that.</summary>
+        public bool WaitPicker(string key, bool open)
+        {
+            var until = Environment.TickCount64 + 5000;
+            while (Picker(key).Count > 0 != open && Environment.TickCount64 < until)
+            {
+                Pump(50);
+            }
+            Pump(600);
+            return Picker(key).Count > 0 == open;
+        }
+
+        /// <summary>The <paramref name="part"/> of row <paramref name="key"/> sought and pressed: its picker open.</summary>
+        public void Unfold(PanelHitKind part, string key)
+        {
+            Press(Seek(part, key).Center);
+            Assert.True(WaitPicker(key, open: true), $"{key} opened nothing");
+        }
+
+        /// <summary>§676: <paramref name="words"/> typed into the search of the open picker of row <paramref name="key"/>, and what it finds let come.</summary>
+        public void Find(string key, string words)
+        {
+            var box = Seek(PanelHitKind.Text, key + "/" + PanelPickers.SearchKey);
+            Click(box.Center);
+            var flyout = Target(box.Center);
+            foreach (var c in words)
+            {
+                _ = PostMessageW(flyout, WM.WM_CHAR, c, 0);
+            }
+            Pump(1500);
         }
 
         /// <summary>§592: the Appearance's tab of <paramref name="part"/> chosen, its rows under the tabs.</summary>
@@ -448,101 +445,55 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         }
 
         /// <summary>
-        /// <paramref name="control"/> pressed: its popup opens directly under it (over it, with no room under it), flush with
-        /// its left edge, at least as wide, as WinUI's ComboBox opens its list; Escape closes it. §575 an entry's (<paramref name="flyout"/>:
-        /// "+ Add"'s) its flyout, §578 centred on it, pushed in only at the work area's sides, closed by its entry again.
+        /// The <paramref name="part"/> of row <paramref name="key"/> pressed: its picker opens in its card, no popup with it —
+        /// directly under its line, inside the page's sides, the first of it in sight —; pressed again it is shut.
         /// </summary>
-        public void Check(string name, Spot control, bool? over = null, bool flyout = false, bool right = false, float wide = PanelMetrics.ControlWide)
+        public void Check(string name, PanelHitKind part, string key)
         {
-            var popup = flyout ? "Page" : "Menu";
-            var before = flyout ? Read("stage-edit.json").FirstOrDefault(spot => spot.Hit == popup)?.Rect : null;
-            Click(control.Center);
-            var until = Environment.TickCount64 + 5000;
-            Spot? menu;
-            while (((menu = Read("stage-edit.json").FirstOrDefault(spot => spot.Hit == popup)) is null || (before is { } was && menu.Rect.left == was.left && menu.Rect.top == was.top)) && Environment.TickCount64 < until)
+            Press(Seek(part, key).Center);
+            if (!WaitPicker(key, open: true))
             {
-                Pump(100);
-            }
-            if (menu is null)
-            {
-                wrong.Add($"{name}: {control} opened nothing");
+                wrong.Add($"{name}: {key} opened nothing");
                 return;
             }
-            Pump(300);
-            menu = Read("stage-edit.json").First(spot => spot.Hit == popup);
-            var (c, m) = (control.Rect, menu.Rect);
+            if (Menus().Count > 0)
+            {
+                wrong.Add($"{name}: a popup opened too");
+            }
             var spots = Read("stage-edit.json");
-            // §575: what the control stands in, the edit bar or a flyout of it, whose sides its popup keeps inside.
-            var deck = spots.First(spot => spot.Hit is "EditBar" or "Flyout" && Inside(c, spot.Rect));
-            var bar = deck.Rect;
-            var display = spots.First(spot => spot.Hit == "Work" && spot.Key.Equals(deck.Key, StringComparison.OrdinalIgnoreCase));
-            var (work, scale) = (display.Rect, display.Index / 96f);
-            said.AppendLine($"{name}: control {control}; popup {menu}; edit bar {Text(bar)}; work {Text(work)} at {display.Index} dpi");
-            // WinUI's 4 DIP of air (6 px at 150 %, 4 at 100 %), a px either way for rounding; 12 DIP kept from the work area's sides.
-            // §584: an entry's flyout 12 DIP off the edit bar itself, its beak in the gap.
-            var air = (int)MathF.Round((flyout ? Beak.GapDip : 4) * scale, MidpointRounding.AwayFromZero);
-            var keep = (int)MathF.Round(12 * scale, MidpointRounding.AwayFromZero);
-            var (from, to) = flyout ? (bar.top, bar.bottom) : (c.top, c.bottom);
-            var under = m.top >= to && Math.Abs(m.top - to - air) <= 1;
-            var onTop = m.bottom <= from && Math.Abs(from - m.bottom - air) <= 1;
-            if (!under && !onTop)
+            var page = spots.First(spot => spot.Hit == "Page").Rect;
+            var display = spots.First(spot => spot.Hit == "Work" && spots.Any(flyout => flyout.Hit == "Flyout" && flyout.Key.Equals(spot.Key, StringComparison.OrdinalIgnoreCase)));
+            var line = spots.First(spot => spot.Hit == "Deck" && spot.Key == $"{part}:{key}").Rect;
+            var cells = Picker(key);
+            said.AppendLine($"{name}: line {Text(line)}; {cells.Count} cells from {Text(cells[0].Rect)} to {Text(cells[^1].Rect)}; page {Text(page)}; work {Text(display.Rect)} at {display.Index} dpi");
+            // Under its line: the card's own air and a name over its choices between them at the most.
+            var off = cells[0].Rect.top - line.bottom;
+            if (off < 0 || off > 64 * display.Index / 96)
             {
-                wrong.Add($"{name}: the popup {Text(m)} is neither directly under nor directly over its {(flyout ? "edit bar" : "control")} {Text(flyout ? bar : c)}, {air} px of air off it");
+                wrong.Add($"{name}: the picker begins {off} px under its line {Text(line)}");
             }
-            if (over is { } expected && expected != (m.bottom <= c.top))
+            if (cells.Any(cell => cell.Rect.left < page.left || cell.Rect.right > page.right))
             {
-                wrong.Add($"{name}: the popup {Text(m)} is not {(expected ? "over" : "under")} its control {Text(c)}");
+                wrong.Add($"{name}: the picker passes the page's sides {page.left}..{page.right}");
             }
-            // §531: flush with its control's left where that keeps it inside the edit bar (the panel) and the work area, else
-            // flush with its right, as a flyout of a button at a window's end (WinUI's BottomEdgeAlignedLeft, then …Right).
-            var w = m.right - m.left;
-            var (least, most) = (Math.Max(bar.left, work.left + keep), Math.Min(bar.right, work.right - keep));
-            // §578: an entry's flyout centred on it, a px either way, but where a work area's side pushed it in.
-            if (flyout)
+            if (!Inside(cells[0].Rect, page))
             {
-                var pushed = Math.Abs(m.left - (work.left + keep)) <= 1 || Math.Abs(m.right - (work.right - keep)) <= 1;
-                if (!pushed && Math.Abs((m.left + m.right) - (c.left + c.right)) > 2)
-                {
-                    wrong.Add($"{name}: the flyout {Text(m)} is not centred on its entry {Text(c)}");
-                }
+                wrong.Add($"{name}: the picker's first {Text(cells[0].Rect)} is not in sight on the page {Text(page)}");
             }
-            else if (c.left + w <= most && Math.Abs(m.left - c.left) > 1)
+            if (!Inside(page, display.Rect))
             {
-                wrong.Add($"{name}: the popup's left {m.left} is not its control's {c.left}");
+                wrong.Add($"{name}: the page {Text(page)} is not all on the work area {Text(display.Rect)}");
             }
-            else if (c.left + w > most && c.right - w >= least && Math.Abs(m.right - c.right) > 1)
+            Press(Seek(part, key).Center);
+            if (!WaitPicker(key, open: false))
             {
-                wrong.Add($"{name}: the popup ({Text(m)}) passes the edit bar's or the work area's side ({least}..{most}) and its right {m.right} is not its control's {c.right}");
+                wrong.Add($"{name}: pressed again, its picker stands open");
             }
-            if (m.left < work.left || m.top < work.top || m.right > work.right || m.bottom > work.bottom)
-            {
-                wrong.Add($"{name}: the popup {Text(m)} is not all on the work area {Text(work)}");
-            }
-            // §587: a control's popup a value's box's one width, whatever it lists; §599 a row that only acts' list flush with its
-            // button's right, the button at its line's end.
-            if (!flyout && Math.Abs(w - (int)MathF.Round(wide * scale, MidpointRounding.AwayFromZero)) > 1)
-            {
-                wrong.Add($"{name}: the popup is {w} px wide, not {wide} DIP");
-            }
-            if (right && Math.Abs(m.right - c.right) > 1)
-            {
-                wrong.Add($"{name}: the popup's right {m.right} is not its button's {c.right}");
-            }
-            if (w < c.right - c.left - 1)
-            {
-                wrong.Add($"{name}: the popup ({w} wide) is narrower than its control ({c.right - c.left})");
-            }
-            if (flyout)
-            {
-                Click(control.Center);
-                return;
-            }
-            Escape();
         }
 
         /// <summary>
-        /// §593: <paramref name="add"/> ("+ Add") pressed: the add page hangs from the whole edit bar, as wide, flush with its
-        /// sides, 12 DIP off it — under it, over it from an edit bar at the display's foot (<paramref name="over"/>) —, all on the
+        /// §593: <paramref name="add"/> ("+ Add") pressed: the add page hangs from the whole edit bar, §810 about its middle and
+        /// no narrower, 12 DIP off it — under it, over it from an edit bar at the display's foot (<paramref name="over"/>) —, all on the
         /// work area; Add again closes it.
         /// </summary>
         public void CheckAdd(string name, Spot add, bool over)
@@ -574,9 +525,9 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
             {
                 wrong.Add($"{name}: the add page {Text(page)} is not {air} px {(over ? "over" : "under")} its edit bar {Text(bar)}");
             }
-            if (Math.Abs(page.left - bar.left) > 1 || Math.Abs(page.right - bar.right) > 1)
+            if (page.left > bar.left + 1 || page.right < bar.right - 1 || Math.Abs(page.left + page.right - bar.left - bar.right) > 2)
             {
-                wrong.Add($"{name}: the add page {Text(page)} is not as wide as its edit bar {Text(bar)}");
+                wrong.Add($"{name}: the add page {Text(page)} is not about its edit bar {Text(bar)}, no narrower");
             }
             if (page.left < work.left || page.top < work.top || page.right > work.right || page.bottom > work.bottom)
             {
@@ -604,7 +555,7 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         /// <paramref name="control"/> pressed, its popup let land (§575 an entry's, <paramref name="flyout"/>: its flyout), and
         /// the display as the screen shows it saved as <paramref name="name"/>-dark.png.
         /// </summary>
-        public void Picture(string name, Spot control, string typed = "", bool flyout = false)
+        public void Picture(string name, Spot control, bool flyout = false)
         {
             Click(control.Center);
             var until = Environment.TickCount64 + 5000;
@@ -613,15 +564,6 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
                 Pump(100);
             }
             Pump(600);
-            // Words typed into its list's field: what it finds.
-            foreach (var (popup, _) in Plan().Where(entry => entry.Stratum == Stratum.Menu && IsWindowVisible(entry.Window)))
-            {
-                foreach (var c in typed)
-                {
-                    _ = PostMessageW(popup, WM.WM_CHAR, c, 0);
-                }
-            }
-            Pump(typed.Length > 0 ? 1500 : 0);
             // The open panel, or the folded edit bar the control is on.
             var spots = Read("stage-edit.json");
             var area = (spots.FirstOrDefault(spot => spot.Hit == "Page") ?? spots.First(spot => spot.Hit == "EditBar" && Inside(control.Rect, spot.Rect))).Rect;
@@ -630,6 +572,13 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
             area = new RECT { left = Math.Min(area.left, menu.left) - 60, top = Math.Max(0, Math.Min(area.top, menu.top) - 60), right = Math.Max(area.right, menu.right) + 60, bottom = Math.Min(1440, Math.Max(area.bottom, menu.bottom) + 60) };
             Shot(name, area);
             said.AppendLine($"{name}: control {control}; popup {Text(menu)}");
+        }
+
+        /// <summary>The open page and some of the display round it, saved as <paramref name="name"/>-dark.png.</summary>
+        public void PictureOfPage(string name)
+        {
+            var page = Read("stage-edit.json").First(spot => spot.Hit == "Page").Rect;
+            Shot(name, new RECT { left = page.left - 60, top = Math.Max(0, page.top - 60), right = page.right + 60, bottom = Math.Min(1440, page.bottom + 60) });
         }
 
         /// <summary><paramref name="area"/> of the screen (px) as the dock's windows show it now, saved as <paramref name="name"/>-dark.png.</summary>
@@ -700,10 +649,10 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
         }
 
         /// <summary>
-        /// <paramref name="act"/> done and watched for <paramref name="ms"/>: whether a menu is in sight at each moment, as fast
+        /// <paramref name="act"/> done and watched for <paramref name="ms"/>: whether <paramref name="open"/> at each moment, as fast
         /// as it can be asked (o open, c closed).
         /// </summary>
-        public string Watch(Action act, int ms = 1500)
+        public string Watch(Action act, Func<bool> open, int ms = 1500)
         {
             var states = new StringBuilder();
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -711,7 +660,7 @@ public sealed unsafe class PanelPopupPlaceTests(ITestOutputHelper output)
             while (clock.ElapsedMilliseconds < ms)
             {
                 Pump(5);
-                states.Append(Menus().Count > 0 ? 'o' : 'c');
+                states.Append(open() ? 'o' : 'c');
             }
             return states.ToString();
         }
